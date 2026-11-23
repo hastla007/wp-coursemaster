@@ -426,8 +426,17 @@ final class Settings {
 		if ( ! is_array( $undo ) || (int) ( $undo['expires_at'] ?? 0 ) < time() || ! is_array( $undo['values'] ?? null ) ) {
 			return false;
 		}
+		$before   = self::values( $tab );
+		$restored = (array) $undo['values'];
+		foreach ( $schema as $field => $def ) {
+			// Fields the actor may not change (cap `admin`) keep their current value, as in reset().
+			if ( ! self::can( $actor, (string) $def['cap'] ) && array_key_exists( $field, $before ) ) {
+				$restored[ $field ] = $before[ $field ];
+			}
+		}
 		$context  = array( 'context' => 'undo' );
-		$extended = self::undo_extended( $tab );
+		// A restore the actor may not make (retention kept above) needs no reason.
+		$extended = isset( $schema['retention'] ) && ! self::can( $actor, (string) $schema['retention']['cap'] ) ? array() : self::undo_extended( $tab );
 		if ( array() !== $extended ) {
 			$reason = self::retention_reason( $input );
 			if ( null === $reason ) {
@@ -436,8 +445,7 @@ final class Settings {
 			$context['retention_extended'] = $extended;
 			$context['reason']             = $reason;
 		}
-		$before = self::values( $tab );
-		self::write( $tab, (array) $undo['values'], $actor, self::rev( $tab ) );
+		self::write( $tab, $restored, $actor, self::rev( $tab ) );
 		delete_option( self::UNDO_PREFIX . $tab );
 		$after   = self::values( $tab );
 		$changed = array_keys( array_filter( $after, static fn( $value, $key ) => $value !== $before[ $key ], ARRAY_FILTER_USE_BOTH ) );

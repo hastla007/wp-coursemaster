@@ -355,6 +355,33 @@ final class AdminSettingsTest extends SchemaTestCase {
 	}
 
 	/**
+	 * Undo by a settings manager without manage_options never restores
+	 * admin-only fields (E-339 review: undo must respect the per-field cap
+	 * like reset()).
+	 */
+	public function test_undo_keeps_admin_only_fields_for_non_admins(): void {
+		$manager = (int) self::factory()->user->create( array( 'role' => Roles::COURSE_MANAGER ) );
+		get_role( Roles::COURSE_MANAGER )->add_cap( Settings::CAP );
+		$values = Settings::values( 'general' );
+		self::assertFalse( $values['delete_data_on_uninstall'] );
+		$undo                             = $values;
+		$undo['delete_data_on_uninstall'] = true;
+		$undo['learning_area_title']      = 'Restored title';
+		update_option(
+			Settings::UNDO_PREFIX . 'general',
+			array(
+				'values'     => $undo,
+				'expires_at' => time() + 3600,
+			),
+			false
+		);
+		self::assertTrue( Settings::undo( \CourseCaptain\Policy\Actor::user( $manager ), 'general' ) );
+		self::assertSame( 'Restored title', Settings::get( 'general.learning_area_title' ), 'manager field restored' );
+		self::assertFalse( Settings::get( 'general.delete_data_on_uninstall' ), 'admin-only field unchanged' );
+		get_role( Roles::COURSE_MANAGER )->remove_cap( Settings::CAP );
+	}
+
+	/**
 	 * ADM-075 / ADM-076 / ADM-077 / ADM-040: reset with confirmation and undo, conflict, nonce.
 	 *
 	 * @group ADM-075
