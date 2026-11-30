@@ -229,11 +229,14 @@ final class SettingsBackup {
 			$html .= '<fieldset class="ccap-field"><legend><label><input type="checkbox" name="tabs[]" value="' . esc_attr( $tab ) . '"' . checked( array() !== $entry['changed'], true, false ) . '> ' . esc_html( $label ) . '</label></legend>';
 			$rows  = '';
 			foreach ( $entry['changed'] as $change ) {
-				$text  = (string) $change['field'] . ': ' . (string) wp_json_encode( $change['before'] ) . ' → ' . (string) wp_json_encode( $change['after'] );
+				$text  = self::change_text( (string) $change['field'], $change['before'], $change['after'] );
 				$rows .= '<li>' . esc_html( $text );
 				if ( array() !== (array) $change['risks'] ) {
-					$id    = 'ccap-confirm-' . $tab . '-' . (string) $change['field'];
-					$risk  = RiskDialog::text( (string) $change['risks'][0], array(), array() );
+					$id = 'ccap-confirm-' . $tab . '-' . (string) $change['field'];
+					// SET-CC-P4-01: the risk text names the concrete consequences (e.g. RC-23: what the next run deletes), so it needs the values.
+					$now   = Settings::values( (string) $tab );
+					$then  = 'changed' === $change['after'] ? $now : array( (string) $change['field'] => $change['after'] ) + $now;
+					$risk  = RiskDialog::text( (string) $change['risks'][0], $now, $then );
 					$rows .= '<br><label for="' . esc_attr( $id ) . '"><input type="checkbox" id="' . esc_attr( $id ) . '" name="confirmed[]" value="' . esc_attr( $tab . '.' . (string) $change['field'] ) . '"> ' . esc_html( $risk['action'] ) . '</label> <span class="description">' . esc_html( $risk['text'] ) . '</span>';
 				}
 				if ( array() !== (array) ( $change['extended'] ?? array() ) ) {
@@ -347,5 +350,29 @@ final class SettingsBackup {
 		}
 		$html .= '' === $rows ? '<p>' . esc_html__( 'No changes.', 'course-captain' ) . '</p>' : '<ul>' . $rows . '</ul>';
 		return $html . '</fieldset>';
+	}
+
+	/**
+	 * Preview line of a changed field (SET-CC-P5-03): an object lists only its
+	 * changed sub-keys instead of the whole object twice.
+	 *
+	 * @param string $field  Field.
+	 * @param mixed  $before Value before (or `changed` for personal fields).
+	 * @param mixed  $after  Value after.
+	 * @return string
+	 */
+	private static function change_text( string $field, $before, $after ): string {
+		if ( is_array( $before ) && is_array( $after ) && ! array_is_list( $before ) && ! array_is_list( $after ) ) {
+			$parts = array();
+			foreach ( array_unique( array_merge( array_keys( $before ), array_keys( $after ) ) ) as $sub ) {
+				if ( ( $before[ $sub ] ?? null ) !== ( $after[ $sub ] ?? null ) ) {
+					$parts[] = $field . '.' . $sub . ': ' . (string) wp_json_encode( $before[ $sub ] ?? null ) . ' → ' . (string) wp_json_encode( $after[ $sub ] ?? null );
+				}
+			}
+			if ( array() !== $parts ) {
+				return implode( '; ', $parts );
+			}
+		}
+		return $field . ': ' . (string) wp_json_encode( $before ) . ' → ' . (string) wp_json_encode( $after );
 	}
 }

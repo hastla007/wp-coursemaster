@@ -398,13 +398,13 @@ wp course-captain settings get <tab.feld> [--format=json]
 wp course-captain settings set <tab.feld> <wert> [--confirm] [--reason=<text>] [--format=json]
 wp course-captain settings export [--output=<datei>] [--include-personal] [--include=roles]
 wp course-captain settings import <datei> [--dry-run] [--tabs=<a,b>] [--surfaces=<roles,locks>] [--confirm] [--reason=<text>] [--yes]
-wp course-captain settings reset <tab> --yes | reset <tab.feld> [--confirm]
+wp course-captain settings reset <tab> --yes [--confirm] | reset <tab.feld> [--confirm]
 wp course-captain settings get|set|reset <tab.feld.unterschlüssel> …   (z. B. privacy.retention.audit_log_years 5)
 wp course-captain settings retention [--format=json]   (Vorschau des nächsten Aufbewahrungslaufs, löscht nichts)
 ```
 
-- Werte: Text wie eingegeben, Ja/Nein als `true`/`false`, Listen und Objekte als JSON (`'{"visibility":"after_submit"}'`).
-- Änderungen, die in der Oberfläche einen Bestätigungsdialog zeigen, brauchen `--confirm`; das Einschalten der Datenlöschung beim Entfernen des Plugins braucht `--confirm=<Name der Website>`. Ohne Bestätigung: Exit-Code 1, nichts gespeichert.
+- Werte: Text wie eingegeben, Ja/Nein als `true`/`false`, Listen und Objekte als JSON (`'{"visibility":"after_submit"}'`); ein Teilobjekt ändert nur die genannten Unterschlüssel, die übrigen behalten ihren Wert.
+- Änderungen, die in der Oberfläche einen Bestätigungsdialog zeigen, brauchen `--confirm`; das gilt auch für das Zurücksetzen eines ganzen Tabs (z. B. kürzere Aufbewahrungsfristen, RC-23). Das Einschalten der Datenlöschung beim Entfernen des Plugins braucht `--confirm=LÖSCHEN` (oder `LOESCHEN`/`DELETE`, SET-CC-30). Ohne Bestätigung: Exit-Code 1, nichts gespeichert.
 - `export --output` schreibt nur neue Dateien außerhalb des WordPress-Verzeichnisses mit Rechten `0600`.
 - `import` zeigt zuerst die Unterschiede; ohne `--yes` wird nichts geschrieben.
 

@@ -350,24 +350,21 @@ final class Settings {
 
 	/**
 	 * Reset a tab to its defaults; the previous state goes to the undo slot.
+	 * Risks of the reset (RC codes) are confirmed by the admin entry points;
+	 * they pass them as `confirmed_risks` in `$context` for the audit entry.
 	 *
-	 * @param Actor  $actor Admin.
-	 * @param string $tab   Tab.
+	 * @param Actor                $actor   Admin.
+	 * @param string               $tab     Tab.
+	 * @param array<string, mixed> $context Audit context (`context`, `confirmed_risks`).
 	 * @return list<string> Changed keys.
 	 * @throws CourseException When not allowed.
 	 */
-	public static function reset( Actor $actor, string $tab ): array {
+	public static function reset( Actor $actor, string $tab, array $context = array() ): array {
 		$schema = self::tab_schema( $tab );
 		if ( ! self::can( $actor, 'settings' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Not allowed to change settings.', 403 );
 		}
-		$before = self::values( $tab );
-		$after  = $before;
-		foreach ( $schema as $field => $def ) {
-			if ( self::can( $actor, (string) $def['cap'] ) ) {
-				$after[ $field ] = $def['default'];
-			}
-		}
+		list( $before, $after ) = self::reset_values( $actor, $tab );
 		update_option(
 			self::UNDO_PREFIX . $tab,
 			array(
@@ -379,8 +376,31 @@ final class Settings {
 		$changed = array_keys( array_filter( $after, static fn( $value, $key ) => $value !== $before[ $key ], ARRAY_FILTER_USE_BOTH ) );
 		self::write( $tab, $after + self::stored( $tab )['passthrough'], $actor, self::rev( $tab ) );
 		self::side_effects( $schema, $changed );
-		self::audit( $actor, 'settings_reset', $tab, $schema, $changed, $before, $after );
+		self::audit( $actor, 'settings_reset', $tab, $schema, $changed, $before, $after, $context );
 		return $changed;
+	}
+
+	/**
+	 * Values of a tab before and after a reset by this actor (fields the
+	 * actor may not change keep their value). Callers use it to show the
+	 * risks of a reset ({@see RiskRules::detect()}) before it happens
+	 * (SET-CC-P1-01: a reset may shorten retention periods, RC-23).
+	 *
+	 * @param Actor  $actor Admin.
+	 * @param string $tab   Tab.
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>}
+	 * @throws CourseException For unknown tabs.
+	 */
+	public static function reset_values( Actor $actor, string $tab ): array {
+		$schema = self::tab_schema( $tab );
+		$before = self::values( $tab );
+		$after  = $before;
+		foreach ( $schema as $field => $def ) {
+			if ( self::can( $actor, (string) $def['cap'] ) ) {
+				$after[ $field ] = $def['default'];
+			}
+		}
+		return array( $before, $after );
 	}
 
 	/**

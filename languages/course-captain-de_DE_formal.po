@@ -8587,6 +8587,10 @@ msgstr[1] "Diese %d Einstellungen erhalten wieder ihren Standardwert:"
 msgid "Not affected: other tabs, settings of single courses and exams, learning progress, access, groups, attempts and certificates. You can undo this for 30 days."
 msgstr "Nicht betroffen: andere Tabs, Einstellungen einzelner Kurse und Prüfungen, Lernfortschritt, Zugänge, Gruppen, Versuche und Zertifikate. Sie können das 30 Tage lang rückgängig machen."
 
+#: src/Admin/SettingsScreen.php
+msgid "Not affected: other tabs and settings of single courses and exams. You can undo the settings for 30 days; data deleted by shorter retention periods cannot be restored."
+msgstr "Nicht betroffen: andere Tabs und Einstellungen einzelner Kurse und Prüfungen. Die Einstellungen können Sie 30 Tage lang rückgängig machen; Daten, die durch kürzere Aufbewahrungsfristen gelöscht wurden, lassen sich nicht wiederherstellen."
+
 #: src/Admin/SettingsScreen.php:784
 msgid "Reset tab"
 msgstr "Tab zurücksetzen"

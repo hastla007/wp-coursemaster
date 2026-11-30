@@ -379,7 +379,9 @@ final class SettingsScreen {
 			return $out;
 		}
 		try {
-			$out['count']  = count( Settings::reset( Actor::user( $user_id ), $tab ) );
+			// SET-CC-P1-01: the confirmation page named the risks of the reset (e.g. RC-23); they go into the audit entry.
+			$actor         = Actor::user( $user_id );
+			$out['count']  = count( Settings::reset( $actor, $tab, array( 'confirmed_risks' => self::reset_risks( $actor, $tab ) ) ) );
 			$out['result'] = 'reset';
 		} catch ( CourseException $e ) {
 			$out['result'] = $e->error_code;
@@ -763,25 +765,67 @@ final class SettingsScreen {
 		if ( ! self::tab_allowed( $tab, $user_id ) ) {
 			return '';
 		}
-		$values = Settings::values( $tab );
-		$keys   = self::all_keys( $tab );
-		$items  = '';
-		$devs   = self::deviations( $tab, $values );
+		$actor                  = Actor::user( $user_id );
+		list( $before, $after ) = Settings::reset_values( $actor, $tab );
+		$risks                  = RiskRules::detect( $tab, $before, $after );
+		$values                 = $before;
+		$keys                   = self::all_keys( $tab );
+		$items                  = '';
+		$count                  = 0;
+		$devs                   = self::deviations( $tab, $values );
 		foreach ( $devs as $field ) {
-			$key    = SettingsForm::first_key( $field, $keys );
-			$ui     = SettingsFields::ui( $tab, $key );
-			$def    = (array) SettingsFields::schema( $tab, $field );
+			$parts = array_values( array_filter( $keys, static fn( string $key ): bool => str_starts_with( $key, $field . '.' ) ) );
+			if ( array() !== $parts && is_array( $values[ $field ] ) ) {
+				// SET-CC-P5-02: an object shown as several controls lists each changed part with its own label.
+				foreach ( $parts as $key ) {
+					$sub = substr( $key, strlen( $field ) + 1 );
+					$def = (array) SettingsFields::schema( $tab, $key );
+					if ( ( $values[ $field ][ $sub ] ?? null ) !== ( $def['default'] ?? null ) ) {
+						$ui = SettingsFields::ui( $tab, $key );
+						++$count;
+						$items .= '<li>' . esc_html( $ui['label'] . ': ' . SettingsForm::display( $ui, $def, $values[ $field ][ $sub ] ?? null ) . ' → ' . SettingsForm::display( $ui, $def, $def['default'] ?? null ) ) . '</li>';
+					}
+				}
+				continue;
+			}
+			$key = SettingsForm::first_key( $field, $keys );
+			$ui  = SettingsFields::ui( $tab, $key );
+			$def = (array) SettingsFields::schema( $tab, $field );
+			++$count;
 			$items .= '<li>' . esc_html( $ui['label'] . ': ' . SettingsForm::display( $ui, $def, $values[ $field ] ) . ' → ' . SettingsForm::display( $ui, $def, $def['default'] ?? null ) ) . '</li>';
 		}
 		/* translators: %s: tab name */
 		$title = sprintf( __( 'Reset tab “%s”?', 'course-captain' ), SettingsFields::tab_label( $tab ) );
 		/* translators: %d: number of settings */
-		$text = sprintf( _n( 'This %d setting gets its default value again:', 'These %d settings get their default value again:', count( $devs ), 'course-captain' ), count( $devs ) );
+		$text = sprintf( _n( 'This %d setting gets its default value again:', 'These %d settings get their default value again:', $count, 'course-captain' ), $count );
+		// SET-CC-P1-01: a reset can carry the same risks as a save (RC-23 deletes data with shorter retention periods, RC-01 changes addresses).
+		$warn = '';
+		foreach ( $risks as $code ) {
+			$risk  = RiskDialog::text( $code, $before, $after );
+			$warn .= '<h3>' . esc_html( $risk['title'] ) . '</h3><p data-ccap-risk="' . esc_attr( $code ) . '">' . esc_html( $risk['text'] ) . '</p>';
+		}
+		$scope = in_array( 'RC-23', $risks, true )
+			? __( 'Not affected: other tabs and settings of single courses and exams. You can undo the settings for 30 days; data deleted by shorter retention periods cannot be restored.', 'course-captain' )
+			: __( 'Not affected: other tabs, settings of single courses and exams, learning progress, access, groups, attempts and certificates. You can undo this for 30 days.', 'course-captain' );
 		return '<section aria-labelledby="ccap-confirm-title"><h2 id="ccap-confirm-title" tabindex="-1" data-ccap-focus="1">' . esc_html( $title ) . '</h2><p>' . esc_html( $text ) . '</p><ul>' . $items . '</ul>'
-			. '<p>' . esc_html__( 'Not affected: other tabs, settings of single courses and exams, learning progress, access, groups, attempts and certificates. You can undo this for 30 days.', 'course-captain' ) . '</p>'
+			. $warn
+			. '<p>' . esc_html( $scope ) . '</p>'
 			. '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::RESET ) . '"><input type="hidden" name="tab" value="' . esc_attr( $tab ) . '"><input type="hidden" name="confirm" value="1">'
 			. wp_nonce_field( 'ccap_settings_reset_' . $tab, '_wpnonce', true, false )
 			. '<button type="submit" class="button button-primary">' . esc_html__( 'Reset tab', 'course-captain' ) . '</button> <a class="button" href="' . esc_url( self::url( $tab ) ) . '">' . esc_html__( 'Cancel', 'course-captain' ) . '</a></form></section>';
+	}
+
+	/**
+	 * Risks of resetting a tab (SET-CC-P1-01): the same RC codes a save of
+	 * the default values would need ({@see RiskRules::detect()}).
+	 *
+	 * @param Actor  $actor Admin.
+	 * @param string $tab   Tab.
+	 * @return list<string>
+	 */
+	public static function reset_risks( Actor $actor, string $tab ): array {
+		list( $before, $after ) = Settings::reset_values( $actor, $tab );
+		return RiskRules::detect( $tab, $before, $after );
 	}
 
 	/**
