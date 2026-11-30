@@ -1,0 +1,10 @@
+{
+	"_comment": "R2-07 regression limits per flow (median of the runs, docs/r2/R2-07-nachweis.md §5): time = 1.5 x the measured median (php -S on a development container), keys and Tab = +10 %, activations, page loads and direct opens = measured value (the keyboard paths are deterministic), pointer actions 0 (keyboard only).",
+	"flows": {
+		"F1-template": { "max_ms": 25000, "max_loads": 5, "max_direct": 1, "max_activations": 7, "max_keys": 335, "max_tabs": 225, "max_pointer": 0 },
+		"F2-duplicate": { "max_ms": 41000, "max_loads": 8, "max_direct": 1, "max_activations": 12, "max_keys": 670, "max_tabs": 535, "max_pointer": 0 },
+		"F3-questions": { "max_ms": 32000, "max_loads": 10, "max_direct": 1, "max_activations": 14, "max_keys": 860, "max_tabs": 580, "max_pointer": 0 },
+		"F3-reference-full-editor": { "max_ms": 6000, "max_loads": 3, "max_direct": 1, "max_activations": 4, "max_keys": 265, "max_tabs": 140, "max_pointer": 0 },
+		"F4-notes": { "max_ms": 6000, "max_loads": 8, "max_direct": 1, "max_activations": 7, "max_keys": 210, "max_tabs": 65, "max_pointer": 0 }
+	}
+}

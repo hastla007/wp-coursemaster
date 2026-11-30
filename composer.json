@@ -58,6 +58,10 @@
 		"test:cli-ms002": "bash tests/integration/cli/ms-002-network-activate.sh",
 		"guard:free": "@php tests/guards/free-guard.php",
 		"guard:free-selftest": "@php tests/guards/free-guard.php --self-test",
-		"guard:textdomain": "@php tests/guards/textdomain-lint.php"
+		"guard:textdomain": "@php tests/guards/textdomain-lint.php",
+		"qa:author-productivity": [
+			"Composer\\Config::disableProcessTimeout",
+			"bash tools/qa/e2e/author-productivity.sh"
+		]
 	}
 }
