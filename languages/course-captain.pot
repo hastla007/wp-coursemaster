@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-25T07:45:34+00:00\n"
+"POT-Creation-Date: 2026-11-30T08:50:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -21,7 +21,7 @@ msgstr ""
 #: src/Admin/EditorScreens.php:63
 #: src/Admin/Notices.php:120
 #: src/Notification/NotificationService.php:1192
-#: src/Ops/Compatibility.php:570
+#: src/Ops/Compatibility.php:571
 #: src/Ops/HealthChecks.php:256
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:192
@@ -49,7 +49,7 @@ msgid "Course Captain requires PHP %1$s or newer. This site runs PHP %2$s. The p
 msgstr ""
 
 #: course-captain.php:91
-#: src/Kernel/Activator.php:125
+#: src/Kernel/Activator.php:126
 msgid "Course Captain cannot be activated"
 msgstr ""
 
@@ -1868,24 +1868,28 @@ msgstr ""
 msgid "The package could not be written. Check the protected folders under System status."
 msgstr ""
 
-#: src/Admin/ExportArea.php:175
+#: src/Admin/ExportArea.php:174
+msgid "The package would be larger than an import allows (200 MB, 20,000 files). Export fewer courses at once."
+msgstr ""
+
+#: src/Admin/ExportArea.php:176
 #: src/Admin/ImportScreen.php:312
 msgid "Done."
 msgstr ""
 
-#: src/Admin/ExportArea.php:177
+#: src/Admin/ExportArea.php:178
 msgid "Export a course as a package"
 msgstr ""
 
-#: src/Admin/ExportArea.php:178
-msgid "The package (ZIP file in the Course Captain package format) contains the course, its modules, published lessons and the questions of the module pools. Learner data, access, results and settings are never part of it. You can import it on another site under Import content."
+#: src/Admin/ExportArea.php:179
+msgid "The package (ZIP file in the Course Captain package format) contains the course, its modules, published lessons, the questions of the module pools, the media files of lessons and questions with their rights details, and the exam rules with their blueprints and frozen fixed variants. Learner data, access, results and settings are never part of it. You can import it on another site under Import content."
 msgstr ""
 
-#: src/Admin/ExportArea.php:181
+#: src/Admin/ExportArea.php:182
 msgid "There is no course you may export."
 msgstr ""
 
-#: src/Admin/ExportArea.php:183
+#: src/Admin/ExportArea.php:184
 #: src/Admin/GroupsScreen.php:424
 #: src/Admin/GroupsScreen.php:520
 #: src/Admin/ImportScreen.php:515
@@ -1895,51 +1899,51 @@ msgstr ""
 msgid "Courses"
 msgstr ""
 
-#: src/Admin/ExportArea.php:188
+#: src/Admin/ExportArea.php:189
 msgid "Options"
 msgstr ""
 
-#: src/Admin/ExportArea.php:189
+#: src/Admin/ExportArea.php:190
 msgid "Package title (optional)"
 msgstr ""
 
-#: src/Admin/ExportArea.php:189
+#: src/Admin/ExportArea.php:190
 msgid "Empty: the titles of the chosen courses."
 msgstr ""
 
-#: src/Admin/ExportArea.php:190
+#: src/Admin/ExportArea.php:191
 msgid "Source name"
 msgstr ""
 
-#: src/Admin/ExportArea.php:190
+#: src/Admin/ExportArea.php:191
 msgid "Identifies where the content comes from. Keep it the same for later exports of the same courses, so that a new import updates the content instead of copying it (lowercase letters, digits and hyphens)."
 msgstr ""
 
-#: src/Admin/ExportArea.php:191
+#: src/Admin/ExportArea.php:192
 msgid "Records per data file"
 msgstr ""
 
-#: src/Admin/ExportArea.php:191
+#: src/Admin/ExportArea.php:192
 msgid "Large courses are split into several data files; 5000 is the most the format allows."
 msgstr ""
 
-#: src/Admin/ExportArea.php:192
+#: src/Admin/ExportArea.php:193
 msgid "Foreign content"
 msgstr ""
 
-#: src/Admin/ExportArea.php:193
-msgid "Lessons and questions from other sources, and content that learners do not see because its rights are unclear, restricted or expired, are left out. The package lists what was left out."
-msgstr ""
-
 #: src/Admin/ExportArea.php:194
-msgid "Include foreign content"
+msgid "Lessons, questions and media from other sources, and content that learners do not see because its rights are unclear, restricted or expired, are left out. Media files of a type the package format does not allow are always left out. The package lists what was left out."
 msgstr ""
 
 #: src/Admin/ExportArea.php:195
-msgid "I confirm that I may pass this content on. The export is recorded in the change log."
+msgid "Include foreign content"
 msgstr ""
 
 #: src/Admin/ExportArea.php:196
+msgid "I confirm that I may pass this content on. The export is recorded in the change log."
+msgstr ""
+
+#: src/Admin/ExportArea.php:197
 msgid "Export and download"
 msgstr ""
 
@@ -8883,18 +8887,18 @@ msgstr ""
 msgid "Import %s"
 msgstr ""
 
-#: src/Import/PackageValidator.php:301
+#: src/Import/PackageValidator.php:305
 msgid "This file is not a Course Captain package. Only packages created under \"Import content > Course export\" can be imported: export the course there on the source site and upload that file."
 msgstr ""
 
 #. translators: 1: lowest schema version, 2: highest schema version such as 1.0.x
-#: src/Import/PackageValidator.php:306
+#: src/Import/PackageValidator.php:310
 #, php-format
 msgid "The package has no valid schema version. This site imports schema versions %1$s to %2$s. Export the package again with a matching version and upload that file."
 msgstr ""
 
 #. translators: 1: schema version of the package, 2: lowest schema version, 3: highest schema version such as 1.0.x
-#: src/Import/PackageValidator.php:309
+#: src/Import/PackageValidator.php:313
 #, php-format
 msgid "The package has schema version %1$s, but this site imports only schema versions %2$s to %3$s. Export the package again with a matching version and upload that file."
 msgstr ""
@@ -8914,7 +8918,7 @@ msgstr ""
 msgid "The database could not be prepared. Nothing else has been changed; please check the system status and try again."
 msgstr ""
 
-#: src/Kernel/Activator.php:124
+#: src/Kernel/Activator.php:125
 msgid "Course Captain cannot be activated:"
 msgstr ""
 
@@ -8932,7 +8936,7 @@ msgstr ""
 msgid "Course Captain cannot be network activated. Activate it on each site individually instead. Nothing has been changed."
 msgstr ""
 
-#: src/Kernel/Plugin.php:407
+#: src/Kernel/Plugin.php:408
 msgid "Course Captain is inactive because the site does not meet its requirements:"
 msgstr ""
 
@@ -11365,140 +11369,152 @@ msgstr ""
 msgid "Course Captain compatibility"
 msgstr ""
 
-#: src/Ops/Compatibility.php:567
+#: src/Ops/Compatibility.php:568
 msgid "No known conflicts with other plugins or the server setup."
 msgstr ""
 
-#: src/Ops/Compatibility.php:567
+#: src/Ops/Compatibility.php:568
 msgid "Course Captain found conflicts with other plugins or the server setup."
 msgstr ""
 
-#: src/Ops/Compatibility.php:587
+#: src/Ops/Compatibility.php:588
 msgid "No other plugin uses the names of Course Captain."
 msgstr ""
 
-#: src/Ops/Compatibility.php:589
+#: src/Ops/Compatibility.php:590
 msgid "Another plugin already uses names of Course Captain; they were not overwritten and the affected functions are missing."
 msgstr ""
 
-#: src/Ops/Compatibility.php:589
+#: src/Ops/Compatibility.php:590
 msgid "Deactivate the plugin that registers these names or contact its developer."
 msgstr ""
 
-#: src/Ops/Compatibility.php:611
+#: src/Ops/Compatibility.php:612
 msgid "The addresses of the learning area and the courses are free."
 msgstr ""
 
-#: src/Ops/Compatibility.php:613
+#: src/Ops/Compatibility.php:614
 msgid "An address of Course Captain is also used by a page, content type or archive; one of them may not be reachable."
 msgstr ""
 
-#: src/Ops/Compatibility.php:613
+#: src/Ops/Compatibility.php:614
 msgid "Change the slug of the learning area or of the courses in the general settings."
 msgstr ""
 
-#: src/Ops/Compatibility.php:623
+#: src/Ops/Compatibility.php:624
 msgid "The REST API is reachable for visitors."
 msgstr ""
 
-#: src/Ops/Compatibility.php:625
+#: src/Ops/Compatibility.php:626
 msgid "A plugin or snippet blocks the REST API for visitors who are not logged in."
 msgstr ""
 
-#: src/Ops/Compatibility.php:625
+#: src/Ops/Compatibility.php:626
 msgid "Logged-in learners are not affected. The certificate verification page works without the REST API; allow the course-captain/v1 routes for visitors if you use the catalog or verification in other clients."
 msgstr ""
 
-#: src/Ops/Compatibility.php:637
+#: src/Ops/Compatibility.php:638
 msgid "No database query cache detected."
 msgstr ""
 
-#: src/Ops/Compatibility.php:640
+#: src/Ops/Compatibility.php:641
 msgid "A database drop-in replaces the WordPress database class."
 msgstr ""
 
-#: src/Ops/Compatibility.php:640
+#: src/Ops/Compatibility.php:641
 msgid "If it caches query results, switch that off: Course Captain needs current data for access checks."
 msgstr ""
 
-#: src/Ops/Compatibility.php:642
+#: src/Ops/Compatibility.php:643
 msgid "A database query cache is active. It can return outdated access rights and locks; this setup is not supported."
 msgstr ""
 
-#: src/Ops/Compatibility.php:642
+#: src/Ops/Compatibility.php:643
 msgid "Switch off the database cache of the cache plugin (object and page cache may stay on)."
 msgstr ""
 
-#: src/Ops/Compatibility.php:653
+#: src/Ops/Compatibility.php:654
 msgid "No mail log detected."
 msgstr ""
 
-#: src/Ops/Compatibility.php:655
+#: src/Ops/Compatibility.php:656
 msgid "Mail log active: links in invitations are logged as well."
 msgstr ""
 
-#: src/Ops/Compatibility.php:655
+#: src/Ops/Compatibility.php:656
 msgid "Invitation and claim links expire, but restrict access to the mail log or shorten its retention."
 msgstr ""
 
-#: src/Ops/Compatibility.php:665
+#: src/Ops/Compatibility.php:666
 msgid "WP-Cron runs with page requests."
 msgstr ""
 
-#: src/Ops/Compatibility.php:670
+#: src/Ops/Compatibility.php:671
 msgid "WP-Cron is switched off; a server cron job runs the maintenance."
 msgstr ""
 
-#: src/Ops/Compatibility.php:672
+#: src/Ops/Compatibility.php:673
 msgid "WP-Cron is switched off (DISABLE_WP_CRON) and no server cron job has run the maintenance in the last three hours."
 msgstr ""
 
-#: src/Ops/Compatibility.php:672
+#: src/Ops/Compatibility.php:673
 msgid "Access deadlines are still checked on every access, but mails and cleanup wait. Set up a server cron job that calls wp-cron.php."
 msgstr ""
 
-#: src/Ops/Compatibility.php:682
+#: src/Ops/Compatibility.php:683
 msgid "Permalinks are set up."
 msgstr ""
 
-#: src/Ops/Compatibility.php:684
+#: src/Ops/Compatibility.php:685
 msgid "Plain permalinks are active: the learning area and protected files use query links."
 msgstr ""
 
-#: src/Ops/Compatibility.php:684
+#: src/Ops/Compatibility.php:685
 msgid "Choose a permalink structure under Settings → Permalinks for readable links."
 msgstr ""
 
-#: src/Ops/Compatibility.php:695
+#: src/Ops/Compatibility.php:696
 msgid "No translation plugin with post type translation detected."
 msgstr ""
 
-#: src/Ops/Compatibility.php:698
+#: src/Ops/Compatibility.php:699
 msgid "Course Captain content is marked as translatable in the translation plugin; translated copies are not supported."
 msgstr ""
 
-#: src/Ops/Compatibility.php:698
+#: src/Ops/Compatibility.php:699
 msgid "Switch off translation for the Course Captain content types in the translation plugin."
 msgstr ""
 
-#: src/Ops/Compatibility.php:700
+#: src/Ops/Compatibility.php:701
 msgid "Translation plugin detected: Course Captain content is not translated."
 msgstr ""
 
-#: src/Ops/Compatibility.php:711
+#: src/Ops/Compatibility.php:712
 msgid "No widget output cache detected."
 msgstr ""
 
-#: src/Ops/Compatibility.php:713
+#: src/Ops/Compatibility.php:714
 msgid "Cached widgets could show protected content to other users. Switch off \"Element Caching\" in Elementor or set it to \"Inactive\" for widgets with Course Captain shortcodes."
 msgstr ""
 
-#: src/Ops/Compatibility.php:715
+#: src/Ops/Compatibility.php:716
 msgid "Elementor \"Element Caching\" is active."
 msgstr ""
 
-#: src/Ops/Compatibility.php:717
+#: src/Ops/Compatibility.php:718
 msgid "Elementor \"Element Caching\" may be active by default."
+msgstr ""
+
+#: src/Ops/Compatibility.php:731
+msgid "The PHP extension intl is available."
+msgstr ""
+
+#: src/Ops/Compatibility.php:733
+msgid "The PHP extension intl is missing. It is a system requirement of Course Captain."
+msgstr ""
+
+#: src/Ops/Compatibility.php:733
+msgid "Without intl, texts are not normalised: certificate checksums and import fingerprints can differ from those of other servers. Ask your host to enable the PHP extension intl."
 msgstr ""
 
 #: src/Ops/HealthChecks.php:105
