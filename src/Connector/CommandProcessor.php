@@ -114,7 +114,7 @@ final class CommandProcessor {
 		$shake = $this->registry->handshake( $id );
 		$name  = is_string( $command['command'] ?? null ) ? $command['command'] : '';
 		if ( ConnectorRegistry::ACTIVE_INCOMPATIBLE === $shake['state'] ) {
-			return $this->fail( $id, 'ccap_incompatible_contract', 'The connector contract range does not match this Course Captain version.', 409, 'incompatible_contract', $correlation, $name );
+			return $this->fail( $id, 'ccap_incompatible_contract', 'The connector or partner version does not match this Course Captain version.', 409, 'incompatible_contract', $correlation, $name, array( 'reason' => $shake['reason'] ) );
 		}
 		if ( ConnectorRegistry::ACTIVE_COMPATIBLE !== $shake['state'] ) {
 			return $this->fail( $id, 'ccap_feature_unavailable', 'The partner plugin is not active.', 404, 'not_configured', $correlation, $name, array( 'reason' => 'partner_inactive' ) );
