@@ -33,6 +33,9 @@ defined( 'ABSPATH' ) || exit;
  * - Handshake: `contract_range()` must contain `COURSE_CAPTAIN_CONTRACT_VERSION`,
  *   otherwise `active_incompatible/connector_contract_mismatch`, error
  *   class `incompatible_contract`; the connector is never called again.
+ *   A partner version outside the range the connector declares in
+ *   {@see PartnerDetection::active()} ends as
+ *   `active_incompatible/version_too_low|version_too_high` (R3-19, E-660).
  * - Data exchange only after the operator enabled the connector (Kap. 33,
  *   `active_compatible/not_enabled` before); disabling removes nothing.
  * - Every call into connector code goes through {@see self::guard()}.
@@ -261,6 +264,11 @@ final class ConnectorRegistry {
 			$result['state']       = self::ACTIVE_INCOMPATIBLE;
 			$result['reason']      = 'connector_contract_mismatch';
 			$result['error_class'] = 'incompatible_contract';
+		} elseif ( ! $partner->version_supported() ) {
+			// R3-19 (E-660, FIN-044, R0-34 INT-003): partner version outside the range the connector needs.
+			$result['state']       = self::ACTIVE_INCOMPATIBLE;
+			$result['reason']      = null !== $partner->version && ! ContractRange::below( (string) $partner->required, $partner->version ) ? 'version_too_high' : 'version_too_low';
+			$result['error_class'] = 'incompatible_contract';
 		}
 		$this->handshakes[ $id ] = $result;
 		return $result;
@@ -309,7 +317,7 @@ final class ConnectorRegistry {
 				'detected'         => null === $shake['partner'] ? null : $shake['partner']->detected,
 				'version'          => null === $shake['partner'] ? null : $shake['partner']->version,
 				'contract_version' => null,
-				'required'         => $shake['range'],
+				'required'         => in_array( $shake['reason'], array( 'version_too_low', 'version_too_high' ), true ) && null !== $shake['partner'] ? (string) $shake['partner']->required : $shake['range'],
 			),
 			'connector'      => array(
 				'id'             => $id,

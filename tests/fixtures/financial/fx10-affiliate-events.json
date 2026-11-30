@@ -1,0 +1,93 @@
+{
+	"id": "FX-10",
+	"title": "Affiliate-style partner: its own (money) events never touch grants, repeated deliveries are refused the same way; as a subscriber it gets each grant event once and no money data; a missing affiliate changes nothing",
+	"fin": [ "FIN-042", "FIN-050", "FIN-051", "FIN-052", "FIN-INV-01", "FIN-INV-04" ],
+	"sources": [ "R0-40 §1.1/§1.3", "E-37", "R0-19 §5.1 (consumers dedupe on event_id)", "R0-19 §5.7 (capabilities)", "E-620" ],
+	"partners": {
+		"shop": { "profile": "order" },
+		"affiliate": { "profile": "affiliate", "capabilities": [ "event_subscriber" ], "events": { "grant.*": "1" } }
+	},
+	"users": [ "learner" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"id": "commission",
+			"do": "command", "partner": "affiliate",
+			"envelope": { "command": "commission.recorded", "schema_version": "1.0", "idempotency_key": "aff-sale-o1", "payload": { "source_type": "@type:shop", "source_reference": "@ref:o1", "amount": 4900, "currency": "EUR", "commission": 490 } },
+			"note": "the affiliate books its commission – Course is not a party (E-37)",
+			"expect": { "error": "ccap_source_not_allowed" }
+		},
+		{
+			"do": "resend", "step": "commission",
+			"expect": { "error": "ccap_source_not_allowed" }
+		},
+		{
+			"do": "resend", "step": "commission",
+			"expect": { "error": "ccap_source_not_allowed", "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active" } ] }
+		},
+		{
+			"do": "command", "partner": "affiliate",
+			"envelope": { "command": "grant.revoke", "schema_version": "1.0", "idempotency_key": "aff-reversal-o1", "payload": { "source_type": "@type:shop", "source_reference": "@ref:o1", "reason_code": "commission_reversed" } },
+			"note": "a commission reversal must not revoke access",
+			"expect": { "error": "ccap_source_not_allowed", "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active" } ], "access": { "learner:a": true } }
+		},
+		{
+			"id": "shop-commission",
+			"do": "command", "partner": "shop",
+			"envelope": { "command": "commission.recorded", "schema_version": "1.0", "idempotency_key": "shop-sale-o1", "payload": { "source_type": "@type", "source_reference": "@ref:o1", "amount": 4900 } },
+			"note": "a grant source forwarding a partner-specific event type: not a contract command",
+			"expect": { "error": "ccap_validation_failed" }
+		},
+		{
+			"do": "resend", "step": "shop-commission",
+			"expect": { "error": "ccap_validation_failed" }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "affiliate_ref": "partner-77" },
+			"payload": { "amount": 4900, "currency": "EUR", "coupon": "SPRING", "commission": { "rate": 10 } },
+			"note": "unknown payload fields are tolerated (R3-12) and stored nowhere",
+			"expect": { "code": "unchanged", "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active" } ] }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "partner": { "affiliate": { "effects": 2, "received": 2, "types": { "grant.created": 1, "grant.activated": 1 } } }, "deliveries": { "affiliate": { "delivered": 2 } } }
+		},
+		{
+			"do": "request", "set": { "affiliate": { "partner": "missing" } },
+			"note": "FIN-042: the affiliate plugin is removed",
+			"expect": { "state": { "affiliate": "not_installed/not_found" } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "refunded" },
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "revoked", "reason": "order_refunded" } ] }
+		},
+		{
+			"do": "dispatch",
+			"note": "E-620: while the affiliate is missing no delivery rows arise for new events",
+			"expect": { "deliveries": { "affiliate": { "pending": 0, "delivered": 2 } }, "partner": { "affiliate": { "effects": 2 } } }
+		},
+		{
+			"do": "request", "set": { "affiliate": { "partner": "active" } },
+			"expect": { "state": { "affiliate": "connected/ok" } }
+		},
+		{
+			"do": "replay", "partner": "affiliate", "types": [ "grant.*" ], "include_delivered": false,
+			"note": "recovery: the replay backfills the missed event (E-584), delivered ones stay",
+			"expect": { "result": { "created": 1, "reset": 0, "unchanged": 2 } }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "deliveries": { "affiliate": { "pending": 0, "delivered": 3 } }, "partner": { "affiliate": { "effects": 3, "max_per_event": 1, "types": { "grant.created": 1, "grant.activated": 1, "grant.revoked": 1 } } } }
+		},
+		{
+			"do": "check",
+			"expect": { "inbox": { "affiliate": { "processed": 0, "rejected": 0 }, "shop": { "processed": 3 } } }
+		}
+	]
+}

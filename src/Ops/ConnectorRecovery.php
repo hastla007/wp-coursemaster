@@ -442,7 +442,7 @@ final class ConnectorRecovery {
 			foreach ( $references as $ref ) {
 				++$result['checked'];
 				try {
-					$outcome = CorrelationContext::run( $correlation, null, static fn(): array => $reconciler->reconcile( $adapter, $mapper, $ref, null ) );
+					$outcome = CorrelationContext::run( $correlation, null, static fn(): array => $reconciler->reconcile( $adapter, $mapper, $ref, null, Actor::connector( $id ) ) );
 				} catch ( Throwable $e ) {
 					++$result['errors'];
 					Log::write(

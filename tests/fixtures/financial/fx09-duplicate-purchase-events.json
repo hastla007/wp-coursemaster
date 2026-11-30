@@ -1,0 +1,75 @@
+{
+	"id": "FX-09",
+	"title": "Duplicate purchase events: hook storm on one state, same key same content → duplicate, same key other content → conflict, same source key for another user → conflict",
+	"fin": [ "FIN-001", "FIN-005", "FIN-017" ],
+	"sources": [ "R0-19 §5.4 Nr. 9", "R0-40 §2.1", "R0-09 §2.2", "CORE-03", "E-502" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner", "other" ],
+	"courses": [ "a", "b" ],
+	"steps": [
+		{
+			"id": "payment-complete",
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"key": "o1-payment-complete",
+			"expect": { "code": "updated", "rows": { "shop:o1": 1 } }
+		},
+		{
+			"do": "sync", "partner": "shop", "ref": "o1", "version": 1, "key": "o1-status-processing",
+			"note": "FIN-001: a second hook for the same partner state under its own key",
+			"expect": { "code": "stale", "rows": { "shop:o1": 1 } }
+		},
+		{
+			"do": "sync", "partner": "shop", "ref": "o1", "version": 1, "key": "o1-status-completed",
+			"expect": { "code": "stale", "rows": { "shop:o1": 1 } }
+		},
+		{
+			"do": "resend", "step": "payment-complete",
+			"expect": { "code": "duplicate", "replayed": true }
+		},
+		{
+			"do": "resend", "step": "payment-complete",
+			"note": "FIN-005: third delivery of the same event",
+			"expect": { "code": "duplicate", "replayed": true }
+		},
+		{
+			"do": "resend", "step": "payment-complete",
+			"override": { "object_version": 7 },
+			"note": "same key, different content",
+			"expect": { "error": "ccap_idempotency_conflict" }
+		},
+		{
+			"do": "resend", "step": "payment-complete",
+			"override": { "payload.source_reference": "@ref:o9" },
+			"expect": { "error": "ccap_idempotency_conflict", "rows": { "shop:o1": 1, "shop:o9": 0 } }
+		},
+		{
+			"id": "direct",
+			"do": "command", "partner": "shop",
+			"envelope": { "command": "grant.create", "schema_version": "1.0", "idempotency_key": "o2-line-1", "payload": { "source_type": "@type", "source_reference": "@ref:o2", "source_line": "1", "user_id": "@user:learner", "course_id": "@course:b" } },
+			"expect": { "code": "created", "rows": { "shop:o2": 1 }, "access": { "learner:b": true } }
+		},
+		{
+			"do": "resend", "step": "direct",
+			"expect": { "code": "duplicate", "replayed": true }
+		},
+		{
+			"do": "resend", "step": "direct",
+			"override": { "payload.user_id": "@user:other" },
+			"note": "FIN-017: same key, another user (manipulated)",
+			"expect": { "error": "ccap_idempotency_conflict", "access": { "other:b": false } }
+		},
+		{
+			"do": "command", "partner": "shop",
+			"envelope": { "command": "grant.create", "schema_version": "1.0", "idempotency_key": "o2-line-1-other", "payload": { "source_type": "@type", "source_reference": "@ref:o2", "source_line": "1", "user_id": "@user:other", "course_id": "@course:b" } },
+			"note": "R0-09 §2.2: a new key for the same source key but another user",
+			"expect": { "error": "ccap_idempotency_conflict", "replayed": false, "rows": { "shop:o2": 1 }, "access": { "other:b": false } }
+		},
+		{
+			"do": "check",
+			"expect": { "outbox": { "grant.created": 2, "grant.activated": 2 }, "inbox": { "shop": { "processed": 4, "rejected": 1 } } }
+		}
+	]
+}

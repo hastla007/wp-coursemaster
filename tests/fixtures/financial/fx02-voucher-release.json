@@ -1,0 +1,79 @@
+{
+	"id": "FX-02",
+	"title": "Voucher release before commit (cancelled, reservation lost, released); no revival; a new attempt (key n+1) grants anew",
+	"fin": [ "FIN-012", "FIN-013", "FIN-074" ],
+	"sources": [ "R0-40 §3.3 S4/S6", "R0-40 §5 FR-12", "E-29", "E-502", "E-505" ],
+	"partners": {
+		"voucher": { "profile": "voucher" }
+	},
+	"users": [ "learner" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "user": "learner", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "pending_confirmation" } ] }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "cancelled" },
+			"note": "FIN-013: the voucher purchase is refunded while the reservation is open; commit answers cancelled",
+			"expect": {
+				"code": "updated",
+				"grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "revoked", "reason": "voucher_cancelled" } ],
+				"access": { "learner:a": false }
+			}
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "committed" },
+			"note": "E-29: a late commit after the release never revives the grant (logged as ignored)",
+			"expect": {
+				"code": "unchanged",
+				"grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "revoked", "reason": "voucher_cancelled", "revision": 1 } ],
+				"grant_events": { "ignored": 1 },
+				"rows": { "voucher:rk1": 1 },
+				"access": { "learner:a": false }
+			}
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "user": "learner", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "status": "lost" },
+			"note": "FIN-012: TTL ran out between reserve and commit (reservation missing)",
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk2", "line": "0", "course": "a", "status": "revoked", "reason": "voucher_reservation_lost" } ] }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk3",
+			"set": { "user": "learner", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk3",
+			"set": { "status": "released" },
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk3", "line": "0", "course": "a", "status": "revoked", "reason": "released" } ], "access": { "learner:a": false } }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk4",
+			"set": { "user": "learner", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"note": "new attempt with key n+1",
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk4",
+			"set": { "status": "committed" },
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk4", "line": "0", "course": "a", "status": "active", "reason": "voucher_committed" } ], "access": { "learner:a": true } }
+		},
+		{
+			"do": "check",
+			"expect": {
+				"rows": { "voucher:rk1": 1, "voucher:rk2": 1, "voucher:rk3": 1, "voucher:rk4": 1 },
+				"outbox": { "grant.created": 4, "grant.activated": 1, "grant.revoked": 3 }
+			}
+		}
+	]
+}

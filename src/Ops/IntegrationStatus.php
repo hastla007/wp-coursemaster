@@ -309,6 +309,7 @@ final class IntegrationStatus {
 				$text = sprintf( __( '%s is installed but not active. Existing access stays in place.', 'course-captain' ), $label );
 				break;
 			case 'active_incompatible/version_too_low':
+			case 'active_incompatible/version_too_high':
 			case 'active_incompatible/contract_major_mismatch':
 				$badge = __( 'Not compatible', 'course-captain' );
 				/* translators: 1: plugin name, 2: found version, 3: required version */

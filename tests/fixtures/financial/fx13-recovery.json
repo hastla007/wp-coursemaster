@@ -1,0 +1,94 @@
+{
+	"id": "FX-13",
+	"title": "Recovery: partner outage during a refund (retryable, same key later), lost partner messages healed by reconcile, held and dead deliveries healed by resume and retry",
+	"fin": [ "FIN-016", "FIN-041", "FIN-045", "FIN-046", "FIN-007" ],
+	"sources": [ "R0-34 IA-04/IA-05/IA-06", "E-541", "E-542", "E-543", "R0-19 §5.4 (retryable failures run again)" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner", "other", "third" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{ "do": "outage", "partner": "shop", "snapshot": true },
+		{
+			"id": "refund",
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "refunded" },
+			"note": "FIN-016: the partner cannot be read while the refund message is processed",
+			"expect": { "error": "ccap_temporarily_unavailable", "retryable": true, "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active" } ], "inbox": { "shop": { "failed": 1 } } }
+		},
+		{
+			"do": "resend", "step": "refund",
+			"expect": { "error": "ccap_temporarily_unavailable", "replayed": false }
+		},
+		{ "do": "outage", "partner": "shop", "snapshot": false },
+		{
+			"do": "resend", "step": "refund",
+			"note": "same key after the partner's return: executed once",
+			"expect": { "code": "updated", "replayed": false, "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "revoked", "reason": "order_refunded" } ], "inbox": { "shop": { "failed": 0, "processed": 2 } } }
+		},
+		{
+			"do": "resend", "step": "refund",
+			"expect": { "code": "duplicate", "replayed": true }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2",
+			"set": { "user": "other", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] }, "send": false,
+			"note": "FIN-046: the paid message is lost"
+		},
+		{
+			"do": "reconcile", "partner": "shop", "ref": "o2",
+			"note": "E-543: the operator reconciles the reference the support ticket names",
+			"expect": { "result": { "checked": 1, "created": 1, "errors": 0 }, "grants": [ { "partner": "shop", "ref": "o2", "line": "1", "course": "a", "status": "active", "reason": "order_paid" } ], "access": { "other:a": true } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2", "set": { "status": "refunded" }, "send": false,
+			"note": "FIN-041: changes while the hook was not delivered"
+		},
+		{
+			"do": "reconcile", "partner": "shop",
+			"note": "batch over the known references: only the missing transition, no duplicates",
+			"expect": { "result": { "changed": 1, "created": 0, "errors": 0 }, "grants": [ { "partner": "shop", "ref": "o2", "line": "1", "course": "a", "status": "revoked" } ], "rows": { "shop:o1": 1, "shop:o2": 1 } }
+		},
+		{
+			"do": "reconcile", "partner": "shop",
+			"expect": { "result": { "changed": 0, "created": 0 } }
+		},
+		{ "do": "dispatch", "expect": { "deliveries": { "shop": { "pending": 0 } } } },
+		{
+			"do": "pause", "partner": "shop",
+			"note": "FIN-045: hold mode while a refund happens"
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3",
+			"set": { "user": "third", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "refunded" },
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o3", "line": "1", "course": "a", "status": "revoked" } ], "access": { "third:a": false } }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "deliveries": { "shop": { "pending": 3 } } }
+		},
+		{ "do": "resume", "partner": "shop" },
+		{ "do": "outage", "partner": "shop", "deliveries": 99 },
+		{ "do": "dispatch" },
+		{ "do": "dead_letters", "partner": "shop" },
+		{ "do": "outage", "partner": "shop", "deliveries": 0 },
+		{
+			"do": "retry", "partner": "shop",
+			"note": "IA-04: retry all dead letters of the connector",
+			"expect": { "result": { "count": 3 } }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "deliveries": { "shop": { "pending": 0, "dead": 0, "failed": 0 } }, "partner": { "shop": { "max_per_event": 1, "stable_delivery_ids": true } }, "outbox": { "grant.revoked": 3 } }
+		}
+	]
+}

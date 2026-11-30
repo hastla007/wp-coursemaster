@@ -1,0 +1,78 @@
+{
+	"id": "FX-07",
+	"title": "Refund reversed → new revision (refund_reversed); a manual revocation or a lost chargeback is never undone by the source",
+	"fin": [ "FIN-024", "FIN-031", "FIN-032", "FIN-036" ],
+	"sources": [ "R0-40 §5 FR-06/FR-08/FR-09/FR-10", "E-29", "E-462", "E-466", "R0-09 §2.3" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner", "other", "third" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "refunded" },
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "revoked", "reason": "order_refunded", "revision": 1 } ], "access": { "learner:a": false } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "paid" },
+			"note": "FIN-024: the refund is deleted",
+			"expect": {
+				"code": "updated",
+				"grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active", "reason": "refund_reversed", "revision": 2 } ],
+				"rows": { "shop:o1": 2 },
+				"access": { "learner:a": true }
+			}
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2",
+			"set": { "user": "other", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "manual_revoke", "partner": "shop", "ref": "o2", "line": "1", "course": "a",
+			"note": "an operator revokes the shop grant (R0-09 §2.3)"
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2", "set": { "status": "paid", "note": "customer note edited" },
+			"expect": { "code": "unchanged", "grants": [ { "partner": "shop", "ref": "o2", "line": "1", "course": "a", "status": "revoked", "reason": "manual_revoke", "revision": 1 } ], "rows": { "shop:o2": 1 }, "access": { "other:a": false } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3",
+			"set": { "user": "third", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "disputed" },
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o3", "line": "1", "course": "a", "status": "suspended", "reason": "payment_disputed" } ], "access": { "third:a": false } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "dispute_won" },
+			"note": "FIN-031: dispute won → active again (never revoked, so no new revision)",
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o3", "line": "1", "course": "a", "status": "active", "reason": "dispute_won", "revision": 1 } ], "access": { "third:a": true } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "disputed" },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "chargeback_lost" },
+			"note": "FIN-032",
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o3", "line": "1", "course": "a", "status": "revoked", "reason": "chargeback_lost" } ] }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "refunded" },
+			"note": "FIN-036: a refund after the lost chargeback changes nothing, no second event",
+			"expect": { "code": "unchanged", "outbox": { "grant.revoked": 3 } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o3", "set": { "status": "paid" },
+			"note": "E-466: a lost chargeback is not reversible by the source",
+			"expect": { "code": "unchanged", "rows": { "shop:o3": 1 }, "access": { "third:a": false } }
+		}
+	]
+}
