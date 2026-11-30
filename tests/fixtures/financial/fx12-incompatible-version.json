@@ -1,0 +1,80 @@
+{
+	"id": "FX-12",
+	"title": "Incompatible partner or contract version: exchange stops, commands are refused cleanly, deliveries are held, grants stay; after the update everything continues",
+	"fin": [ "FIN-044", "FIN-016" ],
+	"sources": [ "R0-34 INT-003/INT-051", "R0-40 §3.1", "R0-40 §5 FR-20", "R0-19 §6 (W15)", "E-620", "E-660", "CT-08" ],
+	"partners": {
+		"voucher": { "profile": "voucher", "partner_required": ">=1.1.0 <3.0" }
+	},
+	"users": [ "learner", "other" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "user": "learner", "status": "committed", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated", "state": { "voucher": "connected/ok" } }
+		},
+		{ "do": "dispatch", "expect": { "deliveries": { "voucher": { "delivered": 2 } } } },
+		{
+			"do": "request", "set": { "voucher": { "partner_version": "1.0.4" } },
+			"note": "FIN-044: the partner is downgraded to 1.0.x",
+			"expect": { "state": { "voucher": "active_incompatible/version_too_low" } }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "user": "other", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "error": "ccap_incompatible_contract", "reason": "version_too_low", "retryable": false, "rows": { "voucher:rk2": 0 } }
+		},
+		{
+			"id": "void-while-incompatible",
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "voided" },
+			"note": "FR-20: existing grants stay unchanged while incompatible",
+			"expect": { "error": "ccap_incompatible_contract", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "active" } ], "access": { "learner:a": true } }
+		},
+		{
+			"do": "manual_grant", "user": "other", "course": "a",
+			"note": "a core event while the partner is incompatible"
+		},
+		{
+			"do": "dispatch",
+			"note": "E-620: open deliveries are held, not skipped",
+			"expect": { "deliveries": { "voucher": { "delivered": 2, "skipped": 0 } }, "partner": { "voucher": { "effects": 2 } } }
+		},
+		{
+			"do": "check",
+			"expect": { "inbox": { "voucher": { "processed": 1, "rejected": 0, "failed": 0 } } }
+		},
+		{
+			"do": "request", "set": { "voucher": { "partner_version": "3.1.0" } },
+			"expect": { "state": { "voucher": "active_incompatible/version_too_high" } }
+		},
+		{
+			"do": "resend", "step": "void-while-incompatible",
+			"expect": { "error": "ccap_incompatible_contract", "reason": "version_too_high" }
+		},
+		{
+			"do": "request", "set": { "voucher": { "partner_version": "2.0.0", "contract_range": ">=2.0 <3.0" } },
+			"note": "a connector build for a future core contract",
+			"expect": { "state": { "voucher": "active_incompatible/connector_contract_mismatch" } }
+		},
+		{
+			"do": "resend", "step": "void-while-incompatible",
+			"expect": { "error": "ccap_incompatible_contract", "reason": "connector_contract_mismatch", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "active" } ] }
+		},
+		{
+			"do": "request", "set": { "voucher": { "partner_version": "1.1.0", "contract_range": ">=0.1 <2.0" } },
+			"note": "after the update: connected again without a new opt-in",
+			"expect": { "state": { "voucher": "connected/ok" } }
+		},
+		{
+			"do": "resend", "step": "void-while-incompatible",
+			"note": "the partner re-sends the step it could not deliver",
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "revoked", "reason": "voucher_voided" } ] }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "deliveries": { "voucher": { "pending": 0, "skipped": 0 } }, "partner": { "voucher": { "max_per_event": 1 } } }
+		}
+	]
+}

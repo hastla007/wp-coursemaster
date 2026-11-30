@@ -33,6 +33,9 @@ defined( 'ABSPATH' ) || exit;
  * - Handshake: `contract_range()` must contain `COURSE_CAPTAIN_CONTRACT_VERSION`,
  *   otherwise `active_incompatible/connector_contract_mismatch`, error
  *   class `incompatible_contract`; the connector is never called again.
+ *   A partner version outside the range the connector declares in
+ *   {@see PartnerDetection::active()} ends as
+ *   `active_incompatible/version_too_low|version_too_high` (R3-19, E-660).
  * - Data exchange only after the operator enabled the connector (Kap. 33,
  *   `active_compatible/not_enabled` before); disabling removes nothing.
  * - Every call into connector code goes through {@see self::guard()}.
@@ -44,7 +47,7 @@ final class ConnectorRegistry {
 
 	public const SCHEMA_VERSION    = '1.0';
 	public const ID_PATTERN        = '/^[a-z0-9][a-z0-9-]{0,47}$/';
-	public const CAPABILITIES      = array( 'grant_source', 'event_subscriber', 'code_redeemer' );
+	public const CAPABILITIES      = array( 'grant_source', 'event_subscriber', 'code_redeemer', 'flow_owner' );
 	public const BASE_PRIVACY_TAGS = array( 'personal_ref', 'access_state' );
 	public const GRANTABLE_TAGS    = array( 'learning_progress', 'assessment_result', 'certificate' );
 	public const SUBSCRIBER_PREFIX = 'connector:';
@@ -186,6 +189,10 @@ final class ConnectorRegistry {
 		if ( in_array( 'event_subscriber', $capabilities, true ) && ! $connector instanceof EventSubscriber ) {
 			return $this->reject( $id, 'invalid_capabilities', 'An event subscriber must implement EventSubscriber.' );
 		}
+		// R3-17 (E-640): a flow owner receives the triggering events, so it is always an event subscriber.
+		if ( in_array( 'flow_owner', $capabilities, true ) && ( ! $connector instanceof FlowOwnerConnector || ! in_array( 'event_subscriber', $capabilities, true ) ) ) {
+			return $this->reject( $id, 'invalid_capabilities', 'A flow owner must implement FlowOwnerConnector and be an event subscriber.' );
+		}
 		$this->connectors[ $id ] = $connector;
 		unset( $this->handshakes[ $id ] );
 		return new ConnectorClient( $this, $id );
@@ -257,6 +264,11 @@ final class ConnectorRegistry {
 			$result['state']       = self::ACTIVE_INCOMPATIBLE;
 			$result['reason']      = 'connector_contract_mismatch';
 			$result['error_class'] = 'incompatible_contract';
+		} elseif ( ! $partner->version_supported() ) {
+			// R3-19 (E-660, FIN-044, R0-34 INT-003): partner version outside the range the connector needs.
+			$result['state']       = self::ACTIVE_INCOMPATIBLE;
+			$result['reason']      = null !== $partner->version && ! ContractRange::below( (string) $partner->required, $partner->version ) ? 'version_too_high' : 'version_too_low';
+			$result['error_class'] = 'incompatible_contract';
 		}
 		$this->handshakes[ $id ] = $result;
 		return $result;
@@ -305,7 +317,7 @@ final class ConnectorRegistry {
 				'detected'         => null === $shake['partner'] ? null : $shake['partner']->detected,
 				'version'          => null === $shake['partner'] ? null : $shake['partner']->version,
 				'contract_version' => null,
-				'required'         => $shake['range'],
+				'required'         => in_array( $shake['reason'], array( 'version_too_low', 'version_too_high' ), true ) && null !== $shake['partner'] ? (string) $shake['partner']->required : $shake['range'],
 			),
 			'connector'      => array(
 				'id'             => $id,
@@ -436,6 +448,8 @@ final class ConnectorRegistry {
 		$note = trim( $reason );
 		AuditLog::write( $db, $actor, 'integration.disabled', 'integration', $id, '' === $note ? null : $note );
 		$this->rows = array();
+		// R3-17 (E-644): the opt-out also ends every accepted flow takeover; a new opt-in needs a new acceptance.
+		FlowOwnership::withdraw( $actor, $id, '*', 'disabled' );
 		if ( isset( $this->connectors[ $id ] ) ) {
 			$this->status( $id );
 		}

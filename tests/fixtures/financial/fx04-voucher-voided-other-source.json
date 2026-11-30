@@ -1,0 +1,63 @@
+{
+	"id": "FX-04",
+	"title": "Voucher voided after commit revokes only the voucher grants; a shop grant for the same course keeps access; reactivated voucher has no effect",
+	"fin": [ "FIN-073", "FIN-074", "FIN-055", "FIN-027" ],
+	"sources": [ "R0-40 §3.6", "R0-40 §5 FR-13/FR-16", "E-35", "E-29", "CORE-04" ],
+	"partners": {
+		"voucher": { "profile": "voucher" },
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "user": "learner", "status": "committed", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "active" } ] }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "11", "targets": [ "a" ] } ] },
+			"note": "FIN-055: shop purchase of the same course (paid with a gift card) – an independent grant",
+			"expect": { "code": "updated", "grants": [ { "partner": "shop", "ref": "o1", "line": "11", "course": "a", "status": "active", "reason": "order_paid" } ] }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "voided" },
+			"note": "FIN-073: the voucher purchase was refunded after the redemption",
+			"expect": {
+				"code": "updated",
+				"grants": [
+					{ "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "revoked", "reason": "voucher_voided" },
+					{ "partner": "shop", "ref": "o1", "line": "11", "course": "a", "status": "active" }
+				],
+				"access": { "learner:a": true }
+			}
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "reactivated" },
+			"note": "FIN-074: the merchant reactivates the voucher – no effect on the revoked grant",
+			"expect": { "code": "unchanged", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "revoked", "revision": 1 } ], "rows": { "voucher:rk1": 1 } }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "user": "learner", "status": "committed", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"note": "FIN-074: re-redemption = key n+1 = new grants",
+			"expect": { "code": "updated", "rows": { "voucher:rk2": 1 }, "grants": [ { "partner": "voucher", "ref": "rk2", "line": "0", "course": "a", "status": "active" } ] }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "status": "refunded" },
+			"note": "FIN-027/FIN-055: the gift-card order is fully refunded – only its grant ends, Course books nothing; the voucher grant stays",
+			"expect": {
+				"code": "updated",
+				"grants": [
+					{ "partner": "shop", "ref": "o1", "line": "11", "course": "a", "status": "revoked", "reason": "order_refunded" },
+					{ "partner": "voucher", "ref": "rk2", "line": "0", "course": "a", "status": "active" }
+				],
+				"access": { "learner:a": true }
+			}
+		}
+	]
+}

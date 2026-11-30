@@ -1,0 +1,87 @@
+{
+	"id": "FX-01",
+	"title": "Voucher reserve → pending, commit → active; double submit, repeated commit and partner signals change nothing",
+	"fin": [ "FIN-003", "FIN-004", "FIN-015" ],
+	"sources": [ "R0-40 §2.3 Startzustand", "R0-40 §3.3 S3/S5", "R0-40 §3.3 vcap_voucher_redeemed is no trigger", "E-502", "R0-19 §5.4 Nr. 9/10" ],
+	"partners": {
+		"voucher": { "profile": "voucher" }
+	},
+	"users": [ "learner" ],
+	"courses": [ "a", "b" ],
+	"steps": [
+		{
+			"id": "reserve",
+			"do": "change",
+			"partner": "voucher",
+			"ref": "rk1",
+			"set": { "user": "learner", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] }, { "line": "1", "targets": [ "b" ] } ] },
+			"expect": {
+				"code": "updated",
+				"grants": [
+					{ "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "pending_confirmation", "reason": "voucher_reserved", "user": "learner" },
+					{ "partner": "voucher", "ref": "rk1", "line": "1", "course": "b", "status": "pending_confirmation", "reason": "voucher_reserved" }
+				],
+				"access": { "learner:a": false, "learner:b": false }
+			}
+		},
+		{
+			"do": "resend",
+			"step": "reserve",
+			"note": "FIN-003: the redemption form is submitted twice / reloaded – same key, same content",
+			"expect": { "code": "duplicate", "replayed": true, "rows": { "voucher:rk1": 2 } }
+		},
+		{
+			"do": "change",
+			"partner": "voucher",
+			"ref": "rk1",
+			"set": { "status": "committing" },
+			"expect": { "code": "unchanged", "access": { "learner:a": false } }
+		},
+		{
+			"id": "commit",
+			"do": "change",
+			"partner": "voucher",
+			"ref": "rk1",
+			"set": { "status": "committed" },
+			"expect": {
+				"code": "updated",
+				"grants": [
+					{ "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "active", "reason": "voucher_committed" },
+					{ "partner": "voucher", "ref": "rk1", "line": "1", "course": "b", "status": "active", "reason": "voucher_committed" }
+				],
+				"access": { "learner:a": true, "learner:b": true }
+			}
+		},
+		{
+			"do": "resend",
+			"step": "commit",
+			"note": "FIN-004: commit repeated after success",
+			"expect": { "code": "duplicate", "replayed": true }
+		},
+		{
+			"do": "command",
+			"partner": "voucher",
+			"note": "FIN-004: the partner's own 'redeemed' signal is not a contract command – no grant from the hook",
+			"envelope": { "command": "voucher.redeemed", "schema_version": "1.0", "idempotency_key": "signal-redeemed", "payload": { "source_type": "@type", "source_reference": "@ref:rk1" } },
+			"expect": { "error": "ccap_validation_failed" }
+		},
+		{
+			"do": "sync",
+			"partner": "voucher",
+			"ref": "rk1",
+			"version": 1,
+			"key": "rk1-retry-of-reserve",
+			"note": "FIN-015 tail: a delayed retry of the reserve step after the commit is stale",
+			"expect": { "code": "stale" }
+		},
+		{
+			"do": "check",
+			"expect": {
+				"rows": { "voucher:rk1": 2 },
+				"outbox": { "grant.created": 2, "grant.activated": 2, "grant.revoked": 0 },
+				"grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "active" } ],
+				"inbox": { "voucher": { "processed": 4, "rejected": 0 } }
+			}
+		}
+	]
+}

@@ -303,11 +303,14 @@ final class OpsScreen {
 			'ccap_resource_busy'             => __( 'Another run for this connector is still active. Try again in a moment.', 'course-captain' ),
 			'ccap_invalid_param'             => __( 'The entered value is not valid.', 'course-captain' ),
 			'ccap_rate_limited'              => __( 'Too many connection tests for this connector. Try again in an hour.', 'course-captain' ),
+			'ccap_conflict'                  => __( 'Another connector already performs this flow. End the takeover there first.', 'course-captain' ),
 		);
 		$infos    = array(
 			'connector_test_ok'   => __( 'The connection test was successful.', 'course-captain' ),
 			'integration_paused'  => __( 'The delivery to the connector is paused.', 'course-captain' ),
 			'integration_resumed' => __( 'The delivery to the connector runs again.', 'course-captain' ),
+			'flow_accepted'       => __( 'The connector now performs this flow for occurrences it confirms.', 'course-captain' ),
+			'flow_withdrawn'      => __( 'Course Captain performs this flow itself again.', 'course-captain' ),
 			'unchanged'           => __( 'Nothing to do: the connector was already in this state.', 'course-captain' ),
 		);
 		if ( isset( $infos[ $code ] ) ) {

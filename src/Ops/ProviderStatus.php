@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Ops;
 
 use CourseCaptain\Connector\ConnectorRegistry;
+use CourseCaptain\Connector\FlowOwnership;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Rest\RestContract;
@@ -214,6 +215,8 @@ final class ProviderStatus {
 			),
 			'privacy'             => array( 'class' => (string) ( $record['privacy']['class'] ?? 'IK-0' ) ),
 			'partner_reported'    => null,
+			// R3-17 (R0-34 `ownership_claims`, E-645): declared, accepted and effective flow takeovers.
+			'ownership_claims'    => null === $connector ? null : FlowOwnership::claims( ConnectorRegistry::instance(), $id ),
 		);
 		if ( $manage && null !== $connector ) {
 			$out['skipped'] = self::skipped( $id );

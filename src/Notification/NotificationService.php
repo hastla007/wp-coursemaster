@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Notification;
 
 use CourseCaptain\Admin\Notices;
+use CourseCaptain\Connector\FlowOwnership;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Event\AuditLog;
 use CourseCaptain\Kernel\CronHooks;
@@ -103,6 +104,8 @@ final class NotificationService {
 		add_action( CronHooks::TASK_CONTINUE, array( self::class, 'run_task' ), 10, 2 );
 		add_filter( 'site_status_tests', array( self::class, 'health_tests' ) );
 		add_action( 'admin_init', array( self::class, 'admin_notice' ) );
+		// R3-17 (E-259): visible notice while a connector performs Course Captain flows.
+		add_action( 'admin_init', array( FlowOwnership::class, 'admin_notice' ) );
 		NotificationPrefs::register();
 	}
 
@@ -347,6 +350,23 @@ final class NotificationService {
 	 */
 	private function attempt( array $row, string $owner ): string {
 		$type = (string) $row['type'];
+		// R3-17 (E-642): a flow handed over to a connector waits for its claim;
+		// every other case – no takeover, connector missing, expired, disabled,
+		// incompatible, failing, declined or late – sends natively.
+		$handover = FlowOwnership::native_check( $row );
+		if ( $handover['wait'] ) {
+			self::schedule( FlowOwnership::RECHECK );
+			return $this->finish(
+				$row,
+				$owner,
+				'retry_wait',
+				array(
+					'reason_code'     => FlowOwnership::REASON_PENDING,
+					'next_attempt_at' => $this->db->now( FlowOwnership::RECHECK ),
+				)
+			);
+		}
+		$fallback = 'native' === $handover['reason'] ? null : substr( 'fallback:' . $handover['reason'], 0, 48 );
 		if ( OutboundMode::is_held() ) {
 			return $this->finish( $row, $owner, 'held', array() );
 		}
@@ -447,11 +467,53 @@ final class NotificationService {
 					'locale_resolved'  => substr( $mail['locale'], 0, 20 ),
 					'template_rev'     => $mail['template_rev'],
 					'last_error_class' => null,
-					'reason_code'      => null,
+					'reason_code'      => $fallback,
 				)
 			);
 		}
 		return $this->transport_failure( $row, $owner, $result );
+	}
+
+	/**
+	 * R3-17 (E-643): claim or decline the rows of one handed-over flow
+	 * occurrence for a connector. The rows are created first if the native
+	 * subscriber has not run yet (V-1 dedupe), then moved by compare-and-set
+	 * out of `queued`/`retry_wait`: `suppressed/handed_over` with the
+	 * claiming subscriber in `lock_owner` (take) or `handover_declined` and
+	 * due now (decline). A row the core already sends or sent stays as it is.
+	 *
+	 * @param array<string, mixed> $envelope Envelope of the triggering event.
+	 * @param string               $type     Notification type.
+	 * @param string               $claimant Subscriber `connector:<id>`.
+	 * @param bool                 $take     Take (true) or decline (false).
+	 * @return string `claimed|already_claimed|declined|native|no_action`.
+	 */
+	public function handover_claim( array $envelope, string $type, string $claimant, bool $take ): string {
+		$this->record_event( $envelope );
+		$table = $this->db->table( 'ccap_notification' );
+		$uuid  = (string) ( $envelope['event_id'] ?? '' );
+		if ( $take ) {
+			$changed = $this->db->execute( $this->db->prepare( "UPDATE `{$table}` SET status = 'suppressed', reason_code = %s, lock_owner = %s, locked_until = NULL, next_attempt_at = NULL WHERE event_uuid = %s AND type = %s AND status IN ('queued', 'retry_wait')", FlowOwnership::REASON_HANDED, $claimant, $uuid, $type ) );
+		} else {
+			$changed = $this->db->execute( $this->db->prepare( "UPDATE `{$table}` SET reason_code = %s, next_attempt_at = NULL WHERE event_uuid = %s AND type = %s AND status IN ('queued', 'retry_wait') AND (reason_code IS NULL OR reason_code <> %s)", FlowOwnership::REASON_DECLINED, $uuid, $type, FlowOwnership::REASON_DECLINED ) );
+			if ( $changed > 0 ) {
+				self::schedule( 5 );
+			}
+		}
+		$rows = $this->db->rows( $this->db->prepare( "SELECT status, reason_code, lock_owner FROM `{$table}` WHERE event_uuid = %s AND type = %s", $uuid, $type ) );
+		if ( array() === $rows ) {
+			return 'no_action';
+		}
+		$mine     = false;
+		$declined = false;
+		foreach ( $rows as $row ) {
+			$mine     = $mine || ( 'suppressed' === $row['status'] && FlowOwnership::REASON_HANDED === $row['reason_code'] && $claimant === $row['lock_owner'] );
+			$declined = $declined || ( in_array( $row['status'], array( 'queued', 'retry_wait' ), true ) && FlowOwnership::REASON_DECLINED === $row['reason_code'] );
+		}
+		if ( $mine ) {
+			return $take && $changed > 0 ? 'claimed' : 'already_claimed';
+		}
+		return ! $take && $declined ? 'declined' : 'native';
 	}
 
 	/**

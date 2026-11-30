@@ -57,6 +57,30 @@ final class ContractRange {
 	}
 
 	/**
+	 * Whether a version is below the range: it fails a lower bound (`>=`,
+	 * `>`, `=`, `^`, `~`). An invalid range or version counts as below
+	 * (fail-closed, R3-19 `version_too_low`).
+	 *
+	 * @param string $range   Range.
+	 * @param string $version Version.
+	 * @return bool
+	 */
+	public static function below( string $range, string $version ): bool {
+		$comparators = self::parse( $range );
+		$version     = self::normalise( $version );
+		if ( null === $comparators || null === $version ) {
+			return true;
+		}
+		foreach ( $comparators as [ $operator, $bound ] ) {
+			$lower = in_array( $operator, array( '>=', '>' ), true ) && ! version_compare( $version, $bound, $operator );
+			if ( $lower || ( '==' === $operator && version_compare( $version, $bound, '<' ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Parse into `[operator, version]` pairs, or null when invalid.
 	 *
 	 * @param string $range Range.

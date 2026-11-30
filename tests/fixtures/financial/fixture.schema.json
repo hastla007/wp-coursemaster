@@ -1,0 +1,71 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "course-captain/tests/fixtures/financial/fixture.schema.json",
+	"title": "Financial suite fixture (R3-19)",
+	"description": "Partner-neutral scenario of R0-40 (FIN-xxx). A driver creates the users and courses, registers and enables one connector per partner (ID 'fin-<alias>'), runs the steps in order and checks each step's expectations. References and idempotency keys are salted per run by the driver. Placeholders: '@user:<alias>', '@course:<alias>', '@ref:<ref>', '@type' (source type of the step's partner), '@type:<alias>'; inside 'set', 'user' means the user alias and 'lines[].targets' lists course aliases. Neutral driver: tests/integration/FinancialEventsContractTest.php (Free core). captain-pro maps the profiles to its real connectors (voucher → voucher-captain/voucher, order → woocommerce/woo_order) in its own driver.",
+	"type": "object",
+	"required": [ "id", "title", "fin", "partners", "steps" ],
+	"properties": {
+		"id": { "type": "string", "pattern": "^FX-\\d{2}$" },
+		"title": { "type": "string" },
+		"fin": { "type": "array", "items": { "type": "string", "pattern": "^FIN-(\\d{3}|INV-\\d{2})$" }, "minItems": 1 },
+		"sources": { "type": "array", "items": { "type": "string" }, "description": "Contract sources (R0-40 sections, decisions)." },
+		"partners": {
+			"type": "object",
+			"propertyNames": { "pattern": "^[a-z][a-z0-9]{0,15}$" },
+			"additionalProperties": {
+				"type": "object",
+				"required": [ "profile" ],
+				"properties": {
+					"profile": { "enum": [ "voucher", "order", "affiliate" ], "description": "voucher: one object = one redemption key, statuses reserved|committing|committed|lost|released|cancelled|voided|timed_out|partner_unavailable (anything else: no change). order: statuses pending|on_hold|paid|refunded|cancelled|disputed|dispute_won|chargeback_lost; lines may carry refund (none|full|amount) and seats_per_item/qty/refunded_qty (seat group). affiliate: no grants." },
+					"capabilities": { "type": "array", "items": { "enum": [ "grant_source", "event_subscriber" ] }, "default": [ "grant_source", "event_subscriber" ] },
+					"events": { "type": "object", "default": { "grant.*": "1" } },
+					"contract_range": { "type": "string", "default": ">=0.1 <2.0" },
+					"partner_required": { "type": "string", "description": "Partner version range the connector needs (E-660)." }
+				}
+			}
+		},
+		"users": { "type": "array", "items": { "type": "string" } },
+		"courses": { "type": "array", "items": { "type": "string" } },
+		"steps": {
+			"type": "array",
+			"minItems": 1,
+			"items": {
+				"type": "object",
+				"required": [ "do" ],
+				"properties": {
+					"id": { "type": "string", "description": "Label for a later 'resend'." },
+					"note": { "type": "string" },
+					"do": {
+						"enum": [ "change", "command", "resend", "sync", "manual_grant", "manual_revoke", "fill_group", "dispatch", "replay", "retry", "dead_letters", "reconcile", "request", "outage", "pause", "resume", "check" ],
+						"description": "change: the partner changes object 'ref' (fields 'set', revision +1) and sends source.sync with object_version = revision (key 'key' or '<ref>-r<revision>', extra unknown 'payload' fields merged) unless send=false (message lost). sync: source.sync of 'ref' with an explicit older 'version' and 'key' (late message). command: raw command 'envelope'. resend: the command of step 'step' again, optionally changed by 'override' (dotted paths). manual_grant: operator grant 'user'/'course'. manual_revoke: operator revokes the grant of 'ref'/'line'/'course'. fill_group: 'members' users (aliases seat1…seatN) claim seats of the group of 'ref'/'line'. dispatch: run the outbox. replay: ConnectorRecovery::replay ('types', 'include_delivered'). retry: retry all failed/dead deliveries of the partner. dead_letters: mark the partner's open deliveries as dead (exhausted backoff). reconcile: ConnectorRecovery::reconcile (one 'ref' or the batch). request: next request with changed partner properties 'set' {alias: {partner_version, partner_required, contract_range, partner}}. outage: 'snapshot' (partner cannot be read) and/or 'deliveries' (number of failing deliveries). pause/resume: operator pause. check: expectations only."
+					},
+					"partner": { "type": "string" },
+					"ref": { "type": "string" },
+					"expect": {
+						"type": "object",
+						"properties": {
+							"code": { "type": "string", "description": "Result code of the command (created|duplicate|updated|unchanged|stale)." },
+							"error": { "type": "string", "description": "Error code (ccap_*)." },
+							"replayed": { "type": "boolean" },
+							"retryable": { "type": "boolean" },
+							"reason": { "type": "string", "description": "data.reason of the error." },
+							"result": { "type": "object", "description": "Subset of a recovery result (replay/retry/reconcile)." },
+							"grants": { "type": "array", "description": "Newest revision of each listed grant: {partner, ref, line, course, status, reason?, revision?, user?}; reason = reason code of the last grant event." },
+							"rows": { "type": "object", "description": "'<partner>:<ref>' → number of grant rows (all revisions)." },
+							"access": { "type": "object", "description": "'<user>:<course>' → effective access." },
+							"outbox": { "type": "object", "description": "Event type → number of outbox events about grants of the scenario's courses." },
+							"grant_events": { "type": "object", "description": "Grant event type (created, activated, ignored …) → count." },
+							"group": { "type": "object", "description": "{partner, ref, line, seats?, status?, occupied?} of a source-bound seat group." },
+							"partner": { "type": "object", "description": "alias → {effects (distinct event IDs applied), received (deliveries), max_per_event, stable_delivery_ids, types}." },
+							"deliveries": { "type": "object", "description": "alias → {status → count} of its outbox deliveries." },
+							"state": { "type": "object", "description": "alias → 'state/state_reason' of the integration status." },
+							"inbox": { "type": "object", "description": "alias → {status → count} of its inbox rows in this run." }
+						},
+						"additionalProperties": false
+					}
+				}
+			}
+		}
+	}
+}

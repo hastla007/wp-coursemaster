@@ -1,0 +1,49 @@
+{
+	"id": "FX-08",
+	"title": "Out-of-order: a late paid message after the refund and a late dispute message after the decision are stale; the newer state wins",
+	"fin": [ "FIN-026", "FIN-034", "FIN-008" ],
+	"sources": [ "R0-40 §5 FR-11", "R0-19 §5.4 Nr. 10 (object_version)", "CORE-07", "E-293" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner", "other" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "pending", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"note": "FIN-008: an unpaid order creates no grant (E-293)",
+			"expect": { "code": "unchanged", "rows": { "shop:o1": 0 } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "paid" }, "send": false,
+			"note": "the paid message (revision 2) is delayed in the partner's queue"
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "refunded" },
+			"note": "FIN-026: the refund (revision 3) arrives first – nothing to revoke, nothing created",
+			"expect": { "code": "unchanged", "rows": { "shop:o1": 0 } }
+		},
+		{
+			"do": "sync", "partner": "shop", "ref": "o1", "version": 2, "key": "o1-paid-late",
+			"expect": { "code": "stale", "rows": { "shop:o1": 0 }, "access": { "learner:a": false }, "outbox": { "grant.created": 0 } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2",
+			"set": { "user": "other", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2", "set": { "status": "disputed" }, "send": false
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o2", "set": { "status": "dispute_won" },
+			"note": "FIN-034: the younger 'won' arrives before the older 'opened'",
+			"expect": { "code": "unchanged", "grants": [ { "partner": "shop", "ref": "o2", "line": "1", "course": "a", "status": "active", "reason": "order_paid" } ] }
+		},
+		{
+			"do": "sync", "partner": "shop", "ref": "o2", "version": 2, "key": "o2-opened-late",
+			"expect": { "code": "stale", "grants": [ { "partner": "shop", "ref": "o2", "line": "1", "course": "a", "status": "active" } ], "access": { "other:a": true }, "outbox": { "grant.suspended": 0 } }
+		}
+	]
+}

@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T16:50:58+00:00\n"
+"PO-Revision-Date: 2026-11-30T18:22:00+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -20,8 +20,9 @@ msgstr ""
 #: course-captain.php:9
 #: src/Admin/EditorScreens.php:66
 #: src/Admin/Notices.php:120
-#: src/Notification/NotificationService.php:1201
+#: src/Notification/NotificationService.php:1263
 #: src/Ops/Compatibility.php:571
+#: src/Ops/ConnectorScreen.php:250
 #: src/Ops/HealthChecks.php:338
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:198
@@ -135,8 +136,8 @@ msgstr "Gültig (UTC)"
 #: src/Admin/LearnersScreen.php:517
 #: src/Admin/QuestionsScreen.php:1102
 #: src/Learner/GroupsView.php:280
-#: src/Ops/ConnectorScreen.php:228
-#: src/Ops/OpsScreen.php:561
+#: src/Ops/ConnectorScreen.php:279
+#: src/Ops/OpsScreen.php:564
 msgid "Actions"
 msgstr "Aktionen"
 
@@ -485,10 +486,10 @@ msgstr "alle"
 #: src/Learner/AssignmentView.php:58
 #: src/Learner/GroupsView.php:280
 #: src/Learner/ProgressPanel.php:63
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 #: src/Ops/OpsScreen.php:261
-#: src/Ops/OpsScreen.php:354
-#: src/Ops/OpsScreen.php:437
+#: src/Ops/OpsScreen.php:357
+#: src/Ops/OpsScreen.php:440
 msgid "Status"
 msgstr "Status"
 
@@ -1227,15 +1228,15 @@ msgstr "keine (ohne Begrenzung)"
 #: src/Admin/CourseSettingsPanel.php:259
 #: src/Admin/ExamsScreen.php:617
 #: src/Admin/RightsArea.php:267
-#: src/Ops/ConnectorScreen.php:232
+#: src/Ops/ConnectorScreen.php:283
 msgid "yes"
 msgstr "ja"
 
 #. translators: 1: date and time, 2: role
 #: src/Admin/CourseSettingsPanel.php:259
 #: src/Admin/ExamsScreen.php:617
-#: src/Ops/ConnectorScreen.php:183
-#: src/Ops/ConnectorScreen.php:232
+#: src/Ops/ConnectorScreen.php:193
+#: src/Ops/ConnectorScreen.php:283
 msgid "no"
 msgstr "nein"
 
@@ -2370,7 +2371,7 @@ msgstr "Alle Gruppen"
 #: src/Admin/GroupsScreen.php:466
 #: src/Admin/GroupsScreen.php:517
 #: src/Certificate/CertificatePages.php:326
-#: src/Ops/OpsScreen.php:489
+#: src/Ops/OpsScreen.php:492
 #: src/Progress/CourseReport.php:116
 msgid "Name"
 msgstr "Name"
@@ -2939,9 +2940,9 @@ msgstr "neu"
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
 #: src/Admin/QuestionsScreen.php:1170
-#: src/Ops/AuditView.php:415
-#: src/Ops/AuditView.php:439
-#: src/Ops/AuditView.php:455
+#: src/Ops/AuditView.php:417
+#: src/Ops/AuditView.php:441
+#: src/Ops/AuditView.php:457
 msgid "changed"
 msgstr "geändert"
 
@@ -3008,7 +3009,7 @@ msgid "Confirm: discard this import (nothing of it stays)"
 msgstr "Bestätigen: diesen Import verwerfen (nichts davon bleibt)"
 
 #: src/Admin/ImportScreen.php:478
-#: src/Ops/ConnectorScreen.php:239
+#: src/Ops/ConnectorScreen.php:290
 msgid "Discard"
 msgstr "Verwerfen"
 
@@ -3917,7 +3918,7 @@ msgstr "Sprache"
 #. translators: %d: version number
 #: src/Admin/MailTextsScreen.php:442
 #: src/Admin/QuestionsScreen.php:1165
-#: src/Ops/OpsScreen.php:354
+#: src/Ops/OpsScreen.php:357
 msgid "Result"
 msgstr "Ergebnis"
 
@@ -4836,6 +4837,7 @@ msgid "Change the selected questions"
 msgstr "Ausgewählte Fragen ändern"
 
 #: src/Admin/QuestionsScreen.php:789
+#: src/Ops/ConnectorScreen.php:243
 msgid "Action"
 msgstr "Aktion"
 
@@ -6749,7 +6751,7 @@ msgid "Sender"
 msgstr "Absender"
 
 #: src/Admin/SettingsFields.php:134
-#: src/Ops/OpsScreen.php:454
+#: src/Ops/OpsScreen.php:457
 msgid "Messages"
 msgstr "Nachrichten"
 
@@ -9014,7 +9016,7 @@ msgid "%1$s (%2$d)"
 msgstr "%1$s (%2$d)"
 
 #: src/Admin/SetupWizard.php:977
-#: src/Ops/OpsScreen.php:407
+#: src/Ops/OpsScreen.php:410
 msgid "Check again"
 msgstr "Erneut prüfen"
 
@@ -9279,6 +9281,38 @@ msgstr "hat die Prüfung des Kurses bestanden"
 #: src/Certificate/CertificateService.php:1140
 msgid "has successfully completed the course"
 msgstr "hat den Kurs erfolgreich abgeschlossen"
+
+#. translators: %s: list of flows with the connector ID in brackets
+#: src/Connector/FlowOwnership.php:583
+#, php-format
+msgid "A connected plugin performs these Course Captain flows instead of Course Captain: %s. You can switch this off under System status > Integrations."
+msgstr "Ein verbundenes Plugin übernimmt diese Abläufe anstelle von Course Captain: %s. Sie können das unter Systemstatus > Integrationen abschalten."
+
+#. translators: %s: list of flows with the connector ID in brackets
+#: src/Connector/FlowOwnership.php:587
+#, php-format
+msgid "Course Captain performs these flows itself again because the connector that took them over is not available: %s."
+msgstr "Course Captain führt diese Abläufe wieder selbst aus, weil der Connector, der sie übernommen hat, nicht verfügbar ist: %s."
+
+#: src/Connector/FlowOwnership.php:599
+msgid "Email: access granted"
+msgstr "E-Mail: Zugang freigeschaltet"
+
+#: src/Connector/FlowOwnership.php:600
+msgid "Email: access expired"
+msgstr "E-Mail: Zugang abgelaufen"
+
+#: src/Connector/FlowOwnership.php:601
+msgid "Email: group seat claimed"
+msgstr "E-Mail: Gruppenplatz eingelöst"
+
+#: src/Connector/FlowOwnership.php:602
+msgid "Email: course completed"
+msgstr "E-Mail: Kurs abgeschlossen"
+
+#: src/Connector/FlowOwnership.php:603
+msgid "Email: grading completed"
+msgstr "E-Mail: Bewertung abgeschlossen"
 
 #: src/Course/CourseTemplates.php:74
 msgid "Structured course"
@@ -11920,45 +11954,45 @@ msgid "Assignment graded"
 msgstr "Aufgabe bewertet"
 
 #. translators: %s: subject of the mail
-#: src/Notification/NotificationService.php:1071
+#: src/Notification/NotificationService.php:1133
 #, php-format
 msgid "[Test] %s"
 msgstr "[Test] %s"
 
-#: src/Notification/NotificationService.php:1165
+#: src/Notification/NotificationService.php:1227
 msgid "Course Captain mail delivery"
 msgstr "Course-Captain-Mailversand"
 
 #. translators: %s: outbound mode on, catch or off
-#: src/Notification/NotificationService.php:1184
+#: src/Notification/NotificationService.php:1246
 #, php-format
 msgid "Course Captain mails are delivered (mode: %s)."
 msgstr "Course-Captain-Mails werden zugestellt (Modus: %s)."
 
 #. translators: 1: failed mails, 2: waiting mails
-#: src/Notification/NotificationService.php:1188
+#: src/Notification/NotificationService.php:1250
 #, php-format
 msgid "Course Captain mail delivery has problems: %1$s failed in 24 hours, %2$s waiting longer than one hour."
 msgstr "Der Course-Captain-Mailversand hat Probleme: %1$s in 24 Stunden fehlgeschlagen, %2$s warten länger als eine Stunde."
 
-#: src/Notification/NotificationService.php:1191
+#: src/Notification/NotificationService.php:1253
 msgid "The catch address for Course Captain mails is invalid; outbound mails are switched off."
 msgstr "Die Auffangadresse für Course-Captain-Mails ist ungültig; ausgehende Mails sind ausgeschaltet."
 
 #. translators: %s: number of failed mails
-#: src/Notification/NotificationService.php:1193
+#: src/Notification/NotificationService.php:1255
 #, php-format
 msgid "%s Course Captain mail failed in the last 24 hours."
 msgid_plural "%s Course Captain mails failed in the last 24 hours."
 msgstr[0] "%s Course-Captain-Mail ist in den letzten 24 Stunden fehlgeschlagen."
 msgstr[1] "%s Course-Captain-Mails sind in den letzten 24 Stunden fehlgeschlagen."
 
-#: src/Notification/NotificationService.php:1204
+#: src/Notification/NotificationService.php:1266
 msgid "Mails are handed to WordPress (wp_mail); an SMTP plugin stays in charge of delivery."
 msgstr "Mails werden an WordPress (wp_mail) übergeben; ein SMTP-Plugin bleibt für die Zustellung zuständig."
 
 #. translators: %s: number of failed mails
-#: src/Notification/NotificationService.php:1227
+#: src/Notification/NotificationService.php:1289
 #, php-format
 msgid "%s Course Captain message could not be sent in the last 24 hours. Check the mail settings or your SMTP plugin."
 msgid_plural "%s Course Captain messages could not be sent in the last 24 hours. Check the mail settings or your SMTP plugin."
@@ -12028,7 +12062,7 @@ msgstr "Zeit (UTC)"
 
 #: src/Ops/AuditScreen.php:132
 #: src/Ops/AuditScreen.php:153
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 msgid "Event"
 msgstr "Ereignis"
 
@@ -12490,83 +12524,91 @@ msgid "Connector disabled"
 msgstr "Connector abgeschaltet"
 
 #: src/Ops/AuditView.php:152
+msgid "Connector took over a Course Captain flow"
+msgstr "Connector hat einen Course-Captain-Ablauf übernommen"
+
+#: src/Ops/AuditView.php:153
+msgid "Flow takeover by a connector ended"
+msgstr "Übernahme eines Ablaufs durch einen Connector beendet"
+
+#: src/Ops/AuditView.php:154
 msgid "Connector state changed"
 msgstr "Connector-Zustand geändert"
 
-#: src/Ops/AuditView.php:153
+#: src/Ops/AuditView.php:155
 msgid "Connector delivery paused"
 msgstr "Zustellung an den Connector angehalten"
 
-#: src/Ops/AuditView.php:154
+#: src/Ops/AuditView.php:156
 msgid "Connector delivery resumed"
 msgstr "Zustellung an den Connector fortgesetzt"
 
-#: src/Ops/AuditView.php:155
+#: src/Ops/AuditView.php:157
 msgid "Connector events retried"
 msgstr "Connector-Ereignisse erneut zugestellt"
 
-#: src/Ops/AuditView.php:156
+#: src/Ops/AuditView.php:158
 msgid "Connector events discarded"
 msgstr "Connector-Ereignisse verworfen"
 
-#: src/Ops/AuditView.php:157
+#: src/Ops/AuditView.php:159
 msgid "Connector source reconciled"
 msgstr "Connector-Quelle abgeglichen"
 
-#: src/Ops/AuditView.php:158
+#: src/Ops/AuditView.php:160
 msgid "Connector events replayed"
 msgstr "Connector-Ereignisse erneut gesendet"
 
-#: src/Ops/AuditView.php:159
+#: src/Ops/AuditView.php:161
 msgid "Site identity confirmed after restore, move or copy"
 msgstr "Website-Identität nach Wiederherstellung, Umzug oder Kopie bestätigt"
 
-#: src/Ops/AuditView.php:160
+#: src/Ops/AuditView.php:162
 msgid "Protected folders moved"
 msgstr "Geschützte Ordner verschoben"
 
-#: src/Ops/AuditView.php:161
+#: src/Ops/AuditView.php:163
 msgid "Moving the protected folders failed"
 msgstr "Verschieben der geschützten Ordner fehlgeschlagen"
 
-#: src/Ops/AuditView.php:220
-#: src/Ops/AuditView.php:396
+#: src/Ops/AuditView.php:222
+#: src/Ops/AuditView.php:398
 msgid "Deleted user"
 msgstr "Gelöschter Benutzer"
 
-#: src/Ops/AuditView.php:220
-#: src/Ops/AuditView.php:396
+#: src/Ops/AuditView.php:222
+#: src/Ops/AuditView.php:398
 msgid "System"
 msgstr "System"
 
-#: src/Ops/AuditView.php:415
-#: src/Ops/AuditView.php:423
-#: src/Ops/AuditView.php:455
+#: src/Ops/AuditView.php:417
+#: src/Ops/AuditView.php:425
+#: src/Ops/AuditView.php:457
 msgid "(not shown)"
 msgstr "(nicht angezeigt)"
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:425
-#: src/Ops/AuditView.php:428
+#: src/Ops/AuditView.php:427
+#: src/Ops/AuditView.php:430
 msgid "not locked"
 msgstr "nicht gesperrt"
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:425
+#: src/Ops/AuditView.php:427
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr "gesperrt auf %1$s (%2$s)"
 
-#: src/Ops/AuditView.php:428
+#: src/Ops/AuditView.php:430
 msgid "locked"
 msgstr "gesperrt"
 
-#: src/Ops/AuditView.php:431
-#: src/Ops/AuditView.php:439
+#: src/Ops/AuditView.php:433
+#: src/Ops/AuditView.php:441
 msgid "inherit"
 msgstr "erben"
 
-#: src/Ops/AuditView.php:439
+#: src/Ops/AuditView.php:441
 msgid "(own value of the course)"
 msgstr "(eigener Wert des Kurses)"
 
@@ -12768,286 +12810,348 @@ msgid_plural "%1$s events for the connector %2$s could not be delivered for more
 msgstr[0] "%1$s Ereignis für den Connector %2$s konnte seit mehr als 24 Stunden nicht zugestellt werden. Stellen Sie es unter Systemstatus > Integrationen erneut zu oder verwerfen Sie es."
 msgstr[1] "%1$s Ereignisse für den Connector %2$s konnten seit mehr als 24 Stunden nicht zugestellt werden. Stellen Sie sie unter Systemstatus > Integrationen erneut zu oder verwerfen Sie sie."
 
-#: src/Ops/ConnectorScreen.php:159
+#: src/Ops/ConnectorScreen.php:169
 msgid "Back to all integrations"
 msgstr "Zurück zu allen Integrationen"
 
-#: src/Ops/ConnectorScreen.php:165
+#: src/Ops/ConnectorScreen.php:175
 msgid "The connector was not found."
 msgstr "Der Connector wurde nicht gefunden."
 
 #. translators: 1: connector name, 2: connector ID
-#: src/Ops/ConnectorScreen.php:175
+#: src/Ops/ConnectorScreen.php:185
 #, php-format
 msgid "Connector %1$s (%2$s)"
 msgstr "Connector %1$s (%2$s)"
 
-#: src/Ops/ConnectorScreen.php:177
+#: src/Ops/ConnectorScreen.php:187
 msgid "Only technical metadata is shown here: no event contents, no error texts and no personal data."
 msgstr "Hier stehen nur technische Metadaten: keine Ereignisinhalte, keine Fehlertexte und keine personenbezogenen Daten."
 
-#: src/Ops/ConnectorScreen.php:180
+#: src/Ops/ConnectorScreen.php:190
 msgid "State since"
 msgstr "Zustand seit"
 
-#: src/Ops/ConnectorScreen.php:181
+#: src/Ops/ConnectorScreen.php:191
 msgid "Delivery"
 msgstr "Zustellung"
 
-#: src/Ops/ConnectorScreen.php:181
+#: src/Ops/ConnectorScreen.php:191
 msgid "stopped (paused or failed)"
 msgstr "angehalten (pausiert oder fehlgeschlagen)"
 
-#: src/Ops/ConnectorScreen.php:181
+#: src/Ops/ConnectorScreen.php:191
 msgid "running"
 msgstr "läuft"
 
-#: src/Ops/ConnectorScreen.php:181
+#: src/Ops/ConnectorScreen.php:191
 msgid "not enabled"
 msgstr "nicht freigegeben"
 
 #. translators: 1: date and time, 2: role
-#: src/Ops/ConnectorScreen.php:183
-#: src/Ops/IntegrationStatus.php:349
+#: src/Ops/ConnectorScreen.php:193
+#: src/Ops/IntegrationStatus.php:350
 msgid "Paused"
 msgstr "Angehalten"
 
 #. translators: 1: date and time, 2: role
-#: src/Ops/ConnectorScreen.php:183
+#: src/Ops/ConnectorScreen.php:193
 #, php-format
 msgid "since %1$s by %2$s"
 msgstr "seit %1$s durch %2$s"
 
-#: src/Ops/ConnectorScreen.php:184
+#: src/Ops/ConnectorScreen.php:194
 msgid "Last success"
 msgstr "Letzter Erfolg"
 
-#: src/Ops/ConnectorScreen.php:184
-#: src/Ops/OpsScreen.php:568
+#: src/Ops/ConnectorScreen.php:194
+#: src/Ops/OpsScreen.php:571
 msgid "None yet"
 msgstr "Noch keine"
 
 #. translators: 1: current value, 2: threshold
-#: src/Ops/ConnectorScreen.php:186
+#: src/Ops/ConnectorScreen.php:196
 msgid "Failures in a row"
 msgstr "Fehler in Folge"
 
 #. translators: 1: current value, 2: threshold
-#: src/Ops/ConnectorScreen.php:186
-#: src/Ops/ConnectorScreen.php:188
-#: src/Ops/ConnectorScreen.php:192
+#: src/Ops/ConnectorScreen.php:196
+#: src/Ops/ConnectorScreen.php:198
+#: src/Ops/ConnectorScreen.php:202
 #, php-format
 msgid "%1$d (fails at %2$d)"
 msgstr "%1$d (fehlgeschlagen ab %2$d)"
 
 #. translators: 1: current value, 2: threshold
-#: src/Ops/ConnectorScreen.php:188
+#: src/Ops/ConnectorScreen.php:198
 msgid "Failed tests in a row"
 msgstr "Fehlgeschlagene Tests in Folge"
 
 #. translators: 1: current value, 2: threshold
-#: src/Ops/ConnectorScreen.php:192
+#: src/Ops/ConnectorScreen.php:202
 msgid "New failed events in the last hour"
 msgstr "Neue fehlgeschlagene Ereignisse in der letzten Stunde"
 
-#: src/Ops/ConnectorScreen.php:197
-#: src/Ops/ConnectorScreen.php:224
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:207
+#: src/Ops/ConnectorScreen.php:275
+#: src/Ops/ConnectorScreen.php:279
 msgid "Failed events"
 msgstr "Fehlgeschlagene Ereignisse"
 
 #. translators: 1: waiting, 2: waiting for a retry, 3: oldest waiting since, 4: next attempt
-#: src/Ops/ConnectorScreen.php:199
+#: src/Ops/ConnectorScreen.php:209
 msgid "Waiting events"
 msgstr "Wartende Ereignisse"
 
 #. translators: 1: waiting, 2: waiting for a retry, 3: oldest waiting since, 4: next attempt
-#: src/Ops/ConnectorScreen.php:199
+#: src/Ops/ConnectorScreen.php:209
 #, php-format
 msgid "%1$d, of which %2$d wait for a retry; oldest %3$s; next attempt %4$s"
 msgstr "%1$d, davon %2$d warten auf eine Wiederholung; ältestes %3$s; nächster Versuch %4$s"
 
-#: src/Ops/ConnectorScreen.php:201
+#: src/Ops/ConnectorScreen.php:211
 msgid "Connector health"
 msgstr "Zustand des Connectors"
 
-#: src/Ops/ConnectorScreen.php:226
+#: src/Ops/ConnectorScreen.php:238
+msgid "offered, not accepted"
+msgstr "angeboten, nicht angenommen"
+
+#: src/Ops/ConnectorScreen.php:239
+msgid "accepted"
+msgstr "angenommen"
+
+#: src/Ops/ConnectorScreen.php:240
+msgid "not possible"
+msgstr "nicht möglich"
+
+#: src/Ops/ConnectorScreen.php:242
+#: src/Ops/ConnectorScreen.php:243
+msgid "Takeover of Course Captain flows"
+msgstr "Übernahme von Course-Captain-Abläufen"
+
+#: src/Ops/ConnectorScreen.php:242
+msgid "Course Captain performs these flows itself unless you accept the takeover. Even then Course Captain only stays silent for an occurrence the connector confirmed; while the connector is missing, disabled, incompatible, paused or failed, Course Captain performs the flow again."
+msgstr "Course Captain führt diese Abläufe selbst aus, solange Sie die Übernahme nicht annehmen. Auch danach schweigt Course Captain nur bei einem Vorgang, den der Connector bestätigt hat; solange der Connector fehlt, abgeschaltet, inkompatibel, pausiert oder fehlerhaft ist, führt Course Captain den Ablauf wieder selbst aus."
+
+#: src/Ops/ConnectorScreen.php:243
+msgid "Flow"
+msgstr "Ablauf"
+
+#: src/Ops/ConnectorScreen.php:243
+#: src/Ops/OpsScreen.php:492
+#: src/Ops/OpsScreen.php:523
+msgid "State"
+msgstr "Zustand"
+
+#: src/Ops/ConnectorScreen.php:243
+msgid "Performed by"
+msgstr "Ausgeführt von"
+
+#. translators: 1: state, 2: date and time, 3: role
+#: src/Ops/ConnectorScreen.php:248
+#, php-format
+msgid "%1$s since %2$s by %3$s"
+msgstr "%1$s seit %2$s durch %3$s"
+
+#: src/Ops/ConnectorScreen.php:250
+#: src/Ops/OpsScreen.php:564
+msgid "Connector"
+msgstr "Connector"
+
+#: src/Ops/ConnectorScreen.php:254
+msgid "Course Captain performs it again"
+msgstr "Wieder durch Course Captain ausführen"
+
+#: src/Ops/ConnectorScreen.php:254
+msgid "Course Captain sends this message itself again from the next check on. Occurrences the connector already confirmed are not sent twice."
+msgstr "Course Captain sendet diese Nachricht ab der nächsten Prüfung wieder selbst. Vorgänge, die der Connector schon bestätigt hat, werden nicht doppelt gesendet."
+
+#: src/Ops/ConnectorScreen.php:256
+msgid "Let the connector perform it"
+msgstr "Vom Connector ausführen lassen"
+
+#: src/Ops/ConnectorScreen.php:256
+msgid "Course Captain no longer sends this message for occurrences the connector confirms. If the connector is missing or fails, Course Captain sends it itself."
+msgstr "Course Captain sendet diese Nachricht nicht mehr für Vorgänge, die der Connector bestätigt. Fehlt der Connector oder schlägt er fehl, sendet Course Captain sie selbst."
+
+#: src/Ops/ConnectorScreen.php:277
 msgid "There are no failed events for this connector."
 msgstr "Für diesen Connector gibt es keine fehlgeschlagenen Ereignisse."
 
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 msgid "Error class"
 msgstr "Fehlerklasse"
 
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 msgid "Attempts"
 msgstr "Versuche"
 
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 msgid "Created / last attempt"
 msgstr "Erstellt / letzter Versuch"
 
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 msgid "Correlation ID"
 msgstr "Correlation-ID"
 
-#: src/Ops/ConnectorScreen.php:228
+#: src/Ops/ConnectorScreen.php:279
 msgid "Person affected"
 msgstr "Person betroffen"
 
 #. translators: 1: automatic attempts, 2: manual retries
-#: src/Ops/ConnectorScreen.php:231
+#: src/Ops/ConnectorScreen.php:282
 #, php-format
 msgid "%1$d automatic, %2$d manual"
 msgstr "%1$d automatisch, %2$d manuell"
 
-#: src/Ops/ConnectorScreen.php:236
+#: src/Ops/ConnectorScreen.php:287
 msgid "Retry"
 msgstr "Erneut zustellen"
 
-#: src/Ops/ConnectorScreen.php:236
+#: src/Ops/ConnectorScreen.php:287
 msgid "Delivers this event again with the same event ID."
 msgstr "Stellt dieses Ereignis mit derselben Ereignis-ID erneut zu."
 
-#: src/Ops/ConnectorScreen.php:239
+#: src/Ops/ConnectorScreen.php:290
 msgid "Marks this event as discarded for the connector. The event stays in the log."
 msgstr "Markiert dieses Ereignis für den Connector als verworfen. Das Ereignis bleibt im Protokoll."
 
-#: src/Ops/ConnectorScreen.php:261
+#: src/Ops/ConnectorScreen.php:312
 msgid "Failed events: pages"
 msgstr "Fehlgeschlagene Ereignisse: Seiten"
 
-#: src/Ops/ConnectorScreen.php:276
+#: src/Ops/ConnectorScreen.php:327
 msgid "Repair"
 msgstr "Reparatur"
 
 #. translators: %s: number of failed events
-#: src/Ops/ConnectorScreen.php:280
-#: src/Ops/ConnectorScreen.php:289
+#: src/Ops/ConnectorScreen.php:331
+#: src/Ops/ConnectorScreen.php:340
 msgid "Discard all failed events"
 msgstr "Alle fehlgeschlagenen Ereignisse verwerfen"
 
 #. translators: %s: number of failed events
-#: src/Ops/ConnectorScreen.php:280
-#: src/Ops/ConnectorScreen.php:289
+#: src/Ops/ConnectorScreen.php:331
+#: src/Ops/ConnectorScreen.php:340
 #, php-format
 msgid "%s failed event is marked as discarded. The event stays in the log."
 msgid_plural "%s failed events are marked as discarded. The events stay in the log."
 msgstr[0] "%s fehlgeschlagenes Ereignis wird als verworfen markiert. Das Ereignis bleibt im Protokoll."
 msgstr[1] "%s fehlgeschlagene Ereignisse werden als verworfen markiert. Die Ereignisse bleiben im Protokoll."
 
-#: src/Ops/ConnectorScreen.php:282
+#: src/Ops/ConnectorScreen.php:333
 msgid "The connector is not enabled; delivery and reconcile are not available."
 msgstr "Der Connector ist nicht freigegeben; Zustellung und Abgleich sind nicht verfügbar."
 
 #. translators: %s: number of failed events
-#: src/Ops/ConnectorScreen.php:286
+#: src/Ops/ConnectorScreen.php:337
 msgid "Retry all failed events"
 msgstr "Alle fehlgeschlagenen Ereignisse erneut zustellen"
 
 #. translators: %s: number of failed events
-#: src/Ops/ConnectorScreen.php:286
+#: src/Ops/ConnectorScreen.php:337
 #, php-format
 msgid "%s failed event is delivered again with the same event ID (at most 1,000 per run, at most 5 manual retries per event). Fix the cause first."
 msgid_plural "%s failed events are delivered again with the same event ID (at most 1,000 per run, at most 5 manual retries per event). Fix the cause first."
 msgstr[0] "%s fehlgeschlagenes Ereignis wird mit derselben Ereignis-ID erneut zugestellt (höchstens 1.000 je Lauf, höchstens 5 manuelle Wiederholungen je Ereignis). Beheben Sie zuerst die Ursache."
 msgstr[1] "%s fehlgeschlagene Ereignisse werden mit derselben Ereignis-ID erneut zugestellt (höchstens 1.000 je Lauf, höchstens 5 manuelle Wiederholungen je Ereignis). Beheben Sie zuerst die Ursache."
 
-#: src/Ops/ConnectorScreen.php:293
+#: src/Ops/ConnectorScreen.php:344
 msgid "Resume delivery"
 msgstr "Zustellung fortsetzen"
 
-#: src/Ops/ConnectorScreen.php:293
+#: src/Ops/ConnectorScreen.php:344
 msgid "Waiting events are delivered again in their order."
 msgstr "Wartende Ereignisse werden wieder in ihrer Reihenfolge zugestellt."
 
-#: src/Ops/ConnectorScreen.php:295
+#: src/Ops/ConnectorScreen.php:346
 msgid "Pause delivery"
 msgstr "Zustellung anhalten"
 
-#: src/Ops/ConnectorScreen.php:295
+#: src/Ops/ConnectorScreen.php:346
 msgid "No events are sent to the connector until you resume. New events wait; waiting events are discarded after 30 days. Commands of the connector (for example revocations) keep working."
 msgstr "Bis Sie fortsetzen, werden dem Connector keine Ereignisse zugestellt. Neue Ereignisse warten; wartende Ereignisse werden nach 30 Tagen verworfen. Befehle des Connectors (zum Beispiel Widerrufe) funktionieren weiter."
 
-#: src/Ops/ConnectorScreen.php:298
+#: src/Ops/ConnectorScreen.php:349
 msgid "Delivery is stopped while the connector is failed. After fixing the cause, run the connection test; a successful test restarts the delivery."
 msgstr "Solange der Connector fehlgeschlagen ist, ist die Zustellung angehalten. Beheben Sie die Ursache und starten Sie dann den Verbindungstest; ein erfolgreicher Test startet die Zustellung wieder."
 
-#: src/Ops/ConnectorScreen.php:300
-#: src/Ops/OpsScreen.php:584
+#: src/Ops/ConnectorScreen.php:351
+#: src/Ops/OpsScreen.php:587
 msgid "Test connection"
 msgstr "Verbindung testen"
 
-#: src/Ops/ConnectorScreen.php:300
-#: src/Ops/OpsScreen.php:584
+#: src/Ops/ConnectorScreen.php:351
+#: src/Ops/OpsScreen.php:587
 msgid "Runs the connection test of the connector without personal data."
 msgstr "Führt den Verbindungstest des Connectors ohne personenbezogene Daten aus."
 
 #. translators: 1: checked references, 2: created, 3: changed, 4: unchanged or stale, 5: errors
-#: src/Ops/ConnectorScreen.php:306
+#: src/Ops/ConnectorScreen.php:357
 #, php-format
 msgid "Last reconcile run: %1$d checked, %2$d access rights created, %3$d changed, %4$d unchanged, %5$d errors."
 msgstr "Letzter Abgleich: %1$d geprüft, %2$d Zugänge angelegt, %3$d geändert, %4$d unverändert, %5$d Fehler."
 
-#: src/Ops/ConnectorScreen.php:311
+#: src/Ops/ConnectorScreen.php:362
 msgid "Continue reconcile"
 msgstr "Abgleich fortsetzen"
 
-#: src/Ops/ConnectorScreen.php:311
+#: src/Ops/ConnectorScreen.php:362
 msgid "Reconcile with the source"
 msgstr "Mit der Quelle abgleichen"
 
-#: src/Ops/ConnectorScreen.php:311
+#: src/Ops/ConnectorScreen.php:362
 msgid "Asks the connector for the current state of its source objects (one reference or up to 200 known references per run) and corrects the access rights. Already applied states are not applied twice."
 msgstr "Fragt den Connector nach dem aktuellen Stand seiner Quellobjekte (eine Referenz oder bis zu 200 bekannte Referenzen je Lauf) und korrigiert die Zugänge. Bereits übernommene Stände werden nicht doppelt angewendet."
 
 #. translators: 1: checked events, 2: new deliveries, 3: deliveries sent again, 4: skipped for missing privacy release, 5: start date
-#: src/Ops/ConnectorScreen.php:318
+#: src/Ops/ConnectorScreen.php:369
 #, php-format
 msgid "Last replay: %1$d events checked, %2$d new deliveries, %3$d sent again, %4$d skipped without privacy release (from %5$s)."
 msgstr "Letztes erneutes Senden: %1$d Ereignisse geprüft, %2$d neue Zustellungen, %3$d erneut gesendet, %4$d ohne Datenschutzfreigabe übersprungen (ab %5$s)."
 
-#: src/Ops/ConnectorScreen.php:323
+#: src/Ops/ConnectorScreen.php:374
 msgid "Continue replay"
 msgstr "Erneutes Senden fortsetzen"
 
-#: src/Ops/ConnectorScreen.php:323
+#: src/Ops/ConnectorScreen.php:374
 msgid "Replay events"
 msgstr "Ereignisse erneut senden"
 
-#: src/Ops/ConnectorScreen.php:323
+#: src/Ops/ConnectorScreen.php:374
 msgid "Delivers stored events from the given date to the connector again, with their original event IDs, so the connector can ignore duplicates. Events whose privacy class is not released are skipped. At most 10,000 events per run."
 msgstr "Sendet gespeicherte Ereignisse ab dem angegebenen Datum erneut an den Connector, mit ihren ursprünglichen Ereignis-IDs, damit der Connector Doppelte erkennen kann. Ereignisse, deren Datenschutzklasse nicht freigegeben ist, werden übersprungen. Höchstens 10.000 Ereignisse je Lauf."
 
-#: src/Ops/ConnectorScreen.php:346
+#: src/Ops/ConnectorScreen.php:397
 msgid "From date (UTC)"
 msgstr "Ab Datum (UTC)"
 
-#: src/Ops/ConnectorScreen.php:347
+#: src/Ops/ConnectorScreen.php:398
 msgid "Event types (optional, comma separated, for example grant.*)"
 msgstr "Ereignistypen (optional, durch Kommas getrennt, zum Beispiel grant.*)"
 
-#: src/Ops/ConnectorScreen.php:348
+#: src/Ops/ConnectorScreen.php:399
 msgid "Also send events again that were already delivered successfully"
 msgstr "Auch bereits erfolgreich zugestellte Ereignisse erneut senden"
 
-#: src/Ops/ConnectorScreen.php:351
+#: src/Ops/ConnectorScreen.php:402
 msgid "Source reference (optional, otherwise all known references)"
 msgstr "Quellreferenz (optional, sonst alle bekannten Referenzen)"
 
-#: src/Ops/ConnectorScreen.php:354
-#: src/Ops/OpsScreen.php:660
+#: src/Ops/ConnectorScreen.php:405
+#: src/Ops/OpsScreen.php:663
 msgid "Reason (required, at least 10 characters)"
 msgstr "Grund (Pflicht, mindestens 10 Zeichen)"
 
-#: src/Ops/ConnectorScreen.php:354
-#: src/Ops/OpsScreen.php:660
+#: src/Ops/ConnectorScreen.php:405
+#: src/Ops/OpsScreen.php:663
 msgid "Ticket number and cause. No health data, passwords or payment data."
 msgstr "Ticketnummer und Ursache. Keine Gesundheitsdaten, Passwörter oder Zahlungsdaten."
 
-#: src/Ops/ConnectorScreen.php:357
-#: src/Ops/OpsScreen.php:612
-#: src/Ops/OpsScreen.php:663
+#: src/Ops/ConnectorScreen.php:408
+#: src/Ops/OpsScreen.php:615
+#: src/Ops/OpsScreen.php:666
 msgid "I have read the effect and want to continue."
 msgstr "Ich habe die Auswirkung gelesen und möchte fortfahren."
 
@@ -13273,102 +13377,102 @@ msgstr "Deaktiviert"
 msgid "%s is installed but not active. Existing access stays in place."
 msgstr "%s ist installiert, aber nicht aktiv. Bestehende Zugänge bleiben erhalten."
 
-#: src/Ops/IntegrationStatus.php:313
-#: src/Ops/IntegrationStatus.php:323
+#: src/Ops/IntegrationStatus.php:314
+#: src/Ops/IntegrationStatus.php:324
 msgid "Not compatible"
 msgstr "Nicht kompatibel"
 
 #. translators: 1: plugin name, 2: found version, 3: required version
-#: src/Ops/IntegrationStatus.php:315
+#: src/Ops/IntegrationStatus.php:316
 #, php-format
 msgid "Found: %1$s %2$s. Required: %3$s. Until then Course Captain exchanges no data."
 msgstr "Gefunden: %1$s %2$s. Benötigt: %3$s. Bis dahin tauscht Course Captain keine Daten aus."
 
-#: src/Ops/IntegrationStatus.php:318
+#: src/Ops/IntegrationStatus.php:319
 msgid "No contract"
 msgstr "Kein Vertrag"
 
 #. translators: %s: plugin name
-#: src/Ops/IntegrationStatus.php:320
+#: src/Ops/IntegrationStatus.php:321
 #, php-format
 msgid "%s is active. There is no agreed exchange contract for this plugin yet; no data is exchanged."
 msgstr "%s ist aktiv. Für dieses Plugin gibt es noch keinen vereinbarten Austauschvertrag; es werden keine Daten ausgetauscht."
 
 #. translators: 1: connector name, 2: supported contract range, 3: contract version of Course Captain
-#: src/Ops/IntegrationStatus.php:325
+#: src/Ops/IntegrationStatus.php:326
 #, php-format
 msgid "The connector %1$s supports the contract %2$s, Course Captain uses %3$s. The connector stays switched off; no data is exchanged."
 msgstr "Der Connector %1$s unterstützt den Vertrag %2$s, Course Captain nutzt %3$s. Der Connector bleibt abgeschaltet; es werden keine Daten ausgetauscht."
 
-#: src/Ops/IntegrationStatus.php:328
+#: src/Ops/IntegrationStatus.php:329
 msgid "Not enabled"
 msgstr "Nicht freigegeben"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:330
+#: src/Ops/IntegrationStatus.php:331
 #, php-format
 msgid "The connector %s is compatible but not enabled. No data is exchanged until an administrator enables it."
 msgstr "Der Connector %s ist kompatibel, aber nicht freigegeben. Bis eine Administratorin oder ein Administrator ihn freigibt, werden keine Daten ausgetauscht."
 
-#: src/Ops/IntegrationStatus.php:333
+#: src/Ops/IntegrationStatus.php:334
 msgid "Connected"
 msgstr "Verbunden"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:335
+#: src/Ops/IntegrationStatus.php:336
 #, php-format
 msgid "The connector %s is enabled and exchanges data."
 msgstr "Der Connector %s ist freigegeben und tauscht Daten aus."
 
-#: src/Ops/IntegrationStatus.php:339
+#: src/Ops/IntegrationStatus.php:340
 msgid "Disrupted"
 msgstr "Gestört"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:341
+#: src/Ops/IntegrationStatus.php:342
 #, php-format
 msgid "The connector %s is enabled, but some events could not be delivered yet. Course Captain retries them."
 msgstr "Der Connector %s ist freigegeben, aber einige Ereignisse konnten noch nicht zugestellt werden. Course Captain versucht es erneut."
 
-#: src/Ops/IntegrationStatus.php:344
+#: src/Ops/IntegrationStatus.php:345
 msgid "Delayed"
 msgstr "Verzögert"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:346
+#: src/Ops/IntegrationStatus.php:347
 #, php-format
 msgid "Events for the connector %s are waiting longer than usual. Check that the WordPress scheduled tasks run."
 msgstr "Ereignisse für den Connector %s warten länger als üblich. Prüfen Sie, ob die geplanten Aufgaben von WordPress laufen."
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:351
+#: src/Ops/IntegrationStatus.php:352
 #, php-format
 msgid "An administrator paused the delivery to the connector %s. New events wait and are delivered after resuming; waiting events are discarded after 30 days."
 msgstr "Eine Administratorin oder ein Administrator hat die Zustellung an den Connector %s angehalten. Neue Ereignisse warten und werden nach dem Fortsetzen zugestellt; wartende Ereignisse werden nach 30 Tagen verworfen."
 
-#: src/Ops/IntegrationStatus.php:357
+#: src/Ops/IntegrationStatus.php:358
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:359
+#: src/Ops/IntegrationStatus.php:360
 #, php-format
 msgid "The connector %s reported errors. Course Captain keeps working; check the last error below."
 msgstr "Der Connector %s hat Fehler gemeldet. Course Captain arbeitet weiter; prüfen Sie den letzten Fehler unten."
 
-#: src/Ops/IntegrationStatus.php:362
-#: src/Ops/IntegrationStatus.php:367
+#: src/Ops/IntegrationStatus.php:363
+#: src/Ops/IntegrationStatus.php:368
 msgid "Detected"
 msgstr "Erkannt"
 
 #. translators: %s: plugin name
-#: src/Ops/IntegrationStatus.php:364
+#: src/Ops/IntegrationStatus.php:365
 #, php-format
 msgid "%s is active. Course Captain sends no data to this plugin."
 msgstr "%s ist aktiv. Course Captain sendet keine Daten an dieses Plugin."
 
 #. translators: 1: plugin name, 2: version
-#: src/Ops/IntegrationStatus.php:369
+#: src/Ops/IntegrationStatus.php:370
 #, php-format
 msgid "%1$s %2$s is active and compatible. A connector is needed for a data exchange; none is installed."
 msgstr "%1$s %2$s ist aktiv und kompatibel. Für einen Datenaustausch wird ein Connector benötigt; es ist keiner installiert."
@@ -13397,7 +13501,7 @@ msgid "Jobs"
 msgstr "Aufgaben"
 
 #: src/Ops/OpsScreen.php:263
-#: src/Ops/OpsScreen.php:489
+#: src/Ops/OpsScreen.php:492
 msgid "Integrations"
 msgstr "Integrationen"
 
@@ -13453,171 +13557,183 @@ msgstr "Der eingegebene Wert ist ungültig."
 msgid "Too many connection tests for this connector. Try again in an hour."
 msgstr "Zu viele Verbindungstests für diesen Connector. Versuchen Sie es in einer Stunde erneut."
 
-#: src/Ops/OpsScreen.php:308
+#: src/Ops/OpsScreen.php:306
+msgid "Another connector already performs this flow. End the takeover there first."
+msgstr "Ein anderer Connector führt diesen Ablauf schon aus. Beenden Sie die Übernahme zuerst dort."
+
+#: src/Ops/OpsScreen.php:309
 msgid "The connection test was successful."
 msgstr "Der Verbindungstest war erfolgreich."
 
-#: src/Ops/OpsScreen.php:309
+#: src/Ops/OpsScreen.php:310
 msgid "The delivery to the connector is paused."
 msgstr "Die Zustellung an den Connector ist angehalten."
 
-#: src/Ops/OpsScreen.php:310
+#: src/Ops/OpsScreen.php:311
 msgid "The delivery to the connector runs again."
 msgstr "Die Zustellung an den Connector läuft wieder."
 
-#: src/Ops/OpsScreen.php:311
+#: src/Ops/OpsScreen.php:312
+msgid "The connector now performs this flow for occurrences it confirms."
+msgstr "Der Connector führt diesen Ablauf jetzt für die Vorgänge aus, die er bestätigt."
+
+#: src/Ops/OpsScreen.php:313
+msgid "Course Captain performs this flow itself again."
+msgstr "Course Captain führt diesen Ablauf wieder selbst aus."
+
+#: src/Ops/OpsScreen.php:314
 msgid "Nothing to do: the connector was already in this state."
 msgstr "Nichts zu tun: Der Connector war bereits in diesem Zustand."
 
 #. translators: %d: number of deliveries queued again
-#: src/Ops/OpsScreen.php:318
+#: src/Ops/OpsScreen.php:321
 #, php-format
 msgid "Replay finished. Deliveries queued: %d."
 msgstr "Erneutes Senden abgeschlossen. Eingeplante Zustellungen: %d."
 
 #. translators: %d: number of checked source references
-#: src/Ops/OpsScreen.php:322
+#: src/Ops/OpsScreen.php:325
 #, php-format
 msgid "Reconcile finished. Checked source references: %d."
 msgstr "Abgleich abgeschlossen. Geprüfte Quellreferenzen: %d."
 
 #. translators: %d: number of affected entries
-#: src/Ops/OpsScreen.php:326
+#: src/Ops/OpsScreen.php:329
 #, php-format
 msgid "Done. Affected entries: %d."
 msgstr "Erledigt. Betroffene Einträge: %d."
 
 #. translators: %s: self test result, e.g. "blocked"
-#: src/Ops/OpsScreen.php:330
+#: src/Ops/OpsScreen.php:333
 #, php-format
 msgid "The storage self test ran again. Result: %s."
 msgstr "Der Ablage-Selbsttest wurde erneut ausgeführt. Ergebnis: %s."
 
 #. translators: %s: migration result
-#: src/Ops/OpsScreen.php:334
+#: src/Ops/OpsScreen.php:337
 #, php-format
 msgid "The database update did not finish (result: %s). See the status below."
 msgstr "Das Datenbank-Update wurde nicht abgeschlossen (Ergebnis: %s). Siehe den Status unten."
 
-#: src/Ops/OpsScreen.php:337
+#: src/Ops/OpsScreen.php:340
 msgid "The action failed."
 msgstr "Die Aktion ist fehlgeschlagen."
 
-#: src/Ops/OpsScreen.php:351
 #: src/Ops/OpsScreen.php:354
+#: src/Ops/OpsScreen.php:357
 msgid "Checks"
 msgstr "Prüfungen"
 
 #. translators: %s: overall status word
-#: src/Ops/OpsScreen.php:353
+#: src/Ops/OpsScreen.php:356
 #, php-format
 msgid "Overall: %s"
 msgstr "Gesamt: %s"
 
-#: src/Ops/OpsScreen.php:354
+#: src/Ops/OpsScreen.php:357
 msgid "Check"
 msgstr "Prüfung"
 
-#: src/Ops/OpsScreen.php:354
+#: src/Ops/OpsScreen.php:357
 msgid "What to do"
 msgstr "Was zu tun ist"
 
-#: src/Ops/OpsScreen.php:354
+#: src/Ops/OpsScreen.php:357
 msgid "IDs"
 msgstr "IDs"
 
-#: src/Ops/OpsScreen.php:361
+#: src/Ops/OpsScreen.php:364
 msgid "Database update"
 msgstr "Datenbank-Update"
 
 #. translators: 1: state, 2: stored schema version, 3: code schema version
-#: src/Ops/OpsScreen.php:363
+#: src/Ops/OpsScreen.php:366
 #, php-format
 msgid "State: %1$s. Schema: %2$s (code %3$s)."
 msgstr "Zustand: %1$s. Schema: %2$s (Code %3$s)."
 
-#: src/Ops/OpsScreen.php:374
+#: src/Ops/OpsScreen.php:377
 msgid "Retry now"
 msgstr "Jetzt erneut versuchen"
 
-#: src/Ops/OpsScreen.php:374
+#: src/Ops/OpsScreen.php:377
 msgid "Runs the database update immediately, ignores the waiting time and tries a blocked step again (like \"wp course-captain migrate\")."
 msgstr "Führt das Datenbank-Update sofort aus, ignoriert die Wartezeit und versucht einen blockierten Schritt erneut (wie „wp course-captain migrate“)."
 
-#: src/Ops/OpsScreen.php:388
+#: src/Ops/OpsScreen.php:391
 msgid "Storage self test"
 msgstr "Ablage-Selbsttest"
 
-#: src/Ops/OpsScreen.php:390
+#: src/Ops/OpsScreen.php:393
 msgid "The self test has not run yet or its result has expired."
 msgstr "Der Selbsttest ist noch nicht gelaufen oder sein Ergebnis ist abgelaufen."
 
-#: src/Ops/OpsScreen.php:393
+#: src/Ops/OpsScreen.php:396
 msgid "Protected files"
 msgstr "Geschützte Dateien"
 
-#: src/Ops/OpsScreen.php:394
+#: src/Ops/OpsScreen.php:397
 msgid "Packages and exports"
 msgstr "Pakete und Exporte"
 
 #. translators: 1: overall result, 2: date and time of the check
-#: src/Ops/OpsScreen.php:397
+#: src/Ops/OpsScreen.php:400
 #, php-format
 msgid "Result: %1$s (checked %2$s)."
 msgstr "Ergebnis: %1$s (geprüft %2$s)."
 
-#: src/Ops/OpsScreen.php:401
+#: src/Ops/OpsScreen.php:404
 msgid "Scripts in the media folder"
 msgstr "Skripte im Medienordner"
 
-#: src/Ops/OpsScreen.php:407
+#: src/Ops/OpsScreen.php:410
 msgid "Places a harmless test file in each storage folder, requests it over HTTP and removes it again. The result replaces the cached one."
 msgstr "Legt in jedem Ablageordner eine harmlose Testdatei ab, ruft sie über HTTP ab und entfernt sie wieder. Das Ergebnis ersetzt das gespeicherte."
 
-#: src/Ops/OpsScreen.php:420
+#: src/Ops/OpsScreen.php:423
 msgid "outside the web root"
 msgstr "außerhalb des Webroots"
 
-#: src/Ops/OpsScreen.php:421
+#: src/Ops/OpsScreen.php:424
 msgid "blocked"
 msgstr "gesperrt"
 
-#: src/Ops/OpsScreen.php:422
+#: src/Ops/OpsScreen.php:425
 msgid "reachable from the web (critical)"
 msgstr "aus dem Web erreichbar (kritisch)"
 
-#: src/Ops/OpsScreen.php:423
-#: src/Ops/OpsScreen.php:425
+#: src/Ops/OpsScreen.php:426
+#: src/Ops/OpsScreen.php:428
 msgid "could not be checked"
 msgstr "konnte nicht geprüft werden"
 
-#: src/Ops/OpsScreen.php:437
+#: src/Ops/OpsScreen.php:440
 msgid "Internal deliveries"
 msgstr "Interne Zustellungen"
 
-#: src/Ops/OpsScreen.php:437
+#: src/Ops/OpsScreen.php:440
 msgid "Deliveries by status"
 msgstr "Zustellungen nach Status"
 
-#: src/Ops/OpsScreen.php:437
+#: src/Ops/OpsScreen.php:440
 msgid "Number"
 msgstr "Anzahl"
 
-#: src/Ops/OpsScreen.php:448
+#: src/Ops/OpsScreen.php:451
 msgid "Retry dead letters"
 msgstr "Unzustellbare Ereignisse erneut zustellen"
 
-#: src/Ops/OpsScreen.php:448
+#: src/Ops/OpsScreen.php:451
 msgid "Delivers the events again with the same event ID. Fix the cause first."
 msgstr "Stellt die Ereignisse mit derselben Ereignis-ID erneut zu. Beheben Sie zuerst die Ursache."
 
 #. translators: %s: number of dead letters
-#: src/Ops/OpsScreen.php:450
+#: src/Ops/OpsScreen.php:453
 msgid "Discard dead letters"
 msgstr "Unzustellbare Ereignisse verwerfen"
 
 #. translators: %s: number of dead letters
-#: src/Ops/OpsScreen.php:450
+#: src/Ops/OpsScreen.php:453
 #, php-format
 msgid "%s dead letter is marked as discarded and no longer delivered. The event stays in the log."
 msgid_plural "%s dead letters are marked as discarded and no longer delivered. The events stay in the log."
@@ -13625,18 +13741,18 @@ msgstr[0] "%s unzustellbares Ereignis wird als verworfen markiert und nicht mehr
 msgstr[1] "%s unzustellbare Ereignisse werden als verworfen markiert und nicht mehr zugestellt. Die Ereignisse bleiben im Protokoll."
 
 #. translators: 1: held, 2: failed in 24 h, 3: unknown, 4: waiting
-#: src/Ops/OpsScreen.php:456
+#: src/Ops/OpsScreen.php:459
 #, php-format
 msgid "Held: %1$s · failed in 24 hours: %2$s · outcome unknown: %3$s · waiting: %4$s"
 msgstr "Zurückgehalten: %1$s · fehlgeschlagen in 24 Stunden: %2$s · Ergebnis unbekannt: %3$s · wartend: %4$s"
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:459
+#: src/Ops/OpsScreen.php:462
 msgid "Send held messages"
 msgstr "Zurückgehaltene Nachrichten senden"
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:459
+#: src/Ops/OpsScreen.php:462
 #, php-format
 msgid "%s held message is sent. Only do this if the site identity is confirmed (same site)."
 msgid_plural "%s held messages are sent. Only do this if the site identity is confirmed (same site)."
@@ -13644,192 +13760,183 @@ msgstr[0] "%s zurückgehaltene Nachricht wird gesendet. Tun Sie das nur, wenn di
 msgstr[1] "%s zurückgehaltene Nachrichten werden gesendet. Tun Sie das nur, wenn die Website-Identität bestätigt ist (gleichen Sie Website)."
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:461
+#: src/Ops/OpsScreen.php:464
 msgid "Discard held messages"
 msgstr "Zurückgehaltene Nachrichten verwerfen"
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:461
+#: src/Ops/OpsScreen.php:464
 #, php-format
 msgid "%s held message is discarded and never sent."
 msgid_plural "%s held messages are discarded and never sent."
 msgstr[0] "%s zurückgehaltene Nachricht wird verworfen und nie gesendet."
 msgstr[1] "%s zurückgehaltene Nachrichten werden verworfen und nie gesendet."
 
-#: src/Ops/OpsScreen.php:465
+#: src/Ops/OpsScreen.php:468
 msgid "Cache"
 msgstr "Cache"
 
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:469
 msgid "Empty cache"
 msgstr "Cache leeren"
 
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:469
 msgid "Starts a new cache generation. Access decisions are never cached, so this is always safe. Optionally limit it to one user or course."
 msgstr "Startet eine neue Cache-Generation. Zugriffsentscheidungen werden nie zwischengespeichert, daher ist das immer sicher. Optional auf einen Benutzer oder Kurs beschränken."
 
-#: src/Ops/OpsScreen.php:480
+#: src/Ops/OpsScreen.php:483
 msgid "Here you see which plugins Course Captain detects and whether a data exchange is set up. Course Captain does not install or activate other plugins."
 msgstr "Hier sehen Sie, welche Plugins Course Captain erkennt und ob ein Datenaustausch eingerichtet ist. Course Captain installiert oder aktiviert keine anderen Plugins."
 
-#: src/Ops/OpsScreen.php:485
+#: src/Ops/OpsScreen.php:488
 msgid "Only detected"
 msgstr "Nur erkannte"
 
-#: src/Ops/OpsScreen.php:485
+#: src/Ops/OpsScreen.php:488
 msgid "All known"
 msgstr "Alle bekannten"
 
-#: src/Ops/OpsScreen.php:487
+#: src/Ops/OpsScreen.php:490
 msgid "No partner plugin is installed. Course Captain works without them."
 msgstr "Kein Partner-Plugin ist installiert. Course Captain funktioniert ohne sie."
 
-#: src/Ops/OpsScreen.php:489
-#: src/Ops/OpsScreen.php:520
-msgid "State"
-msgstr "Zustand"
-
-#: src/Ops/OpsScreen.php:489
+#: src/Ops/OpsScreen.php:492
 msgid "Version found / required"
 msgstr "Gefundene / benötigte Version"
 
-#: src/Ops/OpsScreen.php:489
-#: src/Ops/OpsScreen.php:561
+#: src/Ops/OpsScreen.php:492
+#: src/Ops/OpsScreen.php:564
 msgid "Contract"
 msgstr "Vertrag"
 
-#: src/Ops/OpsScreen.php:489
+#: src/Ops/OpsScreen.php:492
 msgid "Privacy class"
 msgstr "Datenschutzklasse"
 
-#: src/Ops/OpsScreen.php:494
-#: src/Ops/OpsScreen.php:628
+#: src/Ops/OpsScreen.php:497
+#: src/Ops/OpsScreen.php:631
 msgid "No personal data. Course Captain only checks version and contract."
 msgstr "Keine personenbezogenen Daten. Course Captain prüft nur Version und Vertrag."
 
-#: src/Ops/OpsScreen.php:518
-#: src/Ops/OpsScreen.php:569
+#: src/Ops/OpsScreen.php:521
+#: src/Ops/OpsScreen.php:572
 msgid "None"
 msgstr "Keiner"
 
-#: src/Ops/OpsScreen.php:519
-#: src/Ops/OpsScreen.php:520
+#: src/Ops/OpsScreen.php:522
+#: src/Ops/OpsScreen.php:523
 msgid "Suite provider status"
 msgstr "Suite-Providerstatus"
 
-#: src/Ops/OpsScreen.php:519
+#: src/Ops/OpsScreen.php:522
 msgid "Only what Course Captain records itself: no data is read from the partner plugins."
 msgstr "Nur, was Course Captain selbst aufzeichnet: Aus den Partner-Plugins werden keine Daten gelesen."
 
-#: src/Ops/OpsScreen.php:520
+#: src/Ops/OpsScreen.php:523
 msgid "Provider"
 msgstr "Anbieter"
 
-#: src/Ops/OpsScreen.php:520
+#: src/Ops/OpsScreen.php:523
 msgid "Contract version"
 msgstr "Vertragsversion"
 
-#: src/Ops/OpsScreen.php:520
+#: src/Ops/OpsScreen.php:523
 msgid "Last accepted event"
 msgstr "Letztes angenommenes Ereignis"
 
-#: src/Ops/OpsScreen.php:520
+#: src/Ops/OpsScreen.php:523
 msgid "Last command received"
 msgstr "Letzter empfangener Befehl"
 
-#: src/Ops/OpsScreen.php:520
+#: src/Ops/OpsScreen.php:523
 msgid "Last error and correlation ID"
 msgstr "Letzter Fehler und Correlation-ID"
 
 #. translators: %s: contract version of Course Captain
-#: src/Ops/OpsScreen.php:524
+#: src/Ops/OpsScreen.php:527
 #, php-format
 msgid "Course Captain %s"
 msgstr "Course Captain %s"
 
 #. translators: %s: supported contract range of the connector
-#: src/Ops/OpsScreen.php:527
+#: src/Ops/OpsScreen.php:530
 #, php-format
 msgid "Connector supports %s"
 msgstr "Connector unterstützt %s"
 
 #. translators: %s: contract version published by the partner plugin
-#: src/Ops/OpsScreen.php:531
+#: src/Ops/OpsScreen.php:534
 #, php-format
 msgid "Partner contract %s"
 msgstr "Partner-Vertrag %s"
 
-#: src/Ops/OpsScreen.php:561
+#: src/Ops/OpsScreen.php:564
 msgid "Connectors"
 msgstr "Connectoren"
 
-#: src/Ops/OpsScreen.php:561
-msgid "Connector"
-msgstr "Connector"
-
-#: src/Ops/OpsScreen.php:561
+#: src/Ops/OpsScreen.php:564
 msgid "Last accepted exchange"
 msgstr "Letzte angenommene Kommunikation"
 
-#: src/Ops/OpsScreen.php:561
+#: src/Ops/OpsScreen.php:564
 msgid "Last error"
 msgstr "Letzter Fehler"
 
-#: src/Ops/OpsScreen.php:579
+#: src/Ops/OpsScreen.php:582
 msgid "Health and failed events"
 msgstr "Zustand und fehlgeschlagene Ereignisse"
 
-#: src/Ops/OpsScreen.php:582
+#: src/Ops/OpsScreen.php:585
 msgid "Enable connector"
 msgstr "Connector freigeben"
 
-#: src/Ops/OpsScreen.php:582
+#: src/Ops/OpsScreen.php:585
 msgid "The connector may then create, suspend and revoke access from its own source and receive access events."
 msgstr "Der Connector darf dann Zugänge aus seiner eigenen Quelle anlegen, aussetzen und widerrufen und erhält Zugangsereignisse."
 
-#: src/Ops/OpsScreen.php:585
+#: src/Ops/OpsScreen.php:588
 msgid "Disable connector"
 msgstr "Connector abschalten"
 
-#: src/Ops/OpsScreen.php:585
+#: src/Ops/OpsScreen.php:588
 msgid "No further data exchange. Existing access stays in place."
 msgstr "Kein weiterer Datenaustausch. Bestehende Zugänge bleiben erhalten."
 
 #. translators: %s: reason code
-#: src/Ops/OpsScreen.php:592
+#: src/Ops/OpsScreen.php:595
 #, php-format
 msgid "Registration rejected (%s). The connector is never called."
 msgstr "Registrierung abgelehnt (%s). Der Connector wird nie aufgerufen."
 
-#: src/Ops/OpsScreen.php:625
+#: src/Ops/OpsScreen.php:628
 msgid "Pseudonymous user reference and access status."
 msgstr "Pseudonyme Nutzerkennung und Zugangsstatus."
 
-#: src/Ops/OpsScreen.php:626
+#: src/Ops/OpsScreen.php:629
 msgid "Learning progress (completions, milestones), pseudonymous."
 msgstr "Lernfortschritt (Abschlüsse, Meilensteine), pseudonym."
 
-#: src/Ops/OpsScreen.php:627
+#: src/Ops/OpsScreen.php:630
 msgid "Exam results or certificate status, pseudonymous."
 msgstr "Prüfungsergebnisse bzw. Zertifikatsstatus, pseudonym."
 
-#: src/Ops/OpsScreen.php:638
+#: src/Ops/OpsScreen.php:641
 msgid "The diagnostics package helps the technical operator or the Course Captain support without an account on this site. It contains versions, settings of the environment, check results, failed jobs and imports with error codes."
 msgstr "Das Diagnosepaket hilft dem technischen Betrieb oder dem Course-Captain-Support ohne Konto auf dieser Website. Es enthält Versionen, Umgebungseinstellungen, Prüfergebnisse, fehlgeschlagene Aufgaben und Importe mit Fehlercodes."
 
-#: src/Ops/OpsScreen.php:639
+#: src/Ops/OpsScreen.php:642
 msgid "Never included: names, email addresses, logins, user IDs, IP addresses, answers, course contents, audit entries, secrets, tokens, file paths and the domain in plain text. Error messages are redacted."
 msgstr "Niemals enthalten: Namen, E-Mail-Adressen, Logins, Benutzer-IDs, IP-Adressen, Antworten, Kursinhalte, Protokolleinträge, Geheimnisse, Tokens, Dateipfade und die Domain im Klartext. Fehlermeldungen werden geschwärzt."
 
-#: src/Ops/OpsScreen.php:640
+#: src/Ops/OpsScreen.php:643
 msgid "Download diagnostics package"
 msgstr "Diagnosepaket herunterladen"
 
-#: src/Ops/OpsScreen.php:657
+#: src/Ops/OpsScreen.php:660
 msgid "User ID (optional)"
 msgstr "Benutzer-ID (optional)"
 
-#: src/Ops/OpsScreen.php:657
+#: src/Ops/OpsScreen.php:660
 msgid "Course ID (optional)"
 msgstr "Kurs-ID (optional)"
 

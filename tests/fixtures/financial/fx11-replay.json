@@ -1,0 +1,60 @@
+{
+	"id": "FX-11",
+	"title": "Replay of financial grant events: same event IDs and delivery IDs, the subscriber dedupes, nothing new in the core",
+	"fin": [ "FIN-006", "FIN-007" ],
+	"sources": [ "R0-34 IA-03", "E-584", "E-311", "E-583", "R0-19 §5.1" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "partner": { "shop": { "effects": 2, "received": 2 } }, "deliveries": { "shop": { "delivered": 2 } } }
+		},
+		{
+			"do": "replay", "partner": "shop", "types": [ "grant.*" ], "include_delivered": false,
+			"note": "delivered events are not re-sent without the flag",
+			"expect": { "result": { "reset": 0, "created": 0, "unchanged": 2 } }
+		},
+		{
+			"do": "replay", "partner": "shop", "types": [ "grant.*" ], "include_delivered": true,
+			"expect": { "result": { "reset": 2, "created": 0 } }
+		},
+		{
+			"do": "dispatch",
+			"expect": {
+				"partner": { "shop": { "effects": 2, "received": 4, "max_per_event": 2, "stable_delivery_ids": true } },
+				"deliveries": { "shop": { "delivered": 2 } },
+				"rows": { "shop:o1": 1 },
+				"outbox": { "grant.created": 1, "grant.activated": 1 }
+			}
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1", "set": { "status": "refunded" },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "outage", "partner": "shop", "deliveries": 99,
+			"note": "the partner endpoint is down"
+		},
+		{ "do": "dispatch" },
+		{ "do": "dead_letters", "partner": "shop" },
+		{ "do": "outage", "partner": "shop", "deliveries": 0 },
+		{
+			"do": "replay", "partner": "shop", "types": [ "grant.revoked" ], "include_delivered": false,
+			"note": "a dead letter is reset by the replay",
+			"expect": { "result": { "reset": 1 } }
+		},
+		{
+			"do": "dispatch",
+			"expect": { "partner": { "shop": { "effects": 3, "stable_delivery_ids": true } }, "deliveries": { "shop": { "delivered": 3, "dead": 0 } }, "outbox": { "grant.revoked": 1 } }
+		}
+	]
+}
