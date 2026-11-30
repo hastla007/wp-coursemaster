@@ -19,7 +19,8 @@ use CourseCaptain\Access\SourceStatusMapper;
  *
  * Statuses: `running` → active, `ending` → active with `valid_until` =
  * end, `paused` → suspended, `lapsed` → expired, `withdrawn` → revoked,
- * anything else → no change (K-02). The opt-in keys are switched per
+ * `waiting` → pending, `aborted` → failed (E-503), anything else → no
+ * change (K-02). The opt-in keys are switched per
  * instance: `$reactivate` adds `reactivate: true` to `active` targets,
  * `$sync_end` adds `sync_valid_until: true` to `active` targets.
  *
@@ -130,6 +131,8 @@ final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 			'paused'    => array( 'suspended', 'source_paused', null ),
 			'lapsed'    => array( 'expired', 'source_lapsed', null ),
 			'withdrawn' => array( 'revoked', 'source_withdrawn', null ),
+			'waiting'   => array( 'pending', 'source_waiting', null ),
+			'aborted'   => array( 'failed', 'source_aborted', null ),
 		);
 		if ( ! isset( $map[ $status ] ) ) {
 			return array(
