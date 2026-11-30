@@ -492,22 +492,22 @@
   - **Ergebnis/Definition of Done:** Versionierte Events/Commands/Queries, Idempotenz, Outbox, Partnererkennung, Diagnose.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R3-02 · WooCommerce R3.1 – Mapping und Checkout**
+- [x] **R3-02 · WooCommerce R3.1 – Mapping und Checkout** — erledigt 30.11.2026 in zwei Teilen (Entscheidung der Inhaberin vom 30.11.2026: Pro-Code nur in `captain-pro`; Nachweis `docs/r3/R3-02-nachweis.md`): **Kern-Teil hier** generische Erweiterung des Soll-Grant-Vertrags (E-462): quellgebundene Platzgruppen über `GroupService::sync_source_group()` (Ergebnisschlüssel `groups`), selektive Reaktivierung `reactivate_after`/`reactivate_reason`, Audit-Text `group.seats_changed`, `.woo/`-Ausschluss (E-460); neutrale Tests `tests/integration/SourceSeatGroupsTest.php` SSG-001…SSG-006. **Pro-Teil in captain-pro** (`addons/course-captain-pro`): Connector `woocommerce` mit Quelle `woo_order`, Produkt-/Variations-Mapping (E-461), eingefrorene Ziele, Kundenwechsel (E-463), Gastkauf nach E-30 (E-464), Produktreiter mit FIN-081-Sperre (E-465), HPOS, Produktauflöser für Voucher-Zieltyp B (E-466), Woo-Suite mit gepinntem WooCommerce 11.3.1 und CI-Job. Offen: Auto-Produkte (E-34), Mitgliederrabatt (E-25a), Zustimmungs-Gate (E-33), Gast-Claim-Token (nach E-30 später).
   - **Voraussetzung:** R3-01.
   - **Ergebnis/Definition of Done:** Produkte/Varianten/Orders/Guest/Seats zu Grant-Quellen; HPOS/API-Verträge.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R3-03 · WooCommerce R3.1 – Refund und Recovery**
+- [ ] **R3-03 · WooCommerce R3.1 – Refund und Recovery** — *Stand 30.11.2026 (mit R3-02, `docs/r3/R3-02-nachweis.md`): Kern-Teil hier (Refund-Rücknahme als neue Revision über `reactivate_after`/`reactivate_reason`, Platzreduktion und Wiedereinsetzung quellgebundener Gruppen, E-462); Pro-Teil in captain-pro `addons/course-captain-pro` (Teil-/Vollrefund je Regel, Storno, Chargeback über Woo-Status, Dispute-Stand, Out-of-order/`stale`, Backfill, Kundenwechsel, WOO-101…WOO-112). Offen: Dispute-Webhooks PayPal/Klarna/generisch mit Fall-Automat und Woo-Statuswechsel (E-33, E-275/E-295, FIN-005/FIN-030…FIN-038), Paralleltest FIN-002.*
   - **Voraussetzung:** R3-02.
   - **Ergebnis/Definition of Done:** Teilrefund/Chargeback/Out-of-order/Reconcile, E2E- und Security-Tests.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R3-04 · Voucher Captain R3.2 – Reserve/Grant/Commit**
+- [x] **R3-04 · Voucher Captain R3.2 – Reserve/Grant/Commit** — erledigt 30.11.2026 in zwei Teilen (Entscheidung der Inhaberin vom 30.11.2026: Pro-Code nur in `captain-pro`; Nachweis `docs/r3/R3-04-nachweis.md`): **Kern-Teil hier** Connector-Fähigkeit `code_redeemer` (`src/Connector/CodeRedeemer.php`) und einziger Einlöseweg R0-19 R-52 `POST /me/codes/redeem` (`src/Learner/CodeRedeemRoutes.php`: nur mit registriertem Redeemer, Konto, `Idempotency-Key` Pflicht, Rate-Limit `code_redeem` fail-closed, Codes `ccap_code_*` aus R0-19 §3.4 übersetzt), Reconciler-Ziel `failed` (E-500, E-503); neutrale Tests `tests/integration/CodeRedeemTest.php` CRD-001…CRD-007 mit `tests/support/FakeCodeRedeemer.php`. **Pro-Teil in captain-pro** (`addons/course-captain-pro`): Connector `voucher-captain` mit Quelle `voucher`, Saga S0–S6 mit eigener Saga-Tabelle, Kompensation, Retry-Job, Dedupe (E-501, E-502, E-504…E-506), Tests VCH-001…VCH-012 mit Fake-Partner. Offen: Betreiberaktion Refund E-283 und `active_incompatible`/`degraded` aus Partnerversion/-fehlern (R3-19), Einlöse-UI (R3-13), echtes `AccessOffer`, Gegenprüfung am aktuellen Voucher-Code.
   - **Voraussetzung:** R3-03.
   - **Ergebnis/Definition of Done:** Code-Claim, eindeutiger Einlöseweg, Fehlerkompensation, Dedupe.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R3-05 · Voucher Captain R3.2 – Konflikt-/Race-Tests**
+- [x] **R3-05 · Voucher Captain R3.2 – Konflikt-/Race-Tests** — erledigt 30.11.2026 (Nachweis `docs/r3/R3-05-nachweis.md`): **Kern-Teil hier** Idempotenz des Einlösewegs je Schlüssel (CRD-003) und die unveränderten Kern-Garantien (Quellsperre, Inbox-Dedupe, `grant_source`-Eindeutigkeit); **Pro-Teil in captain-pro** (`addons/course-captain-pro`): VRC-001…VRC-006 als deterministische Verschränkungen und VRC-007…VRC-009 als Mehrprozess-Tests mit `RaceRunner` gegen diesen Kern. Offen: Wiederholung von VRC-006 gegen den echten Woo-Connector (R3-06), E2E mit echtem Voucher Captain (R3-19).
   - **Voraussetzung:** R3-04.
   - **Ergebnis/Definition of Done:** Parallelität, Doppelgrant, Rückabwicklung, Woo+Voucher-Kombination.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
