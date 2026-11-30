@@ -33,16 +33,28 @@ defined( 'ABSPATH' ) || exit;
  *   unless an operator locked it by a manual extension.
  * An ended grant is never ended again (`revoked`/`expired` on an ended
  * grant changes nothing and logs nothing).
+ *
+ * Opt-in keys added with R3-02 (E-462, all optional, without them the
+ * behaviour is unchanged):
+ * - `reactivate_after` (list of reason codes): `reactivate` only renews a
+ *   grant whose `revocation_reason` is in the list (e.g. a reversed refund),
+ *   so a manual or foreign revocation is never undone by the source;
+ * - `reactivate_reason` (string): reason code of the new revision
+ *   (default `reactivated`, e.g. `refund_reversed`);
+ * - mapper result key `groups`: source-bound seat groups, applied through
+ *   {@see GroupService::sync_source_group()} with `source_id` =
+ *   `{reference}:{source_line}` (R0-40 §2.2 group products, R0-09 RF-04).
  */
 final class GrantReconciler {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Database     $db     Database access.
-	 * @param GrantService $grants Grants.
+	 * @param Database          $db     Database access.
+	 * @param GrantService      $grants Grants.
+	 * @param GroupService|null $groups Groups (source-bound seat groups, default for the current site).
 	 */
-	public function __construct( private Database $db, private GrantService $grants ) {
+	public function __construct( private Database $db, private GrantService $grants, private ?GroupService $groups = null ) {
 	}
 
 	/**
@@ -62,6 +74,7 @@ final class GrantReconciler {
 	 * @param string             $reference       Source reference.
 	 * @param string|null        $source_event_id External event ID (dedupe in events).
 	 * @return array{created: int, changed: int, ignored: int, stale: bool, no_change: bool}
+	 * @throws \CourseCaptain\Course\CourseException From the grant and group services.
 	 */
 	public function reconcile( GrantSourceAdapter $adapter, SourceStatusMapper $mapper, string $reference, ?string $source_event_id = null ): array {
 		$result = array(
@@ -101,7 +114,7 @@ final class GrantReconciler {
 			foreach ( $desired['grants'] as $grant ) {
 				$current = $this->db->row(
 					$this->db->prepare(
-						"SELECT id, status, valid_until, valid_until_locked FROM `{$table}` WHERE source_type = %s AND source_id = %s AND source_line = %s AND course_id = %d AND module_id = %d ORDER BY source_revision DESC LIMIT 1",
+						"SELECT id, status, valid_until, valid_until_locked, revocation_reason FROM `{$table}` WHERE source_type = %s AND source_id = %s AND source_line = %s AND course_id = %d AND module_id = %d ORDER BY source_revision DESC LIMIT 1",
 						$type,
 						$reference,
 						$grant['source_line'],
@@ -148,9 +161,10 @@ final class GrantReconciler {
 				$validity = ! empty( $grant['sync_valid_until'] );
 				$until    = isset( $grant['valid_until'] ) ? (string) $grant['valid_until'] : null;
 				if ( GrantTransitions::is_final( (string) $current['status'] ) ) {
-					if ( GrantTransitions::ACTIVE === $target && ! empty( $grant['reactivate'] ) && (int) $grant['user_id'] > 0 ) {
+					$after = isset( $grant['reactivate_after'] ) ? (array) $grant['reactivate_after'] : null;
+					if ( GrantTransitions::ACTIVE === $target && ! empty( $grant['reactivate'] ) && (int) $grant['user_id'] > 0 && ( null === $after || in_array( (string) $current['revocation_reason'], $after, true ) ) ) {
 						// E-29 / R0-40 §2.4: resumption after an end is a new source revision.
-						$this->grants->reactivate( $actor, (int) $current['id'], 'reactivated', $until );
+						$this->grants->reactivate( $actor, (int) $current['id'], (string) ( $grant['reactivate_reason'] ?? 'reactivated' ), $until );
 						++$result['created'];
 					} elseif ( ! GrantTransitions::is_final( $target ) ) {
 						$outcome = $this->grants->transition( $actor, (int) $current['id'], $target, (string) $grant['reason_code'], false );
@@ -171,6 +185,15 @@ final class GrantReconciler {
 					continue;
 				}
 				if ( $validity && $current['valid_until'] !== $until && $this->grants->source_validity( $actor, (int) $current['id'], $until, (string) $grant['reason_code'] ) ) {
+					++$result['changed'];
+				}
+			}
+			foreach ( (array) ( $desired['groups'] ?? array() ) as $group ) {
+				$this->groups ??= GroupService::current();
+				$outcome        = $this->groups->sync_source_group( $actor, $type, substr( $reference . ':' . (string) $group['source_line'], 0, 191 ), (array) $group );
+				if ( 'created' === $outcome ) {
+					++$result['created'];
+				} elseif ( 'changed' === $outcome ) {
 					++$result['changed'];
 				}
 			}

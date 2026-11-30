@@ -341,30 +341,7 @@ final class GroupService {
 		if ( $seats < 0 ) {
 			throw new CourseException( 'ccap_invalid_param', 'Invalid number of seats.', 422 );
 		}
-		return $this->locked(
-			$group_id,
-			function () use ( $actor, $group_id, $seats, $dry_run ): array {
-				$table    = $this->db->table( 'ccap_seat' );
-				$rows     = $this->db->rows(
-					$this->db->prepare(
-						"SELECT * FROM `{$table}` WHERE group_id = %d AND (status = 'active' OR (status = 'invited' AND claim_expires_at > %s)) ORDER BY (status = 'active'), COALESCE(claimed_at, invited_at) DESC, id DESC",
-						$group_id,
-						$this->db->now()
-					)
-				);
-				$excess   = max( 0, count( $rows ) - $seats );
-				$affected = array_slice( $rows, 0, $excess );
-				if ( ! $dry_run ) {
-					$group = (array) $this->relations->row( 'ccap_group', $group_id );
-					$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'seats' => $seats ) );
-					foreach ( $affected as $seat ) {
-						$this->end_seat( $actor, $seat, 'group_seats_reduced' );
-					}
-					$this->db->transaction( fn() => $this->group_event( $group_id, 'group.seats_changed', $actor ) );
-				}
-				return array_map( static fn( array $s ): int => (int) $s['id'], $affected );
-			}
-		);
+		return $this->locked( $group_id, fn(): array => $this->shrink( $actor, $group_id, $seats, $dry_run ) );
 	}
 
 	/**
@@ -384,30 +361,7 @@ final class GroupService {
 		if ( null === $group || 'revoked' === $group['status'] || ! in_array( $status, array( 'active', 'suspended', 'revoked' ), true ) ) {
 			throw new CourseException( 'ccap_conflict', 'Invalid group transition.', 409 );
 		}
-		$this->locked(
-			$group_id,
-			function () use ( $actor, $group, $group_id, $status ): void {
-				$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'status' => $status ) );
-				$grants = $this->db->rows(
-					$this->db->prepare(
-						'SELECT g.id, g.status, g.manual_override FROM `' . $this->db->table( 'ccap_grant' ) . '` g JOIN `' . $this->db->table( 'ccap_seat' ) . "` s ON s.id = g.seat_id WHERE s.group_id = %d AND s.status = 'active' AND g.source_type = 'group_seat'",
-						$group_id
-					)
-				);
-				foreach ( $grants as $grant ) {
-					if ( null !== $grant['manual_override'] && 'revoked' !== $status ) {
-						continue;
-					}
-					$map = array(
-						'suspended' => array( GrantTransitions::SUSPENDED, 'group_suspended' ),
-						'active'    => array( GrantTransitions::ACTIVE, 'group_resumed' ),
-						'revoked'   => array( GrantTransitions::REVOKED, 'group_revoked' ),
-					);
-					$this->grants->transition( $actor, (int) $grant['id'], $map[ $status ][0], $map[ $status ][1] );
-				}
-				$this->db->transaction( fn() => $this->group_event( $group_id, 'group.status_changed', $actor ) );
-			}
-		);
+		$this->locked( $group_id, fn() => $this->apply_status( $actor, $group_id, $status ) );
 	}
 
 	/**
@@ -441,58 +395,7 @@ final class GroupService {
 		if ( null === $this->relations->row( 'ccap_group', $group_id ) ) {
 			throw new CourseException( 'ccap_not_found', 'Unknown group.', 404 );
 		}
-		$result = $this->locked(
-			$group_id,
-			function () use ( $actor, $group_id ): array {
-				// Re-read under the lock: a parallel reinstatement must not create a second revision.
-				$group = (array) $this->relations->row( 'ccap_group', $group_id );
-				if ( 'revoked' !== ( $group['status'] ?? '' ) ) {
-					throw new CourseException( 'ccap_conflict', 'Only an ended group can be reinstated.', 409 );
-				}
-				$old      = (int) $group['source_revision'];
-				$revision = $old + 1;
-				$this->db->transaction(
-					function ( Database $db ) use ( $group, $group_id, $revision, $actor ): void {
-						if ( ! $db->compare_and_swap(
-							'ccap_group',
-							$group_id,
-							(int) $group['row_version'],
-							array(
-								'status'          => 'active',
-								'source_revision' => $revision,
-							)
-						) ) {
-							throw new CourseException( 'ccap_conflict', 'Concurrent change, please retry.', 409 );
-						}
-						$this->group_event( $group_id, 'group.reinstated', $actor );
-					}
-				);
-				$ended   = $this->db->rows(
-					$this->db->prepare(
-						'SELECT g.id, g.valid_until, g.valid_until_locked FROM `' . $this->db->table( 'ccap_grant' ) . '` g JOIN `' . $this->db->table( 'ccap_seat' ) . "` s ON s.id = g.seat_id WHERE s.group_id = %d AND s.status = 'active' AND s.user_id IS NOT NULL AND g.source_type = 'group_seat' AND g.status = 'revoked' AND g.revocation_reason = 'group_revoked' AND g.source_revision = %d ORDER BY g.id",
-						$group_id,
-						$old
-					)
-				);
-				$now     = $this->db->now();
-				$renewed = 0;
-				$skipped = 0;
-				foreach ( $ended as $grant ) {
-					$until = 1 === (int) $grant['valid_until_locked'] ? $grant['valid_until'] : $group['valid_until'];
-					if ( null !== $until && (string) $until <= $now ) {
-						++$skipped;
-						continue;
-					}
-					$this->grants->reactivate( $actor, (int) $grant['id'], 'reinstated', null === $until ? null : (string) $until );
-					++$renewed;
-				}
-				return array(
-					'revision' => $revision,
-					'grants'   => $renewed,
-					'skipped'  => $skipped,
-				);
-			}
-		);
+		$result = $this->locked( $group_id, fn(): array => $this->reinstate_locked( $actor, $group_id ) );
 		AuditLog::write( $this->db, $actor, 'group.reinstated', 'group', (string) $group_id, $reason, $result );
 		PolicyService::flush();
 		\CourseCaptain\Cache\CacheStore::bump_content();
@@ -575,6 +478,166 @@ final class GroupService {
 		AuditLog::write( $this->db, $actor, 'group.owner_changed', 'group', (string) $group_id, $reason, array( 'previous_owner' => (int) $group['owner_user_id'], 'owner' => $owner ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		PolicyService::flush();
 		do_action( 'course_captain_policy_changed' );
+	}
+
+	/**
+	 * Source-bound group of a grant source (R0-40 §2.2 group product, R0-09 RF-04; R3-02, E-462).
+	 *
+	 * Generic extension point for {@see GrantReconciler}: a source position
+	 * that sells seats is a group (`source_type`, `source_id` =
+	 * `{reference}:{line}`), not a grant. Idempotent and state-based:
+	 * creates the group on the first `active` state, follows seats (reduction
+	 * after §4.4), status (§4.5, passed on to the seat grants), owner (E-117,
+	 * audited) and reinstates an ended group as a new source revision only
+	 * with `reactivate` (E-29). Only system/connector actors; the reconciler
+	 * has already checked the source isolation.
+	 *
+	 * Spec: `owner_user_id`, `name`, `seats`, `targets` (list of `course_id`,
+	 * `module_id`, `scopes`), `target_status` active|suspended|revoked,
+	 * `reason_code`, `valid_until`, optional `reactivate`.
+	 *
+	 * @param Actor                $actor       System or connector actor.
+	 * @param string               $source_type Source type (not `manual`).
+	 * @param string               $source_id   `{reference}:{line}`.
+	 * @param array<string, mixed> $spec        Desired group.
+	 * @return string created|changed|unchanged
+	 * @throws CourseException `ccap_forbidden` for user actors, `ccap_invalid_param` for an invalid source key.
+	 */
+	public function sync_source_group( Actor $actor, string $source_type, string $source_id, array $spec ): string {
+		if ( ! $actor->is_system() ) {
+			throw new CourseException( 'ccap_forbidden', 'Only a grant source may synchronise its groups.', 403 );
+		}
+		if ( 'manual' === $source_type || 1 !== preg_match( '/^[a-z0-9_]{1,32}$/', $source_type ) || '' === $source_id || strlen( $source_id ) > 191 ) {
+			throw new CourseException( 'ccap_invalid_param', 'Invalid group source.', 422 );
+		}
+		$status = (string) ( $spec['target_status'] ?? '' );
+		if ( ! in_array( $status, array( 'active', 'suspended', 'revoked' ), true ) ) {
+			return 'unchanged';
+		}
+		$seats = max( 0, (int) ( $spec['seats'] ?? 0 ) );
+		$owner = (int) ( $spec['owner_user_id'] ?? 0 );
+		$table = $this->db->table( 'ccap_group' );
+		$id    = $this->db->scalar( $this->db->prepare( "SELECT id FROM `{$table}` WHERE source_type = %s AND source_id = %s", $source_type, $source_id ) );
+		if ( null === $id ) {
+			return 'active' === $status ? $this->create_source_group( $actor, $source_type, $source_id, $owner, $seats, $spec ) : 'unchanged';
+		}
+		$group_id = (int) $id;
+		return $this->locked(
+			$group_id,
+			function () use ( $actor, $group_id, $status, $seats, $owner, $spec ): string {
+				$group   = (array) $this->relations->row( 'ccap_group', $group_id );
+				$changed = false;
+				if ( 'revoked' === $group['status'] ) {
+					if ( 'active' !== $status || empty( $spec['reactivate'] ) || $seats < 1 ) {
+						return 'unchanged';
+					}
+					$this->reinstate_locked( $actor, $group_id );
+					AuditLog::write( $this->db, $actor, 'group.reinstated', 'group', (string) $group_id, (string) ( $spec['reason_code'] ?? '' ) );
+					$changed = true;
+				} elseif ( 'revoked' === $status ) {
+					$this->apply_status( $actor, $group_id, 'revoked' );
+					return 'changed';
+				}
+				$group = (array) $this->relations->row( 'ccap_group', $group_id );
+				if ( $owner > 0 && (int) $group['owner_user_id'] !== $owner && false !== get_userdata( $owner ) ) {
+					$this->db->transaction(
+						function ( Database $db ) use ( $group, $group_id, $owner, $actor ): void {
+							if ( ! $db->compare_and_swap(
+								'ccap_group',
+								$group_id,
+								(int) $group['row_version'],
+								array(
+									'owner_user_id'   => $owner,
+									'join_token_hash' => null,
+								)
+							) ) {
+								throw new CourseException( 'ccap_conflict', 'Concurrent change, please retry.', 409 );
+							}
+							$this->group_event( $group_id, 'group.owner_changed', $actor );
+						}
+					);
+					AuditLog::write( $this->db, $actor, 'group.owner_changed', 'group', (string) $group_id, 'source_subject_changed', array( 'previous_owner' => (int) $group['owner_user_id'], 'owner' => $owner ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+					$changed = true;
+					$group   = (array) $this->relations->row( 'ccap_group', $group_id );
+				}
+				if ( $seats !== (int) $group['seats'] ) {
+					if ( $seats < (int) $group['seats'] ) {
+						$this->shrink( $actor, $group_id, $seats, false );
+					} else {
+						$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'seats' => $seats ) );
+						$this->db->transaction( fn() => $this->group_event( $group_id, 'group.seats_changed', $actor ) );
+					}
+					AuditLog::write( $this->db, $actor, 'group.seats_changed', 'group', (string) $group_id, (string) ( $spec['reason_code'] ?? '' ), array( 'seats' => $seats ) );
+					$changed = true;
+					$group   = (array) $this->relations->row( 'ccap_group', $group_id );
+				}
+				if ( $status !== $group['status'] ) {
+					$this->apply_status( $actor, $group_id, $status );
+					$changed = true;
+				}
+				return $changed ? 'changed' : 'unchanged';
+			}
+		);
+	}
+
+	/**
+	 * First state of a source-bound group.
+	 *
+	 * @param Actor                $actor       Actor.
+	 * @param string               $source_type Source type.
+	 * @param string               $source_id   Source key.
+	 * @param int                  $owner       Owner.
+	 * @param int                  $seats       Seats.
+	 * @param array<string, mixed> $spec        Desired group.
+	 * @return string created|unchanged
+	 */
+	private function create_source_group( Actor $actor, string $source_type, string $source_id, int $owner, int $seats, array $spec ): string {
+		$targets = array();
+		foreach ( (array) ( $spec['targets'] ?? array() ) as $target ) {
+			if ( is_array( $target ) && null !== $this->relations->post( (int) ( $target['course_id'] ?? 0 ), Relations::COURSE_TYPE ) ) {
+				$targets[ (int) $target['course_id'] . ':' . (int) ( $target['module_id'] ?? 0 ) ] = $target;
+			}
+		}
+		$name = self::sanitize_name( (string) ( $spec['name'] ?? '' ) );
+		if ( $seats < 1 || $owner <= 0 || false === get_userdata( $owner ) || array() === $targets ) {
+			return 'unchanged';
+		}
+		$policy = (string) \CourseCaptain\Settings\Settings::get( 'enrollment.claim_policy' );
+		$id     = $this->db->transaction(
+			function ( Database $db ) use ( $owner, $name, $seats, $targets, $source_type, $source_id, $spec, $policy, $actor ): int {
+				$group = $db->insert(
+					'ccap_group',
+					array(
+						'uid'           => $db->uuid(),
+						'owner_user_id' => $owner,
+						'name'          => '' === $name ? $source_type . ' ' . $source_id : $name,
+						'seats'         => $seats,
+						'claim_policy'  => in_array( $policy, array( 'transferable', 'invited_address_only' ), true ) ? $policy : 'transferable',
+						'valid_until'   => isset( $spec['valid_until'] ) ? (string) $spec['valid_until'] : null,
+						'source_type'   => $source_type,
+						'source_id'     => $source_id,
+						'reason'        => isset( $spec['reason_code'] ) ? (string) $spec['reason_code'] : null,
+					),
+					array( 'created_at', 'updated_at' )
+				);
+				foreach ( $targets as $target ) {
+					$db->insert(
+						'ccap_group_course',
+						array(
+							'group_id'  => $group,
+							'course_id' => (int) $target['course_id'],
+							'module_id' => (int) ( $target['module_id'] ?? 0 ),
+							'scopes'    => (string) ( $target['scopes'] ?? 'all' ),
+						)
+					);
+				}
+				$this->group_event( $group, 'group.created', $actor );
+				return $group;
+			}
+		);
+		AuditLog::write( $this->db, $actor, 'group.created', 'group', (string) $id, (string) ( $spec['reason_code'] ?? '' ), array( 'seats' => $seats ) );
+		do_action( 'course_captain_policy_changed' );
+		return 'created';
 	}
 
 	/**
@@ -898,6 +961,129 @@ final class GroupService {
 		$name = sanitize_text_field( $name );
 		$name = (string) preg_replace( '~(https?://\S+|www\.\S+|\S+@\S+|\b[\w-]+(\.[\w-]+)*\.[a-z]{2,}\b)~iu', '', $name );
 		return mb_substr( trim( (string) preg_replace( '/\s+/u', ' ', $name ) ), 0, 190 );
+	}
+
+	/**
+	 * Seat reduction under the group lock (§4.4): open invitations (newest
+	 * first), then members (last joined first).
+	 *
+	 * @param Actor $actor    Actor.
+	 * @param int   $group_id Group.
+	 * @param int   $seats    New number of seats.
+	 * @param bool  $dry_run  Preview only.
+	 * @return list<int> Affected seat IDs.
+	 */
+	private function shrink( Actor $actor, int $group_id, int $seats, bool $dry_run ): array {
+		$table    = $this->db->table( 'ccap_seat' );
+		$rows     = $this->db->rows(
+			$this->db->prepare(
+				"SELECT * FROM `{$table}` WHERE group_id = %d AND (status = 'active' OR (status = 'invited' AND claim_expires_at > %s)) ORDER BY (status = 'active'), COALESCE(claimed_at, invited_at) DESC, id DESC",
+				$group_id,
+				$this->db->now()
+			)
+		);
+		$excess   = max( 0, count( $rows ) - $seats );
+		$affected = array_slice( $rows, 0, $excess );
+		if ( ! $dry_run ) {
+			$group = (array) $this->relations->row( 'ccap_group', $group_id );
+			$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'seats' => $seats ) );
+			foreach ( $affected as $seat ) {
+				$this->end_seat( $actor, $seat, 'group_seats_reduced' );
+			}
+			$this->db->transaction( fn() => $this->group_event( $group_id, 'group.seats_changed', $actor ) );
+		}
+		return array_map( static fn( array $s ): int => (int) $s['id'], $affected );
+	}
+
+	/**
+	 * Group status under the group lock (§4.5), passed on to the seat grants.
+	 *
+	 * @param Actor  $actor    Actor.
+	 * @param int    $group_id Group.
+	 * @param string $status   active|suspended|revoked.
+	 * @return void
+	 */
+	private function apply_status( Actor $actor, int $group_id, string $status ): void {
+		$group = (array) $this->relations->row( 'ccap_group', $group_id );
+		$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'status' => $status ) );
+		$grants = $this->db->rows(
+			$this->db->prepare(
+				'SELECT g.id, g.status, g.manual_override FROM `' . $this->db->table( 'ccap_grant' ) . '` g JOIN `' . $this->db->table( 'ccap_seat' ) . "` s ON s.id = g.seat_id WHERE s.group_id = %d AND s.status = 'active' AND g.source_type = 'group_seat'",
+				$group_id
+			)
+		);
+		foreach ( $grants as $grant ) {
+			if ( null !== $grant['manual_override'] && 'revoked' !== $status ) {
+				continue;
+			}
+			$map = array(
+				'suspended' => array( GrantTransitions::SUSPENDED, 'group_suspended' ),
+				'active'    => array( GrantTransitions::ACTIVE, 'group_resumed' ),
+				'revoked'   => array( GrantTransitions::REVOKED, 'group_revoked' ),
+			);
+			$this->grants->transition( $actor, (int) $grant['id'], $map[ $status ][0], $map[ $status ][1] );
+		}
+		$this->db->transaction( fn() => $this->group_event( $group_id, 'group.status_changed', $actor ) );
+	}
+
+	/**
+	 * Reinstatement under the group lock (§4.8): new source revision, seat
+	 * grants ended with `group_revoked` in the old revision are renewed while
+	 * still valid.
+	 *
+	 * @param Actor $actor    Actor.
+	 * @param int   $group_id Ended group.
+	 * @return array{revision: int, grants: int, skipped: int}
+	 * @throws CourseException `ccap_conflict` when the group is not ended.
+	 */
+	private function reinstate_locked( Actor $actor, int $group_id ): array {
+		// Re-read under the lock: a parallel reinstatement must not create a second revision.
+		$group = (array) $this->relations->row( 'ccap_group', $group_id );
+		if ( 'revoked' !== ( $group['status'] ?? '' ) ) {
+			throw new CourseException( 'ccap_conflict', 'Only an ended group can be reinstated.', 409 );
+		}
+		$old      = (int) $group['source_revision'];
+		$revision = $old + 1;
+		$this->db->transaction(
+			function ( Database $db ) use ( $group, $group_id, $revision, $actor ): void {
+				if ( ! $db->compare_and_swap(
+					'ccap_group',
+					$group_id,
+					(int) $group['row_version'],
+					array(
+						'status'          => 'active',
+						'source_revision' => $revision,
+					)
+				) ) {
+					throw new CourseException( 'ccap_conflict', 'Concurrent change, please retry.', 409 );
+				}
+				$this->group_event( $group_id, 'group.reinstated', $actor );
+			}
+		);
+		$ended   = $this->db->rows(
+			$this->db->prepare(
+				'SELECT g.id, g.valid_until, g.valid_until_locked FROM `' . $this->db->table( 'ccap_grant' ) . '` g JOIN `' . $this->db->table( 'ccap_seat' ) . "` s ON s.id = g.seat_id WHERE s.group_id = %d AND s.status = 'active' AND s.user_id IS NOT NULL AND g.source_type = 'group_seat' AND g.status = 'revoked' AND g.revocation_reason = 'group_revoked' AND g.source_revision = %d ORDER BY g.id",
+				$group_id,
+				$old
+			)
+		);
+		$now     = $this->db->now();
+		$renewed = 0;
+		$skipped = 0;
+		foreach ( $ended as $grant ) {
+			$until = 1 === (int) $grant['valid_until_locked'] ? $grant['valid_until'] : $group['valid_until'];
+			if ( null !== $until && (string) $until <= $now ) {
+				++$skipped;
+				continue;
+			}
+			$this->grants->reactivate( $actor, (int) $grant['id'], 'reinstated', null === $until ? null : (string) $until );
+			++$renewed;
+		}
+		return array(
+			'revision' => $revision,
+			'grants'   => $renewed,
+			'skipped'  => $skipped,
+		);
 	}
 
 	/**

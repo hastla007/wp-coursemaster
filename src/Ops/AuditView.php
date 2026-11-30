@@ -57,6 +57,7 @@ final class AuditView {
 			'group.policy_changed'           => array( 'groups', __( 'Group invitation rule changed', 'course-captain' ) ),
 			'group.renamed'                  => array( 'groups', __( 'Group renamed', 'course-captain' ) ),
 			'group.reinstated'               => array( 'groups', __( 'Ended group reinstated', 'course-captain' ) ),
+			'group.seats_changed'            => array( 'groups', __( 'Group seats changed', 'course-captain' ) ),
 			'progress_reset'                 => array( 'learner', __( 'Learning progress reset', 'course-captain' ) ),
 			'attempt_graded'                 => array( 'attempt', __( 'Exam attempt re-evaluated', 'course-captain' ) ),
 			'assignment_graded'              => array( 'attempt', __( 'Assignment graded', 'course-captain' ) ),
