@@ -25,6 +25,12 @@ Adresse: `https://<ihre-site>/lernen/` (der Betreiber kann den Pfad ändern). Oh
 
 Barrierefreiheit: Sprunglink zum Inhalt, Statusangaben als Text, sichtbarer Fokus, Bedienelemente mindestens 44 px, einspaltig auf dem Smartphone.
 
+**Code einlösen** (`/lernen/code-einloesen`, nur wenn der Betreiber ein Plugin für Zugangscodes angebunden und freigegeben hat, zum Beispiel Gutscheine): Link *Redeem code* in der Kopfzeile bzw. „Do you have an access code for this course?“ im Kursraum eines Kurses ohne Zugang. Code eingeben und *Redeem code* wählen. Ergebnis: eingelöst (mit Link zum Kurs), bereits eingelöst (es wird nichts doppelt eingelöst), wird bestätigt (der Zugang kommt von selbst, den Code nicht erneut eingeben) oder ein Fehlertext. Ein doppelter Klick löst nur einmal ein. Darunter stehen die mit einem Code freigeschalteten Kurse mit demselben Status wie unter *Mein Lernen*. Funktioniert auch ohne JavaScript.
+
+**Neuigkeiten zu Ihrem Zugang:** Ändert ein angebundener Shop, ein Gutschein-Plugin oder eine gekaufte Gruppe Ihren Zugang, steht oben in *Mein Lernen* und im Kursraum ein Hinweis je Kurs – zum Beispiel „wird bestätigt“, „pausiert, weil die Zahlung geprüft wird“, „beendet, weil der Kauf erstattet wurde“ oder „wieder aktiv“. Der Hinweis passt immer zum Status des Kurses; Ihr Lernfortschritt bleibt in allen Fällen erhalten. Eine Mail gibt es nur, wenn Sie neu Zugang erhalten.
+
+**Meine Gruppen – Plätze aus einem Kauf:** Stammen die Plätze einer Gruppe aus einem Kauf, richtet sich ihre Anzahl nach dem Kauf; die Gruppenseite zeigt die letzte Änderung (Datum, vorher/nachher) und ob der Kauf pausiert oder beendet ist.
+
 ## 2. Fortschritt und Kursabschluss
 
 - Lektionen werden je nach Typ durch Bestätigen, Ansehen, Download, Videoposition, Quiz oder Prüfung abgeschlossen.

@@ -547,7 +547,7 @@
   - **Ergebnis/Definition of Done:** Schema-Evolution, Retry/Replay, deaktivierte Partner, Webhook-Signaturen und Versionshandshake durch Contract-Tests nachgewiesen.
   - **Nachweis:** konkrete Datei/Commit, Testkommando und Ergebnis, Review/Freigabe, Zuordnung zu Konzept/FLOW/CORE/PAR/LB; erst danach abhaken.
 
-- [ ] **R3-13 · Kauf-/Einlöse-UX über Plugin-Grenzen testen**
+- [x] **R3-13 · Kauf-/Einlöse-UX über Plugin-Grenzen testen** — Free-Kern-Teil erledigt 30.11.2026 (Nachweis `docs/r3/R3-13-nachweis.md`, E-600…E-604): Bildschirm „Code einlösen“ im Lernbereich (`src/Learner/CodeRedeemView.php`, `assets/js/code-redeem.js`; ohne JavaScript PRG, mit JavaScript R-52, nur bei freigegebenem Redeemer), Zugangshinweise aus Quellen ohne Duplikate und passend zum Kursstatus (`src/Learner/GrantNotices.php`), quellgebundene Gruppenplätze nur lesend mit letzter Änderung (`GroupsView`), höchstens eine Mail je Zugangsänderung über die Correlation-ID (`NotificationService`, behobener Fehler E-603); Flusstests `tests/integration/RedeemUxFlowTest.php` RUX-001…RUX-009 und Playwright-Durchgang `tools/qa/e2e/redeem-a11y.sh` (Tastatur, axe-core 4.10.2, mit/ohne JavaScript, eine Mail je freigeschaltetem Kurs). **Hinweis:** Die E2E-Abläufe der Pro-Seite (echter WooCommerce-Shop mit Gast → Konto nach E-30, Erstattung/Rückbuchung/Gruppenprodukt, echter Voucher Captain) laufen in captain-pro (`course.commerce`).
   - **Voraussetzung:** R3-03,R3-05.
   - **Ergebnis/Definition of Done:** Guest/Claim/Seat/Refund/Voucher-Abläufe ohne Medienbruch, doppelte Mails oder widersprüchliche Zustände E2E abgenommen.
   - **Nachweis:** konkrete Datei/Commit, Testkommando und Ergebnis, Review/Freigabe, Zuordnung zu Konzept/FLOW/CORE/PAR/LB; erst danach abhaken.
