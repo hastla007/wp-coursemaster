@@ -214,6 +214,8 @@ final class PrivacyService {
 		// Second pass after the account row is gone (CON-014): rows a parallel request wrote
 		// between the first pass and the deletion are erased too.
 		add_action( 'deleted_user', array( self::class, 'on_deleted_user' ) );
+		// MS-018 (R0-25 MS-R-14): a network-wide account deletion erases on every site with own tables.
+		add_action( 'wpmu_delete_user', array( self::class, 'on_network_delete_user' ) );
 		add_action( 'admin_init', array( self::class, 'policy_text' ) );
 	}
 
@@ -324,6 +326,61 @@ final class PrivacyService {
 	 */
 	public static function on_deleted_user( $user_id ): void {
 		self::erase_user( (int) $user_id );
+	}
+
+	/**
+	 * Network-wide account deletion (MS-018, R0-25 MS-R-14 and MS-R-07):
+	 * `wpmu_delete_user` fires neither `delete_user` nor `deleted_user` per
+	 * site (only `deleted_user` once on the current site), so the eraser and
+	 * the invitation cleanup run here on every site that has Course Captain
+	 * tables (schema version stored), also where the plugin is deactivated.
+	 * Removing a user from one site alone erases nothing.
+	 *
+	 * @param mixed $user_id User.
+	 * @return void
+	 */
+	public static function on_network_delete_user( $user_id ): void {
+		$user_id = (int) $user_id;
+		if ( $user_id <= 0 || ! is_multisite() ) {
+			return;
+		}
+		$user    = get_userdata( $user_id );
+		$email   = $user instanceof \WP_User ? (string) $user->user_email : '';
+		$current = get_current_blog_id();
+		foreach ( get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		) as $site_id ) {
+			$site_id = (int) $site_id;
+			if ( false === get_blog_option( $site_id, \CourseCaptain\Storage\Migrator::DB_VERSION, false ) ) {
+				continue;
+			}
+			if ( $site_id === $current ) {
+				// The current site also gets `deleted_user` afterwards (second pass, CON-014).
+				self::erase_invitations( $email );
+				self::erase_user( $user_id );
+				continue;
+			}
+			switch_to_blog( $site_id );
+			try {
+				self::erase_invitations( $email );
+				self::erase_user( $user_id );
+			} catch ( \Throwable $e ) {
+				// Another site's failure never blocks the account deletion; it is logged without personal data.
+				\CourseCaptain\Ops\Log::write(
+					'error',
+					'privacy.network_erase_failed',
+					array(
+						'site'  => $site_id,
+						'error' => get_class( $e ),
+					)
+				);
+			} finally {
+				restore_current_blog();
+			}
+		}
 	}
 
 	/**
@@ -553,6 +610,12 @@ final class PrivacyService {
 		);
 		// R2-01 (E-397): notes are private to their author.
 		$notes = __( 'Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export.', 'course-captain' );
-		return '<p>' . esc_html( $text ) . '</p><p>' . esc_html( $notes ) . '</p>';
+		// R1-46 / R2-06 (RT-45, E-289): assignment submissions with their files.
+		$assignments = sprintf(
+			/* translators: %d: years assignment submissions are kept after the end of a course */
+			__( 'Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure.', 'course-captain' ),
+			(int) $p['raw_answers_years_after_course_end']
+		);
+		return '<p>' . esc_html( $text ) . '</p><p>' . esc_html( $assignments ) . '</p><p>' . esc_html( $notes ) . '</p>';
 	}
 }
