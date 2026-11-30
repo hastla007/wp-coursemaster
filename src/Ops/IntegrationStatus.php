@@ -340,8 +340,20 @@ final class IntegrationStatus {
 				/* translators: %s: connector name */
 				$text = sprintf( __( 'The connector %s is enabled, but some events could not be delivered yet. Course Captain retries them.', 'course-captain' ), $label );
 				break;
+			case 'degraded/queue_stale':
+				$badge = __( 'Delayed', 'course-captain' );
+				/* translators: %s: connector name */
+				$text = sprintf( __( 'Events for the connector %s are waiting longer than usual. Check that the WordPress scheduled tasks run.', 'course-captain' ), $label );
+				break;
+			case 'degraded/paused_by_admin':
+				$badge = __( 'Paused', 'course-captain' );
+				/* translators: %s: connector name */
+				$text = sprintf( __( 'An administrator paused the delivery to the connector %s. New events wait and are delivered after resuming; waiting events are discarded after 30 days.', 'course-captain' ), $label );
+				break;
 			case 'failed/dead_letter_threshold':
 			case 'failed/health_check_failed':
+			case 'failed/consecutive_failures':
+			case 'failed/auth_failed':
 				$badge = __( 'Failed', 'course-captain' );
 				/* translators: %s: connector name */
 				$text = sprintf( __( 'The connector %s reported errors. Course Captain keeps working; check the last error below.', 'course-captain' ), $label );

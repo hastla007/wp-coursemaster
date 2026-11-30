@@ -1,0 +1,322 @@
+<?php
+/**
+ * Connector detail of "System status > Integrations": health, failed
+ * events, recovery actions (R0-34 §3.2 Nr. 4/5, §4; R3-10).
+ *
+ * @package CourseCaptain
+ */
+
+declare(strict_types=1);
+
+namespace CourseCaptain\Ops;
+
+use CourseCaptain\Connector\ConnectorRegistry;
+use CourseCaptain\Course\CourseException;
+use CourseCaptain\Policy\Actor;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Reading needs `ccap_view_system_status` (#22, checked by the page);
+ * forms are only rendered for `ccap_manage_integrations` (#20), discard
+ * and reconcile additionally for `ccap_run_maintenance` (#23). Every form
+ * carries a nonce per action **and** connector
+ * (`ccap_integration_<action>_<id>`, R0-07 delta of R0-34 §8), a request
+ * key against double submits and – where the catalog asks for it – a
+ * reason and a confirmation. The page shows metadata only: no event
+ * contents, no error texts, no user references.
+ */
+final class ConnectorScreen {
+
+	/**
+	 * Actions: op => [connector action, reason required, confirmation required].
+	 *
+	 * @var array<string, array{0: string, 1: bool, 2: bool}>
+	 */
+	public const OPS = array(
+		'integration_retry'     => array( 'retry', false, false ),
+		'integration_discard'   => array( 'discard', true, true ),
+		'integration_pause'     => array( 'pause', true, true ),
+		'integration_resume'    => array( 'resume', false, false ),
+		'integration_reconcile' => array( 'reconcile', false, true ),
+	);
+
+	public const RECONCILE_TRANSIENT = 'ccap_reconcile_';
+
+	/**
+	 * Nonce action of an operation for one connector.
+	 *
+	 * @param string $op Operation (key of {@see self::OPS}).
+	 * @param string $id Connector ID.
+	 * @return string
+	 */
+	public static function nonce_action( string $op, string $id ): string {
+		return 'ccap_integration_' . ( self::OPS[ $op ][0] ?? 'unknown' ) . '_' . $id;
+	}
+
+	/**
+	 * Testable core of the admin-post handler for connector recovery actions.
+	 *
+	 * @param string                                                      $op      Operation.
+	 * @param array<string, mixed>                                        $post    Unslashed POST data.
+	 * @param int                                                         $user_id Current user.
+	 * @param array{op: string, area: string, result: string, count: int} $out     Result skeleton.
+	 * @return array{op: string, area: string, result: string, count: int, connector?: string}
+	 */
+	public static function process( string $op, array $post, int $user_id, array $out ): array {
+		$id               = isset( $post['connector'] ) ? sanitize_key( (string) $post['connector'] ) : '';
+		$out['area']      = 'integrations';
+		$out['connector'] = $id;
+		if ( ! isset( self::OPS[ $op ] ) || 1 !== preg_match( ConnectorRegistry::ID_PATTERN, $id ) ) {
+			$out['result'] = 'ccap_not_found';
+			return $out;
+		}
+		if ( false === wp_verify_nonce( (string) ( $post['_wpnonce'] ?? '' ), self::nonce_action( $op, $id ) ) ) {
+			$out['result'] = 'ccap_invalid_nonce';
+			return $out;
+		}
+		$actor = Actor::user( $user_id );
+		if ( $user_id <= 0 || ! user_can( $user_id, ConnectorRegistry::MANAGE_CAP ) ) {
+			$out['result'] = 'ccap_forbidden';
+			return $out;
+		}
+		if ( self::OPS[ $op ][2] && empty( $post['confirm'] ) ) {
+			$out['result'] = 'ccap_confirmation_required';
+			return $out;
+		}
+		$reason   = isset( $post['reason'] ) ? sanitize_textarea_field( (string) $post['reason'] ) : '';
+		$key      = isset( $post['request_key'] ) ? sanitize_text_field( (string) $post['request_key'] ) : '';
+		$delivery = isset( $post['delivery'] ) && '' !== (string) $post['delivery'] ? absint( $post['delivery'] ) : null;
+		$service  = ConnectorRecovery::current();
+		try {
+			switch ( self::OPS[ $op ][0] ) {
+				case 'retry':
+					$out['count'] = $service->retry( $actor, $id, $delivery, $key )['count'];
+					break;
+				case 'discard':
+					$out['count'] = $service->discard( $actor, $id, $delivery, $reason, $key )['count'];
+					break;
+				case 'pause':
+					$out['result'] = 'updated' === $service->pause( $actor, $id, $reason, $key )['code'] ? 'integration_paused' : 'unchanged';
+					break;
+				case 'resume':
+					$out['result'] = 'updated' === $service->resume( $actor, $id, $key )['code'] ? 'integration_resumed' : 'unchanged';
+					break;
+				case 'reconcile':
+					$last   = get_transient( self::RECONCILE_TRANSIENT . $user_id );
+					$after  = ! empty( $post['continue'] ) && is_array( $last ) && ( $last['connector'] ?? '' ) === $id ? (int) ( $last['next'] ?? 0 ) : 0;
+					$result = $service->reconcile( $actor, $id, isset( $post['reference'] ) ? sanitize_text_field( (string) $post['reference'] ) : '', $after, $key );
+					set_transient( self::RECONCILE_TRANSIENT . $user_id, array( 'connector' => $id ) + $result, 10 * MINUTE_IN_SECONDS );
+					$out['result'] = 'reconcile_done';
+					$out['count']  = $result['checked'];
+					break;
+			}
+		} catch ( CourseException $e ) {
+			$out['result'] = $e->error_code;
+		}
+		return $out;
+	}
+
+	/**
+	 * Detail page of one connector.
+	 *
+	 * @param Actor                $actor   Viewer (#22 checked by the caller).
+	 * @param string               $id      Connector ID.
+	 * @param array<string, mixed> $request GET parameters.
+	 * @return string
+	 */
+	public static function detail( Actor $actor, string $id, array $request ): string {
+		$back    = '<p><a href="' . esc_url(
+			add_query_arg(
+				array(
+					'page' => OpsScreen::SLUG,
+					'area' => 'integrations',
+				),
+				admin_url( 'admin.php' )
+			)
+		) . '">' . esc_html__( 'Back to all integrations', 'course-captain' ) . '</a></p>';
+		$service = ConnectorRecovery::current();
+		try {
+			$health = $service->health( $actor, $id );
+			$list   = $service->failures( $actor, $id, max( 1, absint( $request['paged'] ?? 1 ) ) );
+		} catch ( CourseException $e ) {
+			return $back . '<p>' . esc_html__( 'The connector was not found.', 'course-captain' ) . '</p>';
+		}
+		$record  = (array) ConnectorRegistry::instance()->status( $id );
+		$texts   = IntegrationStatus::texts( $record );
+		$manage  = $actor->user_id > 0 && user_can( $actor->user_id, ConnectorRegistry::MANAGE_CAP );
+		$maint   = $manage && RepairService::can( $actor );
+		$metrics = is_array( $health['metrics'] ) ? $health['metrics'] : null;
+		$limits  = $health['thresholds'];
+
+		/* translators: 1: connector name, 2: connector ID */
+		$html  = $back . '<h2>' . esc_html( sprintf( __( 'Connector %1$s (%2$s)', 'course-captain' ), (string) ( $record['label'] ?? $id ), $id ) ) . '</h2>';
+		$html .= '<p><strong>' . esc_html( $texts['badge'] ) . '</strong> <code>' . esc_html( $health['state'] . '/' . $health['state_reason'] ) . '</code> ' . esc_html( $texts['text'] ) . '</p>';
+		$html .= '<p class="description">' . esc_html__( 'Only technical metadata is shown here: no event contents, no error texts and no personal data.', 'course-captain' ) . '</p>';
+
+		$rows = array(
+			__( 'State since', 'course-captain' )       => (string) ( $health['state_since'] ?? '-' ),
+			__( 'Delivery', 'course-captain' )          => $health['halted'] ? __( 'stopped (paused or failed)', 'course-captain' ) : ( $health['enabled'] ? __( 'running', 'course-captain' ) : __( 'not enabled', 'course-captain' ) ),
+			/* translators: 1: date and time, 2: role */
+			__( 'Paused', 'course-captain' )            => is_array( $health['paused'] ) ? sprintf( __( 'since %1$s by %2$s', 'course-captain' ), $health['paused']['since'], $health['paused']['by_role'] ) : __( 'no', 'course-captain' ),
+			__( 'Last success', 'course-captain' )      => null === $health['last_success_at'] ? __( 'None yet', 'course-captain' ) : $health['last_success_at'] . ' (' . human_time_diff( time() - (int) $health['last_success_age'], time() ) . ')',
+			/* translators: 1: current value, 2: threshold */
+			__( 'Failures in a row', 'course-captain' ) => sprintf( __( '%1$d (fails at %2$d)', 'course-captain' ), $health['streak'], $limits['consecutive_failures'] ),
+			/* translators: 1: current value, 2: threshold */
+			__( 'Failed tests in a row', 'course-captain' ) => sprintf( __( '%1$d (fails at %2$d)', 'course-captain' ), $health['test_streak'], $limits['failed_tests'] ),
+		);
+		if ( null !== $metrics ) {
+			/* translators: 1: current value, 2: threshold */
+			$rows[ __( 'New failed events in the last hour', 'course-captain' ) ] = sprintf( __( '%1$d (fails at %2$d)', 'course-captain' ), (int) $metrics['fresh_dead_letters'], $limits['dead_letters_per_hour'] );
+			$classes = array();
+			foreach ( (array) $metrics['by_error_class'] as $class => $count ) {
+				$classes[] = $class . ': ' . (int) $count;
+			}
+			$rows[ __( 'Failed events', 'course-captain' ) ] = (string) (int) $metrics['dead_letters'] . ( array() === $classes ? '' : ' (' . implode( ', ', $classes ) . ')' );
+			/* translators: 1: waiting, 2: waiting for a retry, 3: oldest waiting since, 4: next attempt */
+			$rows[ __( 'Waiting events', 'course-captain' ) ] = sprintf( __( '%1$d, of which %2$d wait for a retry; oldest %3$s; next attempt %4$s', 'course-captain' ), (int) $metrics['pending'], (int) $metrics['retry_wait'], (string) ( $metrics['oldest_pending_at'] ?? '-' ), (string) ( $metrics['next_attempt_at'] ?? '-' ) );
+		}
+		$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Connector health', 'course-captain' ) . '</caption><tbody>';
+		foreach ( $rows as $label => $value ) {
+			$html .= '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( $value ) . '</td></tr>';
+		}
+		$html .= '</tbody></table>';
+
+		$html .= self::failures_table( $id, $list, $manage, $maint );
+		if ( $manage ) {
+			$html .= self::actions( $id, $health, $maint, $list['total'] );
+		}
+		return $html;
+	}
+
+	/**
+	 * Failed-event list (metadata only, paged).
+	 *
+	 * @param string               $id     Connector ID.
+	 * @param array<string, mixed> $failed {@see ConnectorRecovery::failures()}.
+	 * @param bool                 $manage Viewer has #20.
+	 * @param bool                 $maint  Viewer has #20 and #23.
+	 * @return string
+	 */
+	private static function failures_table( string $id, array $failed, bool $manage, bool $maint ): string {
+		$html = '<h3>' . esc_html__( 'Failed events', 'course-captain' ) . '</h3>';
+		if ( array() === $failed['items'] ) {
+			return $html . '<p>' . esc_html__( 'There are no failed events for this connector.', 'course-captain' ) . '</p>';
+		}
+		$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Failed events', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Event', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Error class', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Attempts', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Created / last attempt', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Correlation ID', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Person affected', 'course-captain' ) . '</th>' . ( $manage ? '<th scope="col">' . esc_html__( 'Actions', 'course-captain' ) . '</th>' : '' ) . '</tr></thead><tbody>';
+		foreach ( $failed['items'] as $item ) {
+			/* translators: 1: automatic attempts, 2: manual retries */
+			$attempts = sprintf( __( '%1$d automatic, %2$d manual', 'course-captain' ), $item['attempts'], $item['manual_retries'] );
+			$html    .= '<tr><td>' . esc_html( $item['event_type'] ) . ' <code>' . esc_html( substr( $item['event_id'], 0, 8 ) ) . '</code> #' . esc_html( (string) $item['delivery_id'] ) . '</td><td>' . esc_html( $item['status'] ) . '</td><td>' . esc_html( $item['error_class'] ) . '</td><td>' . esc_html( $attempts ) . '</td><td>' . esc_html( (string) $item['created_at'] . ' / ' . (string) $item['last_attempt_at'] ) . '</td><td><code>' . esc_html( (string) ( $item['correlation_id'] ?? '-' ) ) . '</code></td><td>' . esc_html( $item['has_person'] ? __( 'yes', 'course-captain' ) : __( 'no', 'course-captain' ) ) . '</td>';
+			if ( $manage ) {
+				$html .= '<td>';
+				if ( $item['manual_retries'] < ConnectorRecovery::MAX_MANUAL_RETRIES ) {
+					$html .= self::form( 'integration_retry', $id, __( 'Retry', 'course-captain' ), __( 'Delivers this event again with the same event ID.', 'course-captain' ), array( 'delivery' => (string) $item['delivery_id'] ) );
+				}
+				if ( $maint ) {
+					$html .= self::form( 'integration_discard', $id, __( 'Discard', 'course-captain' ), __( 'Marks this event as discarded for the connector. The event stays in the log.', 'course-captain' ), array( 'delivery' => (string) $item['delivery_id'] ) );
+				}
+				$html .= '</td>';
+			}
+			$html .= '</tr>';
+		}
+		$html .= '</tbody></table>';
+		if ( $failed['pages'] > 1 ) {
+			$links = array();
+			$last  = min( (int) $failed['pages'], 20 );
+			for ( $page = 1; $page <= $last; $page++ ) {
+				$url     = add_query_arg(
+					array(
+						'page'      => OpsScreen::SLUG,
+						'area'      => 'integrations',
+						'connector' => $id,
+						'paged'     => $page,
+					),
+					admin_url( 'admin.php' )
+				);
+				$links[] = $page === $failed['page'] ? '<span aria-current="page">' . (int) $page . '</span>' : '<a href="' . esc_url( $url ) . '">' . (int) $page . '</a>';
+			}
+			$html .= '<nav aria-label="' . esc_attr__( 'Failed events: pages', 'course-captain' ) . '"><p>' . implode( ' ', $links ) . '</p></nav>';
+		}
+		return $html;
+	}
+
+	/**
+	 * Connector-wide actions.
+	 *
+	 * @param string               $id     Connector ID.
+	 * @param array<string, mixed> $health Health report.
+	 * @param bool                 $maint  Viewer has #23.
+	 * @param int                  $failed Failed events.
+	 * @return string
+	 */
+	private static function actions( string $id, array $health, bool $maint, int $failed ): string {
+		$html = '<h3>' . esc_html__( 'Repair', 'course-captain' ) . '</h3>';
+		if ( ! $health['enabled'] ) {
+			if ( $maint && $failed > 0 ) {
+				/* translators: %s: number of failed events */
+				$html .= self::form( 'integration_discard', $id, __( 'Discard all failed events', 'course-captain' ), sprintf( _n( '%s failed event is marked as discarded. The event stays in the log.', '%s failed events are marked as discarded. The events stay in the log.', $failed, 'course-captain' ), number_format_i18n( $failed ) ) );
+			}
+			return $html . '<p>' . esc_html__( 'The connector is not enabled; delivery and reconcile are not available.', 'course-captain' ) . '</p>';
+		}
+		if ( $failed > 0 ) {
+			/* translators: %s: number of failed events */
+			$html .= self::form( 'integration_retry', $id, __( 'Retry all failed events', 'course-captain' ), sprintf( _n( '%s failed event is delivered again with the same event ID (at most 1,000 per run, at most 5 manual retries per event). Fix the cause first.', '%s failed events are delivered again with the same event ID (at most 1,000 per run, at most 5 manual retries per event). Fix the cause first.', $failed, 'course-captain' ), number_format_i18n( $failed ) ) );
+			if ( $maint ) {
+				/* translators: %s: number of failed events */
+				$html .= self::form( 'integration_discard', $id, __( 'Discard all failed events', 'course-captain' ), sprintf( _n( '%s failed event is marked as discarded. The event stays in the log.', '%s failed events are marked as discarded. The events stay in the log.', $failed, 'course-captain' ), number_format_i18n( $failed ) ) );
+			}
+		}
+		if ( is_array( $health['paused'] ) ) {
+			$html .= self::form( 'integration_resume', $id, __( 'Resume delivery', 'course-captain' ), __( 'Waiting events are delivered again in their order.', 'course-captain' ) );
+		} else {
+			$html .= self::form( 'integration_pause', $id, __( 'Pause delivery', 'course-captain' ), __( 'No events are sent to the connector until you resume. New events wait; waiting events are discarded after 30 days. Commands of the connector (for example revocations) keep working.', 'course-captain' ) );
+		}
+		if ( ConnectorRegistry::FAILED === $health['state'] ) {
+			$html .= '<p>' . esc_html__( 'Delivery is stopped while the connector is failed. After fixing the cause, run the connection test; a successful test restarts the delivery.', 'course-captain' ) . '</p>';
+		}
+		$html .= OpsScreen::connector_form( 'connector_test', $id, __( 'Test connection', 'course-captain' ), __( 'Runs the connection test of the connector without personal data.', 'course-captain' ) );
+		if ( $maint && in_array( 'grant_source', (array) ( ConnectorRegistry::instance()->status( $id )['connector']['capabilities'] ?? array() ), true ) ) {
+			$last  = get_transient( self::RECONCILE_TRANSIENT . get_current_user_id() );
+			$extra = array();
+			if ( is_array( $last ) && ( $last['connector'] ?? '' ) === $id ) {
+				/* translators: 1: checked references, 2: created, 3: changed, 4: unchanged or stale, 5: errors */
+				$html .= '<p role="status">' . esc_html( sprintf( __( 'Last reconcile run: %1$d checked, %2$d access rights created, %3$d changed, %4$d unchanged, %5$d errors.', 'course-captain' ), (int) $last['checked'], (int) $last['created'], (int) $last['changed'], (int) $last['no_change'] + (int) $last['stale'], (int) $last['errors'] ) ) . '</p>';
+				if ( ! empty( $last['next'] ) ) {
+					$extra['continue'] = '1';
+				}
+			}
+			$html .= self::form( 'integration_reconcile', $id, isset( $extra['continue'] ) ? __( 'Continue reconcile', 'course-captain' ) : __( 'Reconcile with the source', 'course-captain' ), __( 'Asks the connector for the current state of its source objects (one reference or up to 200 known references per run) and corrects the access rights. Already applied states are not applied twice.', 'course-captain' ), $extra );
+		}
+		return $html;
+	}
+
+	/**
+	 * Action form for one connector.
+	 *
+	 * @param string                $op     Operation.
+	 * @param string                $id     Connector ID.
+	 * @param string                $button Button text.
+	 * @param string                $effect Effect in plain text.
+	 * @param array<string, string> $hidden Additional hidden fields.
+	 * @return string
+	 */
+	private static function form( string $op, string $id, string $button, string $effect, array $hidden = array() ): string {
+		$dom  = 'ccap-' . str_replace( '_', '-', $op ) . '-' . $id . ( isset( $hidden['delivery'] ) ? '-' . $hidden['delivery'] : '' );
+		$html = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ccap-ops-form"><input type="hidden" name="action" value="' . esc_attr( OpsScreen::ACTION ) . '"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="connector" value="' . esc_attr( $id ) . '"><input type="hidden" name="request_key" value="' . esc_attr( wp_generate_uuid4() ) . '">' . wp_nonce_field( self::nonce_action( $op, $id ), '_wpnonce', true, false );
+		foreach ( $hidden as $name => $value ) {
+			$html .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
+		}
+		$html .= '<p id="' . esc_attr( $dom ) . '-effect">' . esc_html( $effect ) . '</p>';
+		if ( 'integration_reconcile' === $op && ! isset( $hidden['continue'] ) ) {
+			$html .= '<p><label for="' . esc_attr( $dom ) . '-reference">' . esc_html__( 'Source reference (optional, otherwise all known references)', 'course-captain' ) . '</label> <input type="text" id="' . esc_attr( $dom ) . '-reference" name="reference" maxlength="191"></p>';
+		}
+		if ( self::OPS[ $op ][1] ) {
+			$html .= '<p><label for="' . esc_attr( $dom ) . '-reason">' . esc_html__( 'Reason (required, at least 10 characters)', 'course-captain' ) . '</label><br><textarea id="' . esc_attr( $dom ) . '-reason" name="reason" rows="2" cols="60" required minlength="10" maxlength="500" aria-describedby="' . esc_attr( $dom ) . '-hint"></textarea><br><span id="' . esc_attr( $dom ) . '-hint" class="description">' . esc_html__( 'Ticket number and cause. No health data, passwords or payment data.', 'course-captain' ) . '</span></p>';
+		}
+		if ( self::OPS[ $op ][2] ) {
+			$html .= '<p><input type="checkbox" id="' . esc_attr( $dom ) . '-confirm" name="confirm" value="1" required> <label for="' . esc_attr( $dom ) . '-confirm">' . esc_html__( 'I have read the effect and want to continue.', 'course-captain' ) . '</label></p>';
+		}
+		return $html . '<p><button class="button" aria-describedby="' . esc_attr( $dom ) . '-effect">' . esc_html( $button ) . '</button></p></form>';
+	}
+}

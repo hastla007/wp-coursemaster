@@ -88,7 +88,7 @@ final class OpsScreen {
 				'ccap_ops'        => $out['op'],
 				'ccap_ops_result' => $out['result'],
 				'ccap_ops_count'  => $out['count'],
-			),
+			) + ( isset( $out['connector'] ) && '' !== $out['connector'] ? array( 'connector' => $out['connector'] ) : array() ),
 			admin_url( 'admin.php' )
 		);
 		wp_safe_redirect( $url );
@@ -120,7 +120,7 @@ final class OpsScreen {
 	 *
 	 * @param array<string, mixed> $post    Unslashed POST data.
 	 * @param int                  $user_id Current user.
-	 * @return array{op: string, area: string, result: string, count: int}
+	 * @return array{op: string, area: string, result: string, count: int, connector?: string}
 	 */
 	public static function process( array $post, int $user_id ): array {
 		$op  = isset( $post['op'] ) ? sanitize_key( (string) $post['op'] ) : '';
@@ -130,6 +130,10 @@ final class OpsScreen {
 			'result' => 'ok',
 			'count'  => 0,
 		);
+		// R3-10: connector recovery (nonce per action and connector, `ccap_manage_integrations`).
+		if ( isset( ConnectorScreen::OPS[ $op ] ) ) {
+			return ConnectorScreen::process( $op, $post, $user_id, $out );
+		}
 		if ( ! isset( self::OPS[ $op ] ) ) {
 			$out['result'] = 'ccap_not_found';
 			return $out;
@@ -234,7 +238,8 @@ final class OpsScreen {
 				$html .= self::jobs( $actor );
 				break;
 			case 'integrations':
-				$html .= self::integrations( $actor, isset( $request['filter'] ) && 'all' === $request['filter'] );
+				$connector = isset( $request['connector'] ) ? sanitize_key( (string) $request['connector'] ) : '';
+				$html     .= '' === $connector ? self::integrations( $actor, isset( $request['filter'] ) && 'all' === $request['filter'] ) : ConnectorScreen::detail( $actor, $connector, $request );
 				break;
 			case 'diagnostics':
 				$html .= self::diagnostics();
@@ -285,18 +290,31 @@ final class OpsScreen {
 		$code     = sanitize_key( (string) $request['ccap_ops_result'] );
 		$count    = absint( $request['ccap_ops_count'] ?? 0 );
 		$messages = array(
-			'ccap_invalid_nonce'         => __( 'The form has expired. Reload the page and try again.', 'course-captain' ),
-			'ccap_forbidden'             => __( 'You are not allowed to run this action.', 'course-captain' ),
-			'ccap_confirmation_required' => __( 'This action needs a confirmation. Tick the confirmation box and submit again.', 'course-captain' ),
-			'ccap_reason_required'       => __( 'Reason: required, at least 10 characters (for example the ticket number and the cause).', 'course-captain' ),
-			'ccap_not_found'             => __( 'The user, course or action was not found.', 'course-captain' ),
-			'ccap_idempotency_conflict'  => __( 'This form was already used for another action. Reload the page.', 'course-captain' ),
-			'ccap_request_in_progress'   => __( 'The action is still running. Reload the page in a moment.', 'course-captain' ),
-			'ccap_incompatible_contract' => __( 'The connector does not fit this Course Captain version or its plugin is not active. It stays switched off.', 'course-captain' ),
-			'connector_test_failed'      => __( 'The connection test failed. See the last error of the connector.', 'course-captain' ),
+			'ccap_invalid_nonce'             => __( 'The form has expired. Reload the page and try again.', 'course-captain' ),
+			'ccap_forbidden'                 => __( 'You are not allowed to run this action.', 'course-captain' ),
+			'ccap_confirmation_required'     => __( 'This action needs a confirmation. Tick the confirmation box and submit again.', 'course-captain' ),
+			'ccap_reason_required'           => __( 'Reason: required, at least 10 characters (for example the ticket number and the cause).', 'course-captain' ),
+			'ccap_not_found'                 => __( 'The user, course or action was not found.', 'course-captain' ),
+			'ccap_idempotency_conflict'      => __( 'This form was already used for another action. Reload the page.', 'course-captain' ),
+			'ccap_request_in_progress'       => __( 'The action is still running. Reload the page in a moment.', 'course-captain' ),
+			'ccap_incompatible_contract'     => __( 'The connector does not fit this Course Captain version or its plugin is not active. It stays switched off.', 'course-captain' ),
+			'connector_test_failed'          => __( 'The connection test failed. See the last error of the connector.', 'course-captain' ),
+			'ccap_integration_state_invalid' => __( 'This action is not possible in the current state of the connector (for example not enabled, or retried too often).', 'course-captain' ),
+			'ccap_resource_busy'             => __( 'Another run for this connector is still active. Try again in a moment.', 'course-captain' ),
+			'ccap_invalid_param'             => __( 'The entered value is not valid.', 'course-captain' ),
 		);
-		if ( 'connector_test_ok' === $code ) {
-			$text = __( 'The connection test was successful.', 'course-captain' );
+		$infos    = array(
+			'connector_test_ok'   => __( 'The connection test was successful.', 'course-captain' ),
+			'integration_paused'  => __( 'The delivery to the connector is paused.', 'course-captain' ),
+			'integration_resumed' => __( 'The delivery to the connector runs again.', 'course-captain' ),
+			'unchanged'           => __( 'Nothing to do: the connector was already in this state.', 'course-captain' ),
+		);
+		if ( isset( $infos[ $code ] ) ) {
+			$text = $infos[ $code ];
+			$type = 'success';
+		} elseif ( 'reconcile_done' === $code ) {
+			/* translators: %d: number of checked source references */
+			$text = sprintf( __( 'Reconcile finished. Checked source references: %d.', 'course-captain' ), $count );
 			$type = 'success';
 		} elseif ( 'ok' === $code ) {
 			/* translators: %d: number of affected entries */
@@ -502,6 +520,16 @@ final class OpsScreen {
 			$html   .= '<td>' . esc_html( (string) $record['connector']['contract_range'] ) . ' / ' . esc_html( (string) $record['course']['contract_version'] ) . '</td>';
 			$html   .= '<td>' . ( null === $success ? esc_html__( 'None yet', 'course-captain' ) : esc_html( (string) $success['at'] . ' · ' . (string) $success['kind'] . ' · ' . (string) $success['ref'] ) . ( null === $success['correlation_id'] ? '' : '<br><code>' . esc_html( (string) $success['correlation_id'] ) . '</code>' ) ) . '</td>';
 			$html   .= '<td>' . ( null === $failure ? esc_html__( 'None', 'course-captain' ) : esc_html( (string) ( $failure['at'] ?? '' ) . ' · ' . (string) ( $failure['error_class'] ?? '' ) . ' · ' . (string) ( $failure['error_code'] ?? '' ) . ' · ' . (string) ( $failure['ref'] ?? '' ) ) . ( empty( $failure['correlation_id'] ) ? '' : '<br><code>' . esc_html( (string) $failure['correlation_id'] ) . '</code>' ) ) . '</td><td>';
+			$html   .= '<p><a href="' . esc_url(
+				add_query_arg(
+					array(
+						'page'      => self::SLUG,
+						'area'      => 'integrations',
+						'connector' => $id,
+					),
+					admin_url( 'admin.php' )
+				)
+			) . '">' . esc_html__( 'Health and failed events', 'course-captain' ) . '</a></p>';
 			if ( $manage ) {
 				if ( 'active_compatible' === $record['state'] ) {
 					$html .= self::connector_form( 'connector_enable', $id, __( 'Enable connector', 'course-captain' ), __( 'The connector may then create, suspend and revoke access from its own source and receive access events.', 'course-captain' ) );
@@ -529,7 +557,7 @@ final class OpsScreen {
 	 * @param string $effect Effect in plain text.
 	 * @return string
 	 */
-	private static function connector_form( string $op, string $id, string $button, string $effect ): string {
+	public static function connector_form( string $op, string $id, string $button, string $effect ): string {
 		$dom   = 'ccap-ops-' . str_replace( '_', '-', $op ) . '-' . $id;
 		$html  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ccap-ops-form"><input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="connector" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'ccap_ops_' . $op, '_wpnonce', true, false );
 		$html .= '<p id="' . esc_attr( $dom ) . '-effect">' . esc_html( $effect ) . '</p>';

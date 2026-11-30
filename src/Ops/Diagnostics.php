@@ -387,7 +387,11 @@ final class Diagnostics {
 				'state_reason'    => $status['state_reason'],
 				'enabled'         => $status['opt_in']['enabled'],
 				'last_success'    => $status['last_success'],
-				'last_failure'    => null === $failure ? null : array_intersect_key( $failure, array_flip( array( 'at', 'error_class', 'error_code', 'ref', 'correlation_id' ) ) ),
+				'last_failure'    => null === $failure ? null : array_intersect_key( $failure, array_flip( array( 'at', 'error_class', 'error_code', 'ref', 'correlation_id', 'streak', 'test_streak' ) ) ),
+				// R3-10: pause (role only), delivery metrics and the newest failed events (metadata, R0-34 §5).
+				'paused'          => $status['paused'],
+				'health'          => $status['health'],
+				'failures'        => $this->connector_failures( (string) $id ),
 			);
 		}
 		$inbox = array();
@@ -403,6 +407,22 @@ final class Diagnostics {
 			'rejected'   => array_map( static fn( array $r ): array => array_intersect_key( $r, array_flip( array( 'id', 'error_class', 'at' ) ) ), $registry->rejected() ),
 			'inbox'      => $inbox,
 		);
+	}
+
+	/**
+	 * Newest 20 failed/dead deliveries of a connector without payload,
+	 * error text, object ID or user reference (R0-34 §5 `failures[]`).
+	 *
+	 * @param string $id Connector ID.
+	 * @return list<array<string, mixed>>
+	 */
+	private function connector_failures( string $id ): array {
+		try {
+			return ConnectorRecovery::current()->failures( Actor::cli(), $id, 1, 20 )['items'];
+		} catch ( \Throwable $e ) {
+			unset( $e );
+			return array();
+		}
 	}
 
 	/**

@@ -101,6 +101,13 @@ final class ConnectorRegistry {
 	private array $pending = array();
 
 	/**
+	 * Delivery metrics of the last status derivation per connector (R3-10).
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	private array $health = array();
+
+	/**
 	 * Whether the registration action fired.
 	 *
 	 * @var bool
@@ -320,6 +327,9 @@ final class ConnectorRegistry {
 			),
 			'last_failure'   => is_array( $failure ) ? $failure : null,
 			'error_class'    => $shake['error_class'],
+			// R3-10: operator pause (role, no person) and delivery metrics (counts and times only).
+			'paused'         => ConnectorHealth::paused( $id ),
+			'health'         => self::ACTIVE_COMPATIBLE === $shake['state'] && 1 === (int) ( $row['opt_in'] ?? 0 ) ? ( $this->health[ $id ] ?? null ) : null,
 			'privacy'        => array(
 				'class'        => self::privacy_class( $shake['capabilities'], $tags ),
 				'granted_tags' => $tags,
@@ -540,15 +550,28 @@ final class ConnectorRegistry {
 	 * @return void
 	 */
 	public function record_success( string $id, string $kind, string $ref, ?string $correlation_id ): void {
-		$this->write_row(
-			$id,
-			array(
-				'last_success_at'     => Database::current()->now(),
-				'last_success_kind'   => $kind,
-				'last_success_ref'    => substr( $ref, 0, 191 ),
-				'last_correlation_id' => self::uuid_or_null( $correlation_id ),
-			)
+		$fields = array(
+			'last_success_at'     => Database::current()->now(),
+			'last_success_kind'   => $kind,
+			'last_success_ref'    => substr( $ref, 0, 191 ),
+			'last_correlation_id' => self::uuid_or_null( $correlation_id ),
 		);
+		// R3-10: an outbound success ends the failure streaks; a successful
+		// connection test also restarts the dead-letter window (AB-6, E-541).
+		if ( in_array( $kind, array( 'delivery', 'test' ), true ) ) {
+			$failure = $this->last_failure( $id );
+			if ( null !== $failure && ( 'test' === $kind || (int) ( $failure['streak'] ?? 0 ) > 0 || (int) ( $failure['test_streak'] ?? 0 ) > 0 ) ) {
+				$reset = array(
+					'streak'      => 0,
+					'test_streak' => 0,
+				);
+				if ( 'test' === $kind ) {
+					$reset['cleared_at'] = $fields['last_success_at'];
+				}
+				$fields['last_failure'] = (string) wp_json_encode( $reset + $failure );
+			}
+		}
+		$this->write_row( $id, $fields );
 	}
 
 	/**
@@ -559,12 +582,16 @@ final class ConnectorRegistry {
 	 * @param string      $error_code     `ccap_*` code.
 	 * @param string      $ref            Command/event reference.
 	 * @param string|null $correlation_id Correlation ID.
+	 * @param bool        $outbound       Counts towards the failure streak (deliveries, tests, connector calls; not inbound commands; R3-10).
 	 * @return void
 	 */
-	public function record_failure( string $id, string $error_class, string $error_code, string $ref, $correlation_id ): void {
+	public function record_failure( string $id, string $error_class, string $error_code, string $ref, $correlation_id, bool $outbound = true ): void {
 		// An older, not yet stored call failure is superseded by this one.
 		unset( $this->pending[ $id ] );
-		$now = Database::current()->now();
+		$now      = Database::current()->now();
+		$previous = $this->last_failure( $id );
+		$streak   = (int) ( $previous['streak'] ?? 0 ) + ( $outbound ? 1 : 0 );
+		$tests    = (int) ( $previous['test_streak'] ?? 0 ) + ( $outbound && 'health_check' === $ref ? 1 : 0 );
 		$this->write_row(
 			$id,
 			array(
@@ -576,10 +603,25 @@ final class ConnectorRegistry {
 						'error_code'     => 1 === preg_match( '/^ccap_[a-z_]{1,60}$/', $error_code ) ? $error_code : 'ccap_internal_error',
 						'ref'            => 1 === preg_match( '/^[A-Za-z0-9._:\-]{1,191}$/', $ref ) ? $ref : '<redacted>',
 						'correlation_id' => self::uuid_or_null( is_string( $correlation_id ) ? $correlation_id : null ),
+						'streak'         => $streak,
+						'test_streak'    => $tests,
+						'cleared_at'     => is_string( $previous['cleared_at'] ?? null ) ? $previous['cleared_at'] : null,
 					)
 				),
 			)
 		);
+	}
+
+	/**
+	 * Decoded `last_failure` of the status row, or null.
+	 *
+	 * @param string $id Connector ID.
+	 * @return array<string, mixed>|null
+	 */
+	private function last_failure( string $id ): ?array {
+		$row     = $this->row( $id );
+		$failure = null === $row || null === ( $row['last_failure'] ?? null ) ? null : json_decode( (string) $row['last_failure'], true );
+		return is_array( $failure ) ? $failure : null;
 	}
 
 	/**
@@ -687,6 +729,7 @@ final class ConnectorRegistry {
 	 * @return array{0: string, 1: string}
 	 */
 	private function derive( string $id, array $shake ): array {
+		unset( $this->health[ $id ] );
 		if ( self::ACTIVE_COMPATIBLE !== $shake['state'] ) {
 			return array( (string) $shake['state'], (string) $shake['reason'] );
 		}
@@ -694,27 +737,39 @@ final class ConnectorRegistry {
 		if ( null === $row || 1 !== (int) $row['opt_in'] ) {
 			return array( self::ACTIVE_COMPATIBLE, 'not_enabled' );
 		}
+		// R3-10: thresholds, pause and streaks (ConnectorHealth, E-540/E-541).
 		try {
-			$db    = Database::current();
-			$table = $db->table( 'ccap_outbox_delivery' );
-			$sub   = self::SUBSCRIBER_PREFIX . $id;
-			$dead  = (int) $db->scalar( $db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE subscriber_id = %s AND status = 'dead'", $sub ) );
-			$fresh = (int) $db->scalar( $db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE subscriber_id = %s AND status = 'dead' AND last_error_class <> 'retention' AND created_at >= %s", $sub, $db->now( -HOUR_IN_SECONDS ) ) );
-			$retry = (int) $db->scalar( $db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE subscriber_id = %s AND status = 'pending' AND attempts > 0", $sub ) );
+			$db                  = Database::current();
+			$failure             = null === ( $row['last_failure'] ?? null ) ? null : json_decode( (string) $row['last_failure'], true );
+			$this->health[ $id ] = ConnectorHealth::metrics( $db, $id, is_array( $failure ) && is_string( $failure['cleared_at'] ?? null ) ? $failure['cleared_at'] : null );
+			$now                 = $db->time();
 		} catch ( Throwable $e ) {
 			unset( $e );
 			return array( self::CONNECTED, 'ok' );
 		}
-		if ( $fresh >= 3 ) {
-			return array( self::FAILED, 'dead_letter_threshold' );
+		return ConnectorHealth::state( $this->health[ $id ], is_array( $failure ) ? $failure : null, ConnectorHealth::paused( $id ), isset( $row['last_success_at'] ) ? (string) $row['last_success_at'] : null, $now );
+	}
+
+	/**
+	 * Outbox subscribers whose delivery is halted (R3-10, E-541): an
+	 * enabled connector paused by the operator (AB-7) or in the state
+	 * `failed` (AB-6). Their deliveries stay `pending`; a successful
+	 * connection test or the end of the dead-letter window lifts `failed`.
+	 *
+	 * @return list<string> Subscriber IDs `connector:<id>`.
+	 */
+	public function halted_subscribers(): array {
+		$out = array();
+		foreach ( array_keys( $this->connectors ) as $id ) {
+			if ( ! $this->exchange_allowed( $id ) ) {
+				continue;
+			}
+			$status = $this->status( $id );
+			if ( null !== $status && ( null !== $status['paused'] || self::FAILED === $status['state'] ) ) {
+				$out[] = self::SUBSCRIBER_PREFIX . $id;
+			}
 		}
-		if ( $dead > 0 ) {
-			return array( self::DEGRADED, 'dead_letters_present' );
-		}
-		if ( $retry > 0 ) {
-			return array( self::DEGRADED, 'retries_pending' );
-		}
-		return array( self::CONNECTED, 'ok' );
+		return $out;
 	}
 
 	/**

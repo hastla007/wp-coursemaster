@@ -92,14 +92,17 @@ final class OutboxDispatcher {
 		$table = $this->db->table( 'ccap_outbox_delivery' );
 		$owner = substr( str_replace( '-', '', $this->db->uuid() ), 0, 32 );
 		$now   = $this->db->now();
+		// R3-10 (E-541): paused or failed connectors are left out of the claim; their deliveries stay `pending`.
+		$halted = self::halted();
+		$skip   = array() === $halted ? '' : ' AND subscriber_id NOT IN (' . implode( ', ', array_fill( 0, count( $halted ), '%s' ) ) . ')';
 		$this->db->execute(
 			$this->db->prepare(
-				"UPDATE `{$table}` SET status = 'dispatching', lock_owner = %s, locked_until = %s WHERE ((status = 'pending' AND (next_attempt_at IS NULL OR next_attempt_at <= %s)) OR (status = 'dispatching' AND locked_until < %s)) ORDER BY id LIMIT %d",
+				"UPDATE `{$table}` SET status = 'dispatching', lock_owner = %s, locked_until = %s WHERE ((status = 'pending' AND (next_attempt_at IS NULL OR next_attempt_at <= %s)) OR (status = 'dispatching' AND locked_until < %s)){$skip} ORDER BY id LIMIT %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Placeholder list only.
 				$owner,
 				$this->db->now( self::LEASE_SECONDS ),
 				$now,
 				$now,
-				self::BATCH
+				...array_merge( $halted, array( self::BATCH ) )
 			)
 		);
 		$events   = $this->db->table( 'ccap_outbox_event' );
@@ -142,6 +145,20 @@ final class OutboxDispatcher {
 			}
 		}
 		return $stats;
+	}
+
+	/**
+	 * Halted connector subscribers (never throws; a failing check halts nothing).
+	 *
+	 * @return list<string>
+	 */
+	private static function halted(): array {
+		try {
+			return \CourseCaptain\Connector\ConnectorRegistry::instance()->halted_subscribers();
+		} catch ( Throwable $e ) {
+			unset( $e );
+			return array();
+		}
 	}
 
 	/**
