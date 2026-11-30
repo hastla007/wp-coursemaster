@@ -1,0 +1,1511 @@
+{
+    "version": "1.1.0",
+    "tables": {
+        "ccap_lease": {
+            "columns": {
+                "name": "varchar(191) NOT NULL",
+                "owner": "varchar(64) NOT NULL",
+                "fence": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "expires_at": "datetime NOT NULL",
+                "heartbeat_at": "datetime NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (name)",
+                "KEY expires_at (expires_at)"
+            ]
+        },
+        "ccap_migration_step": {
+            "columns": {
+                "step_id": "varchar(96) NOT NULL",
+                "module": "varchar(32) NOT NULL",
+                "kind": "varchar(12) NOT NULL",
+                "status": "varchar(10) NOT NULL DEFAULT 'pending'",
+                "attempts": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "crash_count": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "fence": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "cursor": "varchar(191) NULL",
+                "rows_done": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "rows_total": "bigint(20) unsigned NULL",
+                "checksum": "char(40) NOT NULL",
+                "blocked_reason": "varchar(32) NULL",
+                "last_error": "text NULL",
+                "started_at": "datetime NULL",
+                "heartbeat_at": "datetime NULL",
+                "finished_at": "datetime NULL",
+                "released_in": "varchar(16) NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (step_id)",
+                "KEY module_status (module, status)"
+            ]
+        },
+        "ccap_source_map": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "object_type": "varchar(32) NOT NULL",
+                "object_id": "bigint(20) unsigned NOT NULL",
+                "source_system": "varchar(32) NOT NULL DEFAULT 'local'",
+                "source_id": "varchar(191) NULL",
+                "source_hash": "char(71) NULL",
+                "package_id": "varchar(64) NULL",
+                "imported_at": "datetime NULL",
+                "locally_modified": "tinyint(1) NOT NULL DEFAULT 0",
+                "last_batch_id": "bigint(20) unsigned NULL",
+                "last_hash": "char(71) NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY source (source_system,source_id,object_type)",
+                "UNIQUE KEY object (object_type,object_id)"
+            ]
+        },
+        "ccap_course_module": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "module_id": "bigint(20) unsigned NOT NULL",
+                "sort_order": "int(11) NOT NULL DEFAULT 0",
+                "required": "tinyint(1) NOT NULL DEFAULT 1",
+                "rules": "longtext NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY course_module (course_id,module_id)",
+                "KEY course_sort (course_id,sort_order)",
+                "KEY module_id (module_id)"
+            ]
+        },
+        "ccap_course_relation": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "related_course_id": "bigint(20) unsigned NOT NULL",
+                "relation_type": "varchar(16) NOT NULL DEFAULT 'contains'",
+                "sort_order": "int(11) NOT NULL DEFAULT 0",
+                "created_by": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY course_relation (course_id,related_course_id,relation_type)",
+                "KEY related (related_course_id,relation_type)"
+            ]
+        },
+        "ccap_course_revision": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "revision_no": "int(10) unsigned NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'published'",
+                "change_class": "varchar(8) NOT NULL DEFAULT 'minor'",
+                "notes": "longtext NULL",
+                "structure": "longtext NOT NULL",
+                "structure_hash": "char(71) NOT NULL",
+                "format_version": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "published_by": "bigint(20) unsigned NULL",
+                "published_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY course_rev (course_id,revision_no)",
+                "KEY course_status (course_id,status)"
+            ]
+        },
+        "ccap_question": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "source_system": "varchar(32) NOT NULL DEFAULT 'local'",
+                "source_id": "varchar(191) NULL",
+                "source_hash": "char(71) NULL",
+                "package_id": "varchar(64) NULL",
+                "imported_at": "datetime NULL",
+                "reference_no": "varchar(32) NULL",
+                "language": "varchar(20) NOT NULL DEFAULT ''",
+                "status": "varchar(16) NOT NULL DEFAULT 'draft'",
+                "current_revision_id": "bigint(20) unsigned NULL",
+                "author_user_id": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY source (source_system,source_id)",
+                "KEY status (status)",
+                "KEY current_revision_id (current_revision_id)",
+                "KEY reference_no (reference_no)"
+            ]
+        },
+        "ccap_question_revision": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "revision_no": "int(10) unsigned NOT NULL",
+                "content_hash": "char(71) NOT NULL",
+                "package_id": "varchar(64) NULL",
+                "source_version": "varchar(64) NULL",
+                "question_type": "varchar(32) NOT NULL",
+                "change_class": "varchar(16) NOT NULL DEFAULT 'editorial'",
+                "question_text": "longtext NOT NULL",
+                "settings": "longtext NULL",
+                "feedback_correct": "longtext NULL",
+                "feedback_incorrect": "longtext NULL",
+                "image_required": "tinyint(1) NOT NULL DEFAULT 0",
+                "editorial_status": "varchar(20) NOT NULL DEFAULT 'draft'",
+                "rights_status": "varchar(20) NOT NULL DEFAULT 'own'",
+                "rights_owner": "varchar(255) NULL",
+                "license_reference": "longtext NULL",
+                "valid_from": "date NULL",
+                "valid_to": "date NULL",
+                "created_by": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "published_at": "datetime NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY question_rev (question_id,revision_no)",
+                "KEY question_hash (question_id,content_hash)",
+                "KEY publish (question_id,editorial_status,valid_from,valid_to)"
+            ]
+        },
+        "ccap_question_tag": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "revision_id": "bigint(20) unsigned NOT NULL",
+                "tag_type": "varchar(32) NOT NULL",
+                "tag_key": "varchar(191) NOT NULL",
+                "label": "varchar(255) NOT NULL DEFAULT ''"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY rev_tag (revision_id,tag_type,tag_key)",
+                "KEY tag (tag_type,tag_key)"
+            ]
+        },
+        "ccap_answer": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "revision_id": "bigint(20) unsigned NOT NULL",
+                "answer_key": "varchar(16) NOT NULL",
+                "answer_text": "longtext NOT NULL",
+                "is_correct": "tinyint(1) NOT NULL DEFAULT 0",
+                "sort_order": "int(11) NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY revision_key (revision_id,answer_key)"
+            ]
+        },
+        "ccap_module_question": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "module_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "sort_order": "int(11) NULL",
+                "required": "tinyint(1) NOT NULL DEFAULT 1"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY module_question (module_id,question_id)",
+                "KEY question_id (question_id)"
+            ]
+        },
+        "ccap_activity_question": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "activity_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "sort_order": "int(11) NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY activity_question (activity_id,question_id)",
+                "KEY question_id (question_id)"
+            ]
+        },
+        "ccap_media": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "source_system": "varchar(32) NOT NULL DEFAULT 'local'",
+                "source_id": "varchar(191) NULL",
+                "source_hash": "char(71) NULL",
+                "package_id": "varchar(64) NULL",
+                "imported_at": "datetime NULL",
+                "attachment_id": "bigint(20) unsigned NULL",
+                "storage_key": "varchar(255) NULL",
+                "package_path": "varchar(255) NULL",
+                "media_type": "varchar(20) NOT NULL DEFAULT 'image'",
+                "mime_type": "varchar(100) NOT NULL DEFAULT ''",
+                "size_bytes": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "sha256": "char(64) NOT NULL",
+                "access": "varchar(16) NOT NULL DEFAULT 'protected'",
+                "alt_text": "varchar(255) NULL",
+                "caption": "longtext NULL",
+                "description": "longtext NULL",
+                "source_text": "longtext NULL",
+                "source_url": "varchar(2048) NULL",
+                "rights_owner": "varchar(255) NULL",
+                "license_reference": "longtext NULL",
+                "rights_status": "varchar(20) NOT NULL DEFAULT 'own'",
+                "status": "varchar(16) NOT NULL DEFAULT 'active'",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY source (source_system,source_id)",
+                "UNIQUE KEY attachment_id (attachment_id)",
+                "KEY sha256 (sha256)",
+                "KEY rights_status (rights_status)"
+            ]
+        },
+        "ccap_content_media": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "object_type": "varchar(32) NOT NULL",
+                "object_id": "bigint(20) unsigned NOT NULL",
+                "media_id": "bigint(20) unsigned NOT NULL",
+                "role": "varchar(32) NOT NULL",
+                "sort_order": "int(11) NOT NULL DEFAULT 0",
+                "caption_override": "longtext NULL",
+                "alt_override": "varchar(255) NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY object_media (object_type,object_id,media_id,role)",
+                "KEY media_id (media_id)"
+            ]
+        },
+        "ccap_exam_rule": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "source_system": "varchar(32) NOT NULL DEFAULT 'local'",
+                "source_id": "varchar(191) NULL",
+                "source_hash": "char(71) NULL",
+                "package_id": "varchar(64) NULL",
+                "imported_at": "datetime NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "version": "varchar(64) NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'draft'",
+                "valid_from": "date NULL",
+                "valid_until": "date NULL",
+                "time_limit_seconds": "int(10) unsigned NULL",
+                "passing_rule": "longtext NOT NULL",
+                "settings": "longtext NULL",
+                "published_by": "bigint(20) unsigned NULL",
+                "published_at": "datetime NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY source (source_system,source_id)",
+                "UNIQUE KEY course_version (course_id,version)",
+                "KEY course_status (course_id,status)"
+            ]
+        },
+        "ccap_exam_blueprint": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "rule_id": "bigint(20) unsigned NOT NULL",
+                "module_id": "bigint(20) unsigned NOT NULL",
+                "question_count": "int(10) unsigned NOT NULL",
+                "rules": "longtext NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY rule_module (rule_id,module_id)",
+                "KEY module_id (module_id)"
+            ]
+        },
+        "ccap_exam_variant": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "source_system": "varchar(32) NOT NULL DEFAULT 'local'",
+                "source_id": "varchar(191) NULL",
+                "source_hash": "char(71) NULL",
+                "package_id": "varchar(64) NULL",
+                "imported_at": "datetime NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "variant_no": "int(10) unsigned NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'draft'",
+                "sort_order": "int(11) NOT NULL DEFAULT 0",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY source (source_system,source_id)",
+                "UNIQUE KEY course_variant (course_id,variant_no)"
+            ]
+        },
+        "ccap_exam_variant_question": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "variant_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "position": "int(10) unsigned NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY variant_position (variant_id,position)",
+                "KEY question_id (question_id)"
+            ]
+        },
+        "ccap_exam_session": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "course_revision_id": "bigint(20) unsigned NULL",
+                "rule_id": "bigint(20) unsigned NOT NULL",
+                "variant_id": "bigint(20) unsigned NULL",
+                "activity_uid": "char(36) NULL",
+                "mode": "varchar(16) NOT NULL",
+                "form_key": "varchar(64) NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'in_progress'",
+                "end_reason": "varchar(24) NULL",
+                "start_token": "char(36) NOT NULL",
+                "snapshot": "longtext NOT NULL",
+                "snapshot_hash": "char(71) NOT NULL",
+                "seed": "bigint(20) unsigned NULL",
+                "evaluator_version": "varchar(32) NOT NULL DEFAULT ''",
+                "evaluation_no": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "started_at": "datetime NOT NULL",
+                "deadline_at": "datetime NULL",
+                "submitted_at": "datetime NULL",
+                "evaluated_at": "datetime NULL",
+                "points_milli": "int(11) NULL",
+                "max_points_milli": "int(11) NULL",
+                "passed": "tinyint(1) NULL",
+                "result": "longtext NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY start_token (start_token)",
+                "KEY user_course (user_id,course_id,status)",
+                "KEY status_deadline (status,deadline_at)",
+                "KEY rule_id (rule_id)",
+                "KEY variant_id (variant_id)",
+                "KEY course_revision_id (course_revision_id)"
+            ]
+        },
+        "ccap_exam_session_question": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "session_id": "bigint(20) unsigned NOT NULL",
+                "position": "int(10) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "revision_id": "bigint(20) unsigned NOT NULL",
+                "answer_order": "longtext NULL",
+                "given_answer": "longtext NULL",
+                "self_assessed_known": "tinyint(1) NULL",
+                "revealed_at": "datetime NULL",
+                "is_correct": "tinyint(1) NULL",
+                "answered_at": "datetime NULL",
+                "flagged": "tinyint(1) NOT NULL DEFAULT 0",
+                "neutralized": "tinyint(1) NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY session_position (session_id,position)",
+                "KEY question_id (question_id)",
+                "KEY revision_id (revision_id)"
+            ]
+        },
+        "ccap_attempt": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "revision_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NULL",
+                "context": "varchar(32) NOT NULL DEFAULT 'learn'",
+                "context_ref": "varchar(64) NULL",
+                "is_correct": "tinyint(1) NULL",
+                "self_assessment": "varchar(16) NULL",
+                "answer_ms": "int(10) unsigned NULL",
+                "idempotency_key": "char(36) NOT NULL",
+                "correction_of": "bigint(20) unsigned NULL",
+                "algorithm_version": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_idem (user_id,idempotency_key)",
+                "KEY user_question (user_id,question_id)",
+                "KEY user_created (user_id,created_at)",
+                "KEY question_id (question_id)",
+                "KEY revision_id (revision_id)",
+                "KEY course_created (course_id,created_at)"
+            ]
+        },
+        "ccap_attempt_answer": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "attempt_id": "bigint(20) unsigned NOT NULL",
+                "answer_id": "bigint(20) unsigned NULL",
+                "answer_key": "varchar(16) NULL",
+                "free_text": "longtext NULL",
+                "position": "int(11) NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY attempt_id (attempt_id)",
+                "KEY answer_id (answer_id)"
+            ]
+        },
+        "ccap_question_progress": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "attempts": "int(10) unsigned NOT NULL DEFAULT 0",
+                "correct_count": "int(10) unsigned NOT NULL DEFAULT 0",
+                "wrong_count": "int(10) unsigned NOT NULL DEFAULT 0",
+                "streak": "int(10) unsigned NOT NULL DEFAULT 0",
+                "mastery_score": "decimal(5,4) NOT NULL DEFAULT 0.0000",
+                "learn_status": "varchar(16) NOT NULL DEFAULT 'new'",
+                "algorithm_version": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "first_answered_at": "datetime NULL",
+                "last_answered_at": "datetime NULL",
+                "due_at": "datetime NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_question (user_id,question_id)",
+                "KEY question_id (question_id)",
+                "KEY user_status (user_id,learn_status)",
+                "KEY user_due (user_id,due_at)"
+            ]
+        },
+        "ccap_activity_progress": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "activity_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NULL",
+                "course_revision_id": "bigint(20) unsigned NULL",
+                "activity_type": "varchar(32) NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'started'",
+                "reason_code": "varchar(32) NULL",
+                "rule_version": "smallint(5) unsigned NULL",
+                "position_seconds": "int(10) unsigned NOT NULL DEFAULT 0",
+                "data": "longtext NULL",
+                "content_hash": "char(71) NULL",
+                "completed_at": "datetime NULL",
+                "last_access_at": "datetime NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_activity (user_id,activity_id)",
+                "KEY activity_id (activity_id)",
+                "KEY user_course (user_id,course_id)"
+            ]
+        },
+        "ccap_course_progress": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "course_revision_id": "bigint(20) unsigned NULL",
+                "completed_revision_id": "bigint(20) unsigned NULL",
+                "cycle_no": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "status": "varchar(16) NOT NULL DEFAULT 'not_started'",
+                "completion_ratio": "decimal(5,4) NOT NULL DEFAULT 0.0000",
+                "mastery_ratio": "decimal(5,4) NULL",
+                "activities_done": "int(10) unsigned NOT NULL DEFAULT 0",
+                "activities_total": "int(10) unsigned NOT NULL DEFAULT 0",
+                "started_at": "datetime NULL",
+                "completed_at": "datetime NULL",
+                "last_activity_at": "datetime NULL",
+                "updated_at": "datetime NOT NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_course (user_id,course_id)",
+                "KEY course_status (course_id,status)",
+                "KEY user_last (user_id,last_activity_at)",
+                "KEY course_rev (course_id,course_revision_id)",
+                "KEY course_revision_id (course_revision_id)",
+                "KEY completed_revision_id (completed_revision_id)"
+            ]
+        },
+        "ccap_favorite": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "context": "varchar(32) NOT NULL DEFAULT 'question'",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_question_context (user_id,question_id,context)",
+                "KEY question_id (question_id)"
+            ]
+        },
+        "ccap_collection": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "name": "varchar(80) NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY user_course (user_id,course_id)",
+                "KEY course_id (course_id)"
+            ]
+        },
+        "ccap_collection_item": {
+            "columns": {
+                "collection_id": "bigint(20) unsigned NOT NULL",
+                "question_id": "bigint(20) unsigned NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (collection_id,question_id)",
+                "KEY question_id (question_id)"
+            ]
+        },
+        "ccap_group": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "owner_user_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "name": "varchar(190) NOT NULL",
+                "seats": "int(10) unsigned NOT NULL DEFAULT 0",
+                "status": "varchar(16) NOT NULL DEFAULT 'active'",
+                "claim_policy": "varchar(24) NOT NULL DEFAULT 'transferable'",
+                "valid_from": "datetime NULL",
+                "valid_until": "datetime NULL",
+                "source_type": "varchar(32) NOT NULL DEFAULT 'manual'",
+                "source_id": "varchar(191) NULL",
+                "source_revision": "int(10) unsigned NOT NULL DEFAULT 1",
+                "join_token_hash": "char(64) NULL",
+                "reason": "longtext NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY group_source (source_type,source_id)",
+                "UNIQUE KEY join_token_hash (join_token_hash)",
+                "KEY owner (owner_user_id)",
+                "KEY status (status)"
+            ]
+        },
+        "ccap_group_course": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "group_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "module_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "scopes": "varchar(64) NOT NULL DEFAULT 'all'"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY group_course (group_id,course_id,module_id)",
+                "KEY course_id (course_id)"
+            ]
+        },
+        "ccap_seat": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "group_id": "bigint(20) unsigned NOT NULL",
+                "user_id": "bigint(20) unsigned NULL",
+                "invite_email": "varchar(190) NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'invited'",
+                "claim_token_hash": "char(64) NULL",
+                "claim_expires_at": "datetime NULL",
+                "invited_at": "datetime NULL",
+                "claimed_at": "datetime NULL",
+                "removed_at": "datetime NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY claim_token_hash (claim_token_hash)",
+                "KEY group_status (group_id,status)",
+                "KEY status_invited (status,invited_at)",
+                "KEY user_id (user_id)",
+                "KEY invite_email (invite_email)"
+            ]
+        },
+        "ccap_grant": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "user_id": "bigint(20) unsigned NULL",
+                "subject_ref": "char(64) NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "module_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "scopes": "varchar(64) NOT NULL DEFAULT 'all'",
+                "depends_on_course_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "status": "varchar(24) NOT NULL DEFAULT 'pending_confirmation'",
+                "source_type": "varchar(32) NOT NULL",
+                "source_id": "varchar(191) NOT NULL",
+                "source_line": "varchar(64) NOT NULL DEFAULT ''",
+                "source_revision": "int(10) unsigned NOT NULL DEFAULT 1",
+                "source_seq": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "source_plugin": "varchar(64) NULL",
+                "seat_id": "bigint(20) unsigned NULL",
+                "valid_from": "datetime NULL",
+                "valid_until": "datetime NULL",
+                "valid_until_locked": "tinyint(1) NOT NULL DEFAULT 0",
+                "manual_override": "varchar(16) NULL",
+                "paid_at": "datetime NULL",
+                "chain_anchor_at": "datetime NULL",
+                "renewal_mode": "varchar(16) NOT NULL DEFAULT 'extend'",
+                "revocation_reason": "varchar(64) NULL",
+                "granted_by": "bigint(20) unsigned NULL",
+                "reason": "longtext NULL",
+                "meta": "longtext NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY grant_source (source_type,source_id,source_line,source_revision,course_id,module_id)",
+                "KEY user_access (user_id,course_id,module_id,status,valid_until)",
+                "KEY status_until (status,valid_until)",
+                "KEY course_status (course_id,status)",
+                "KEY chain (user_id,course_id,renewal_mode,chain_anchor_at)",
+                "KEY depends (user_id,depends_on_course_id)",
+                "KEY seat_id (seat_id)"
+            ]
+        },
+        "ccap_grant_event": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "grant_id": "bigint(20) unsigned NOT NULL",
+                "event_type": "varchar(32) NOT NULL",
+                "from_status": "varchar(24) NULL",
+                "to_status": "varchar(24) NULL",
+                "reason_code": "varchar(64) NOT NULL DEFAULT ''",
+                "actor_type": "varchar(16) NOT NULL DEFAULT 'system'",
+                "actor_id": "bigint(20) unsigned NULL",
+                "source_event_id": "varchar(191) NULL",
+                "correlation_id": "char(36) NULL",
+                "details": "longtext NULL",
+                "occurred_at": "datetime NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY grant_source_event (grant_id,source_event_id)",
+                "KEY grant_created (grant_id,created_at)",
+                "KEY correlation_id (correlation_id)"
+            ]
+        },
+        "ccap_access_rule": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "module_id": "bigint(20) unsigned NULL",
+                "scope": "varchar(32) NOT NULL",
+                "access_type": "varchar(16) NOT NULL",
+                "limit_type": "varchar(32) NULL",
+                "limit_value": "int(11) NULL",
+                "valid_from": "datetime NULL",
+                "valid_until": "datetime NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY course_scope (course_id,scope)"
+            ]
+        },
+        "ccap_assignment_submission": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "activity_id": "bigint(20) unsigned NOT NULL",
+                "activity_uid": "char(36) NOT NULL",
+                "course_revision_id": "bigint(20) unsigned NULL",
+                "submission_no": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "status": "varchar(16) NOT NULL DEFAULT 'draft'",
+                "text_answer": "longtext NULL",
+                "content_hash": "char(71) NULL",
+                "settings_hash": "char(71) NULL",
+                "settings": "longtext NULL",
+                "return_comment": "longtext NULL",
+                "submitted_at": "datetime NULL",
+                "returned_at": "datetime NULL",
+                "graded_at": "datetime NULL",
+                "current_grade_id": "bigint(20) unsigned NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY user_activity_no (user_id,activity_id,submission_no)",
+                "KEY course_status (course_id,status)",
+                "KEY activity_status (activity_id,status)",
+                "KEY course_revision_id (course_revision_id)"
+            ]
+        },
+        "ccap_assignment_file": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "submission_id": "bigint(20) unsigned NOT NULL",
+                "media_id": "bigint(20) unsigned NOT NULL",
+                "original_name": "varchar(255) NOT NULL",
+                "mime_type": "varchar(100) NOT NULL",
+                "size_bytes": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "sha256": "char(64) NOT NULL",
+                "sort_order": "int(11) NOT NULL DEFAULT 0",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY submission_media (submission_id,media_id)",
+                "KEY media_id (media_id)"
+            ]
+        },
+        "ccap_assignment_grade": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "submission_id": "bigint(20) unsigned NOT NULL",
+                "evaluation_no": "smallint(5) unsigned NOT NULL",
+                "points_milli": "int(11) NULL",
+                "max_points_milli": "int(11) NULL",
+                "passed": "tinyint(1) NULL",
+                "feedback": "longtext NULL",
+                "graded_by": "bigint(20) unsigned NOT NULL",
+                "graded_at": "datetime NOT NULL",
+                "reason": "longtext NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY submission_eval (submission_id,evaluation_no)",
+                "KEY graded_by (graded_by)"
+            ]
+        },
+        "ccap_certificate": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "certificate_uid": "char(36) NOT NULL",
+                "revision_no": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "course_revision_id": "bigint(20) unsigned NOT NULL",
+                "evidence_type": "varchar(32) NOT NULL",
+                "evidence_id": "bigint(20) unsigned NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'issued'",
+                "supersedes_id": "bigint(20) unsigned NULL",
+                "template_version": "varchar(32) NOT NULL",
+                "snapshot": "longtext NOT NULL",
+                "snapshot_hash": "char(71) NOT NULL",
+                "verify_token_hash": "char(64) NOT NULL",
+                "issued_at": "datetime NOT NULL",
+                "issued_by": "bigint(20) unsigned NULL",
+                "revoked_at": "datetime NULL",
+                "revoked_by": "bigint(20) unsigned NULL",
+                "revoke_reason": "longtext NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY cert_rev (certificate_uid,revision_no)",
+                "UNIQUE KEY evidence_rev (evidence_type,evidence_id,revision_no)",
+                "UNIQUE KEY verify_token_hash (verify_token_hash)",
+                "KEY user_course (user_id,course_id)",
+                "KEY course_revision_id (course_revision_id)",
+                "KEY supersedes_id (supersedes_id)"
+            ]
+        },
+        "ccap_inbox_event": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "connector_id": "varchar(64) NOT NULL",
+                "event_id": "varchar(191) NOT NULL",
+                "contract_version": "varchar(16) NOT NULL",
+                "event_type": "varchar(64) NOT NULL",
+                "correlation_id": "char(36) NULL",
+                "payload": "longtext NOT NULL",
+                "payload_hash": "char(64) NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'received'",
+                "attempts": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "next_attempt_at": "datetime NULL",
+                "locked_until": "datetime NULL",
+                "lock_owner": "varchar(64) NULL",
+                "last_error": "text NULL",
+                "occurred_at": "datetime NOT NULL",
+                "received_at": "datetime NOT NULL",
+                "processed_at": "datetime NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY connector_event (connector_id,event_id)",
+                "KEY status_next (status,next_attempt_at)",
+                "KEY correlation_id (correlation_id)"
+            ]
+        },
+        "ccap_outbox_event": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "event_uuid": "char(36) NOT NULL",
+                "event_type": "varchar(64) NOT NULL",
+                "schema_version": "varchar(16) NOT NULL",
+                "contract_version": "varchar(16) NOT NULL",
+                "object_type": "varchar(32) NOT NULL",
+                "object_id": "char(36) NOT NULL",
+                "object_version": "int(10) unsigned NOT NULL DEFAULT 0",
+                "course_uid": "char(36) NULL",
+                "user_ref": "varchar(32) NULL",
+                "actor_type": "varchar(16) NOT NULL DEFAULT 'system'",
+                "actor_ref": "varchar(64) NULL",
+                "correlation_id": "char(36) NULL",
+                "causation_id": "char(36) NULL",
+                "idempotency_key": "varchar(191) NOT NULL",
+                "privacy_tags": "varchar(191) NOT NULL DEFAULT ''",
+                "payload": "longtext NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY event_uuid (event_uuid)",
+                "KEY type_created (event_type,created_at)",
+                "KEY object (object_type,object_id)",
+                "KEY created_at (created_at)"
+            ]
+        },
+        "ccap_outbox_delivery": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "event_uuid": "char(36) NOT NULL",
+                "subscriber_id": "varchar(64) NOT NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'pending'",
+                "skip_reason": "varchar(32) NULL",
+                "manual_retries": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "discarded_at": "datetime NULL",
+                "attempts": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "next_attempt_at": "datetime NULL",
+                "locked_until": "datetime NULL",
+                "lock_owner": "varchar(64) NULL",
+                "last_error_class": "varchar(32) NULL",
+                "last_error": "text NULL",
+                "created_at": "datetime NOT NULL",
+                "delivered_at": "datetime NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY event_subscriber (event_uuid,subscriber_id)",
+                "KEY status_next (status,next_attempt_at)"
+            ]
+        },
+        "ccap_import_batch": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "package_id": "varchar(64) NOT NULL",
+                "schema_version": "varchar(16) NOT NULL",
+                "source_revision": "varchar(64) NULL",
+                "status": "varchar(20) NOT NULL DEFAULT 'uploaded'",
+                "manifest": "longtext NOT NULL",
+                "stats": "longtext NULL",
+                "storage_path": "varchar(255) NULL",
+                "error": "longtext NULL",
+                "heartbeat_at": "datetime NULL",
+                "created_by": "bigint(20) unsigned NULL",
+                "approved_by": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "approved_at": "datetime NULL",
+                "published_at": "datetime NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY package_id (package_id)",
+                "KEY status (status)"
+            ]
+        },
+        "ccap_import_item_log": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "batch_id": "bigint(20) unsigned NOT NULL",
+                "attempt": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "entity": "varchar(32) NOT NULL",
+                "source_id": "varchar(191) NULL",
+                "object_id": "bigint(20) unsigned NULL",
+                "action": "varchar(16) NOT NULL",
+                "outcome": "varchar(24) NOT NULL DEFAULT 'ok'",
+                "message": "longtext NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY batch_entity (batch_id,entity)",
+                "KEY action (action)",
+                "KEY action_created (action,created_at)",
+                "KEY created_at (created_at)"
+            ]
+        },
+        "ccap_import_issue": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "batch_id": "bigint(20) unsigned NOT NULL",
+                "attempt": "smallint(5) unsigned NOT NULL DEFAULT 1",
+                "phase": "varchar(16) NOT NULL",
+                "entity": "varchar(32) NOT NULL",
+                "source_id": "varchar(191) NULL",
+                "uid": "char(36) NULL",
+                "file_ref": "varchar(255) NULL",
+                "path": "varchar(255) NULL",
+                "rule": "varchar(64) NOT NULL",
+                "severity": "varchar(16) NOT NULL",
+                "class": "varchar(32) NOT NULL",
+                "action": "varchar(16) NULL",
+                "message_key": "varchar(64) NOT NULL",
+                "params": "longtext NULL",
+                "decision": "varchar(16) NULL",
+                "fingerprint": "char(64) NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY batch_id (batch_id,id)",
+                "KEY batch_severity (batch_id,severity,id)",
+                "KEY batch_rule (batch_id,rule)",
+                "KEY batch_entity (batch_id,entity,source_id)"
+            ]
+        },
+        "ccap_audit_log": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "actor_user_id": "bigint(20) unsigned NULL",
+                "actor_type": "varchar(16) NOT NULL DEFAULT 'user'",
+                "subject_user_id": "bigint(20) unsigned NULL",
+                "action": "varchar(64) NOT NULL",
+                "reason_code": "varchar(64) NULL",
+                "object_type": "varchar(32) NULL",
+                "object_id": "varchar(191) NULL",
+                "reason": "longtext NULL",
+                "context": "longtext NULL",
+                "correlation_id": "char(36) NULL",
+                "request_id": "varchar(40) NULL",
+                "row_hash": "char(64) NOT NULL",
+                "created_at": "datetime NOT NULL",
+                "actor_ref": "varchar(24) NULL",
+                "subject_ref": "varchar(24) NULL",
+                "chain_epoch": "smallint(5) unsigned NOT NULL DEFAULT 0"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY actor (actor_user_id)",
+                "KEY subject (subject_user_id)",
+                "KEY object (object_type,object_id(64))",
+                "KEY action (action)",
+                "KEY created_at (created_at)",
+                "KEY correlation_id (correlation_id)",
+                "KEY actor_ref (actor_ref)",
+                "KEY subject_ref (subject_ref)",
+                "KEY chain_epoch (chain_epoch,id)"
+            ]
+        },
+        "ccap_audit_identity": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "pseudonym": "varchar(24) NOT NULL",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY pseudonym (pseudonym)",
+                "UNIQUE KEY user_id (user_id)"
+            ]
+        },
+        "ccap_override": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "object_type": "varchar(32) NOT NULL",
+                "object_id": "bigint(20) unsigned NOT NULL",
+                "field": "varchar(32) NOT NULL",
+                "value": "varchar(255) NULL",
+                "reason": "longtext NOT NULL",
+                "user_id": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY object_field (object_type,object_id,field)"
+            ]
+        },
+        "ccap_rate_limit": {
+            "columns": {
+                "bucket_hash": "char(64) NOT NULL",
+                "window_start": "int(10) unsigned NOT NULL DEFAULT 0",
+                "hits": "int(10) unsigned NOT NULL DEFAULT 0",
+                "expires_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (bucket_hash)",
+                "KEY expires_at (expires_at)"
+            ]
+        },
+        "ccap_request_idempotency": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "scope": "varchar(64) NOT NULL",
+                "idem_key": "char(36) NOT NULL",
+                "request_hash": "char(64) NOT NULL",
+                "status_code": "smallint(5) unsigned NOT NULL DEFAULT 0",
+                "response": "longtext NULL",
+                "resource": "varchar(64) NULL",
+                "created_at": "datetime NOT NULL",
+                "expires_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_scope_key (user_id,scope,idem_key)",
+                "KEY expires_at (expires_at)"
+            ]
+        },
+        "ccap_course_staff": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "role": "varchar(16) NOT NULL",
+                "group_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "assigned_by": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY course_user_role (course_id,user_id,role,group_id)",
+                "KEY user_id (user_id)",
+                "KEY group_id (group_id)"
+            ]
+        },
+        "ccap_learner_lock": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "reason_code": "varchar(64) NOT NULL",
+                "reason": "longtext NULL",
+                "valid_from": "datetime NOT NULL",
+                "valid_until": "datetime NULL",
+                "set_by": "bigint(20) unsigned NULL",
+                "lifted_at": "datetime NULL",
+                "lifted_by": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY user_active (user_id,lifted_at)",
+                "KEY lifted_at (lifted_at)"
+            ]
+        },
+        "ccap_accommodation": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "scope_type": "varchar(16) NOT NULL",
+                "scope_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "time_factor_pct": "smallint(5) unsigned NULL",
+                "unlimited": "tinyint(1) NOT NULL DEFAULT 0",
+                "valid_until": "datetime NULL",
+                "created_by": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY user_scope (user_id,scope_type,scope_id)"
+            ]
+        },
+        "ccap_notification": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "type": "varchar(48) NOT NULL",
+                "dedupe_key": "char(64) NOT NULL",
+                "event_uuid": "char(36) NOT NULL",
+                "correlation_id": "char(36) NULL",
+                "recipient_user_id": "bigint(20) unsigned NULL",
+                "recipient_ref": "varchar(64) NULL",
+                "status": "varchar(16) NOT NULL DEFAULT 'queued'",
+                "reason_code": "varchar(48) NULL",
+                "attempts": "tinyint(3) unsigned NOT NULL DEFAULT 0",
+                "next_attempt_at": "datetime NULL",
+                "locked_until": "datetime NULL",
+                "lock_owner": "varchar(64) NULL",
+                "last_error_class": "varchar(32) NULL",
+                "locale_requested": "varchar(20) NOT NULL DEFAULT ''",
+                "locale_resolved": "varchar(20) NOT NULL DEFAULT ''",
+                "template_rev": "int(10) unsigned NULL",
+                "resend_of": "bigint(20) unsigned NULL",
+                "created_at": "datetime NOT NULL",
+                "sent_at": "datetime NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "UNIQUE KEY dedupe_key (dedupe_key)",
+                "KEY status_next (status,next_attempt_at)",
+                "KEY recipient (recipient_user_id)",
+                "KEY created_at (created_at)"
+            ]
+        },
+        "ccap_reset_journal": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "object_type": "varchar(32) NOT NULL DEFAULT 'course'",
+                "object_id": "bigint(20) unsigned NOT NULL DEFAULT 0",
+                "prior_state": "longtext NOT NULL",
+                "actor_user_id": "bigint(20) unsigned NULL",
+                "actor_role": "varchar(32) NOT NULL",
+                "audit_id": "bigint(20) unsigned NULL",
+                "reverted_at": "datetime NULL",
+                "created_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "KEY user_course (user_id,course_id)",
+                "KEY created_at (created_at)"
+            ]
+        },
+        "ccap_note": {
+            "columns": {
+                "id": "bigint(20) unsigned NOT NULL AUTO_INCREMENT",
+                "uid": "char(36) NOT NULL",
+                "user_id": "bigint(20) unsigned NOT NULL",
+                "course_id": "bigint(20) unsigned NOT NULL",
+                "lesson_id": "bigint(20) unsigned NOT NULL",
+                "body": "text NOT NULL",
+                "row_version": "int(10) unsigned NOT NULL DEFAULT 0",
+                "created_at": "datetime NOT NULL",
+                "updated_at": "datetime NOT NULL"
+            },
+            "keys": [
+                "PRIMARY KEY  (id)",
+                "UNIQUE KEY uid (uid)",
+                "KEY user_lesson (user_id,lesson_id)",
+                "KEY user_updated (user_id,updated_at)",
+                "KEY user_course (user_id,course_id)",
+                "KEY lesson_id (lesson_id)"
+            ]
+        }
+    },
+    "foreign_keys": [
+        {
+            "table": "ccap_question_revision",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_question_tag",
+            "column": "revision_id",
+            "ref_table": "ccap_question_revision",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_answer",
+            "column": "revision_id",
+            "ref_table": "ccap_question_revision",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_module_question",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_activity_question",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_content_media",
+            "column": "media_id",
+            "ref_table": "ccap_media",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_exam_blueprint",
+            "column": "rule_id",
+            "ref_table": "ccap_exam_rule",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_exam_variant_question",
+            "column": "variant_id",
+            "ref_table": "ccap_exam_variant",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_exam_variant_question",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_exam_session",
+            "column": "rule_id",
+            "ref_table": "ccap_exam_rule",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_exam_session",
+            "column": "variant_id",
+            "ref_table": "ccap_exam_variant",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_exam_session",
+            "column": "course_revision_id",
+            "ref_table": "ccap_course_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_exam_session_question",
+            "column": "session_id",
+            "ref_table": "ccap_exam_session",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_exam_session_question",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_exam_session_question",
+            "column": "revision_id",
+            "ref_table": "ccap_question_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_attempt",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_attempt",
+            "column": "revision_id",
+            "ref_table": "ccap_question_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_attempt_answer",
+            "column": "attempt_id",
+            "ref_table": "ccap_attempt",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_question_progress",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_course_progress",
+            "column": "course_revision_id",
+            "ref_table": "ccap_course_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_course_progress",
+            "column": "completed_revision_id",
+            "ref_table": "ccap_course_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_favorite",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_collection_item",
+            "column": "collection_id",
+            "ref_table": "ccap_collection",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_collection_item",
+            "column": "question_id",
+            "ref_table": "ccap_question",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_group_course",
+            "column": "group_id",
+            "ref_table": "ccap_group",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_seat",
+            "column": "group_id",
+            "ref_table": "ccap_group",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_grant",
+            "column": "seat_id",
+            "ref_table": "ccap_seat",
+            "ref_column": "id",
+            "on_delete": "SET NULL"
+        },
+        {
+            "table": "ccap_grant_event",
+            "column": "grant_id",
+            "ref_table": "ccap_grant",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_assignment_submission",
+            "column": "course_revision_id",
+            "ref_table": "ccap_course_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_assignment_file",
+            "column": "submission_id",
+            "ref_table": "ccap_assignment_submission",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_assignment_file",
+            "column": "media_id",
+            "ref_table": "ccap_media",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_assignment_grade",
+            "column": "submission_id",
+            "ref_table": "ccap_assignment_submission",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_certificate",
+            "column": "course_revision_id",
+            "ref_table": "ccap_course_revision",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_certificate",
+            "column": "supersedes_id",
+            "ref_table": "ccap_certificate",
+            "ref_column": "id",
+            "on_delete": "RESTRICT"
+        },
+        {
+            "table": "ccap_outbox_delivery",
+            "column": "event_uuid",
+            "ref_table": "ccap_outbox_event",
+            "ref_column": "event_uuid",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_import_item_log",
+            "column": "batch_id",
+            "ref_table": "ccap_import_batch",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        },
+        {
+            "table": "ccap_import_issue",
+            "column": "batch_id",
+            "ref_table": "ccap_import_batch",
+            "ref_column": "id",
+            "on_delete": "CASCADE"
+        }
+    ],
+    "generated_columns": {
+        "core:0001_exam_session_running": {
+            "table": "ccap_exam_session",
+            "column": "running",
+            "definition": "tinyint(1) GENERATED ALWAYS AS (IF(`status` = 'in_progress', 1, NULL)) STORED",
+            "key": "running_form",
+            "key_columns": [
+                "user_id",
+                "form_key",
+                "running"
+            ]
+        },
+        "core:0002_seat_active_user": {
+            "table": "ccap_seat",
+            "column": "active_user",
+            "definition": "bigint(20) unsigned GENERATED ALWAYS AS (IF(`status` = 'active', `user_id`, NULL)) STORED",
+            "key": "active_member",
+            "key_columns": [
+                "group_id",
+                "active_user"
+            ]
+        }
+    }
+}

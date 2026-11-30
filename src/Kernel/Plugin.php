@@ -125,14 +125,16 @@ final class Plugin {
 
 	/**
 	 * Whether background jobs may run: false while the schema of this site
-	 * is not current (W1, R0-37 §3.3). Test runners other than the real
+	 * is not current (W1, R0-37 §3.3) or newer than an incompatible code
+	 * (E-90); true for a newer schema this code is compatible with
+	 * ({@see Migrator::operational()}). Test runners other than the real
 	 * migrator always report ready.
 	 *
 	 * @return bool
 	 */
 	public static function schema_ready(): bool {
 		$runner = self::migration_runner();
-		return ! $runner instanceof Migrator || $runner->fingerprint_current();
+		return ! $runner instanceof Migrator || $runner->operational();
 	}
 
 	/**

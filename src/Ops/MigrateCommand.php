@@ -18,8 +18,10 @@ defined( 'ABSPATH' ) || exit;
  * Operator path for the schema migration of the current site (`--url`).
  *
  * Runs without time budget and ignores the backoff; a poisoned step is
- * tried again (manual run). Exit code 0 for `done`, `none` and
- * `skipped_locked` (another runner is active, MIG-002), otherwise 1.
+ * tried again (manual run). Exit code 0 for `done`, `none`,
+ * `skipped_locked` (another runner is active, MIG-002) and
+ * `newer_compatible` (E-90 downgrade, nothing to do), otherwise 1
+ * (`newer`: downgrade refused, R0-37 §6.2).
  *
  * Supported: `--status` (report only, no write), `--format=json`.
  * Not yet: `--dry-run`, `--step`, `--allow-contract`, `--all-sites`
@@ -32,7 +34,7 @@ final class MigrateCommand {
 	 *
 	 * @var list<string>
 	 */
-	public const SUCCESS = array( 'done', 'none', 'skipped_locked' );
+	public const SUCCESS = array( 'done', 'none', 'skipped_locked', 'newer_compatible' );
 
 	/**
 	 * Register the command when WP-CLI is loaded.
@@ -82,7 +84,7 @@ final class MigrateCommand {
 			$report = $migrator->report();
 			$lines  = $json ? array( (string) wp_json_encode( $report ) ) : self::report_lines( $report );
 			return array(
-				'exit'   => in_array( $report['state'], array( 'ok', 'backfill', 'running' ), true ) ? 0 : 1,
+				'exit'   => in_array( $report['state'], array( 'ok', 'backfill', 'running', 'newer_compatible' ), true ) ? 0 : 1,
 				'status' => $report['state'],
 				'lines'  => $lines,
 			);

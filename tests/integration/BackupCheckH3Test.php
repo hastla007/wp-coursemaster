@@ -123,10 +123,15 @@ final class BackupCheckH3Test extends SchemaTestCase {
 		}
 		self::assertSame( 0, OpsCommand::execute( 'backup-check', array(), array(), Actor::cli() )['exit'] );
 
-		// Schema: newer than the code / missing → fail; migration due / backfill open → warn.
+		// Schema: newer than an incompatible code / missing → fail; newer but compatible (E-90), migration due / backfill open → warn.
 		$version = (string) get_option( Migrator::DB_VERSION );
 		update_option( Migrator::DB_VERSION, '99.0.0+0' );
+		$compatible = $this->area( 'schema' );
+		self::assertSame( 'warn', $compatible['status'] );
+		self::assertStringContainsString( 'compatible', $compatible['message'] );
+		update_option( Migrator::COMPAT_MIN, '99.0.0' );
 		self::assertSame( 'fail', $this->area( 'schema' )['status'] );
+		update_option( Migrator::COMPAT_MIN, Schema::COMPAT_MIN );
 		delete_option( Migrator::DB_VERSION );
 		self::assertSame( 'fail', $this->area( 'schema' )['status'] );
 		update_option( Migrator::DB_VERSION, $version );

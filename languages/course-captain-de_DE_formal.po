@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T14:54:05+00:00\n"
+"PO-Revision-Date: 2026-11-30T16:47:40+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: src/Admin/Notices.php:120
 #: src/Notification/NotificationService.php:1192
 #: src/Ops/Compatibility.php:571
-#: src/Ops/HealthChecks.php:295
+#: src/Ops/HealthChecks.php:338
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:198
 #: src/Privacy/PrivacyService.php:208
@@ -4083,12 +4083,20 @@ msgstr "Ihr eigener Text dieser Sprache wird gelöscht; andere Sprachen und Nach
 msgid "Restore built-in text"
 msgstr "Eingebauten Text wiederherstellen"
 
-#: src/Admin/MigrationNotice.php:56
-msgid "The database schema is newer than the plugin. Install the matching plugin version or restore database and files together."
-msgstr "Das Datenbankschema ist neuer als das Plugin. Installieren Sie die passende Plugin-Version oder stellen Sie Datenbank und Dateien gemeinsam wieder her."
+#. translators: 1: stored schema version, 2: schema version of the code
+#: src/Admin/MigrationNotice.php:68
+#, php-format
+msgid "Course Captain is in maintenance mode: the database schema (%1$s) belongs to a newer plugin version, and this version (schema %2$s) cannot work with it. Changes are paused. Install the newer plugin version again or restore database and files together."
+msgstr "Course Captain ist im Wartungsmodus: Das Datenbankschema (%1$s) gehört zu einer neueren Plugin-Version, mit der diese Version (Schema %2$s) nicht arbeiten kann. Änderungen sind angehalten. Installieren Sie die neuere Plugin-Version wieder oder stellen Sie Datenbank und Dateien gemeinsam wieder her."
+
+#. translators: 1: stored schema version, 2: schema version of the code
+#: src/Admin/MigrationNotice.php:75
+#, php-format
+msgid "The database schema (%1$s) is newer than this plugin version (schema %2$s), which can still work with it. Course Captain runs normally; install the newer plugin version again when possible."
+msgstr "Das Datenbankschema (%1$s) ist neuer als diese Plugin-Version (Schema %2$s), die aber weiterhin damit arbeiten kann. Course Captain läuft normal; installieren Sie die neuere Plugin-Version wieder, sobald es geht."
 
 #. translators: %s: step IDs, e.g. "core:0002_seat"
-#: src/Admin/MigrationNotice.php:61
+#: src/Admin/MigrationNotice.php:83
 #, php-format
 msgid "The database update failed (step %s). Course Captain keeps the data unchanged and retries later. Details are in Tools > Site Health or with \"wp course-captain migrate --status\"."
 msgstr "Das Datenbank-Update ist fehlgeschlagen (Schritt %s). Course Captain lässt die Daten unverändert und versucht es später erneut. Details finden Sie unter Werkzeuge > Website-Zustand oder mit „wp course-captain migrate --status“."
@@ -9743,7 +9751,7 @@ msgstr "%s %%"
 msgid "Course Captain cannot be network activated. Activate it on each site individually instead. Nothing has been changed."
 msgstr "Course Captain kann nicht netzwerkweit aktiviert werden. Aktivieren Sie es stattdessen auf jeder Website einzeln. Es wurde nichts geändert."
 
-#: src/Kernel/Plugin.php:412
+#: src/Kernel/Plugin.php:414
 msgid "Course Captain is inactive because the site does not meet its requirements:"
 msgstr "Course Captain ist inaktiv, weil die Website die Voraussetzungen nicht erfüllt:"
 
@@ -12829,146 +12837,156 @@ msgstr "Ticketnummer und Ursache. Keine Gesundheitsdaten, Passwörter oder Zahlu
 msgid "I have read the effect and want to continue."
 msgstr "Ich habe die Auswirkung gelesen und möchte fortfahren."
 
-#: src/Ops/HealthChecks.php:107
+#: src/Ops/HealthChecks.php:108
 msgid "Course Captain protected storage"
 msgstr "Geschützter Speicher von Course Captain"
 
-#: src/Ops/HealthChecks.php:111
+#: src/Ops/HealthChecks.php:112
 msgid "Course Captain direct access to protected files"
 msgstr "Course Captain: Direktzugriff auf geschützte Dateien"
 
-#: src/Ops/HealthChecks.php:115
+#: src/Ops/HealthChecks.php:116
 msgid "Course Captain maintenance"
 msgstr "Wartung von Course Captain"
 
-#: src/Ops/HealthChecks.php:119
+#: src/Ops/HealthChecks.php:120
 msgid "Course Captain event delivery"
 msgstr "Ereigniszustellung von Course Captain"
 
-#: src/Ops/HealthChecks.php:124
+#: src/Ops/HealthChecks.php:125
 msgid "Course Captain database"
 msgstr "Datenbank von Course Captain"
 
-#: src/Ops/HealthChecks.php:128
+#: src/Ops/HealthChecks.php:129
 msgid "Course Captain site identity"
 msgstr "Website-Identität von Course Captain"
 
-#: src/Ops/HealthChecks.php:132
+#: src/Ops/HealthChecks.php:133
 msgid "Course Captain connectors"
 msgstr "Course-Captain-Connectoren"
 
-#: src/Ops/HealthChecks.php:146
+#: src/Ops/HealthChecks.php:147
 msgid "This site is marked as a copy: Course Captain never sends messages here."
 msgstr "Diese Website ist als Kopie markiert: Course Captain sendet hier niemals Nachrichten."
 
-#: src/Ops/HealthChecks.php:146
+#: src/Ops/HealthChecks.php:147
 msgid "If this copy became a site of its own, confirm \"moved\" with \"wp course-captain identity confirm moved\"."
 msgstr "Wenn diese Kopie zu einer eigenständigen Website geworden ist, bestätigen Sie „umgezogen“ mit „wp course-captain identity confirm moved“."
 
 #. translators: %s: changed parts, e.g. "site address, database"
-#: src/Ops/HealthChecks.php:151
+#: src/Ops/HealthChecks.php:152
 #, php-format
 msgid "Course Captain holds all outgoing messages because the site changed (%s)."
 msgstr "Course Captain hält alle ausgehenden Nachrichten zurück, weil sich die Website geändert hat (%s)."
 
 #. translators: %s: changed parts, e.g. "site address, database"
-#: src/Ops/HealthChecks.php:151
+#: src/Ops/HealthChecks.php:152
 msgid "After a restore or move, confirm it in the notice on the dashboard or with \"wp course-captain identity confirm same_place|moved|copy\". Held messages are then listed for release; by default they are discarded."
 msgstr "Bestätigen Sie nach einer Wiederherstellung oder einem Umzug den Hinweis im Dashboard oder mit „wp course-captain identity confirm same_place|moved|copy“. Zurückgehaltene Nachrichten werden dann zur Freigabe aufgelistet; standardmäßig werden sie verworfen."
 
-#: src/Ops/HealthChecks.php:153
-#: src/Ops/RestoreCheck.php:466
+#: src/Ops/HealthChecks.php:154
+#: src/Ops/RestoreCheck.php:471
 msgid "The site identity is unchanged."
 msgstr "Die Website-Identität ist unverändert."
 
-#: src/Ops/HealthChecks.php:164
+#: src/Ops/HealthChecks.php:165
 msgid "Run \"wp course-captain migrate\" or check the database permissions."
 msgstr "Führen Sie „wp course-captain migrate“ aus oder prüfen Sie die Datenbankrechte."
 
-#: src/Ops/HealthChecks.php:167
-#: src/Ops/OpsStatus.php:171
-msgid "The database schema is newer than the plugin."
-msgstr "Das Datenbankschema ist neuer als das Plugin."
-
-#: src/Ops/HealthChecks.php:167
-#: src/Ops/OpsStatus.php:171
-msgid "Install the matching plugin version or restore database and files together."
-msgstr "Installieren Sie die passende Plugin-Version oder stellen Sie Datenbank und Dateien gemeinsam wieder her."
-
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:170
+#: src/Ops/HealthChecks.php:173
 #, php-format
 msgid "The database update stopped after repeated aborts: %s"
 msgstr "Das Datenbank-Update wurde nach wiederholten Abbrüchen angehalten: %s"
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:173
+#: src/Ops/HealthChecks.php:176
 #, php-format
 msgid "The database update failed: %s"
 msgstr "Das Datenbank-Update ist fehlgeschlagen: %s"
 
-#: src/Ops/HealthChecks.php:175
-#: src/Ops/OpsStatus.php:179
+#: src/Ops/HealthChecks.php:178
+#: src/Ops/OpsStatus.php:181
 msgid "The database update is running."
 msgstr "Das Datenbank-Update läuft."
 
-#: src/Ops/HealthChecks.php:177
-#: src/Ops/OpsStatus.php:177
+#: src/Ops/HealthChecks.php:180
+#: src/Ops/OpsStatus.php:179
 msgid "A database update is due."
 msgstr "Ein Datenbank-Update steht an."
 
-#: src/Ops/HealthChecks.php:179
-#: src/Ops/OpsStatus.php:181
+#: src/Ops/HealthChecks.php:182
+#: src/Ops/OpsStatus.php:183
 msgid "Existing data is being updated in the background."
 msgstr "Vorhandene Daten werden im Hintergrund aktualisiert."
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:183
+#: src/Ops/HealthChecks.php:186
 #, php-format
 msgid "Completed update steps were changed afterwards: %s"
 msgstr "Abgeschlossene Update-Schritte wurden nachträglich geändert: %s"
 
-#: src/Ops/HealthChecks.php:186
+#: src/Ops/HealthChecks.php:189
 msgid "The database does not support named locks; updates are protected by a lease only."
 msgstr "Die Datenbank unterstützt keine benannten Sperren; Updates sind nur durch eine Lease geschützt."
 
-#: src/Ops/HealthChecks.php:188
-#: src/Ops/OpsStatus.php:183
+#: src/Ops/HealthChecks.php:191
+#: src/Ops/OpsStatus.php:185
 msgid "The database schema is up to date."
 msgstr "Das Datenbankschema ist aktuell."
 
-#: src/Ops/HealthChecks.php:199
+#. translators: 1: stored schema version, 2: schema version of the code
+#: src/Ops/HealthChecks.php:208
+#, php-format
+msgid "The database schema (%1$s) is newer than this plugin version (schema %2$s), which can still work with it. Course Captain runs normally."
+msgstr "Das Datenbankschema (%1$s) ist neuer als diese Plugin-Version (Schema %2$s), die aber weiterhin damit arbeiten kann. Course Captain läuft normal."
+
+#. translators: 1: stored schema version, 2: schema version of the code
+#: src/Ops/HealthChecks.php:215
+#, php-format
+msgid "Course Captain is in maintenance mode: the database schema (%1$s) belongs to a newer plugin version, and this version (schema %2$s) cannot work with it. Changes are paused."
+msgstr "Course Captain ist im Wartungsmodus: Das Datenbankschema (%1$s) gehört zu einer neueren Plugin-Version, mit der diese Version (Schema %2$s) nicht arbeiten kann. Änderungen sind angehalten."
+
+#: src/Ops/HealthChecks.php:229
+msgid "This is expected after going back to an older plugin version. Install the newer plugin version again when possible; no database update runs until then."
+msgstr "Das ist nach der Rückkehr zu einer älteren Plugin-Version zu erwarten. Installieren Sie die neuere Plugin-Version wieder, sobald es geht; bis dahin läuft keine Datenbankaktualisierung."
+
+#: src/Ops/HealthChecks.php:231
+msgid "Install the matching plugin version or restore database and files together."
+msgstr "Installieren Sie die passende Plugin-Version oder stellen Sie Datenbank und Dateien gemeinsam wieder her."
+
+#: src/Ops/HealthChecks.php:242
 msgid "Moving the protected folders to the new location failed; the previous folder is still in use."
 msgstr "Das Verschieben der geschützten Ordner an den neuen Ort ist fehlgeschlagen; der bisherige Ordner wird weiter verwendet."
 
-#: src/Ops/HealthChecks.php:199
+#: src/Ops/HealthChecks.php:242
 msgid "Check that the new folder is writable and has enough space. Course Captain tries again after one hour."
 msgstr "Prüfen Sie, ob der neue Ordner beschreibbar ist und genug Platz hat. Course Captain versucht es nach einer Stunde erneut."
 
-#: src/Ops/HealthChecks.php:207
+#: src/Ops/HealthChecks.php:250
 msgid "Protected files are stored in a guarded folder."
 msgstr "Geschützte Dateien werden in einem abgesicherten Ordner gespeichert."
 
-#: src/Ops/HealthChecks.php:207
+#: src/Ops/HealthChecks.php:250
 msgid "The protected folder is missing or not writable."
 msgstr "Der geschützte Ordner fehlt oder ist nicht beschreibbar."
 
-#: src/Ops/HealthChecks.php:207
+#: src/Ops/HealthChecks.php:250
 msgid "On nginx add a rule that denies direct access to the course-captain protected and packages folders, or set COURSE_CAPTAIN_PRIVATE_DIR outside the web root."
 msgstr "Fügen Sie unter nginx eine Regel hinzu, die den direkten Zugriff auf die Ordner „protected“ und „packages“ von course-captain verbietet, oder setzen Sie COURSE_CAPTAIN_PRIVATE_DIR außerhalb des Web-Roots."
 
-#: src/Ops/HealthChecks.php:221
+#: src/Ops/HealthChecks.php:264
 msgid "The hourly maintenance is not scheduled."
 msgstr "Die stündliche Wartung ist nicht geplant."
 
 #. translators: %s: step names
-#: src/Ops/HealthChecks.php:225
+#: src/Ops/HealthChecks.php:268
 #, php-format
 msgid "Maintenance steps failed: %s"
 msgstr "Wartungsschritte sind fehlgeschlagen: %s"
 
 #. translators: %d: number of minutes (setting "Warn when background jobs did not run for longer than")
-#: src/Ops/HealthChecks.php:231
+#: src/Ops/HealthChecks.php:274
 #, php-format
 msgid "The maintenance has not run in the last %d minute."
 msgid_plural "The maintenance has not run in the last %d minutes."
@@ -12977,22 +12995,22 @@ msgstr[1] "Die Wartung ist in den letzten %d Minuten nicht gelaufen."
 
 #. translators: %d: number of minutes (setting "Warn when background jobs did not run for longer than")
 #. translators: %s: UTC time
-#: src/Ops/HealthChecks.php:231
-#: src/Ops/OpsStatus.php:266
+#: src/Ops/HealthChecks.php:274
+#: src/Ops/OpsStatus.php:268
 msgid "Check that WP-Cron or a server cron job runs regularly."
 msgstr "Prüfen Sie, ob WP-Cron oder ein Server-Cronjob regelmäßig läuft."
 
-#: src/Ops/HealthChecks.php:233
+#: src/Ops/HealthChecks.php:276
 msgid "Maintenance runs regularly."
 msgstr "Die Wartung läuft regelmäßig."
 
 #. translators: %d: number
-#: src/Ops/HealthChecks.php:245
+#: src/Ops/HealthChecks.php:288
 msgid "All internal events were delivered."
 msgstr "Alle internen Ereignisse wurden zugestellt."
 
 #. translators: %d: number
-#: src/Ops/HealthChecks.php:245
+#: src/Ops/HealthChecks.php:288
 #, php-format
 msgid "%d event delivery failed permanently."
 msgid_plural "%d event deliveries failed permanently."
@@ -13000,21 +13018,21 @@ msgstr[0] "%d Ereigniszustellung ist endgültig fehlgeschlagen."
 msgstr[1] "%d Ereigniszustellungen sind endgültig fehlgeschlagen."
 
 #. translators: %s: list of connector IDs with state
-#: src/Ops/HealthChecks.php:270
+#: src/Ops/HealthChecks.php:313
 #, php-format
 msgid "Affected: %s. Course Captain keeps working; a connector that does not fit is never called. Details are under Status > Integrations."
 msgstr "Betroffen: %s. Course Captain arbeitet weiter; ein Connector, der nicht passt, wird nie aufgerufen. Details unter „Systemstatus > Integrationen“."
 
-#: src/Ops/HealthChecks.php:271
+#: src/Ops/HealthChecks.php:314
 msgid "A Course Captain connector needs attention."
 msgstr "Ein Course-Captain-Connector braucht Aufmerksamkeit."
 
-#: src/Ops/HealthChecks.php:275
+#: src/Ops/HealthChecks.php:318
 msgid "No Course Captain connector is registered."
 msgstr "Es ist kein Course-Captain-Connector registriert."
 
 #. translators: %d: number of connectors
-#: src/Ops/HealthChecks.php:278
+#: src/Ops/HealthChecks.php:321
 #, php-format
 msgid "%d Course Captain connector is registered and fits."
 msgid_plural "%d Course Captain connectors are registered and fit."
@@ -13556,26 +13574,26 @@ msgstr "Info"
 msgid "Use \"Retry now\" below or run \"wp course-captain migrate\"."
 msgstr "Verwenden Sie unten „Jetzt erneut versuchen“ oder führen Sie „wp course-captain migrate“ aus."
 
-#: src/Ops/OpsStatus.php:173
+#: src/Ops/OpsStatus.php:175
 msgid "The database update stopped after repeated aborts."
 msgstr "Das Datenbank-Update wurde nach wiederholten Abbrüchen angehalten."
 
-#: src/Ops/OpsStatus.php:175
+#: src/Ops/OpsStatus.php:177
 msgid "The database update failed."
 msgstr "Das Datenbank-Update ist fehlgeschlagen."
 
 #. translators: %s: outbound mode on, catch or off
-#: src/Ops/OpsStatus.php:210
+#: src/Ops/OpsStatus.php:212
 #, php-format
 msgid "Outbound mode: %s"
 msgstr "Ausgangsmodus: %s"
 
-#: src/Ops/OpsStatus.php:212
+#: src/Ops/OpsStatus.php:214
 msgid "Mails and deliveries are switched off on a production site."
 msgstr "Mails und Zustellungen sind auf einer Produktionswebsite ausgeschaltet."
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsStatus.php:224
+#: src/Ops/OpsStatus.php:226
 #, php-format
 msgid "Hold mode is active; %s message is held."
 msgid_plural "Hold mode is active; %s messages are held."
@@ -13583,12 +13601,12 @@ msgstr[0] "Der Haltemodus ist aktiv; %s Nachricht wird zurückgehalten."
 msgstr[1] "Der Haltemodus ist aktiv; %s Nachrichten werden zurückgehalten."
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsStatus.php:224
+#: src/Ops/OpsStatus.php:226
 msgid "Check the site identity, then release or discard the held messages."
 msgstr "Prüfen Sie die Website-Identität und geben Sie die zurückgehaltenen Nachrichten dann frei oder verwerfen Sie sie."
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsStatus.php:228
+#: src/Ops/OpsStatus.php:230
 #, php-format
 msgid "%s message is still held."
 msgid_plural "%s messages are still held."
@@ -13596,16 +13614,16 @@ msgstr[0] "%s Nachricht wird noch zurückgehalten."
 msgstr[1] "%s Nachrichten werden noch zurückgehalten."
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsStatus.php:228
+#: src/Ops/OpsStatus.php:230
 msgid "Release or discard the held messages."
 msgstr "Geben Sie die zurückgehaltenen Nachrichten frei oder verwerfen Sie sie."
 
-#: src/Ops/OpsStatus.php:230
+#: src/Ops/OpsStatus.php:232
 msgid "No messages are held."
 msgstr "Es werden keine Nachrichten zurückgehalten."
 
 #. translators: %d: number of deliveries
-#: src/Ops/OpsStatus.php:245
+#: src/Ops/OpsStatus.php:247
 #, php-format
 msgid "%d internal delivery failed permanently (dead letter)."
 msgid_plural "%d internal deliveries failed permanently (dead letters)."
@@ -13613,20 +13631,20 @@ msgstr[0] "%d interne Zustellung ist endgültig fehlgeschlagen (unzustellbar)."
 msgstr[1] "%d interne Zustellungen sind endgültig fehlgeschlagen (unzustellbar)."
 
 #. translators: %d: number of deliveries
-#: src/Ops/OpsStatus.php:245
+#: src/Ops/OpsStatus.php:247
 msgid "Fix the cause (usually mail or storage), then retry or discard the dead letters."
 msgstr "Beheben Sie die Ursache (meist Mail oder Speicher) und stellen Sie die unzustellbaren Ereignisse dann erneut zu oder verwerfen Sie sie."
 
-#: src/Ops/OpsStatus.php:249
+#: src/Ops/OpsStatus.php:251
 msgid "Deliveries with an expired lease wait for the next dispatch run."
 msgstr "Zustellungen mit abgelaufener Lease warten auf den nächsten Zustelllauf."
 
-#: src/Ops/OpsStatus.php:249
+#: src/Ops/OpsStatus.php:251
 msgid "The next run takes them over automatically; check that WP-Cron runs."
 msgstr "Der nächste Lauf übernimmt sie automatisch; prüfen Sie, ob WP-Cron läuft."
 
 #. translators: %s: number of waiting deliveries
-#: src/Ops/OpsStatus.php:253
+#: src/Ops/OpsStatus.php:255
 #, php-format
 msgid "No dead letters; %s delivery waiting."
 msgid_plural "No dead letters; %s deliveries waiting."
@@ -13634,36 +13652,36 @@ msgstr[0] "Keine unzustellbaren Ereignisse; %s Zustellung wartet."
 msgstr[1] "Keine unzustellbaren Ereignisse; %s Zustellungen warten."
 
 #. translators: %s: UTC time
-#: src/Ops/OpsStatus.php:266
+#: src/Ops/OpsStatus.php:268
 #, php-format
 msgid "The oldest open delivery is from %s (UTC)."
 msgstr "Die älteste offene Zustellung stammt vom %s (UTC)."
 
-#: src/Ops/OpsStatus.php:268
+#: src/Ops/OpsStatus.php:270
 msgid "No delivery backlog."
 msgstr "Kein Zustellrückstau."
 
-#: src/Ops/OpsStatus.php:282
+#: src/Ops/OpsStatus.php:284
 msgid "No failed or stuck access grants."
 msgstr "Keine fehlgeschlagenen oder hängenden Zugangsvergaben."
 
 #. translators: 1: failed grants, 2: pending grants
-#: src/Ops/OpsStatus.php:286
+#: src/Ops/OpsStatus.php:288
 #, php-format
 msgid "Access grants: %1$d failed, %2$d pending for more than 24 hours."
 msgstr "Zugangsvergaben: %1$d fehlgeschlagen, %2$d seit mehr als 24 Stunden ausstehend."
 
 #. translators: 1: failed grants, 2: pending grants
-#: src/Ops/OpsStatus.php:286
+#: src/Ops/OpsStatus.php:288
 msgid "Clarify the source, then process the grant again; avoid manual duplicate grants."
 msgstr "Klären Sie die Quelle und verarbeiten Sie die Vergabe dann erneut; vermeiden Sie manuelle doppelte Vergaben."
 
-#: src/Ops/OpsStatus.php:299
+#: src/Ops/OpsStatus.php:301
 msgid "No broken exam attempts."
 msgstr "Keine beschädigten Prüfungsversuche."
 
 #. translators: %d: number of attempts
-#: src/Ops/OpsStatus.php:303
+#: src/Ops/OpsStatus.php:305
 #, php-format
 msgid "%d exam attempt is broken."
 msgid_plural "%d exam attempts are broken."
@@ -13671,164 +13689,170 @@ msgstr[0] "%d Prüfungsversuch ist beschädigt."
 msgstr[1] "%d Prüfungsversuche sind beschädigt."
 
 #. translators: %d: number of attempts
-#: src/Ops/OpsStatus.php:303
+#: src/Ops/OpsStatus.php:305
 msgid "The exam snapshot is damaged; contact the technical operator."
 msgstr "Der Prüfungs-Snapshot ist beschädigt; wenden Sie sich an den technischen Betrieb."
 
-#: src/Ops/OpsStatus.php:315
+#: src/Ops/OpsStatus.php:317
 msgid "No stalled imports."
 msgstr "Keine hängenden Importe."
 
-#: src/Ops/OpsStatus.php:317
+#: src/Ops/OpsStatus.php:319
 msgid "Imports without a heartbeat for more than 15 minutes."
 msgstr "Importe ohne Lebenszeichen seit mehr als 15 Minuten."
 
-#: src/Ops/OpsStatus.php:317
+#: src/Ops/OpsStatus.php:319
 msgid "Resume or discard the import in the import screen."
 msgstr "Setzen Sie den Import in der Import-Ansicht fort oder verwerfen Sie ihn."
 
-#: src/Ops/OpsStatus.php:327
+#: src/Ops/OpsStatus.php:329
 msgid "COURSE_CAPTAIN_SECRET_KEY is set (from constant)."
 msgstr "COURSE_CAPTAIN_SECRET_KEY ist gesetzt (aus Konstante)."
 
-#: src/Ops/OpsStatus.php:329
+#: src/Ops/OpsStatus.php:331
 msgid "COURSE_CAPTAIN_SECRET_KEY is not set; keys are derived from the WordPress salts."
 msgstr "COURSE_CAPTAIN_SECRET_KEY ist nicht gesetzt; Schlüssel werden aus den WordPress-Salts abgeleitet."
 
-#: src/Ops/OpsStatus.php:329
+#: src/Ops/OpsStatus.php:331
 msgid "Set the constant in wp-config.php so a salt change does not invalidate tokens."
 msgstr "Setzen Sie die Konstante in der wp-config.php, damit eine Salt-Änderung keine Tokens ungültig macht."
 
 #. translators: %s: number of detected plugins
-#: src/Ops/OpsStatus.php:346
+#: src/Ops/OpsStatus.php:348
 #, php-format
 msgid "%s partner plugin detected; no data exchange in the free edition."
 msgid_plural "%s partner plugins detected; no data exchange in the free edition."
 msgstr[0] "%s Partner-Plugin erkannt; kein Datenaustausch in der kostenlosen Ausgabe."
 msgstr[1] "%s Partner-Plugins erkannt; kein Datenaustausch in der kostenlosen Ausgabe."
 
-#: src/Ops/RestoreCheck.php:117
+#: src/Ops/RestoreCheck.php:118
 msgid "The schema version is missing: restore the options table together with the tables."
 msgstr "Die Schemaversion fehlt: Stellen Sie die Optionstabelle zusammen mit den Tabellen wieder her."
 
 #. translators: 1: stored schema version, 2: schema version of the code
-#: src/Ops/RestoreCheck.php:121
+#: src/Ops/RestoreCheck.php:122
 #, php-format
 msgid "The database schema (%1$s) is newer than this plugin version (%2$s): install the matching plugin version."
 msgstr "Das Datenbankschema (%1$s) ist neuer als diese Plugin-Version (%2$s): Installieren Sie die passende Plugin-Version."
 
-#: src/Ops/RestoreCheck.php:124
+#. translators: 1: stored schema version, 2: schema version of the code
+#: src/Ops/RestoreCheck.php:126
+#, php-format
+msgid "The database schema (%1$s) is newer than this plugin version (%2$s) but compatible with it (downgrade): Course Captain runs normally; install the newer plugin version again when possible."
+msgstr "Das Datenbankschema (%1$s) ist neuer als diese Plugin-Version (%2$s), aber mit ihr kompatibel (Downgrade): Course Captain läuft normal; installieren Sie die neuere Plugin-Version wieder, sobald es geht."
+
+#: src/Ops/RestoreCheck.php:129
 msgid "A data backfill of the database update is still open."
 msgstr "Eine Datennachbearbeitung des Datenbank-Updates ist noch offen."
 
 #. translators: %s: migration state, e.g. "pending"
-#: src/Ops/RestoreCheck.php:128
+#: src/Ops/RestoreCheck.php:133
 #, php-format
 msgid "A database update is due (state: %s). Run \"wp course-captain migrate\"."
 msgstr "Ein Datenbank-Update ist fällig (Zustand: %s). Führen Sie „wp course-captain migrate“ aus."
 
 #. translators: %s: schema version
-#: src/Ops/RestoreCheck.php:131
+#: src/Ops/RestoreCheck.php:136
 #, php-format
 msgid "The database schema %s matches this plugin version."
 msgstr "Das Datenbankschema %s passt zu dieser Plugin-Version."
 
-#: src/Ops/RestoreCheck.php:150
+#: src/Ops/RestoreCheck.php:155
 msgid "All Course Captain tables exist and use InnoDB."
 msgstr "Alle Course-Captain-Tabellen sind vorhanden und nutzen InnoDB."
 
-#: src/Ops/RestoreCheck.php:152
+#: src/Ops/RestoreCheck.php:157
 msgid "Course Captain tables are missing or do not use InnoDB: restore the complete database."
 msgstr "Course-Captain-Tabellen fehlen oder nutzen nicht InnoDB: Stellen Sie die vollständige Datenbank wieder her."
 
-#: src/Ops/RestoreCheck.php:174
+#: src/Ops/RestoreCheck.php:179
 msgid "All foreign keys are in place."
 msgstr "Alle Fremdschlüssel sind vorhanden."
 
 #. translators: 1: number of foreign keys found, 2: number expected
-#: src/Ops/RestoreCheck.php:177
+#: src/Ops/RestoreCheck.php:182
 #, php-format
 msgid "%1$d of %2$d foreign keys are in place. Course Captain works without them; run \"wp course-captain migrate\" to add them again."
 msgstr "%1$d von %2$d Fremdschlüsseln sind vorhanden. Course Captain funktioniert auch ohne sie; führen Sie „wp course-captain migrate“ aus, um sie wieder anzulegen."
 
-#: src/Ops/RestoreCheck.php:191
+#: src/Ops/RestoreCheck.php:196
 msgid "The folder secret is missing."
 msgstr "Das Ordnergeheimnis fehlt."
 
-#: src/Ops/RestoreCheck.php:195
+#: src/Ops/RestoreCheck.php:200
 msgid "The installation UUID is not readable."
 msgstr "Die Installations-UUID ist nicht lesbar."
 
-#: src/Ops/RestoreCheck.php:198
+#: src/Ops/RestoreCheck.php:203
 msgid "Options are missing: restore the options table together with the files."
 msgstr "Optionen fehlen: Stellen Sie die Optionstabelle zusammen mit den Dateien wieder her."
 
-#: src/Ops/RestoreCheck.php:201
+#: src/Ops/RestoreCheck.php:206
 msgid "The folder secret is present."
 msgstr "Das Ordnergeheimnis ist vorhanden."
 
-#: src/Ops/RestoreCheck.php:201
+#: src/Ops/RestoreCheck.php:206
 msgid "No installation UUID is recorded (not created by this version)."
 msgstr "Es ist keine Installations-UUID gespeichert (wird von dieser Version nicht angelegt)."
 
-#: src/Ops/RestoreCheck.php:203
+#: src/Ops/RestoreCheck.php:208
 msgid "The folder secret and the installation UUID are present."
 msgstr "Ordnergeheimnis und Installations-UUID sind vorhanden."
 
-#: src/Ops/RestoreCheck.php:216
+#: src/Ops/RestoreCheck.php:221
 msgid "The configured private folder is missing or not readable."
 msgstr "Der eingestellte private Ordner fehlt oder ist nicht lesbar."
 
-#: src/Ops/RestoreCheck.php:233
+#: src/Ops/RestoreCheck.php:238
 msgid "The storage folder does not exist yet."
 msgstr "Der Ablageordner existiert noch nicht."
 
 #. translators: %s: masked folder names
-#: src/Ops/RestoreCheck.php:252
+#: src/Ops/RestoreCheck.php:257
 #, php-format
 msgid "Folders of another installation found (left in place): %s"
 msgstr "Ordner einer anderen Installation gefunden (nicht verändert): %s"
 
 #. translators: %s: storage classes, e.g. "protected, packages"
-#: src/Ops/RestoreCheck.php:257
+#: src/Ops/RestoreCheck.php:262
 #, php-format
 msgid "Storage folders missing: %s"
 msgstr "Fehlende Ablageordner: %s"
 
-#: src/Ops/RestoreCheck.php:261
+#: src/Ops/RestoreCheck.php:266
 msgid "The private folder lies outside the WordPress folder: include it in the backup."
 msgstr "Der private Ordner liegt außerhalb des WordPress-Ordners: Nehmen Sie ihn in die Sicherung auf."
 
-#: src/Ops/RestoreCheck.php:263
+#: src/Ops/RestoreCheck.php:268
 msgid "The storage folders are in place."
 msgstr "Die Ablageordner sind vorhanden."
 
-#: src/Ops/RestoreCheck.php:263
+#: src/Ops/RestoreCheck.php:268
 msgid "The storage folders need attention."
 msgstr "Die Ablageordner brauchen Aufmerksamkeit."
 
-#: src/Ops/RestoreCheck.php:276
+#: src/Ops/RestoreCheck.php:281
 msgid "The import tables are missing."
 msgstr "Die Import-Tabellen fehlen."
 
-#: src/Ops/RestoreCheck.php:280
+#: src/Ops/RestoreCheck.php:285
 msgid "No imported package is in use."
 msgstr "Es ist kein importiertes Paket in Verwendung."
 
-#: src/Ops/RestoreCheck.php:295
+#: src/Ops/RestoreCheck.php:300
 msgid "Imported content has no published import (active package missing): restore the import tables completely."
 msgstr "Importierte Inhalte haben keinen veröffentlichten Import (aktives Paket fehlt): Stellen Sie die Import-Tabellen vollständig wieder her."
 
-#: src/Ops/RestoreCheck.php:298
+#: src/Ops/RestoreCheck.php:303
 msgid "The package copy of the active import is missing: a content rollback is not possible."
 msgstr "Die Paketkopie des aktiven Imports fehlt: Ein Rollback der Inhalte ist nicht möglich."
 
-#: src/Ops/RestoreCheck.php:300
+#: src/Ops/RestoreCheck.php:305
 msgid "The active package and its package copy are present."
 msgstr "Das aktive Paket und seine Paketkopie sind vorhanden."
 
 #. translators: %d: number of files
-#: src/Ops/RestoreCheck.php:341
+#: src/Ops/RestoreCheck.php:346
 #, php-format
 msgid "%d protected file is missing."
 msgid_plural "%d protected files are missing."
@@ -13836,70 +13860,70 @@ msgstr[0] "%d geschützte Datei fehlt."
 msgstr[1] "%d geschützte Dateien fehlen."
 
 #. translators: %s: media UID
-#: src/Ops/RestoreCheck.php:352
+#: src/Ops/RestoreCheck.php:357
 #, php-format
 msgid "%s: size or SHA-256 differs"
 msgstr "%s: Größe oder SHA-256 weicht ab"
 
 #. translators: %s: path inside the protected folder (without the folder secret)
-#: src/Ops/RestoreCheck.php:358
+#: src/Ops/RestoreCheck.php:363
 #, php-format
 msgid "Unreferenced: %s"
 msgstr "Nicht referenziert: %s"
 
 #. translators: %d: number of files checked
-#: src/Ops/RestoreCheck.php:363
+#: src/Ops/RestoreCheck.php:368
 #, php-format
 msgid "All protected files are present; %d file checked for size and SHA-256."
 msgid_plural "All protected files are present; %d files checked for size and SHA-256."
 msgstr[0] "Alle geschützten Dateien sind vorhanden; %d Datei auf Größe und SHA-256 geprüft."
 msgstr[1] "Alle geschützten Dateien sind vorhanden; %d Dateien auf Größe und SHA-256 geprüft."
 
-#: src/Ops/RestoreCheck.php:365
+#: src/Ops/RestoreCheck.php:370
 msgid "Protected files differ from the database or are not referenced."
 msgstr "Geschützte Dateien weichen von der Datenbank ab oder sind nicht referenziert."
 
 #. translators: %s: grant UID
-#: src/Ops/RestoreCheck.php:417
+#: src/Ops/RestoreCheck.php:422
 #, php-format
 msgid "grant:%s without user account"
 msgstr "grant:%s ohne Benutzerkonto"
 
 #. translators: 1: grant UID, 2: reason code
-#: src/Ops/RestoreCheck.php:425
+#: src/Ops/RestoreCheck.php:430
 #, php-format
 msgid "grant:%1$s access check says no (%2$s)"
 msgstr "grant:%1$s Zugriffsprüfung verneint (%2$s)"
 
 #. translators: %d: number of grants checked
-#: src/Ops/RestoreCheck.php:430
+#: src/Ops/RestoreCheck.php:435
 #, php-format
 msgid "%d active grant checked: access confirmed."
 msgid_plural "%d active grants checked: access confirmed."
 msgstr[0] "%d aktiver Zugang geprüft: Zugriff bestätigt."
 msgstr[1] "%d aktive Zugänge geprüft: Zugriff bestätigt."
 
-#: src/Ops/RestoreCheck.php:432
+#: src/Ops/RestoreCheck.php:437
 msgid "Active grants do not give access or have no user account."
 msgstr "Aktive Zugänge gewähren keinen Zugriff oder haben kein Benutzerkonto."
 
-#: src/Ops/RestoreCheck.php:449
+#: src/Ops/RestoreCheck.php:454
 msgid "No interrupted imports, overdue exams or stale deliveries."
 msgstr "Keine unterbrochenen Importe, überfälligen Prüfungen oder hängenden Zustellungen."
 
-#: src/Ops/RestoreCheck.php:451
+#: src/Ops/RestoreCheck.php:456
 msgid "Interrupted jobs from the time of the backup: imports without heartbeat, exams past their deadline or deliveries with an expired lease. The maintenance run takes them over; resume or discard imports in the import screen."
 msgstr "Unterbrochene Vorgänge aus der Zeit der Sicherung: Importe ohne Lebenszeichen, Prüfungen nach ihrer Frist oder Zustellungen mit abgelaufener Lease. Der Wartungslauf übernimmt sie; setzen Sie Importe in der Import-Ansicht fort oder verwerfen Sie sie."
 
-#: src/Ops/RestoreCheck.php:462
+#: src/Ops/RestoreCheck.php:467
 msgid "The site identity could not be compared because the private folder is missing."
 msgstr "Die Website-Identität konnte nicht verglichen werden, weil der private Ordner fehlt."
 
-#: src/Ops/RestoreCheck.php:466
+#: src/Ops/RestoreCheck.php:471
 msgid "The site identity is not recorded yet."
 msgstr "Die Website-Identität ist noch nicht gespeichert."
 
-#: src/Ops/RestoreCheck.php:468
+#: src/Ops/RestoreCheck.php:473
 msgid "The site identity differs: hold mode is active, messages are held. Confirm the identity in the system status or with \"wp course-captain identity\"."
 msgstr "Die Website-Identität weicht ab: Der Haltemodus ist aktiv, Nachrichten werden zurückgehalten. Bestätigen Sie die Identität im Systemstatus oder mit „wp course-captain identity“."
 
@@ -15046,7 +15070,11 @@ msgstr "%1$s: fügt %2$s hinzu; entfernt %3$s"
 msgid "Invalid identifier."
 msgstr "Ungültige Kennung."
 
-#: src/Storage/Migrator.php:273
+#: src/Storage/Migrator.php:299
+msgid "Course Captain is in maintenance mode: the database belongs to a newer plugin version. Changes are not possible until that version is installed again."
+msgstr "Course Captain ist im Wartungsmodus: Die Datenbank gehört zu einer neueren Plugin-Version. Änderungen sind erst wieder möglich, wenn diese Version installiert ist."
+
+#: src/Storage/Migrator.php:312
 msgid "Course Captain is updating its database. Please try again in a few seconds."
 msgstr "Course Captain aktualisiert seine Datenbank. Bitte versuchen Sie es in einigen Sekunden erneut."
 

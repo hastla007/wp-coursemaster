@@ -222,18 +222,32 @@ final class SchemaTest extends SchemaTestCase {
 	}
 
 	/**
-	 * A schema newer than the code is never touched (R0-06 §6.1, WN).
+	 * A schema newer than the code is never touched (R0-06 §6.1, WN), with
+	 * a compatibility mark above the code (maintenance) and at or below it
+	 * (normal operation, E-90).
 	 *
 	 * @group GM-169
+	 * @group MIG-019
 	 */
 	public function test_newer_schema_is_left_alone(): void {
 		Plugin::activate( false );
 		update_option( Migrator::DB_VERSION, '9.0.0+ffffffffffff' );
+		update_option( Migrator::COMPAT_MIN, '9.0.0' );
+		update_option( Migrator::FINGERPRINT, 'written-by-9.0.0' );
 
 		$result = Migrator::for_current_site()->run( MigrationTrigger::CONTEXT_ADMIN );
 
 		self::assertSame( 'newer', $result['status'] );
 		self::assertSame( '9.0.0+ffffffffffff', get_option( Migrator::DB_VERSION ) );
+		self::assertFalse( Plugin::schema_ready() );
+
+		update_option( Migrator::COMPAT_MIN, Schema::VERSION );
+		$result = Migrator::for_current_site()->run( MigrationTrigger::CONTEXT_ADMIN );
+
+		self::assertSame( 'newer_compatible', $result['status'] );
+		self::assertSame( '9.0.0+ffffffffffff', get_option( Migrator::DB_VERSION ) );
+		self::assertSame( Schema::VERSION, get_option( Migrator::COMPAT_MIN ) );
+		self::assertTrue( Plugin::schema_ready() );
 	}
 
 	/**

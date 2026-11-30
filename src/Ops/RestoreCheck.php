@@ -27,7 +27,8 @@ defined( 'ABSPATH' ) || exit;
  * transient or row is created, moved or deleted, no audit entry is written
  * and no access filter runs. Areas of R0-16 §1.4 in this order:
  *
- * - `schema`: stored schema version missing or newer than the code → fail;
+ * - `schema`: stored schema version missing or newer than an incompatible
+ *   code → fail; newer but compatible (E-90) → warn;
  *   migration due or backfill open → warn;
  * - `tables`: an own table missing or not InnoDB → fail;
  * - `foreign_keys`: fewer own foreign keys than expected or recorded
@@ -119,6 +120,10 @@ final class RestoreCheck {
 		if ( 'newer' === $report['state'] ) {
 			/* translators: 1: stored schema version, 2: schema version of the code */
 			return self::check( 'schema', 'fail', sprintf( __( 'The database schema (%1$s) is newer than this plugin version (%2$s): install the matching plugin version.', 'course-captain' ), $report['stored_version'], $report['code_version'] ) );
+		}
+		if ( 'newer_compatible' === $report['state'] ) {
+			/* translators: 1: stored schema version, 2: schema version of the code */
+			return self::check( 'schema', 'warn', sprintf( __( 'The database schema (%1$s) is newer than this plugin version (%2$s) but compatible with it (downgrade): Course Captain runs normally; install the newer plugin version again when possible.', 'course-captain' ), $report['stored_version'], $report['code_version'] ) );
 		}
 		if ( 'backfill' === $report['state'] ) {
 			return self::check( 'schema', 'warn', __( 'A data backfill of the database update is still open.', 'course-captain' ), $report['backfill_open'] );

@@ -639,7 +639,8 @@ final class MigrationResumeTest extends SchemaTestCase {
 	}
 
 	/**
-	 * MIG-024: schema newer than code – no action, no DDL, health critical,
+	 * MIG-024 / MIG-019 c: schema newer than code and the code below the
+	 * stored compatibility mark (E-90) – no action, no DDL, health critical,
 	 * CLI exit code 1, writes 503.
 	 *
 	 * @group MIG-024
@@ -648,6 +649,7 @@ final class MigrationResumeTest extends SchemaTestCase {
 	public function test_MIG_024_newer_schema_is_never_touched(): void {
 		Plugin::activate( false );
 		update_option( Migrator::DB_VERSION, '9.0.0+ffffffffffff' );
+		update_option( Migrator::COMPAT_MIN, '9.0.0' );
 		update_option( Migrator::FINGERPRINT, 'stale' );
 		$ddl = self::count_ddl();
 
@@ -658,6 +660,8 @@ final class MigrationResumeTest extends SchemaTestCase {
 		self::assertSame( 0, $ddl() );
 		self::assertSame( 'critical', HealthChecks::test_migration( Migrator::for_current_site() )['status'] );
 		self::assertSame( 503, self::rest_write_status( Migrator::for_current_site() ) );
+		self::assertSame( '9.0.0+ffffffffffff', self::raw_option( Migrator::DB_VERSION ) );
+		self::assertSame( '9.0.0', self::raw_option( Migrator::COMPAT_MIN ) );
 	}
 
 	// ---------------------------------------------------------------------
