@@ -37,7 +37,10 @@ defined( 'ABSPATH' ) || exit;
  * R0-13 §4.4) but only carry pseudonyms; the eraser deletes the pseudonym
  * mapping (D12, RT-23), so the chain stays verifiable and the entries can
  * no longer be linked to the person. The erasure itself is audited without
- * the person's ID.
+ * the person's ID. Outbox events keep their place (open deliveries, for
+ * example the `account_deleted` revocations, still reach the partners) but
+ * lose the reference `user:<id>` in column and envelope (R0-17 §5.2,
+ * R0-31 RT-27, E-683); the inbox stores no person reference at all.
  */
 final class PrivacyService {
 
@@ -178,7 +181,8 @@ final class PrivacyService {
 		'cc-favorite'      => array( 'Favorites', 'ccap_favorite', 'user_id', array( 'question_id', 'context', 'created_at' ) ),
 		'cc-collections'   => array( 'Collections', 'ccap_collection', 'user_id', array( 'course_id', 'name', 'created_at' ) ),
 		'cc-exams'         => array( 'Exam attempts', 'ccap_exam_session', 'user_id', array( 'course_id', 'mode', 'status', 'started_at', 'submitted_at', 'points_milli', 'max_points_milli', 'passed' ) ),
-		'cc-grants'        => array( 'Course access', 'ccap_grant', 'user_id', array( 'course_id', 'module_id', 'status', 'source_type', 'valid_from', 'valid_until', 'created_at' ) ),
+		// R3-06 (E-688): with the source reference (order ID, redemption key …); addresses in it are masked.
+		'cc-grants'        => array( 'Course access', 'ccap_grant', 'user_id', array( 'course_id', 'module_id', 'status', 'source_type', 'source_id', 'valid_from', 'valid_until', 'created_at' ) ),
 		'cc-seats'         => array( 'Group seats', 'ccap_seat', 'user_id', array( 'group_id', 'status', 'invited_at', 'claimed_at', 'removed_at' ) ),
 		'cc-notifications' => array( 'Notifications', 'ccap_notification', 'recipient_user_id', array( 'type', 'status', 'created_at', 'sent_at' ) ),
 		// R2-01 (E-397): private learning notes with their full text; only in the export of the author.
@@ -244,9 +248,10 @@ final class PrivacyService {
 			foreach ( $rows as $row ) {
 				$item = array();
 				foreach ( $columns as $col ) {
+					$value  = null === $row[ $col ] ? '' : (string) $row[ $col ];
 					$item[] = array(
 						'name'  => $col,
-						'value' => null === $row[ $col ] ? '' : (string) $row[ $col ],
+						'value' => 'source_id' === $col ? self::mask_reference( $value ) : $value,
 					);
 				}
 				$data[] = array(
@@ -426,6 +431,8 @@ final class PrivacyService {
 						$n  += $db->execute( $db->prepare( 'UPDATE `' . $db->table( $ref[0] ) . "` SET `{$ref[1]}` = NULL WHERE `{$ref[1]}` = %d", $user_id ) );
 					}
 				}
+				// R0-17 §5.2, RT-27 (E-683): outbox events lose the reference to the person.
+				$n += self::neutralise_outbox( $db, $user_id );
 				// D12/RT-23: the audit pseudonym loses its link to the person; the hash chain stays valid.
 				$n += AuditIdentity::erase( $db, $user_id );
 				return $n;
@@ -452,6 +459,43 @@ final class PrivacyService {
 			do_action( 'course_captain_policy_changed' );
 		}
 		return $count;
+	}
+
+	/**
+	 * Source reference for the export (E-688): unchanged, except that an
+	 * email address inside it (a foreign source might use one) is masked.
+	 *
+	 * @param string $reference Source reference.
+	 * @return string
+	 */
+	public static function mask_reference( string $reference ): string {
+		return (string) preg_replace_callback(
+			'/[^\s@:|]+@[^\s@:|]+\.[^\s@:|]+/',
+			static fn( array $m ): string => \CourseCaptain\Access\GroupService::mask_email( $m[0] ),
+			$reference
+		);
+	}
+
+	/**
+	 * Neutralise the person reference of outbox events (column `user_ref`
+	 * and the stored envelope); the events and their deliveries stay.
+	 *
+	 * @param Database $db      Database.
+	 * @param int      $user_id User.
+	 * @return int Events changed.
+	 */
+	private static function neutralise_outbox( Database $db, int $user_id ): int {
+		$table = $db->table( 'ccap_outbox_event' );
+		$ref   = 'user:' . $user_id;
+		$n     = 0;
+		foreach ( $db->rows( $db->prepare( "SELECT id, payload FROM `{$table}` WHERE user_ref = %s", $ref ) ) as $row ) {
+			$envelope = json_decode( (string) $row['payload'], true );
+			if ( is_array( $envelope ) && array_key_exists( 'user_ref', $envelope ) ) {
+				$envelope['user_ref'] = null;
+			}
+			$n += $db->execute( $db->prepare( "UPDATE `{$table}` SET user_ref = NULL, payload = %s WHERE id = %d", is_array( $envelope ) ? (string) wp_json_encode( $envelope ) : (string) $row['payload'], (int) $row['id'] ) );
+		}
+		return $n;
 	}
 
 	/**
