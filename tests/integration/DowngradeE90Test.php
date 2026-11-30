@@ -3,10 +3,9 @@
  * R3-11: downgrade by one minor without restore (E-90, R0-37 §6.2, MIG-019).
  *
  * These tests assert the documented E-90 behaviour. They need the E-90
- * compatibility mode (newer schema + compatible code runs normally),
- * which is implemented in a parallel change to `src/Storage` /
- * `src/Kernel`. Until that change is merged they fail with messages that
- * start with "E-90 not merged?" – they are not skipped on purpose.
+ * compatibility mode (newer schema + compatible code runs normally, E-520).
+ * Should it regress, they fail with messages that start with
+ * "E-90 not merged?" – they are not skipped on purpose.
  * The refusal cases without E-90 cover that already hold today are in
  * UpgradeCompatibilityTest::test_UPG_005_newer_schema_without_e90_cover_is_never_touched.
  *

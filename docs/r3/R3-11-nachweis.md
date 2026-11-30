@@ -22,7 +22,7 @@ CI-Zeilen nach `.github/workflows/ci.yml` und R0-18 §1.3: **J-12** Integration 
 | 4 | Deaktivieren/Reaktivieren mit offenen Zustellungen (intern + Connector) und hängendem Inbox-Befehl | `…::test_UPG_004_deactivate_reactivate_with_pending_outbox_and_inbox` | J-12 (alle); ZIP-Ebene zusätzlich J-17 `artifact-test.sh` |
 | 5 | Rollback der Dateien ohne E-90-Deckung (Contract-Schritt, zwei Minor): keine DDL, CLI Exit 1, Site Health kritisch, Schreiben 503, keine Zustellung, Daten unverändert | `…::test_UPG_005_newer_schema_without_e90_cover_is_never_touched` | J-12 (alle) |
 | 6 | WordPress-Untergrenze 7.0 und aktuelle Linie 7.1 (Anforderung, Kopfzeile, CI-Zeilen) | `…::test_UPG_006_wordpress_floor_and_current_line` | **M-U** (7.0.8) und **M-Z** (7.1.4) führen die ganze R3-11-Suite aus |
-| 7 | Downgrade um eine Minor, nur Expand (E-90 a): normaler Betrieb, Info statt Fehler, keine Migration, Marken und unbekannte Schritte unberührt | `DowngradeE90Test::test_E90_001_one_minor_expand_only_runs_normally` | J-12 (alle) – **`@group E-90`**, grün erst mit dem E-90-Merge (§6) |
+| 7 | Downgrade um eine Minor, nur Expand (E-90 a): normaler Betrieb, Info statt Fehler, keine Migration, Marken und unbekannte Schritte unberührt | `DowngradeE90Test::test_E90_001_one_minor_expand_only_runs_normally` | J-12 (alle) – **`@group E-90`**, grün seit dem E-90-Merge in `local/next` (§6) |
 | 8 | Downgrade abgelehnt (Contract, zwei Minor, fehlende/ungültige Marke): 503 mit `details.reason = schema_newer` | `DowngradeE90Test::test_E90_002_refusal_names_schema_newer` | J-12 (alle) – `@group E-90` |
 | 9 | Downgrade, dann Re-Upgrade: keine Datenschritte doppelt, Zeilen der alten Version bleiben | `DowngradeE90Test::test_E90_003_reupgrade_after_downgrade` | J-12 (alle) – `@group E-90` |
 | 10 | Handshake-Matrix: Connector mit aktuellem, älterem, neuerem und ungültigem Vertragsbereich | `ContractCompatibilityTest::test_CC_001_handshake_matrix` | J-12 (alle) |
@@ -83,6 +83,8 @@ Lauf 30.11.2026 im Worktree `local/r311`, Datenbank `ccap_test_r311`:
 
 phpcs 0 Fehler (`src`, `tests/support`, `tests/unit`, neue Integrationstests) · PHPStan 0 (`--memory-limit=1G`) · Free-Guard 0 Befunde (Selbsttest OK) · Unit **276 / 3 708** grün (2 übersprungen, vorbestehend: `DistributionTest` braucht git/ZipArchive im Container; neu `ContractBumpMatrixTest` 81 Fälle) · Integration **841 / 24 066**, 62 übersprungen (vorbestehende Multisite-/Gruppenausschlüsse), **3 Fehlschläge = E90-001…E90-003** (Meldung „E-90 not merged?“), sonst grün · Multisite (`phpunit-integration-multisite.xml.dist`) **856 / 37 842**, 62 übersprungen, dieselben 3 E-90-Fehlschläge, sonst grün · **Gegenprobe:** `DowngradeE90Test` gegen den Arbeitsstand des parallelen E-90-Auftrags (Kopie im Scratch-Verzeichnis) **3 / 39 grün**.
 
+**Integrationslauf `local/next` (30.11.2026, nach dem Merge von `local/e90`, `local/r311`, `local/r312`, `local/r313`; Datenbank `ccap_test_next`, PHP 8.5):** Unit **284 / 3 815** (2 übersprungen, vorbestehend) · Integration **878 / 42 131**, 62 übersprungen, grün (11:40 min lokal) · Multisite **893 / 44 633**, 62 übersprungen, grün (≈ 13 min) · phpcs 0 · PHPStan 0 · Free-Guard 0 · Textdomain-Lint 0. E90-001…E90-003 grün. Beim Multisite-Lauf korrigiert: PST-003 (`ProviderStatusTest`) erlaubt zusätzlich die WordPress-Netzwerktabellen (`sitemeta`, `site`, `blogs`, `blogmeta`), die der Kern auf Multisite für Rechteprüfungen liest (`site_admins`); Partner-Tabellen bleiben verboten.
+
 ## 7. Bewusst nicht hier / offen
 
 | Thema | Wo |
@@ -92,4 +94,4 @@ phpcs 0 Fehler (`src`, `tests/support`, `tests/unit`, neue Integrationstests) ·
 | Partner-Mindestversion → `active_incompatible` (Registry kennt nur Erkennung, keinen Partner-Versionsbereich) | R3-19 (mit echtem Voucher Captain) |
 | Upgrade mit echtem Alt-Release-ZIP (altes ZIP installieren, neues darüber) | Release-Spur/R3-09; der Kernpfad ist hier mit emulierten Ständen und in J-17 mit dem aktuellen ZIP geprüft |
 | Replay verlorener Events nach Restore/Abschaltung | R3-12 (IA-03); bis dahin heilt der Partner über `source.sync` bzw. Befehls-Replay (UPG-003) oder Reconcile (E-543) |
-| E-90-Kompatibilitätsmodus selbst | paralleler Auftrag; E90-001…003 sind gegen dessen Stand geprüft (grün) und hier rot, bis er gemergt ist |
+| E-90-Kompatibilitätsmodus selbst | eigener Auftrag (E-520), in `local/next` zusammengeführt; E90-001…003 dort grün (§6, Integrationslauf) |

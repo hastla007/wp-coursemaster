@@ -329,7 +329,9 @@ final class ProviderStatusTest extends SchemaTestCase {
 			)
 		);
 
-		$allowed = '/^' . preg_quote( $wpdb->prefix, '/' ) . '(ccap_[a-z_]+|options|users|usermeta|posts|postmeta)$/';
+		// Own tables and WordPress core tables; on multisite also the network tables
+		// core reads for capability checks (`sitemeta` site_admins, MS-*).
+		$allowed = '/^(' . preg_quote( $wpdb->prefix, '/' ) . '(ccap_[a-z_]+|options|users|usermeta|posts|postmeta)|' . preg_quote( $wpdb->base_prefix, '/' ) . '(sitemeta|site|blogs|blogmeta))$/';
 		foreach ( $queries as $query ) {
 			preg_match_all( '/(?:FROM|JOIN|INTO|UPDATE)\s+`?(' . preg_quote( $wpdb->prefix, '/' ) . '[a-z0-9_]+)`?/i', $query, $m );
 			foreach ( $m[1] as $table ) {
