@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T10:27:59+00:00\n"
+"PO-Revision-Date: 2026-11-30T11:10:05+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -26,7 +26,7 @@ msgstr ""
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:197
 #: src/Privacy/PrivacyService.php:207
-#: src/Privacy/PrivacyService.php:536
+#: src/Privacy/PrivacyService.php:593
 msgid "Course Captain"
 msgstr "Course Captain"
 
@@ -13438,19 +13438,25 @@ msgstr "Geschützte Kursdateien liegen außerhalb des Webroots (privat)."
 msgid "Direct access to the protected folders is blocked."
 msgstr "Der Direktzugriff auf die geschützten Ordner ist gesperrt."
 
-#: src/Privacy/PrivacyService.php:297
+#: src/Privacy/PrivacyService.php:299
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr "Course Captain behält das Protokoll (Manipulationsschutz) und die Kursinhalte."
 
 #. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:548
+#: src/Privacy/PrivacyService.php:605
 #, php-format
 msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
 msgstr "Course Captain speichert Lernfortschritt, Antworten, Prüfungsversuche, Zertifikate, Kurszugänge und Gruppenmitgliedschaften angemeldeter Lernender. Lernantworten werden %1$d Jahre nach Kursende aufbewahrt, Prüfungsversuche und Zertifikate %2$d Jahre, beendete Zugänge %2$d Jahre, das Protokoll %3$d Jahre und das Benachrichtigungsprotokoll %4$d Tage. Personenbezogene Daten lassen sich mit den Datenschutz-Werkzeugen von WordPress exportieren und löschen; angemeldete Lernende können einen Export oder eine Löschung selbst beantragen."
 
-#: src/Privacy/PrivacyService.php:555
+#: src/Privacy/PrivacyService.php:612
 msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
 msgstr "Lernende können private Notizen zu Lektionen schreiben. Nur die Person, die eine Notiz geschrieben hat, kann sie lesen; Administratoren und Trainer/innen sehen Notizen in Course Captain nicht. Notizen bleiben gespeichert, bis die lernende Person sie löscht oder das Konto gelöscht wird, und sind Teil des Exports personenbezogener Daten."
+
+#. translators: %d: years assignment submissions are kept after the end of a course
+#: src/Privacy/PrivacyService.php:616
+#, php-format
+msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
+msgstr "Lernende können Aufgaben als Text oder Datei abgeben. Eine Abgabe, ihre Dateien, Rückmeldung und Bewertung sehen die lernende Person sowie die Trainer/innen, Autor/innen und Kursmanager/innen des Kurses, die sie bewerten. Abgaben und ihre Dateien werden %d Jahre nach dem Ende eines Kurses aufbewahrt und sind Teil von Export und Löschung personenbezogener Daten."
 
 #: src/Privacy/SelfService.php:184
 #: src/Privacy/SelfService.php:228

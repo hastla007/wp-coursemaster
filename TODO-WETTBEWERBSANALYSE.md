@@ -468,12 +468,12 @@
   - **Ergebnis/Definition of Done:** Direkte Fragenanlage, Preview, Duplikation, Revisionen, Keyboard-UX.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-05 · R2-Abnahme und Free-/Pro-Check**
+- [x] **R2-05 · R2-Abnahme und Free-/Pro-Check** — erledigt 30.11.2026: Nachweis `docs/r2/R2-05-nachweis.md`; Free-/Pro-Check gegen R0-11 (Notizen F2/BS-07, Aufgaben F1/E-168, Duplikat/Vorlagen F2/BS-24/BS-29, Builder F2/BS-05): nichts Pro-gesperrt, kein Lizenz-/Pro-/Woo-/Voucher-/Connector-Code in den 14 R2-Dateien (`tests/unit/R2FreeBoundaryTest.php`, Free-Guard 0); Gate D-2 je Feature geprüft, Lücken mit `tests/integration/R2AcceptanceTest.php` geschlossen; Unit 177, Integration 773 grün, Multisite 788 (nur die 3 vorbestehenden MS-005/014/015). Offen: UX-Nachtest E-170 mit Menschen (E-394/R1-29), Messung R2-07.
   - **Voraussetzung:** R2-01, R2-02, R2-03, R2-04.
   - **Ergebnis/Definition of Done:** P0-Neuheiten getestet, keine Regression oder vorgezogene Suite-Abhängigkeit.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-06 · Zusätzliche Funktionen auf Lizenz- und Datenschutzgrenzen prüfen**
+- [x] **R2-06 · Zusätzliche Funktionen auf Lizenz- und Datenschutzgrenzen prüfen** — erledigt 30.11.2026: Nachweis `docs/r2/R2-06-nachweis.md` (Matrix Funktion × Prüfung → Test); Befunde behoben: netzweite Kontolöschung löscht jetzt auf allen Sites (MS-018), Deinstallation löscht hochgeladene Aufgaben- und Exportdateien, Retention entfernt Notizen gelöschter Konten (RT-46 nach Downgrade E-90), Datenschutztext nennt Aufgaben-Abgaben (RT-45); Tests Export/Eraser (inkl. Dateien, Bewerter-Löschung, Selbstauskunft), IDOR (Person, Kurs, Trainer/Autor, Multisite), fehlende Nonce aller neuen Schreibrouten, Migration 1.0.0→1.1.0/`COMPAT_MIN`, Uninstall, keine Personendaten in Duplikat/Vorlagen. Offen: E-90 „Betrieb normal“ bei neuerem Schema (Migration R1-40/R1-23 O-6), Ordner-Schritt der Deinstallation (R1-23 O-5).
   - **Voraussetzung:** R2-02,R2-03,R2-04.
   - **Ergebnis/Definition of Done:** Notizen/Abgaben/Vorlagen mit Export, Eraser, Rechte- und Datenmigrations-Tests abgeschlossen.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
