@@ -727,22 +727,22 @@ final class R2AcceptanceTest extends SchemaTestCase {
 	 */
 	public function test_schema_1_1_0_expand_only_and_downgrade_rules(): void {
 		self::assertSame( '1.0.0', Schema::COMPAT_MIN, 'R1 code (1.0.0) may run on the 1.1.0 schema' );
-		self::assertSame( '1.1.0', Schema::VERSION );
+		self::assertTrue( version_compare( Schema::VERSION, '1.1.0', '>=' ), 'notes arrived with 1.1.0; later steps are additive too' );
 		foreach ( Schema::foreign_keys() as $fk ) {
 			self::assertNotContains( 'ccap_note', array( $fk['table'], $fk['ref_table'] ), 'no key from or to the note table' );
 		}
 		Notes::current()->create( Actor::user( $this->u['l1'] ), $this->ca, $this->l['LA1'], 'Survives' );
 
-		// A newer schema (e.g. 1.2.0 after a later update, then this code again): no action.
-		update_option( Migrator::DB_VERSION, '1.2.0+abcdefabcdef' );
-		update_option( Migrator::COMPAT_MIN, '1.1.0' );
+		// A newer schema (a later update, then this code again): no action.
+		update_option( Migrator::DB_VERSION, '99.0.0+abcdefabcdef' );
+		update_option( Migrator::COMPAT_MIN, '99.0.0' );
 		delete_option( Migrator::FINGERPRINT );
 		self::assertSame(
 			MigrationTrigger::NONE,
 			MigrationTrigger::action(
 				MigrationTrigger::CONTEXT_ADMIN,
 				array(
-					'stored_version' => '1.2.0+abcdefabcdef',
+					'stored_version' => '99.0.0+abcdefabcdef',
 					'code_version'   => Schema::db_version(),
 				),
 				time()
@@ -751,7 +751,7 @@ final class R2AcceptanceTest extends SchemaTestCase {
 		$result = Migrator::for_current_site()->run( MigrationTrigger::CONTEXT_CLI );
 		self::assertSame( 'newer', $result['status'] );
 		self::assertSame( 'newer', Migrator::for_current_site()->report()['state'] );
-		self::assertSame( '1.2.0+abcdefabcdef', get_option( Migrator::DB_VERSION ), 'stored version untouched' );
+		self::assertSame( '99.0.0+abcdefabcdef', get_option( Migrator::DB_VERSION ), 'stored version untouched' );
 		self::assertSame( 1, self::rows( 'ccap_note' ) );
 
 		// Re-upgrade from an older stored version with the table already there: notes kept.
