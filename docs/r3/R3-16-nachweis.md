@@ -69,3 +69,9 @@ Siehe Abschnitt „Läufe“ am Ende.
 |---|---|
 | `partner_reported` | erst, wenn ein Partner eine dokumentierte Status-API veröffentlicht (R0-34 §2.6) |
 | Zustände `hold_mode`/`outbound_catch` (AB-8), Diagnosepaket „nur Integration X“, Aktionsrouten `POST /integrations/{connector}/…` | nicht Teil der DoD (E-588) |
+
+## Läufe
+
+Lauf 30.11.2026 im Worktree `local/r312`, Datenbank `ccap_test_r312` (PHP 8.5):
+
+phpcs 0 Fehler · PHPStan 0 (`--memory-limit=1G`) · Unit **198 / 3 666** (2 übersprungen, vorbestehend; neu `EventContractTest` 3 Tests) · Integration **851 / 48 635**, grün (62 übersprungen: Multisite-/Gruppenausschlüsse wie bei R3-01/R3-10; neu `ConnectorCompatibilityTest` 19 Tests einschließlich 12 Matrixfällen, `ProviderStatusTest` 7 Tests). Die Katalogprüfung in `Outbox::record()` war im ersten vollen Lauf aktiv und hat zwei echte Abweichungen gefunden, die vor dem grünen Lauf behoben wurden: das Akteursformat `system:cron:0` (Regel erweitert) und ein leerer `course_uid` bei Zertifikatsereignissen (jetzt `null`); Fixtures in Tests, die selbst Ereignisse schreiben, sind ausgenommen (Prüfung nur für Aufrufer unter `src/`) · Free-Guard 0 Befunde (297 Dateien) · Textdomain-Lint 0 · `check-address` 0 Befunde (du/Sie) · `.pot` neu (3 422 msgids), 20 neue Texte in `de_DE` und `de_DE_formal` übersetzt, `.mo` neu · `routes.v1.json` mit `CCAP_UPDATE_SNAPSHOTS=1` neu (2 GET-Routen), `hooks.v1.json` unverändert (keine neuen Hooks), neue Snapshots `events.v1.json`, `event-envelope.v1.schema.json` · Schema unverändert 1.2.0 · CON-009-Liste unverändert (kein neues `FOR UPDATE`). Multisite-Suite nicht gesondert gelaufen (alle Daten sind je Site, AB-10).
