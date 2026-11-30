@@ -84,6 +84,9 @@ final class UninstallManifest {
 		'course_captain_setup_state',
 		'course_captain_slug_history',
 		'course_captain_integrations',
+		// Connector pause and alert state (R3-10).
+		'course_captain_connector_pause',
+		'course_captain_connector_alerts',
 		'course_captain_extensions_seen',
 		// Notifications (R1-21): mail state (template errors).
 		'course_captain_mail_state',

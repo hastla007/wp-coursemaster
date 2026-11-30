@@ -54,6 +54,13 @@ final class FakeConnector implements GrantSourceConnector, EventSubscriber {
 	public bool $permanent = false;
 
 	/**
+	 * Result of `health_check()` (R3-10: e.g. `{ok: false, error_class: auth_failed}`).
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $health = array( 'ok' => true );
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string                $id           ID.
@@ -153,7 +160,7 @@ final class FakeConnector implements GrantSourceConnector, EventSubscriber {
 	 */
 	public function health_check(): array {
 		$this->maybe_throw( 'health_check' );
-		return array( 'ok' => true );
+		return $this->health;
 	}
 
 	/**

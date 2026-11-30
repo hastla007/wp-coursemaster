@@ -39,6 +39,8 @@ final class HealthChecks {
 	public static function register(): void {
 		add_filter( 'site_status_tests', array( self::class, 'tests' ) );
 		add_action( 'admin_init', array( self::class, 'heal' ) );
+		// R3-10: connector alerting (admin notice, bundled mail).
+		ConnectorAlerts::register();
 		add_action(
 			'wp_loaded',
 			static function (): void {
@@ -256,7 +258,8 @@ final class HealthChecks {
 		foreach ( array_keys( $registry->all() ) as $id ) {
 			$status = $registry->status( (string) $id );
 			if ( null !== $status && in_array( $status['state'], array( 'active_incompatible', 'degraded', 'failed' ), true ) ) {
-				$problems[] = $id . ' (' . $status['state'] . '/' . $status['state_reason'] . ')';
+				$dead       = is_array( $status['health'] ?? null ) ? (int) $status['health']['dead_letters'] : 0;
+				$problems[] = $id . ' (' . $status['state'] . '/' . $status['state_reason'] . ')' . ( $dead > 0 ? ' [dead letters: ' . $dead . ']' : '' );
 			}
 		}
 		foreach ( $registry->rejected() as $rejected ) {

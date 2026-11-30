@@ -36,7 +36,7 @@ final class OpsCommand {
 		if ( ! ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) ) {
 			return;
 		}
-		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations enable', 'integrations disable', 'integrations test', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
+		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
 			\WP_CLI::add_command(
 				'course-captain ' . $command,
 				static function ( array $args, array $assoc ) use ( $command ): void {
@@ -60,6 +60,10 @@ final class OpsCommand {
 		}
 		if ( in_array( $command, array( 'outbox retry', 'outbox discard' ), true ) && ! isset( $assoc['yes'] ) ) {
 			\WP_CLI::confirm( 'outbox retry' === $command ? 'Retry all dead letters?' : 'Discard all dead letters?' );
+			$assoc['yes'] = '';
+		}
+		if ( in_array( $command, array( 'integrations retry', 'integrations discard', 'integrations pause', 'integrations reconcile' ), true ) && ! isset( $assoc['yes'] ) ) {
+			\WP_CLI::confirm( 'Run "' . $command . '" for connector ' . sanitize_key( (string) ( $args[0] ?? '' ) ) . '?' );
 			$assoc['yes'] = '';
 		}
 		$out = self::execute( $command, $args, $assoc, Actor::cli() );
@@ -135,6 +139,15 @@ final class OpsCommand {
 					}
 					$test = $registry->test( $actor, $id );
 					return self::out( $test['ok'] ? 0 : 1, $json, $test, array( $test['ok'] ? 'Success: connection test passed.' : 'Error: connection test failed (' . (string) $test['error_class'] . ').' ) );
+				case 'integrations health':
+				case 'integrations failures':
+				case 'integrations retry':
+				case 'integrations discard':
+				case 'integrations pause':
+				case 'integrations resume':
+				case 'integrations reconcile':
+					// R3-10: connector health and recovery (metadata only, audited actions).
+					return self::recovery( $command, sanitize_key( (string) ( $args[0] ?? '' ) ), $assoc, $actor, $json );
 				case 'backup-check':
 					// Read only (R0-16 §1.4): exit 1 on fail, 2 on warn; `--full` hashes every file.
 					$report = RestoreCheck::run( isset( $assoc['full'] ) );
@@ -182,6 +195,65 @@ final class OpsCommand {
 			return self::out( 1, $json, array( 'error' => $e->error_code ), array( 'Error: ' . $e->error_code . ' ' . $e->getMessage() ) );
 		}
 		return self::out( 1, $json, array( 'error' => 'ccap_not_found' ), array( 'Error: unknown command.' ) );
+	}
+
+	/**
+	 * `integrations health|failures|retry|discard|pause|resume|reconcile <id>` (R3-10).
+	 *
+	 * @param string                $command Sub-command.
+	 * @param string                $id      Connector ID.
+	 * @param array<string, string> $assoc   Options.
+	 * @param Actor                 $actor   Actor.
+	 * @param bool                  $json    JSON format.
+	 * @return array{exit: int, lines: list<string>}
+	 * @throws CourseException From the recovery service.
+	 */
+	private static function recovery( string $command, string $id, array $assoc, Actor $actor, bool $json ): array {
+		$service  = ConnectorRecovery::current();
+		$delivery = isset( $assoc['delivery'] ) && '' !== (string) $assoc['delivery'] ? absint( $assoc['delivery'] ) : null;
+		$key      = (string) ( $assoc['request-key'] ?? '' );
+		if ( in_array( $command, array( 'integrations retry', 'integrations discard', 'integrations pause', 'integrations reconcile' ), true ) && ! isset( $assoc['yes'] ) ) {
+			return self::out( 1, $json, array( 'error' => 'ccap_confirmation_required' ), array( 'Error: add --yes to confirm.' ) );
+		}
+		switch ( $command ) {
+			case 'integrations health':
+				$health = $service->health( $actor, $id );
+				$m      = is_array( $health['metrics'] ) ? $health['metrics'] : array();
+				$lines  = array(
+					sprintf( 'State: %s/%s since %s%s', $health['state'], $health['state_reason'], (string) $health['state_since'], $health['halted'] ? ' (delivery stopped)' : '' ),
+					'Paused: ' . ( is_array( $health['paused'] ) ? 'since ' . $health['paused']['since'] . ' by ' . $health['paused']['by_role'] : 'no' ),
+					'Last success: ' . ( $health['last_success_at'] ?? 'none' ),
+					sprintf( 'Failures in a row: %d/%d, failed tests in a row: %d/%d', $health['streak'], $health['thresholds']['consecutive_failures'], $health['test_streak'], $health['thresholds']['failed_tests'] ),
+					sprintf( 'Failed events: %d (new in window: %d/%d), waiting: %d, retry wait: %d', (int) ( $m['dead_letters'] ?? 0 ), (int) ( $m['fresh_dead_letters'] ?? 0 ), $health['thresholds']['dead_letters_per_hour'], (int) ( $m['pending'] ?? 0 ), (int) ( $m['retry_wait'] ?? 0 ) ),
+				);
+				return self::out( 0, $json, $health, $lines );
+			case 'integrations failures':
+				$list  = $service->failures( $actor, $id, max( 1, absint( $assoc['page'] ?? 1 ) ) );
+				$lines = array( sprintf( 'Failed events: %d (page %d of %d)', $list['total'], $list['page'], $list['pages'] ) );
+				foreach ( $list['items'] as $item ) {
+					$lines[] = sprintf( '#%d %s %s %s attempts=%d manual=%d last=%s correlation=%s person=%s', $item['delivery_id'], $item['event_type'], $item['status'], $item['error_class'], $item['attempts'], $item['manual_retries'], (string) $item['last_attempt_at'], (string) ( $item['correlation_id'] ?? '-' ), $item['has_person'] ? 'yes' : 'no' );
+				}
+				return self::out( 0, $json, $list, $lines );
+			case 'integrations retry':
+				$result = $service->retry( $actor, $id, $delivery, $key );
+				return self::out( 0, $json, $result, array( 'Success: ' . $result['count'] . ' events queued again' . ( $result['skipped'] > 0 ? '; ' . $result['skipped'] . ' reached the manual retry limit.' : '.' ) ) );
+			case 'integrations discard':
+				$result = $service->discard( $actor, $id, $delivery, (string) ( $assoc['reason'] ?? '' ), $key );
+				return self::out( 0, $json, $result, array( 'Success: ' . $result['count'] . ' events discarded.' ) );
+			case 'integrations pause':
+				$result = $service->pause( $actor, $id, (string) ( $assoc['reason'] ?? '' ), $key );
+				return self::out( 0, $json, $result, array( 'updated' === $result['code'] ? 'Success: delivery to ' . $id . ' paused.' : 'Success: already paused.' ) );
+			case 'integrations resume':
+				$result = $service->resume( $actor, $id, $key );
+				return self::out( 0, $json, $result, array( 'updated' === $result['code'] ? 'Success: delivery to ' . $id . ' resumed.' : 'Success: not paused.' ) );
+			default:
+				$result = $service->reconcile( $actor, $id, (string) ( $assoc['reference'] ?? '' ), absint( $assoc['after'] ?? 0 ), $key );
+				$lines  = array( sprintf( 'Success: %d checked, %d created, %d changed, %d stale, %d unchanged, %d errors (correlation %s).', $result['checked'], $result['created'], $result['changed'], $result['stale'], $result['no_change'], $result['errors'], $result['correlation_id'] ) );
+				if ( null !== $result['next'] ) {
+					$lines[] = 'More references remain: run again with --after=' . $result['next'] . '.';
+				}
+				return self::out( $result['errors'] > 0 ? 1 : 0, $json, $result, $lines );
+		}
 	}
 
 	/**
