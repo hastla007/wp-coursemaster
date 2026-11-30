@@ -28,6 +28,9 @@
  *   service for that yet). A quiz with `source: module_pool` draws its
  *   questions from the module pool instead (UI-F5, `Question\QuizPool`).
  * - `uid <post id>` prints the object UID of a course.
+ * - `redeemer` (R3-13, redeem-a11y.sh) stores the codes of the E2E code
+ *   redeemer (`mu-e2e-code-redeemer.php`: C-A, C-B, one pending code) and
+ *   enables it as the operator; prints the enabled redeemers and the UID of C-B.
  * - `builder <lesson id>` (R2-04, builder-a11y.js) creates a quiz lesson
  *   "R2-04 Quiz" without questions in the module of the given lesson and
  *   prints its ID and the module ID; the questions are then created in the
@@ -62,6 +65,27 @@ require_once dirname( __DIR__, 3 ) . '/tests/support/Fixtures/NeutralFixture.php
 
 if ( 'uid' === $ccap_command ) {
 	echo ( new \CourseCaptain\Course\ObjectIdentity( \CourseCaptain\Storage\Database::current() ) )->ensure( get_post( (int) ( $argv[3] ?? 0 ) ) );
+	exit( 0 );
+}
+
+if ( 'redeemer' === $ccap_command ) {
+	// R3-13 (redeem-a11y.sh): codes of the E2E redeemer (mu-e2e-code-redeemer.php) and its operator opt-in.
+	update_option(
+		'ccap_e2e_codes',
+		array(
+			'E2E-GRANT-0001' => (int) NeutralFixture::object( 'course', 'cc-fx-course-a' ),
+			'E2E-GRANT-0002' => (int) NeutralFixture::object( 'course', 'cc-fx-course-b' ),
+			'E2E-PEND-0001'  => 'pending',
+		),
+		false
+	);
+	\CourseCaptain\Connector\ConnectorRegistry::instance()->enable( Actor::cli(), 'e2e-codes' );
+	echo wp_json_encode(
+		array(
+			'redeemers'    => \CourseCaptain\Learner\CodeRedeemRoutes::redeemers( true ),
+			'course_b_uid' => ( new \CourseCaptain\Course\ObjectIdentity( \CourseCaptain\Storage\Database::current() ) )->ensure( get_post( (int) NeutralFixture::object( 'course', 'cc-fx-course-b' ) ) ),
+		)
+	);
 	exit( 0 );
 }
 
