@@ -582,7 +582,7 @@
   - **Ergebnis/Definition of Done:** Voucher-Reserve/Commit/Release, Teilrefund, doppelte Kauf-/Affiliate-Events, Replay, inkompatible Version und Recovery mit konkreten E2E-Fixtures.
   - **Nachweis:** referenzierter Quellvertrag, Datei/Commit, positive/negative Tests, Review und Freigabe; erst danach abhaken.
 
-- [ ] **R3-20 · Membership-Adapter** — *Aufgenommen (E-203, E-301).*
+- [x] **R3-20 · Membership-Adapter** — *Aufgenommen (E-203, E-301).* — erledigt 30.11.2026 in zwei Teilen (Entscheidung der Inhaberin vom 30.11.2026: Pro-Code nur in `captain-pro`; Nachweis `docs/r3/R3-20-nachweis.md`): **Kern (hier)** additive Erweiterung des Soll-Grant-Vertrags (E-482): Reconciler-Ziel `expired`, optionale Schlüssel `reactivate`/`sync_valid_until`, `GrantService::source_validity()`, kein erneutes Beenden; Tests `tests/integration/SourceDesiredGrantsTest.php` SDG-001…SDG-005 mit Testquelle `tests/support/LifecycleSource.php`. **Pro-Teil in captain-pro** (`addons/course-captain-pro`, Funktion `course.membership`, Namensraum `CourseCaptainPro\Membership`, Tests MBR-001…MBR-010 gegen diesen Kern, `docs/COURSE-PRO.md`; E-481/E-483/E-484 dorthin verschoben, E-480 ersetzt). Offen: Merge von R3-01 und E-482 in `main` (CI-Job `course-core` von captain-pro), Brücken für konkrete Mitgliedschafts-Plugins, Einstellungsbrücke des Kerns für Add-on-Felder (S1), FIN-081 im Woo-Mapping (R3-02).
   - **Voraussetzung:** R3-01.
   - **Ergebnis/Definition of Done:** Mitgliedschaft als Grant-Quelle über den GrantSourceAdapter (Pro), Statusabbildung nach R0-40, Tests FIN-080/081.
 
