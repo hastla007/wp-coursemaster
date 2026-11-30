@@ -512,7 +512,7 @@
   - **Ergebnis/Definition of Done:** Parallelität, Doppelgrant, Rückabwicklung, Woo+Voucher-Kombination.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R3-06 · R3.3 – Gemeinsames Integrations-Gate**
+- [ ] **R3-06 · R3.3 – Gemeinsames Integrations-Gate** — **Teilstand 30.11.2026: Free-Kern-Teil erledigt, Gate offen** (Pro-Teil in captain-pro und Freigabe der Inhaberin fehlen, E-686): Nachweis `docs/r3/R3-06-nachweis.md` mit Gate-Matrix (jedes Kriterium aus Konzept 32.3 Nr. 4, R3-FIRST-105…107 und Go/No-Go → Test → Status); neu `tests/integration/IntegrationGateTest.php` IGT-001…IGT-008 mit neutralen Partner-Doubles unter `woocommerce`/`voucher-captain`: Free ohne Partner bis zum Zertifikat ohne Connector-Spuren und ohne ausgehende Requests, Shop allein / Voucher allein (direkter Kurskanal, E-680) / beide, kombinierte Bestellung ohne Doppel-Grant (E-681), beide deaktiviert/inkompatibel/abgeschaltet/ohne Daten ohne Massenwiderruf (E-682), Refund nach Kursbeginn mit erhaltenen Nachweisen, Backup-Restore mit Reconcile (E-685), Export/Löschung mit zwei Quellen, Status pending/active/expired/revoked/failed für Lernende und Betreiber mit Wiederanlauf; Upgrade und Lizenz über vorhandene Tests (E-686). Zwei Kernfehler behoben: Löschung ließ `user:<id>` in Outbox-Ereignissen (F-1, E-683), Betreiber sahen beendete/fehlgeschlagene Zugänge nicht (F-2, E-684: „Beendete oder fehlgeschlagene Zugänge“, „Zugangsverlauf“); aus dem Pro-Teil (captain-pro PR #55): Platzgruppen über die Abfrage `grants` → `groups[]` statt Direktzugriff auf `ccap_group` (E-687, IGT-009), `source_id` im Datenschutz-Export mit maskierten Adressen (E-688); E-680…E-688; 5 neue Texte du/Sie; Schema 1.2.0. Offen: echter WooCommerce, kombinierte Bestellung mit echtem Voucher Captain, Voucher Captain ohne WooCommerce, Lizenzserver offline (captain-pro), Freigabe.
   - **Voraussetzung:** R3-03, R3-05.
   - **Ergebnis/Definition of Done:** Standalone-Free, beide Adapter, Upgrade/Deactivate/Retry, Privacy, Suite UX grün.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
@@ -843,9 +843,9 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 
 ### R3.3 – Gemeinsames Integrations-Gate
 
-- [ ] **R3-FIRST-105** WooCommerce allein, Voucher allein (soweit vertraglich möglich), beide gemeinsam und beide deaktiviert testen; Doppel-Grant bei kombinierter Bestellung verhindern.
-- [ ] **R3-FIRST-106** Sicherheits-/Datenschutz-/Kompatibilitäts-/Upgrade-/Backup-/Recovery-Gates mit dokumentierten Nachweisen bestehen.
-- [ ] **R3-FIRST-107** Admin-Diagnose und Lernendenstatus für `pending/active/expired/revoked/failed`, Support- und Wiederanlaufpfade abnehmen.
+- [ ] **R3-FIRST-105** WooCommerce allein, Voucher allein (soweit vertraglich möglich), beide gemeinsam und beide deaktiviert testen; Doppel-Grant bei kombinierter Bestellung verhindern. — *Teilstand 30.11.2026 (offen):* Kern-Teil: IGT-002/IGT-003/IGT-004, `docs/r3/R3-06-nachweis.md` §2.1; echte Connectoren: captain-pro.
+- [ ] **R3-FIRST-106** Sicherheits-/Datenschutz-/Kompatibilitäts-/Upgrade-/Backup-/Recovery-Gates mit dokumentierten Nachweisen bestehen. — *Teilstand 30.11.2026 (offen):* Kern-Teil: `docs/r3/R3-06-nachweis.md` §2.2 (F-1 behoben, E-683); Pro-Teil: captain-pro.
+- [ ] **R3-FIRST-107** Admin-Diagnose und Lernendenstatus für `pending/active/expired/revoked/failed`, Support- und Wiederanlaufpfade abnehmen. — *Teilstand 30.11.2026 (offen):* Kern-Teil: IGT-008, `docs/r3/R3-06-nachweis.md` §2.3 (F-2 behoben, E-684); Pro-Teil: captain-pro.
 - [ ] **R3-FIRST-108** Weitere Suite-Connectoren erst nach diesem Referenzpaket nach Abhängigkeit und Nutzen priorisieren; bestehende SUITE-/SEAM-Aufgaben erhalten.
 
 **Status:** Strategische Entscheidung dokumentiert; sämtliche Implementierungs- und Testaufgaben bleiben offen. R0-Teil (Stand 24.11.2026): R3-FIRST-003 abgehakt; R3-FIRST-001/002/004 offen bis zur Code-Gegenprüfung vor R3-01 (E-186).
