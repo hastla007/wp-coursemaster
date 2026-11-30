@@ -452,6 +452,51 @@ final class FlowHandoverTest extends SchemaTestCase {
 	}
 
 	/**
+	 * FLW-006 with R3-19 (E-660): a partner version outside the range the
+	 * flow owner declares (`active_incompatible/version_too_low|high`) is
+	 * an incompatible owner, too – the core falls back natively mid-flight
+	 * with `fallback:incompatible` and resumes waiting once the range fits.
+	 *
+	 * @group FLW-006
+	 */
+	public function test_FLW_006_partner_version_range_falls_back(): void {
+		$owner = $this->handed_over( 'ignore' );
+		$this->grant();
+		self::pump();
+		self::assertCount( 0, $this->sink );
+		// Partner 2.0.0 is too old for the owner.
+		$owner->required = '>=2.1.0 <3.0';
+		$this->connect( $owner, false, true );
+		$shake = ConnectorRegistry::instance()->handshake( self::WF );
+		self::assertSame( ConnectorRegistry::ACTIVE_INCOMPATIBLE, $shake['state'] );
+		self::assertSame( 'version_too_low', $shake['reason'] );
+		self::assertSame( 'incompatible', FlowOwnership::decision( 'mail.access_granted' )['reason'] );
+		self::assertNull( FlowOwnership::decision( 'mail.access_granted' )['owner'] );
+		$claims = array_column( FlowOwnership::claims( ConnectorRegistry::instance(), self::WF ), null, 'flow' );
+		self::assertSame( 'accepted', $claims['mail.access_granted']['state'] );
+		self::assertFalse( $claims['mail.access_granted']['effective'] );
+		self::assertSame( 'incompatible', $claims['mail.access_granted']['reason'] );
+		self::due();
+		NotificationService::current()->process_queue();
+		self::assertCount( 1, $this->sink );
+		self::assertSame( 'fallback:incompatible', self::rows()[0]['reason_code'] );
+		// Partner 2.0.0 is too new for the owner: the next mail is native, too.
+		$owner->required = '>=1.0 <2.0';
+		$this->connect( $owner, false, true );
+		$shake = ConnectorRegistry::instance()->handshake( self::WF );
+		self::assertSame( 'version_too_high', $shake['reason'] );
+		self::assertSame( 'incompatible', FlowOwnership::decision( 'mail.access_granted' )['reason'] );
+		$this->grant();
+		self::pump();
+		self::assertCount( 2, $this->sink );
+		self::assertSame( 'fallback:incompatible', self::rows()[1]['reason_code'] );
+		// A fitting range makes the accepted takeover effective again.
+		$owner->required = '>=2.0 <3.0';
+		$this->connect( $owner, false, true );
+		self::assertSame( 'ok', FlowOwnership::decision( 'mail.access_granted' )['reason'] );
+	}
+
+	/**
 	 * FLW-007: retry after failure – a failing delivery keeps the core
 	 * waiting; the retry succeeds and claims; a permanently failed delivery
 	 * makes the core send at once, and a late claim is refused.

@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T17:45:41+00:00\n"
+"PO-Revision-Date: 2026-11-30T18:21:59+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -12850,7 +12850,7 @@ msgstr "nicht freigegeben"
 
 #. translators: 1: date and time, 2: role
 #: src/Ops/ConnectorScreen.php:193
-#: src/Ops/IntegrationStatus.php:349
+#: src/Ops/IntegrationStatus.php:350
 msgid "Paused"
 msgstr "Angehalten"
 
@@ -13377,102 +13377,102 @@ msgstr "Deaktiviert"
 msgid "%s is installed but not active. Existing access stays in place."
 msgstr "%s ist installiert, aber nicht aktiv. Bestehende Zugänge bleiben erhalten."
 
-#: src/Ops/IntegrationStatus.php:313
-#: src/Ops/IntegrationStatus.php:323
+#: src/Ops/IntegrationStatus.php:314
+#: src/Ops/IntegrationStatus.php:324
 msgid "Not compatible"
 msgstr "Nicht kompatibel"
 
 #. translators: 1: plugin name, 2: found version, 3: required version
-#: src/Ops/IntegrationStatus.php:315
+#: src/Ops/IntegrationStatus.php:316
 #, php-format
 msgid "Found: %1$s %2$s. Required: %3$s. Until then Course Captain exchanges no data."
 msgstr "Gefunden: %1$s %2$s. Benötigt: %3$s. Bis dahin tauscht Course Captain keine Daten aus."
 
-#: src/Ops/IntegrationStatus.php:318
+#: src/Ops/IntegrationStatus.php:319
 msgid "No contract"
 msgstr "Kein Vertrag"
 
 #. translators: %s: plugin name
-#: src/Ops/IntegrationStatus.php:320
+#: src/Ops/IntegrationStatus.php:321
 #, php-format
 msgid "%s is active. There is no agreed exchange contract for this plugin yet; no data is exchanged."
 msgstr "%s ist aktiv. Für dieses Plugin gibt es noch keinen vereinbarten Austauschvertrag; es werden keine Daten ausgetauscht."
 
 #. translators: 1: connector name, 2: supported contract range, 3: contract version of Course Captain
-#: src/Ops/IntegrationStatus.php:325
+#: src/Ops/IntegrationStatus.php:326
 #, php-format
 msgid "The connector %1$s supports the contract %2$s, Course Captain uses %3$s. The connector stays switched off; no data is exchanged."
 msgstr "Der Connector %1$s unterstützt den Vertrag %2$s, Course Captain nutzt %3$s. Der Connector bleibt abgeschaltet; es werden keine Daten ausgetauscht."
 
-#: src/Ops/IntegrationStatus.php:328
+#: src/Ops/IntegrationStatus.php:329
 msgid "Not enabled"
 msgstr "Nicht freigegeben"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:330
+#: src/Ops/IntegrationStatus.php:331
 #, php-format
 msgid "The connector %s is compatible but not enabled. No data is exchanged until an administrator enables it."
 msgstr "Der Connector %s ist kompatibel, aber nicht freigegeben. Bis eine Administratorin oder ein Administrator ihn freigibt, werden keine Daten ausgetauscht."
 
-#: src/Ops/IntegrationStatus.php:333
+#: src/Ops/IntegrationStatus.php:334
 msgid "Connected"
 msgstr "Verbunden"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:335
+#: src/Ops/IntegrationStatus.php:336
 #, php-format
 msgid "The connector %s is enabled and exchanges data."
 msgstr "Der Connector %s ist freigegeben und tauscht Daten aus."
 
-#: src/Ops/IntegrationStatus.php:339
+#: src/Ops/IntegrationStatus.php:340
 msgid "Disrupted"
 msgstr "Gestört"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:341
+#: src/Ops/IntegrationStatus.php:342
 #, php-format
 msgid "The connector %s is enabled, but some events could not be delivered yet. Course Captain retries them."
 msgstr "Der Connector %s ist freigegeben, aber einige Ereignisse konnten noch nicht zugestellt werden. Course Captain versucht es erneut."
 
-#: src/Ops/IntegrationStatus.php:344
+#: src/Ops/IntegrationStatus.php:345
 msgid "Delayed"
 msgstr "Verzögert"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:346
+#: src/Ops/IntegrationStatus.php:347
 #, php-format
 msgid "Events for the connector %s are waiting longer than usual. Check that the WordPress scheduled tasks run."
 msgstr "Ereignisse für den Connector %s warten länger als üblich. Prüfe, ob die geplanten Aufgaben von WordPress laufen."
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:351
+#: src/Ops/IntegrationStatus.php:352
 #, php-format
 msgid "An administrator paused the delivery to the connector %s. New events wait and are delivered after resuming; waiting events are discarded after 30 days."
 msgstr "Eine Administratorin oder ein Administrator hat die Zustellung an den Connector %s angehalten. Neue Ereignisse warten und werden nach dem Fortsetzen zugestellt; wartende Ereignisse werden nach 30 Tagen verworfen."
 
-#: src/Ops/IntegrationStatus.php:357
+#: src/Ops/IntegrationStatus.php:358
 msgid "Failed"
 msgstr "Fehlgeschlagen"
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:359
+#: src/Ops/IntegrationStatus.php:360
 #, php-format
 msgid "The connector %s reported errors. Course Captain keeps working; check the last error below."
 msgstr "Der Connector %s hat Fehler gemeldet. Course Captain arbeitet weiter; prüfe den letzten Fehler unten."
 
-#: src/Ops/IntegrationStatus.php:362
-#: src/Ops/IntegrationStatus.php:367
+#: src/Ops/IntegrationStatus.php:363
+#: src/Ops/IntegrationStatus.php:368
 msgid "Detected"
 msgstr "Erkannt"
 
 #. translators: %s: plugin name
-#: src/Ops/IntegrationStatus.php:364
+#: src/Ops/IntegrationStatus.php:365
 #, php-format
 msgid "%s is active. Course Captain sends no data to this plugin."
 msgstr "%s ist aktiv. Course Captain sendet keine Daten an dieses Plugin."
 
 #. translators: 1: plugin name, 2: version
-#: src/Ops/IntegrationStatus.php:369
+#: src/Ops/IntegrationStatus.php:370
 #, php-format
 msgid "%1$s %2$s is active and compatible. A connector is needed for a data exchange; none is installed."
 msgstr "%1$s %2$s ist aktiv und kompatibel. Für einen Datenaustausch wird ein Connector benötigt; es ist keiner installiert."

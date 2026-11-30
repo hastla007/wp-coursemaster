@@ -93,7 +93,7 @@ Keine Schemaänderung (1.2.0), kein neues `FOR UPDATE` (nur CAS-`UPDATE … WHER
 | **keine verlorene Aktion** | jeder Nicht-Übernahme-Fall sendet nativ (Rücknahme, Abschalten, Abwesenheit, Inkompatibilität, Pause, Dead-Letter, keine Zustellzeile, Ablehnung, Wartezeit) | FLW-003, FLW-005, FLW-006, FLW-007, FLW-008, FLW-009 |
 | **Retry** | Zustellfehler → Kern wartet, Retry gelingt → Beanspruchung, keine Kernmail; dauerhafter Fehler → Kernmail sofort | FLW-007 |
 | **Disable** | Opt-out beendet Annahmen (Audit `cause: disabled`), wartender Vorgang sofort nativ; danach nur `proposed` | FLW-005 |
-| **Versionstest** | Vertragsbereich passt nach Update nicht → nativ; Ablauf-Major 2 → ignoriert und nativ; Minor `1.4` toleriert; ungültige/native/unbekannte Erklärungen angezeigt, nicht abgelehnt; `flow_owner` ohne `event_subscriber` bzw. ohne Interface abgelehnt; Partner inaktiv → nativ | FLW-006 |
+| **Versionstest** | Vertragsbereich passt nach Update nicht → nativ; Ablauf-Major 2 → ignoriert und nativ; Minor `1.4` toleriert; ungültige/native/unbekannte Erklärungen angezeigt, nicht abgelehnt; `flow_owner` ohne `event_subscriber` bzw. ohne Interface abgelehnt; Partner inaktiv → nativ; Partnerversion außerhalb des vom Übernehmer erklärten Bereichs (R3-19, E-660: `active_incompatible/version_too_low|version_too_high`) → `incompatible`, nativ mit `fallback:incompatible`, passender Bereich → wieder wirksam | FLW-006 (`version_handshake`, `partner_version_range_falls_back`) |
 
 ## 6. Tests (`@group R3-17`, `tests/integration/FlowHandoverTest.php`)
 

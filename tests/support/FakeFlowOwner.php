@@ -69,6 +69,7 @@ final class FakeFlowOwner implements FlowOwnerConnector {
 	 * @param string[]              $capabilities Capabilities.
 	 * @param array<string, string> $events       Subscribed events.
 	 * @param string                $partner      `missing|installed|active`.
+	 * @param string                $required     Partner version range the connector needs (R3-19, E-660; empty = none).
 	 */
 	public function __construct(
 		public string $id = 'workflow-captain',
@@ -77,6 +78,7 @@ final class FakeFlowOwner implements FlowOwnerConnector {
 		public array $capabilities = array( 'event_subscriber', 'flow_owner' ),
 		public array $events = array( 'access.changed' => '1' ),
 		public string $partner = 'active',
+		public string $required = '',
 	) {
 	}
 
@@ -125,7 +127,7 @@ final class FakeFlowOwner implements FlowOwnerConnector {
 		return match ( $this->partner ) {
 			'missing'   => PartnerDetection::missing(),
 			'installed' => PartnerDetection::installed(),
-			default     => PartnerDetection::active( '2.0.0' ),
+			default     => PartnerDetection::active( '2.0.0', $this->required ),
 		};
 	}
 
