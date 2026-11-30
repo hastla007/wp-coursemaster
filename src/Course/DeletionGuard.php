@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Permanent deletion of a course, module or lesson is refused while
- * revisions, learning data, grants or certificates reference it. Trash and
- * archive stay possible. Content is never hard-deleted under history.
+ * revisions, learning data (incl. private notes, R2-01), grants or
+ * certificates reference it. Trash and archive stay possible. Content is never hard-deleted under history.
  */
 final class DeletionGuard {
 
@@ -55,8 +55,12 @@ final class DeletionGuard {
 		$relations = new Relations( $db );
 		$id        = (int) $post->ID;
 		if ( Relations::LESSON_TYPE === $post->post_type ) {
-			foreach ( array( 'ccap_activity_progress', 'ccap_assignment_submission' ) as $table ) {
-				if ( self::exists( $db, $table, 'activity_id', $id ) ) {
+			foreach ( array(
+				'ccap_activity_progress'     => 'activity_id',
+				'ccap_assignment_submission' => 'activity_id',
+				'ccap_note'                  => 'lesson_id',
+			) as $table => $column ) {
+				if ( self::exists( $db, $table, $column, $id ) ) {
 					return true;
 				}
 			}

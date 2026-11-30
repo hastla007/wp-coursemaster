@@ -39,6 +39,8 @@ defined( 'ABSPATH' ) || exit;
  *   signed), `downloaded` (download button records the download and
  *   redirects to the checked file endpoint). Other rules show their
  *   condition as text.
+ * - The learner's private notes (R2-01) follow the activity; they are
+ *   not shown on locked or withheld lessons.
  * - Accessibility (R0-15): the lesson title is the page's only `h1`
  *   (rendered by the learning area), sections are named by headings,
  *   status after a form post is text in a `status`/`alert` region,
@@ -124,6 +126,8 @@ final class LessonView {
 			$html    .= '<article class="ccap-lesson">' . self::content( $actor, $lesson, $lang, $rights, $course_id ) . $activity . '</article>';
 			$html    .= self::completion( $actor, $course_id, $lesson_id, $type, $rule, $state, $definition['settings'], $media );
 		}
+		// R2-01: private notes of the learner on this lesson.
+		$html .= NotesView::section( $actor, $course_id, $lesson_id );
 		$html .= self::navigation( $room, $lesson_id, $lang );
 		return array(
 			'status'     => 200,
@@ -184,6 +188,11 @@ final class LessonView {
 						return $result( 'ccap_module_disabled' );
 					}
 					return $result( AssignmentView::handle( $actor, $course_id, $lesson_id, (string) $post['ccap_do'], $post, $files ) );
+				case 'note_add':
+				case 'note_save':
+				case 'note_delete':
+					// R2-01: private notes; the notes service checks access and ownership.
+					return $result( NotesView::handle( $actor, $course_id, $lesson_id, (string) $post['ccap_do'], $post ) );
 				case 'quiz_answer':
 				case 'quiz_reveal':
 				case 'quiz_restart':
@@ -686,6 +695,10 @@ final class LessonView {
 				return '';
 			}
 			return $quiz['ok'] ? '<p class="ccap-status" role="status">' . esc_html( $quiz['text'] ) . '</p>' : '<p class="ccap-error" role="alert">' . esc_html( $quiz['text'] ) . '</p>';
+		}
+		$note = NotesView::status_html( $status );
+		if ( '' !== $note ) {
+			return $note;
 		}
 		$assignment = AssignmentView::message( $status );
 		if ( null !== $assignment ) {

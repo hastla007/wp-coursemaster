@@ -172,7 +172,12 @@ final class LearningArea {
 			exit;
 		}
 		$status = isset( $_GET['ccap_status'] ) ? sanitize_key( wp_unslash( $_GET['ccap_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
-		$query  = array( 'ccap_seat' => isset( $_GET['ccap_seat'] ) ? absint( $_GET['ccap_seat'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only (confirmation step).
+		$query  = array(
+			'ccap_seat' => isset( $_GET['ccap_seat'] ) ? absint( $_GET['ccap_seat'] ) : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only (confirmation step).
+			// R2-01: search text and page of "My notes" (read-only GET search of own notes).
+			'ccap_q'    => isset( $_GET['ccap_q'] ) && is_string( $_GET['ccap_q'] ) ? sanitize_text_field( wp_unslash( $_GET['ccap_q'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+			'ccap_page' => isset( $_GET['ccap_page'] ) ? absint( $_GET['ccap_page'] ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+		);
 		echo self::page( $actor, (string) $path, $status, (string) $claim, $query ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
 		exit;
 	}
@@ -238,6 +243,9 @@ final class LearningArea {
 				}
 				if ( 1 === preg_match( self::GROUP_ROUTE, $path, $m ) && '' !== (string) ( $m[1] ?? '' ) ) {
 					return GroupsView::handle( $actor, (string) ( $m[1] ?? '' ), $post );
+				}
+				if ( 1 === preg_match( NotesView::ROUTE, $path ) ) {
+					return NotesView::handle_page( $actor, $post );
 				}
 				if ( 1 === preg_match( '#^(?:course|kurs)/([0-9a-f-]+)$#', $path, $m ) && 'enroll' === ( $post['ccap_do'] ?? '' ) ) {
 					$course = LearnerQueries::current()->course_id( $m[1] );
@@ -319,6 +327,9 @@ final class LearningArea {
 				$result = '' === (string) ( $m[2] ?? '' ) ? TrainerView::overview( $actor, $course ) : TrainerView::render( $actor, $course, (string) ( $m[2] ?? '' ), $status );
 			} elseif ( 1 === preg_match( self::GROUP_ROUTE, $path, $m ) ) {
 				$result = '' === (string) ( $m[1] ?? '' ) ? GroupsView::index( $actor ) : GroupsView::detail( $actor, (string) ( $m[1] ?? '' ), $status, $query );
+			} elseif ( 1 === preg_match( NotesView::ROUTE, $path ) ) {
+				// R2-01: own notes with search.
+				$result = NotesView::page( $actor, $status, $query );
 			} elseif ( $is_lesson ) {
 				$m = $lesson;
 				// Unknown course references resolve to 0 and end as 404 in the read model.
@@ -385,7 +396,7 @@ final class LearningArea {
 		ob_start();
 		wp_footer();
 		$foot = (string) ob_get_clean();
-		return '<!doctype html><html' . Locale::ui_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '"><meta name="viewport" content="width=device-width, initial-scale=1">' . $own_title . '<style>' . self::css() . self::brand_css() . '</style>' . $head . '</head><body class="ccap-learning ccap-width-' . esc_attr( self::container_width( $path ) ) . '"><a class="ccap-skip" href="#ccap-main">' . esc_html__( 'Skip to content', 'course-captain' ) . '</a><header class="ccap-bar">' . self::logo() . '<a class="ccap-home" href="' . esc_url( self::url() ) . '">' . esc_html__( 'My learning', 'course-captain' ) . '</a>' . ( GroupsView::has_groups( $actor ) ? ' <a class="ccap-groups-link" href="' . esc_url( GroupsView::url() ) . '">' . esc_html__( 'My groups', 'course-captain' ) . '</a>' : '' ) . '</header><main id="ccap-main" tabindex="-1"><h1' . $title_attr . '>' . esc_html( $title ) . '</h1>' . $body . '</main>' . self::footer() . $foot . '</body></html>';
+		return '<!doctype html><html' . Locale::ui_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '"><meta name="viewport" content="width=device-width, initial-scale=1">' . $own_title . '<style>' . self::css() . self::brand_css() . '</style>' . $head . '</head><body class="ccap-learning ccap-width-' . esc_attr( self::container_width( $path ) ) . '"><a class="ccap-skip" href="#ccap-main">' . esc_html__( 'Skip to content', 'course-captain' ) . '</a><header class="ccap-bar">' . self::logo() . '<a class="ccap-home" href="' . esc_url( self::url() ) . '">' . esc_html__( 'My learning', 'course-captain' ) . '</a>' . ( GroupsView::has_groups( $actor ) ? ' <a class="ccap-groups-link" href="' . esc_url( GroupsView::url() ) . '">' . esc_html__( 'My groups', 'course-captain' ) . '</a>' : '' ) . ( NotesView::has_notes( $actor ) ? ' <a class="ccap-notes-link" href="' . esc_url( NotesView::url() ) . '">' . esc_html__( 'My notes', 'course-captain' ) . '</a>' : '' ) . '</header><main id="ccap-main" tabindex="-1"><h1' . $title_attr . '>' . esc_html( $title ) . '</h1>' . $body . '</main>' . self::footer() . $foot . '</body></html>';
 	}
 
 	/**
@@ -891,6 +902,7 @@ final class LearningArea {
 			. 'input[type=text],select{font:inherit;min-block-size:44px;max-inline-size:100%;box-sizing:border-box;padding-inline:.5rem}'
 			. '.ccap-exam-bar{position:sticky;inset-block-start:0;background:#fff;border-block-end:1px solid #8c8f94;padding-block:.25rem;z-index:5}.ccap-timer-line{margin:0;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}'
 			. '@media (max-height:32rem){.ccap-exam-bar{position:static}html{scroll-padding-block-start:0}}'
+			. '.ccap-note-list,.ccap-note-results{padding-inline-start:1.25rem}.ccap-note-list>li,.ccap-note-results>li{margin-block-end:1rem}.ccap-notes textarea,.ccap-note-search input[type=search]{font:inherit;inline-size:100%;max-inline-size:40rem;min-block-size:44px;box-sizing:border-box;padding:.5rem}.ccap-note-meta{font-size:.875rem}'
 			. '.ccap-lesson-nav{padding:0;display:flex;flex-wrap:wrap;gap:1rem;list-style:none}.ccap-status{border-inline-start:4px solid #00a32a;padding-inline-start:.75rem}'
 			. '.ccap-error{border-inline-start:4px solid #b32d2e;padding-inline-start:.75rem}'
 			. '.ccap-offline{position:fixed;inset-inline:0;inset-block-end:0;margin:0;padding:.75rem 1rem;background:#fcf0f1;color:#1d2327;border-block-start:4px solid #b32d2e;z-index:20}.ccap-model-answer{border-inline-start:4px solid #8c8f94;padding-inline-start:.75rem}[hidden]{display:none!important}'

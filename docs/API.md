@@ -37,6 +37,8 @@
 | `DELETE` | `/courses/(?P<course>[0-9a-f-]+)/favorites/(?P<question>\d+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `PUT` | `/courses/(?P<course>[0-9a-f-]+)/favorites/(?P<question>\d+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/lessons` | angemeldet (Cookie + `X-WP-Nonce`) | – |
+| `GET` | `/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\d+)/notes` | angemeldet (Cookie + `X-WP-Nonce`), nur eigene Notizen | – |
+| `POST` | `/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\d+)/notes` | angemeldet (Cookie + `X-WP-Nonce`), Lernzugang zur Lektion | `body`* |
 | `PUT` | `/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\d+)/progress` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/next-question` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/practice` | angemeldet (Cookie + `X-WP-Nonce`) | – |
@@ -72,6 +74,10 @@
 | `POST` | `/me/groups/(?P<uid>[0-9a-f-]{36})/invite` | angemeldet (Cookie + `X-WP-Nonce`) | `bind_to_address`, `emails`* |
 | `DELETE` | `/me/groups/(?P<uid>[0-9a-f-]{36})/members/(?P<member>\d+)` | angemeldet (Cookie + `X-WP-Nonce`) | `reason` |
 | `POST` | `/me/groups/(?P<uid>[0-9a-f-]{36})/token` | angemeldet (Cookie + `X-WP-Nonce`) | – |
+| `GET` | `/me/notes` | angemeldet (Cookie + `X-WP-Nonce`), nur eigene Notizen | `course`, `page`, `per_page`, `q` |
+| `GET` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | – |
+| `PUT` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | `body`* |
+| `DELETE` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | – |
 | `POST` | `/me/privacy-requests` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/monitor` | öffentlich | – |
 | `GET` | `/reports/courses/(?P<course>[0-9a-f-]+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |

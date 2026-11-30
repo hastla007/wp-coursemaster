@@ -198,6 +198,7 @@ Spalten: **Frist** = Default (änderbar, wo „Setting“ steht); **Auslöser** 
 | RT-43 | Unreferenzierte Mediendateien | `protected-<geheim>/`, `media/` | 7 d Karenz | `advanced.media_delete_grace_days` | Verlust der letzten Referenz | löschen | – | R0-16 I-3 |
 | RT-44 | Abgeschlossene WP-Datenschutzanträge (`user_request`) | WP-Kern | **keine Löschung durch CC**; Betreiberdoku schlägt 3 J. vor (E-243) | – | Abschluss | Betreiber | – | R0-17 §5.3 Nr. 5 |
 | RT-45 | Aufgaben-Abgaben (Text, Dateien, Bewertung, Rückmeldung; E-168) | Abgabetabelle, Dateien in `protected-<geheim>/` | 2 J. nach Kursende wie RT-05 (**E-289**, E-51/E-244) | wie RT-04 (`raw_answers_years_after_course_end`) | Kursende (E-244) | löschen (Dateien und Texte) | ja | E-168, R0-10 §4.5, R0-17 DK-15 |
+| RT-46 | Private Lernnotizen (R2-01; nur die verfassende Person sieht sie) | `ccap_note` | wie RT-03 (bis Löschung durch die Person, Eraser oder Kontolöschung) | – | Löschung durch die Person, Löschantrag, Kontolöschung | löschen | ja (voller Text, nur eigene) | E-397 |
 
 **Außerhalb des Datenbestands, nur Regel:**
 
