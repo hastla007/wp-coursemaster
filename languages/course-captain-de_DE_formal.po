@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T21:02:20+00:00\n"
+"PO-Revision-Date: 2026-11-30T21:25:04+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -306,7 +306,7 @@ msgstr "%1$s bis %2$s"
 #: src/Admin/RoleSettings.php:388
 #: src/Admin/SettingLocksScreen.php:330
 #: src/Admin/SettingsBackup.php:170
-#: src/Admin/SettingsScreen.php:604
+#: src/Admin/SettingsScreen.php:606
 #: src/Admin/SetupWizard.php:720
 #: src/Admin/TestMail.php:121
 #: src/Ops/OpsScreen.php:293
@@ -766,7 +766,7 @@ msgid "Issued certificates"
 msgstr "Ausgestellte Zertifikate"
 
 #: src/Admin/CertificatesScreen.php:363
-#: src/Admin/SettingsScreen.php:461
+#: src/Admin/SettingsScreen.php:463
 msgid "Base template"
 msgstr "Basisvorlage"
 
@@ -990,7 +990,7 @@ msgstr "Die aktuellen Werte haben sich inzwischen geändert. Prüfen Sie den Ver
 #: src/Admin/CountryProfilePanel.php:228
 #: src/Admin/MailTextsScreen.php:351
 #: src/Admin/RoleSettings.php:384
-#: src/Admin/SettingsScreen.php:608
+#: src/Admin/SettingsScreen.php:610
 #: src/Admin/SetupWizard.php:728
 msgid "You are not allowed to change these settings."
 msgstr "Sie dürfen diese Einstellungen nicht ändern."
@@ -1183,7 +1183,7 @@ msgstr "Aktueller Wert für Lernende"
 #: src/Admin/ExamsScreen.php:615
 #: src/Admin/LearnersScreen.php:520
 #: src/Admin/LearnersScreen.php:633
-#: src/Admin/SettingsScreen.php:500
+#: src/Admin/SettingsScreen.php:502
 msgid "Source"
 msgstr "Quelle"
 
@@ -3746,12 +3746,12 @@ msgstr "Fragen der Lektion nicht gespeichert: %s"
 #: src/Admin/MailTextsScreen.php:56
 #: src/Admin/MailTextsScreen.php:252
 #: src/Admin/MailTextsScreen.php:257
-#: src/Admin/SettingsScreen.php:464
+#: src/Admin/SettingsScreen.php:466
 msgid "Mail texts"
 msgstr "Mailtexte"
 
 #: src/Admin/MailTextsScreen.php:252
-#: src/Admin/SettingsScreen.php:431
+#: src/Admin/SettingsScreen.php:433
 msgid "You are not allowed to change settings."
 msgstr "Sie dürfen keine Einstellungen ändern."
 
@@ -3783,7 +3783,7 @@ msgid "Exam result annulled"
 msgstr "Prüfungsergebnis aufgehoben"
 
 #: src/Admin/MailTextsScreen.php:281
-#: src/Admin/SettingsScreen.php:466
+#: src/Admin/SettingsScreen.php:468
 msgid "Test mail"
 msgstr "Testmail"
 
@@ -3793,7 +3793,7 @@ msgstr "Mailtext gespeichert. Er wird ab der nächsten Nachricht verwendet."
 
 #: src/Admin/MailTextsScreen.php:299
 #: src/Admin/RoleSettings.php:370
-#: src/Admin/SettingsScreen.php:562
+#: src/Admin/SettingsScreen.php:564
 msgid "No changes – nothing saved."
 msgstr "Keine Änderungen – nichts gespeichert."
 
@@ -3961,8 +3961,8 @@ msgstr "Mailtexte importieren"
 #: src/Admin/RoleSettings.php:353
 #: src/Admin/SettingLocksScreen.php:230
 #: src/Admin/SettingLocksScreen.php:295
-#: src/Admin/SettingsBackup.php:260
-#: src/Admin/SettingsScreen.php:784
+#: src/Admin/SettingsBackup.php:263
+#: src/Admin/SettingsScreen.php:815
 #: src/Import/RightsReleaseForm.php:124
 msgid "Cancel"
 msgstr "Abbrechen"
@@ -5468,108 +5468,108 @@ msgstr "Hinweis: Zertifikate werden früher gelöscht als die Prüfungsversuche,
 msgid "What the next run would delete with the saved periods (preview; nothing is deleted here)"
 msgstr "Was der nächste Lauf mit den gespeicherten Fristen löschen würde (Vorschau; hier wird nichts gelöscht)"
 
-#: src/Admin/RetentionPreview.php:146
+#: src/Admin/RetentionPreview.php:149
 msgid "Data"
 msgstr "Daten"
 
-#: src/Admin/RetentionPreview.php:146
+#: src/Admin/RetentionPreview.php:149
 msgid "Effective period"
 msgstr "Wirksame Frist"
 
-#: src/Admin/RetentionPreview.php:146
+#: src/Admin/RetentionPreview.php:149
 msgid "Period starts"
 msgstr "Fristbeginn"
 
-#: src/Admin/RetentionPreview.php:146
+#: src/Admin/RetentionPreview.php:149
 msgid "Next run deletes"
 msgstr "Nächster Lauf löscht"
 
-#: src/Admin/RetentionPreview.php:159
+#: src/Admin/RetentionPreview.php:164
 msgid "when the entry was written"
 msgstr "wenn der Eintrag geschrieben wurde"
 
-#: src/Admin/RetentionPreview.php:161
+#: src/Admin/RetentionPreview.php:166
 msgid "when the account was deleted (purchase access is kept pseudonymised until then)"
 msgstr "wenn das Konto gelöscht wurde (Kauf-Zugänge bleiben bis dahin pseudonymisiert erhalten)"
 
-#: src/Admin/RetentionPreview.php:164
+#: src/Admin/RetentionPreview.php:169
 msgid "when the log entry was written"
 msgstr "wenn der Protokolleintrag geschrieben wurde"
 
-#: src/Admin/RetentionPreview.php:166
+#: src/Admin/RetentionPreview.php:171
 msgid "no date: the active copy and the newest copies per source stay"
 msgstr "kein Datum: die aktive Kopie und die neuesten Kopien je Quelle bleiben"
 
-#: src/Admin/RetentionPreview.php:168
+#: src/Admin/RetentionPreview.php:173
 msgid "last activity of the unfinished import"
 msgstr "letzte Aktivität des unfertigen Imports"
 
-#: src/Admin/RetentionPreview.php:170
+#: src/Admin/RetentionPreview.php:175
 msgid "when the event was received or created"
 msgstr "wenn das Ereignis empfangen oder erzeugt wurde"
 
-#: src/Admin/RetentionPreview.php:172
+#: src/Admin/RetentionPreview.php:177
 msgid "when the event was created (deliveries still open)"
 msgstr "wenn das Ereignis erzeugt wurde (noch offene Zustellungen)"
 
-#: src/Admin/RetentionPreview.php:174
+#: src/Admin/RetentionPreview.php:179
 msgid "when the message was created"
 msgstr "wenn die Nachricht erzeugt wurde"
 
-#: src/Admin/RetentionPreview.php:177
+#: src/Admin/RetentionPreview.php:182
 msgid "date of the log file"
 msgstr "Datum der Logdatei"
 
-#: src/Admin/RetentionPreview.php:179
+#: src/Admin/RetentionPreview.php:184
 msgid "submission or evaluation of the attempt"
 msgstr "Abgabe bzw. Auswertung des Versuchs"
 
-#: src/Admin/RetentionPreview.php:181
+#: src/Admin/RetentionPreview.php:186
 msgid "course end: the later of the end of the last access and the last activity in the course; no period runs while the access is active"
 msgstr "Kursende: der spätere Zeitpunkt aus dem Ende des letzten Zugangs und der letzten Aktivität im Kurs; solange der Zugang aktiv ist, läuft keine Frist"
 
-#: src/Admin/RetentionPreview.php:183
+#: src/Admin/RetentionPreview.php:188
 msgid "issue of the latest certificate revision"
 msgstr "Ausstellung der neuesten Zertifikatsrevision"
 
-#: src/Admin/RetentionPreview.php:185
+#: src/Admin/RetentionPreview.php:190
 msgid "last learning activity, only without active access"
 msgstr "letzte Lernaktivität, nur ohne aktiven Zugang"
 
-#: src/Admin/RetentionPreview.php:187
+#: src/Admin/RetentionPreview.php:192
 msgid "when the invitation expired"
 msgstr "wenn die Einladung abgelaufen ist"
 
-#: src/Admin/RetentionPreview.php:189
+#: src/Admin/RetentionPreview.php:194
 msgid "when the held message was created"
 msgstr "wenn die zurückgehaltene Nachricht erzeugt wurde"
 
-#: src/Admin/RetentionPreview.php:191
+#: src/Admin/RetentionPreview.php:196
 msgid "deletion of the account or erasure request"
 msgstr "Löschung des Kontos oder Löschantrag"
 
-#: src/Admin/RetentionPreview.php:193
+#: src/Admin/RetentionPreview.php:198
 msgid "end of the access"
 msgstr "Ende des Zugangs"
 
-#: src/Admin/RetentionPreview.php:195
+#: src/Admin/RetentionPreview.php:200
 msgid "when the seat was removed"
 msgstr "wenn der Platz entfernt wurde"
 
-#: src/Admin/RetentionPreview.php:197
+#: src/Admin/RetentionPreview.php:202
 msgid "closing of the group or end of its validity"
 msgstr "Schließung der Gruppe oder Ende ihrer Gültigkeit"
 
-#: src/Admin/RetentionPreview.php:199
+#: src/Admin/RetentionPreview.php:204
 msgid "when the lock was lifted"
 msgstr "wenn die Sperre aufgehoben wurde"
 
-#: src/Admin/RetentionPreview.php:210
+#: src/Admin/RetentionPreview.php:215
 msgid "Legal review needed"
 msgstr "Rechtsprüfung erforderlich"
 
 #. translators: 1: name of the filter, 2: effective period
-#: src/Admin/RetentionPreview.php:225
+#: src/Admin/RetentionPreview.php:230
 #, php-format
 msgid "Warning: the filter %1$s overrides this value; effective is %2$s."
 msgstr "Warnung: Der Filter %1$s übersteuert diesen Wert; wirksam ist %2$s."
@@ -6212,8 +6212,8 @@ msgid "Authors and trainers are assigned to courses in the course itself, not he
 msgstr "Autorinnen, Autoren und Trainer werden im Kurs selbst Kursen zugeordnet, nicht hier."
 
 #: src/Admin/RoleSettings.php:336
-#: src/Admin/SettingsScreen.php:722
 #: src/Admin/SettingsScreen.php:724
+#: src/Admin/SettingsScreen.php:726
 msgid "Reset tab …"
 msgstr "Tab zurücksetzen …"
 
@@ -6242,13 +6242,13 @@ msgid "Roles reset. You can undo this for 30 days."
 msgstr "Rollen zurückgesetzt. Sie können das 30 Tage lang rückgängig machen."
 
 #: src/Admin/RoleSettings.php:377
-#: src/Admin/SettingsScreen.php:570
+#: src/Admin/SettingsScreen.php:572
 msgid "Reset undone."
 msgstr "Zurücksetzen rückgängig gemacht."
 
 #: src/Admin/RoleSettings.php:392
-#: src/Admin/SettingsScreen.php:612
-#: src/Admin/SettingsScreen.php:797
+#: src/Admin/SettingsScreen.php:614
+#: src/Admin/SettingsScreen.php:841
 #: src/Admin/SetupWizard.php:724
 #: src/Admin/SetupWizard.php:992
 msgid "This change needs a confirmation. Save again and confirm the dialog."
@@ -6256,7 +6256,7 @@ msgstr "Diese Änderung muss bestätigt werden. Speichern Sie erneut und bestät
 
 #: src/Admin/SettingLocksScreen.php:43
 #: src/Admin/SettingLocksScreen.php:138
-#: src/Admin/SettingsScreen.php:438
+#: src/Admin/SettingsScreen.php:440
 msgid "Locks and course overrides"
 msgstr "Sperren und Kursabweichungen"
 
@@ -6505,7 +6505,7 @@ msgstr "Zurück zur Übersicht"
 
 #: src/Admin/SettingsBackup.php:42
 #: src/Admin/SettingsBackup.php:174
-#: src/Admin/SettingsScreen.php:438
+#: src/Admin/SettingsScreen.php:440
 msgid "Back up settings"
 msgstr "Einstellungen sichern"
 
@@ -6578,48 +6578,48 @@ msgstr[0] "Die Datei enthält %d Einstellung einer Erweiterung. Sie bleibt hier 
 msgstr[1] "Die Datei enthält %d Einstellungen einer Erweiterung. Sie bleiben hier unverändert; die Erweiterung importiert sie."
 
 #. translators: 1: field, 2: reason key
-#: src/Admin/SettingsBackup.php:247
-#: src/Admin/SettingsBackup.php:341
+#: src/Admin/SettingsBackup.php:250
+#: src/Admin/SettingsBackup.php:344
 #, php-format
 msgid "%1$s: not imported (%2$s)"
 msgstr "%1$s: nicht importiert (%2$s)"
 
 #. translators: 1: field, 2: rule
-#: src/Admin/SettingsBackup.php:252
+#: src/Admin/SettingsBackup.php:255
 #, php-format
 msgid "Error: %1$s: invalid value (%2$s); this tab is not imported."
 msgstr "Fehler: %1$s: ungültiger Wert (%2$s); dieser Tab wird nicht importiert."
 
-#: src/Admin/SettingsBackup.php:254
-#: src/Admin/SettingsBackup.php:348
+#: src/Admin/SettingsBackup.php:257
+#: src/Admin/SettingsBackup.php:351
 msgid "No changes."
 msgstr "Keine Änderungen."
 
-#: src/Admin/SettingsBackup.php:260
+#: src/Admin/SettingsBackup.php:263
 msgid "Import selected tabs"
 msgstr "Ausgewählte Tabs importieren"
 
 #. translators: %s: list of retention periods
-#: src/Admin/SettingsBackup.php:274
-#: src/Admin/SettingsScreen.php:937
+#: src/Admin/SettingsBackup.php:277
+#: src/Admin/SettingsScreen.php:981
 #, php-format
 msgid "Longer than the suggested default: %s. A reason is required; it is stored in the change log."
 msgstr "Länger als der vorgeschlagene Standardwert: %s. Eine Begründung ist Pflicht; sie steht im Änderungsprotokoll."
 
-#: src/Admin/SettingsBackup.php:275
-#: src/Admin/SettingsScreen.php:915
-#: src/Admin/SettingsScreen.php:934
+#: src/Admin/SettingsBackup.php:278
+#: src/Admin/SettingsScreen.php:959
+#: src/Admin/SettingsScreen.php:978
 msgid "Reason for longer periods"
 msgstr "Begründung für längere Fristen"
 
 #. translators: %s: name of a settings area, e.g. "Roles & permissions"
-#: src/Admin/SettingsBackup.php:312
+#: src/Admin/SettingsBackup.php:315
 #, php-format
 msgid "Include: %s"
 msgstr "Einschließen: %s"
 
 #. translators: 1: item, 2: rule
-#: src/Admin/SettingsBackup.php:346
+#: src/Admin/SettingsBackup.php:349
 #, php-format
 msgid "Error: %1$s: invalid value (%2$s); this area is not imported."
 msgstr "Fehler: %1$s: ungültiger Wert (%2$s); dieser Bereich wird nicht importiert."
@@ -8075,17 +8075,17 @@ msgid "Lifetime of the device cookie. Applies to new logins; existing cookies ke
 msgstr "Lebensdauer des Geräte-Cookies. Gilt für neue Anmeldungen; bestehende Cookies behalten ihren Ablauf."
 
 #: src/Admin/SettingsFields.php:1051
-#: src/Admin/SettingsScreen.php:968
+#: src/Admin/SettingsScreen.php:1012
 msgid "Failed logins per address"
 msgstr "Fehlgeschlagene Anmeldungen pro Adresse"
 
 #: src/Admin/SettingsFields.php:1057
-#: src/Admin/SettingsScreen.php:969
+#: src/Admin/SettingsScreen.php:1013
 msgid "Failed logins per account and address"
 msgstr "Fehlgeschlagene Anmeldungen pro Konto und Adresse"
 
 #: src/Admin/SettingsFields.php:1063
-#: src/Admin/SettingsScreen.php:970
+#: src/Admin/SettingsScreen.php:1014
 msgid "Failed logins per account"
 msgstr "Fehlgeschlagene Anmeldungen pro Konto"
 
@@ -8365,7 +8365,7 @@ msgstr "Ob das für Ihre Website Pflicht ist und was es enthalten muss, entschei
 
 #. translators: 1: default value, 2: scope
 #: src/Admin/SettingsForm.php:508
-#: src/Admin/SettingsScreen.php:899
+#: src/Admin/SettingsScreen.php:943
 #, php-format
 msgid "Default: %1$s · Applies: %2$s"
 msgstr "Standard: %1$s · Gilt: %2$s"
@@ -8411,8 +8411,8 @@ msgid "Send “%s”"
 msgstr "„%s“ senden"
 
 #: src/Admin/SettingsScreen.php:53
-#: src/Admin/SettingsScreen.php:431
-#: src/Admin/SettingsScreen.php:436
+#: src/Admin/SettingsScreen.php:433
+#: src/Admin/SettingsScreen.php:438
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -8447,96 +8447,96 @@ msgstr "Ausblenden"
 msgid "note: %s"
 msgstr "Hinweis: %s"
 
-#: src/Admin/SettingsScreen.php:438
+#: src/Admin/SettingsScreen.php:440
 msgid "Open the setup assistant"
 msgstr "Einrichtungsassistenten öffnen"
 
-#: src/Admin/SettingsScreen.php:461
+#: src/Admin/SettingsScreen.php:463
 msgid "Edit the base template under Certificates"
 msgstr "Basisvorlage unter Zertifikate bearbeiten"
 
-#: src/Admin/SettingsScreen.php:464
+#: src/Admin/SettingsScreen.php:466
 msgid "Subject and text of every message, per language, with preview, test mail and export."
 msgstr "Betreff und Text jeder Nachricht, pro Sprache, mit Vorschau, Testmail und Export."
 
-#: src/Admin/SettingsScreen.php:464
+#: src/Admin/SettingsScreen.php:466
 msgid "Edit mail texts"
 msgstr "Mailtexte bearbeiten"
 
-#: src/Admin/SettingsScreen.php:483
+#: src/Admin/SettingsScreen.php:485
 msgid "On: mails go to the real recipients."
 msgstr "An: Mails gehen an die echten Empfänger."
 
 #. translators: %s: catch address
-#: src/Admin/SettingsScreen.php:487
+#: src/Admin/SettingsScreen.php:489
 #, php-format
 msgid "Test mode: every mail goes only to %s, with “[catch]” in front of the subject. Learners receive nothing."
 msgstr "Testmodus: Jede Mail geht nur an %s, mit „[catch]“ vor dem Betreff. Lernende erhalten nichts."
 
-#: src/Admin/SettingsScreen.php:491
+#: src/Admin/SettingsScreen.php:493
 msgid "Off: the catch address is not a valid email address, so no mails are sent at all."
 msgstr "Aus: Die Auffangadresse ist keine gültige E-Mail-Adresse, daher werden überhaupt keine Mails gesendet."
 
-#: src/Admin/SettingsScreen.php:492
+#: src/Admin/SettingsScreen.php:494
 msgid "Off: no mails are sent at all."
 msgstr "Aus: Es werden überhaupt keine Mails gesendet."
 
 #. translators: %s: value of the constant
-#: src/Admin/SettingsScreen.php:496
+#: src/Admin/SettingsScreen.php:498
 #, php-format
 msgid "Set in wp-config.php: COURSE_CAPTAIN_OUTBOUND = %s"
 msgstr "Gesetzt in wp-config.php: COURSE_CAPTAIN_OUTBOUND = %s"
 
 #. translators: %s: environment type
-#: src/Admin/SettingsScreen.php:498
+#: src/Admin/SettingsScreen.php:500
 #, php-format
 msgid "Automatic for the environment type “%s”: on only in production, otherwise test mode."
 msgstr "Automatisch für den Umgebungstyp „%s“: an nur in der Produktion, sonst Testmodus."
 
-#: src/Admin/SettingsScreen.php:499
+#: src/Admin/SettingsScreen.php:501
 msgid "Outgoing mails"
 msgstr "Ausgehende Mails"
 
-#: src/Admin/SettingsScreen.php:501
+#: src/Admin/SettingsScreen.php:503
 msgid "Catch address"
 msgstr "Auffangadresse"
 
-#: src/Admin/SettingsScreen.php:501
+#: src/Admin/SettingsScreen.php:503
 msgid "not set – the administration address of the website is used"
 msgstr "nicht gesetzt – die Administrationsadresse der Website wird verwendet"
 
-#: src/Admin/SettingsScreen.php:503
+#: src/Admin/SettingsScreen.php:505
 msgid "Hold mode"
 msgstr "Rückhaltemodus"
 
-#: src/Admin/SettingsScreen.php:503
+#: src/Admin/SettingsScreen.php:505
 msgid "Active: the website seems to have moved or been restored. Mails are held until you confirm the website under System status."
 msgstr "Aktiv: Die Website scheint umgezogen oder wiederhergestellt worden zu sein. Mails werden zurückgehalten, bis Sie die Website unter „Systemstatus“ bestätigen."
 
-#: src/Admin/SettingsScreen.php:505
+#: src/Admin/SettingsScreen.php:507
 msgid "Test mode"
 msgstr "Testmodus"
 
-#: src/Admin/SettingsScreen.php:505
+#: src/Admin/SettingsScreen.php:507
 msgid "Read only: change it with the constants COURSE_CAPTAIN_OUTBOUND (on, catch, off) and COURSE_CAPTAIN_MAIL_CATCH_ADDRESS in wp-config.php."
 msgstr "Nur lesbar: Ändern Sie es mit den Konstanten COURSE_CAPTAIN_OUTBOUND (on, catch, off) und COURSE_CAPTAIN_MAIL_CATCH_ADDRESS in der wp-config.php."
 
-#: src/Admin/SettingsScreen.php:517
+#: src/Admin/SettingsScreen.php:519
 msgid "Settings: areas"
 msgstr "Einstellungen: Bereiche"
 
-#: src/Admin/SettingsScreen.php:537
+#: src/Admin/SettingsScreen.php:539
 msgid "You changed settings in this form but did not save them. Leave the page and discard the changes?"
 msgstr "Sie haben Einstellungen in diesem Formular geändert, aber nicht gespeichert. Seite verlassen und Änderungen verwerfen?"
 
 #. translators: %s: tab name
-#: src/Admin/SettingsScreen.php:557
+#: src/Admin/SettingsScreen.php:559
 #, php-format
 msgid "Settings “%s” saved."
 msgstr "Einstellungen „%s“ gespeichert."
 
 #. translators: 1: tab name, 2: number of warnings
-#: src/Admin/SettingsScreen.php:559
+#: src/Admin/SettingsScreen.php:561
 #, php-format
 msgid "Settings “%1$s” saved, %2$d warning."
 msgid_plural "Settings “%1$s” saved, %2$d warnings."
@@ -8544,194 +8544,198 @@ msgstr[0] "Einstellungen „%1$s“ gespeichert, %2$d Warnung."
 msgstr[1] "Einstellungen „%1$s“ gespeichert, %2$d Warnungen."
 
 #. translators: %d: number of settings
-#: src/Admin/SettingsScreen.php:567
+#: src/Admin/SettingsScreen.php:569
 #, php-format
 msgid "Tab reset: %d setting has its default value again. You can undo this for 30 days."
 msgid_plural "Tab reset: %d settings have their default value again. You can undo this for 30 days."
 msgstr[0] "Tab zurückgesetzt: %d Einstellung hat wieder ihren Standardwert. Sie können das 30 Tage lang rückgängig machen."
 msgstr[1] "Tab zurückgesetzt: %d Einstellungen haben wieder ihren Standardwert. Sie können das 30 Tage lang rückgängig machen."
 
-#: src/Admin/SettingsScreen.php:573
+#: src/Admin/SettingsScreen.php:575
 msgid "The note is hidden for you."
 msgstr "Der Hinweis ist für Sie ausgeblendet."
 
-#: src/Admin/SettingsScreen.php:577
+#: src/Admin/SettingsScreen.php:579
 msgid "Undoing the reset restores retention periods longer than their default. Enter a reason next to the undo button."
 msgstr "Das Rückgängigmachen stellt Aufbewahrungsfristen wieder her, die länger als ihre Vorgabe sind. Geben Sie neben der Schaltfläche „Zurücksetzen rückgängig machen“ eine Begründung ein."
 
-#: src/Admin/SettingsScreen.php:581
+#: src/Admin/SettingsScreen.php:583
 msgid "There is nothing to undo any more."
 msgstr "Es gibt nichts mehr rückgängig zu machen."
 
 #. translators: 1: display name, 2: time, 3: list of fields
-#: src/Admin/SettingsScreen.php:596
+#: src/Admin/SettingsScreen.php:598
 #, php-format
 msgid "This tab was changed in the meantime by %1$s (%2$s). Affected: %3$s. Your input is still here. Check the new values and save again."
 msgstr "Dieser Tab wurde inzwischen von %1$s geändert (%2$s). Betroffen: %3$s. Ihre Eingaben sind noch da. Prüfen Sie die neuen Werte und speichern Sie erneut."
 
-#: src/Admin/SettingsScreen.php:597
+#: src/Admin/SettingsScreen.php:599
 msgid "someone else"
 msgstr "jemand anderem"
 
-#: src/Admin/SettingsScreen.php:601
+#: src/Admin/SettingsScreen.php:603
 msgid "Load new values (discard my input)"
 msgstr "Neue Werte laden (meine Eingaben verwerfen)"
 
 #. translators: %s: current stored value
-#: src/Admin/SettingsScreen.php:666
+#: src/Admin/SettingsScreen.php:668
 #, php-format
 msgid "Changed in the meantime to: %s"
 msgstr "Inzwischen geändert auf: %s"
 
-#: src/Admin/SettingsScreen.php:703
+#: src/Admin/SettingsScreen.php:705
 #: src/Learner/NotesView.php:118
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
-#: src/Admin/SettingsScreen.php:722
+#: src/Admin/SettingsScreen.php:724
 msgid "All values match the default."
 msgstr "Alle Werte entsprechen dem Standard."
 
 #. translators: %s: date until which undo is possible
-#: src/Admin/SettingsScreen.php:733
+#: src/Admin/SettingsScreen.php:735
 #, php-format
 msgid "Undo the reset (possible until %s)"
 msgstr "Zurücksetzen rückgängig machen (möglich bis %s)"
 
 #. translators: %s: tab name
-#: src/Admin/SettingsScreen.php:777
+#: src/Admin/SettingsScreen.php:798
 #, php-format
 msgid "Reset tab “%s”?"
 msgstr "Tab „%s“ zurücksetzen?"
 
 #. translators: %d: number of settings
-#: src/Admin/SettingsScreen.php:779
+#: src/Admin/SettingsScreen.php:800
 #, php-format
 msgid "This %d setting gets its default value again:"
 msgid_plural "These %d settings get their default value again:"
 msgstr[0] "Diese %d Einstellung erhält wieder ihren Standardwert:"
 msgstr[1] "Diese %d Einstellungen erhalten wieder ihren Standardwert:"
 
-#: src/Admin/SettingsScreen.php:781
+#: src/Admin/SettingsScreen.php:808
+msgid "Not affected: other tabs and settings of single courses and exams. You can undo the settings for 30 days; data deleted by shorter retention periods cannot be restored."
+msgstr "Nicht betroffen: andere Tabs und Einstellungen einzelner Kurse und Prüfungen. Die Einstellungen können Sie 30 Tage lang rückgängig machen; Daten, die durch kürzere Aufbewahrungsfristen gelöscht wurden, lassen sich nicht wiederherstellen."
+
+#: src/Admin/SettingsScreen.php:809
 msgid "Not affected: other tabs, settings of single courses and exams, learning progress, access, groups, attempts and certificates. You can undo this for 30 days."
 msgstr "Nicht betroffen: andere Tabs, Einstellungen einzelner Kurse und Prüfungen, Lernfortschritt, Zugänge, Gruppen, Versuche und Zertifikate. Sie können das 30 Tage lang rückgängig machen."
 
-#: src/Admin/SettingsScreen.php:784
+#: src/Admin/SettingsScreen.php:815
 msgid "Reset tab"
 msgstr "Tab zurücksetzen"
 
 #. translators: %s: domain of the website
-#: src/Admin/SettingsScreen.php:829
+#: src/Admin/SettingsScreen.php:873
 #, php-format
 msgid "Warning: the address does not belong to the domain of this website (%s). Without matching SPF/DMARC records mails often land in spam."
 msgstr "Warnung: Die Adresse gehört nicht zur Domain dieser Website (%s). Ohne passende SPF/DMARC-Einträge landen Mails oft im Spam."
 
-#: src/Admin/SettingsScreen.php:834
+#: src/Admin/SettingsScreen.php:878
 msgid "Warning: new people cannot register on this website. Only people with an existing account can enroll themselves."
 msgstr "Warnung: Neue Personen können sich auf dieser Website nicht registrieren. Nur Personen mit bestehendem Konto können sich selbst einschreiben."
 
-#: src/Admin/SettingsScreen.php:837
+#: src/Admin/SettingsScreen.php:881
 msgid "Warning: long validity keeps invitation links usable and invited addresses stored for longer."
 msgstr "Warnung: Eine lange Gültigkeit hält Einladungslinks länger nutzbar und eingeladene Adressen länger gespeichert."
 
-#: src/Admin/SettingsScreen.php:842
+#: src/Admin/SettingsScreen.php:886
 msgid "Warning: deletion markers can expire before your backups are rotated."
 msgstr "Warnung: Löschmarkierungen können ablaufen, bevor Ihre Backups rotiert werden."
 
 #. translators: %s: IP address of the proxy
-#: src/Admin/SettingsScreen.php:849
+#: src/Admin/SettingsScreen.php:893
 #, php-format
 msgid "Warning: all requests seem to come from %s (probably a proxy or load balancer). Enter it under Privacy & security › Trusted proxies, otherwise a login lockout hits everyone at once."
 msgstr "Warnung: Alle Anfragen scheinen von %s zu kommen (vermutlich ein Proxy oder Load Balancer). Tragen Sie ihn unter Datenschutz & Sicherheit › Vertrauenswürdige Proxys ein, sonst trifft eine Anmeldesperre alle auf einmal."
 
 #. translators: %s: plugin slug
-#: src/Admin/SettingsScreen.php:853
+#: src/Admin/SettingsScreen.php:897
 #, php-format
 msgid "Warning: %s uses XML-RPC. After switching it off, parts of it no longer work."
 msgstr "Warnung: %s verwendet XML-RPC. Nach dem Ausschalten funktionieren Teile davon nicht mehr."
 
-#: src/Admin/SettingsScreen.php:879
+#: src/Admin/SettingsScreen.php:923
 msgid "Currently without effect because of the setting it depends on; the stored value is kept."
 msgstr "Derzeit ohne Wirkung wegen der Einstellung, von der sie abhängt; der gespeicherte Wert bleibt erhalten."
 
-#: src/Admin/SettingsScreen.php:917
+#: src/Admin/SettingsScreen.php:961
 msgid "Required when you set a period longer than its suggested default. The reason is stored in the change log with the new values (at most 500 characters)."
 msgstr "Pflicht, wenn Sie eine Frist länger als ihren vorgeschlagenen Standardwert einstellen. Die Begründung steht mit den neuen Werten im Änderungsprotokoll (höchstens 500 Zeichen)."
 
 #. translators: 1: German confirmation word, 2: English confirmation word (both typed literally)
-#: src/Admin/SettingsScreen.php:949
+#: src/Admin/SettingsScreen.php:993
 #, php-format
 msgid "To switch it on, type %1$s or %2$s:"
 msgstr "Um es einzuschalten, geben Sie %1$s oder %2$s ein:"
 
-#: src/Admin/SettingsScreen.php:961
+#: src/Admin/SettingsScreen.php:1005
 msgid "Website hardening is switched off in wp-config.php (COURSE_CAPTAIN_HARDENING). Changes here only take effect once the constant is removed."
 msgstr "Die Website-Härtung ist in der wp-config.php ausgeschaltet (COURSE_CAPTAIN_HARDENING). Änderungen hier wirken erst, wenn die Konstante entfernt ist."
 
-#: src/Admin/SettingsScreen.php:964
+#: src/Admin/SettingsScreen.php:1008
 #: src/Admin/SetupWizard.php:861
 msgid "Detected security plugins"
 msgstr "Erkannte Sicherheits-Plugins"
 
-#: src/Admin/SettingsScreen.php:965
+#: src/Admin/SettingsScreen.php:1009
 #: src/Admin/SetupWizard.php:861
 msgid "No security plugin detected."
 msgstr "Kein Sicherheits-Plugin erkannt."
 
-#: src/Admin/SettingsScreen.php:971
+#: src/Admin/SettingsScreen.php:1015
 msgid "Lost password per address"
 msgstr "„Passwort vergessen“ pro Adresse"
 
-#: src/Admin/SettingsScreen.php:972
+#: src/Admin/SettingsScreen.php:1016
 msgid "Lost password per account and address"
 msgstr "„Passwort vergessen“ pro Konto und Adresse"
 
-#: src/Admin/SettingsScreen.php:973
+#: src/Admin/SettingsScreen.php:1017
 msgid "Lost password per account"
 msgstr "„Passwort vergessen“ pro Konto"
 
-#: src/Admin/SettingsScreen.php:974
+#: src/Admin/SettingsScreen.php:1018
 msgid "Registrations per address"
 msgstr "Registrierungen pro Adresse"
 
 #. translators: 1: number of attempts, 2: minutes
-#: src/Admin/SettingsScreen.php:978
+#: src/Admin/SettingsScreen.php:1022
 #, php-format
 msgid "%1$d in %2$d min"
 msgstr "%1$d in %2$d Min."
 
-#: src/Admin/SettingsScreen.php:980
+#: src/Admin/SettingsScreen.php:1024
 msgid "Effective limits (the filter course_captain_hardening_limits overrides the values above)"
 msgstr "Wirksame Limits (der Filter course_captain_hardening_limits überschreibt die Werte oben)"
 
-#: src/Admin/SettingsScreen.php:981
+#: src/Admin/SettingsScreen.php:1025
 msgid "Emergency"
 msgstr "Notfall"
 
-#: src/Admin/SettingsScreen.php:981
+#: src/Admin/SettingsScreen.php:1025
 #: src/Admin/SetupWizard.php:799
 msgid "If you lock yourself out: add define( 'COURSE_CAPTAIN_HARDENING', 'off' ); to wp-config.php or run wp course-captain hardening disable."
 msgstr "Falls Sie sich aussperren: Fügen Sie define( 'COURSE_CAPTAIN_HARDENING', 'off' ); in die wp-config.php ein oder führen Sie wp course-captain hardening disable aus."
 
-#: src/Admin/SettingsScreen.php:994
+#: src/Admin/SettingsScreen.php:1038
 msgid "Status: active"
 msgstr "Status: aktiv"
 
 #. translators: %s: plugin slug
-#: src/Admin/SettingsScreen.php:997
+#: src/Admin/SettingsScreen.php:1041
 #, php-format
 msgid "Status: paused because of %s"
 msgstr "Status: pausiert wegen %s"
 
-#: src/Admin/SettingsScreen.php:999
+#: src/Admin/SettingsScreen.php:1043
 msgid "Status: off until the tab is saved once"
 msgstr "Status: aus, bis der Tab einmal gespeichert wird"
 
-#: src/Admin/SettingsScreen.php:1001
+#: src/Admin/SettingsScreen.php:1045
 msgid "Status: not needed (registration closed)"
 msgstr "Status: nicht nötig (Registrierung geschlossen)"
 
-#: src/Admin/SettingsScreen.php:1003
+#: src/Admin/SettingsScreen.php:1047
 msgid "Status: off"
 msgstr "Status: aus"
 

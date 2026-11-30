@@ -142,8 +142,13 @@ final class RetentionPreview {
 			$entry = self::entry( $key );
 			$rows .= '<tr><th scope="row">' . esc_html( SettingsFields::ui( 'privacy', 'retention.' . $key )['label'] ) . '</th><td>' . esc_html( self::value_text( $key, $entry['value'] ) ) . '</td><td>' . esc_html( self::start_text( $key ) ) . '</td><td>' . esc_html( self::count_text( $entry ) ) . '</td></tr>';
 		}
-		return '<table class="widefat striped ccap-retention-preview"><caption>' . esc_html__( 'What the next run would delete with the saved periods (preview; nothing is deleted here)', 'course-captain' ) . '</caption>'
-			. '<thead><tr><th scope="col">' . esc_html__( 'Data', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Effective period', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Period starts', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Next run deletes', 'course-captain' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table>';
+		$caption = __( 'What the next run would delete with the saved periods (preview; nothing is deleted here)', 'course-captain' );
+		// SET-CC-P5-05: the four columns are wider than a 320 px screen; the table scrolls in its own named region (WCAG 1.4.10).
+		return AdminUi::scroll_table(
+			'<table class="widefat striped ccap-retention-preview"><caption>' . esc_html( $caption ) . '</caption>'
+			. '<thead><tr><th scope="col">' . esc_html__( 'Data', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Effective period', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Period starts', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Next run deletes', 'course-captain' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table>',
+			$caption
+		);
 	}
 
 	/**

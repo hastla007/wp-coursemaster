@@ -431,8 +431,20 @@ final class CertificatePages {
 		$size = 'letter' === $paper ? 'letter' : 'A4';
 		$css  = 'body{margin:0;font:1rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere}main{max-width:48rem;margin:0 auto;padding:1rem;box-sizing:border-box}'
 			. '.ccap-certificate{border:2px solid #333;padding:1.5rem}.ccap-heading{font-size:1.75rem}.ccap-holder{font-size:1.5rem;font-weight:700}.ccap-course{font-size:1.25rem}'
-			. '.ccap-facts dt{font-weight:700}.ccap-facts dd{margin:0 0 .5rem}a:focus-visible,button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}'
+			. '.ccap-facts dt{font-weight:700}.ccap-facts dd{margin:0 0 .5rem}.ccap-page-footer{max-width:48rem;margin:0 auto;padding:0 1rem 1rem;box-sizing:border-box}.ccap-footer-links{display:flex;flex-wrap:wrap;gap:.25rem 1rem;list-style:none;margin:0;padding:0}a:focus-visible,button:focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}'
 			. '@page{size:' . $size . ';margin:15mm}@media print{.ccap-noprint{display:none}main{max-width:none;padding:0}.ccap-certificate{break-inside:avoid;page-break-inside:avoid}a{color:inherit;text-decoration:none}}';
-		return '<!doctype html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( (string) get_bloginfo( 'charset' ) ) . '"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>' . esc_html( $title . ' – ' . get_bloginfo( 'name' ) ) . '</title><style>' . $css . '</style></head><body><main id="ccap-main">' . ( $heading ? '<h1>' . esc_html( $title ) . '</h1>' : '' ) . $body . '</main></body></html>';
+		return '<!doctype html><html ' . get_language_attributes() . '><head><meta charset="' . esc_attr( (string) get_bloginfo( 'charset' ) ) . '"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>' . esc_html( $title . ' – ' . get_bloginfo( 'name' ) ) . '</title><style>' . $css . '</style></head><body><main id="ccap-main">' . ( $heading ? '<h1>' . esc_html( $title ) . '</h1>' : '' ) . $body . '</main>' . self::legal_footer() . '</body></html>';
+	}
+
+	/**
+	 * Links to the legal texts and the accessibility statement under the
+	 * standalone pages (SET-CC-P3-01): the public verification page and the
+	 * holder pages have no theme footer. Not printed with the certificate.
+	 *
+	 * @return string
+	 */
+	private static function legal_footer(): string {
+		$footer = LearningArea::footer();
+		return '' === $footer ? '' : '<div class="ccap-noprint ccap-page-footer">' . $footer . '</div>';
 	}
 }

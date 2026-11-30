@@ -52,6 +52,34 @@
 			}
 		} );
 	}
+	// SET-CC-P2-01: while the boxes are saved and redrawn, a choice made in them would be
+	// replaced by the fresh HTML. The panels are marked busy and inert until then.
+	var keepFocus = '';
+	function busy( on ) {
+		var panels = document.querySelectorAll( '.postbox[id^="ccap-"] .inside' );
+		var active = document.activeElement;
+		if ( on ) {
+			keepFocus = '';
+			for ( var j = 0; j < panels.length; j++ ) {
+				if ( active && active.id && panels[ j ].contains( active ) ) {
+					keepFocus = active.id;
+				}
+			}
+		}
+		for ( var i = 0; i < panels.length; i++ ) {
+			if ( on ) {
+				panels[ i ].setAttribute( 'aria-busy', 'true' );
+				panels[ i ].inert = true;
+			} else {
+				panels[ i ].removeAttribute( 'aria-busy' );
+				panels[ i ].inert = false;
+			}
+		}
+		// Inert panels lose the focus; give it back to the control (or its fresh copy).
+		if ( ! on && keepFocus && document.getElementById( keepFocus ) && ( ! document.activeElement || document.activeElement === document.body ) ) {
+			document.getElementById( keepFocus ).focus();
+		}
+	}
 	function postId() {
 		var editor = wp.data.select( 'core/editor' );
 		return editor && editor.getCurrentPostId ? editor.getCurrentPostId() : cfg.postId;
@@ -69,9 +97,12 @@
 			.then( function ( d ) {
 				var data = d && d.success && d.data ? d.data : {};
 				refresh( data.boxes );
+				busy( false );
 				show( data.message || '' );
 			} )
-			.catch( function () {} );
+			.catch( function () {
+				busy( false );
+			} );
 	}
 	show( cfg.message );
 	// R2-07 D-1: success after "Duplicate" or "Create course" from a template (the classic
@@ -86,6 +117,9 @@
 			return;
 		}
 		var now = editPost.isSavingMetaBoxes();
+		if ( ! saving && now ) {
+			busy( true );
+		}
 		if ( saving && ! now ) {
 			pull();
 		}

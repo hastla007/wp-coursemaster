@@ -36,11 +36,13 @@ defined( 'ABSPATH' ) || exit;
  *   diff preview first; without `--yes` nothing is written; risk fields and
  *   RC-07 roles only with `--confirm` (else skipped and reported);
  *   retention periods above their default only with `--reason` (E-245).
- * - `reset <tab> --yes` (roles: {@see RoleCaps::reset()}), `reset <tab.field>`
- *   = `set` to the default (risk rules apply).
+ * - `reset <tab> --yes [--confirm]` (roles: {@see RoleCaps::reset()}), `reset <tab.field>`
+ *   = `set` to the default; risk rules apply to both (a tab reset that
+ *   e.g. shortens retention periods, RC-23, needs `--confirm`, SET-CC-P1-01).
  * - Object fields also take a sub-key: `get|set|reset <tab.field.sub>`
  *   (e.g. `privacy.retention.audit_log_years 5`); the other sub-keys keep
- *   their values (SET-CC-02).
+ *   their values (SET-CC-02). The same holds for a partial JSON object
+ *   (`set hardening.login_limits '{"ip":4}'`, SET-CC-P1-02).
  * - `retention [--format=json]`: read-only preview of what the next
  *   retention run deletes per `privacy.retention` sub-key (SET-CC-02).
  *
@@ -187,8 +189,16 @@ final class SettingsCommand {
 	 * @throws CourseException `ccap_invalid_param`, `ccap_forbidden`, `ccap_settings_conflict`.
 	 */
 	private static function set( Actor $actor, string $key, $value, array $assoc, bool $json ): array {
-		list( $tab, $field, , $sub ) = self::key( $key );
-		if ( '' !== $sub ) {
+		list( $tab, $field, $def, $sub ) = self::key( $key );
+		if ( '' === $sub && 'object' === $def['type'] && is_array( $value ) && ! array_is_list( $value ) ) {
+			// SET-CC-P5-01: a mistyped sub-key is an error, not a silent "unchanged".
+			$unknown = array_diff( array_map( 'strval', array_keys( $value ) ), array_map( 'strval', array_keys( (array) ( $def['fields'] ?? array() ) ) ) );
+			if ( array() !== $unknown ) {
+				return self::out( 1, $json, array( 'error' => 'ccap_invalid_param', 'unknown' => array_values( $unknown ) ), array( 'Error: ccap_invalid_param unknown sub-key ' . implode( ', ', $unknown ) . ' of ' . $tab . '.' . $field . '. Known: ' . implode( ', ', array_keys( (array) ( $def['fields'] ?? array() ) ) ) . '.' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short JSON payload.
+			}
+			// SET-CC-P1-02: a partial JSON object changes only the sub-keys it names; the others keep their current value (not the default).
+			$value = array_merge( (array) Settings::values( $tab )[ $field ], $value );
+		} elseif ( '' !== $sub ) {
 			$object         = (array) Settings::values( $tab )[ $field ];
 			$object[ $sub ] = $value;
 			$value          = $object;
@@ -204,11 +214,21 @@ final class SettingsCommand {
 		}
 		$check = Settings::check( $actor, $tab, $input, array( $field ) );
 		if ( array() !== $check['errors'] ) {
-			$rule = (string) ( $check['errors'][ $field ] ?? reset( $check['errors'] ) );
+			// SET-CC-P5-01: name the field that is wrong (a rule may report another field of the tab) and, for objects, the sub-key.
+			$bad    = isset( $check['errors'][ $field ] ) ? $field : (string) array_key_first( $check['errors'] );
+			$rule   = (string) $check['errors'][ $bad ];
+			$target = $tab . '.' . $bad;
+			$schema = SettingsSchema::fields()[ $tab ][ $bad ] ?? array();
+			$part   = 'invalid' === $rule && $bad === $field ? SettingsRules::invalid_part( $schema, $input[ $field ] ) : null;
+			if ( null !== $part ) {
+				$target .= '.' . $part['sub'];
+				$rule    = $part['rule'];
+			}
 			$hint = 'confirm_word' === $rule ? ' Add --confirm=LÖSCHEN (or DELETE) to switch data deletion on.' : '';
 			$hint = 'retention_reason' === $rule ? ' This period is longer than its default; add --reason="…" (at most 500 characters).' : $hint;
 			$hint = 'retention_order' === $rule ? ' Answers cannot be kept longer than exam attempts (raw_answers_years_after_course_end <= exam_attempts_years).' : $hint;
-			return self::out( 1, $json, array( 'error' => 'ccap_validation_failed', 'fields' => $check['errors'] ), array( 'Error: ccap_validation_failed ' . $tab . '.' . $field . ': ' . $rule . '.' . $hint ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short JSON payload.
+			$hint = 'locale' === $rule ? ' The language must be installed (Settings › General); set certificates.fixed_locale first.' : $hint;
+			return self::out( 1, $json, array( 'error' => 'ccap_validation_failed', 'fields' => $check['errors'] ), array( 'Error: ccap_validation_failed ' . $target . ': ' . $rule . '.' . $hint ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short JSON payload.
 		}
 		$risks = RiskRules::detect( $tab, $check['before'], $check['candidate'] );
 		if ( array() !== $risks && ! isset( $assoc['confirm'] ) ) {
@@ -260,7 +280,20 @@ final class SettingsCommand {
 			$changes = RoleCaps::reset( $actor );
 			return self::out( 0, $json, $changes, array( 'Success: roles reset (' . count( $changes ) . ' changed). Undo is possible for 30 days.' ) );
 		}
-		$changed = Settings::reset( $actor, $target );
+		// SET-CC-P1-01: a tab reset needs the same confirmation as setting the defaults one by one (e.g. RC-23 shortens retention periods).
+		list( $before, $after ) = Settings::reset_values( $actor, $target );
+		$risks                  = RiskRules::detect( $target, $before, $after );
+		if ( array() !== $risks && ! isset( $assoc['confirm'] ) ) {
+			return self::out( 1, $json, array( 'error' => 'ccap_confirmation_required', 'risks' => $risks ), array( 'Error: ccap_confirmation_required ' . implode( ', ', $risks ) . '. This reset needs a confirmation; add --confirm.' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short JSON payload.
+		}
+		$changed = Settings::reset(
+			$actor,
+			$target,
+			array(
+				'context'         => 'cli',
+				'confirmed_risks' => $risks,
+			)
+		);
 		return self::out( 0, $json, array( 'changed' => $changed ), array( 'Success: ' . count( $changed ) . ' values reset. Undo is possible for 30 days.' ) );
 	}
 
