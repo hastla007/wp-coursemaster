@@ -22,6 +22,11 @@ use CourseCaptain\Access\SourceStatusMapper;
  * anything else → no change (K-02). The opt-in keys are switched per
  * instance: `$reactivate` adds `reactivate: true` to `active` targets,
  * `$sync_end` adds `sync_valid_until: true` to `active` targets.
+ *
+ * R3-02 (E-462): `$reactivate_after`/`$reactivate_reason` are added to
+ * `active` targets when set; a source object may carry `groups` (list of
+ * desired source-bound seat groups), passed through as the mapper result
+ * key `groups` whenever the status is known.
  */
 final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 
@@ -40,6 +45,20 @@ final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 	public bool $sync_end = false;
 
 	/**
+	 * `reactivate_after` for `active` targets (null = key not sent).
+	 *
+	 * @var list<string>|null
+	 */
+	public ?array $reactivate_after = null;
+
+	/**
+	 * `reactivate_reason` for `active` targets (null = key not sent).
+	 *
+	 * @var string|null
+	 */
+	public ?string $reactivate_reason = null;
+
+	/**
 	 * Source objects by reference.
 	 *
 	 * @var array<string, array<string, mixed>>
@@ -50,7 +69,7 @@ final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 	 * Set (fields of) a source object; raises its revision.
 	 *
 	 * @param string               $reference Reference.
-	 * @param array<string, mixed> $fields    `user_id`, `status`, `end`, `courses`.
+	 * @param array<string, mixed> $fields    `user_id`, `status`, `end`, `courses`, `groups`.
 	 * @return void
 	 */
 	public function put( string $reference, array $fields ): void {
@@ -62,6 +81,7 @@ final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 			'status'      => '',
 			'end'         => null,
 			'courses'     => array(),
+			'groups'      => array(),
 		);
 		$next                        = array_merge( $current, $fields );
 		$next['revision']            = (int) $current['revision'] + 1;
@@ -100,7 +120,7 @@ final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 	 * Desired grants.
 	 *
 	 * @param array<string, mixed> $snapshot Snapshot.
-	 * @return array{grants: list<array<string, mixed>>, no_change: bool}
+	 * @return array{grants: list<array<string, mixed>>, no_change: bool, groups?: list<array<string, mixed>>}
 	 */
 	public function desired_grants( array $snapshot ): array {
 		$status = (string) ( $snapshot['status'] ?? '' );
@@ -136,11 +156,21 @@ final class LifecycleSource implements GrantSourceAdapter, SourceStatusMapper {
 			if ( 'active' === $target && $this->sync_end ) {
 				$grant['sync_valid_until'] = true;
 			}
+			if ( 'active' === $target && null !== $this->reactivate_after ) {
+				$grant['reactivate_after'] = $this->reactivate_after;
+			}
+			if ( 'active' === $target && null !== $this->reactivate_reason ) {
+				$grant['reactivate_reason'] = $this->reactivate_reason;
+			}
 			$grants[] = $grant;
 		}
-		return array(
+		$result = array(
 			'grants'    => $grants,
 			'no_change' => false,
 		);
+		if ( array() !== (array) ( $snapshot['groups'] ?? array() ) ) {
+			$result['groups'] = array_values( (array) $snapshot['groups'] );
+		}
+		return $result;
 	}
 }
