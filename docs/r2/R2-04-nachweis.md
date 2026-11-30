@@ -95,7 +95,7 @@ Heuristik-Review (KI): Wege verkürzt – Frage für eine Lektion: vorher Fragen
 
 ## 7. Rest / nicht in R2-04
 
-- **R-1 Kurs-Export ohne feste Lektionsfragen (vorbestehend seit R1):** `PackageExporter::collect()` schreibt nur Modulpool-Fragen und kein `quiz[]` je Lektion, obwohl der Import `quiz[]` liest. Mit dem neuen Panel betrifft das mehr Kurse. Gehört zu Export/Import (R2-03 Vorlagen/Duplikation bzw. R2-06) – nicht hier geändert, um Konflikte mit dem parallelen R2-03 zu vermeiden.
+- **R-1 Kurs-Export ohne feste Lektionsfragen (vorbestehend seit R1):** `PackageExporter::collect()` schreibt nur Modulpool-Fragen und kein `quiz[]` je Lektion, obwohl der Import `quiz[]` liest. Mit dem neuen Panel betrifft das mehr Kurse. Gehört zu Export/Import (R2-03 Vorlagen/Duplikation bzw. R2-06) – nicht hier geändert, um Konflikte mit dem parallelen R2-03 zu vermeiden. **Nachgezogen:** der Export schreibt `quiz[] {question, sort}` und nimmt die verknüpften Fragen/Karten ins Paket auf (`LessonQuizExportTest`, API-Changelog).
 - **R-2 Menschen-Runde und Screenreader-Prüfung** (NVDA/VoiceOver) nach E-393/E-394 – offen, wartet auf die Inhaberin (R1-29).
 - **R-3 Messung der Autorenproduktivität** (Referenzflows, Fehlerquoten) – Aufgabe R2-07.
 - **R-4 Firefox/WebKit-Lauf** von `builder-a11y.sh` nicht ausgeführt (nur Chromium vorinstalliert; `CCAP_E2E_BROWSER` wird unterstützt).
