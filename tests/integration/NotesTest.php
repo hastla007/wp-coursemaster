@@ -762,9 +762,9 @@ final class NotesTest extends SchemaTestCase {
 		$result = Migrator::for_current_site()->run( MigrationTrigger::CONTEXT_CRON );
 
 		self::assertSame( 'done', $result['status'], $result['error'] );
-		self::assertSame( '1.1.0', Schema::VERSION );
+		self::assertTrue( version_compare( Schema::VERSION, '1.1.0', '>=' ), 'schema 1.1.0 or a later additive version' );
 		self::assertSame( Schema::db_version(), get_option( Migrator::DB_VERSION ) );
-		self::assertStringStartsWith( '1.1.0+', (string) get_option( Migrator::DB_VERSION ) );
+		self::assertStringStartsWith( Schema::VERSION . '+', (string) get_option( Migrator::DB_VERSION ) );
 		self::assertSame( Schema::COMPAT_MIN, get_option( Migrator::COMPAT_MIN ) );
 		self::assertArrayHasKey( 'ccap_note', self::inspector()->tables() );
 		self::assertSame( Schema::OWNER_COMMENT, self::inspector()->tables()['ccap_note']['comment'] );

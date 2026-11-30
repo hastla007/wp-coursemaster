@@ -31,9 +31,11 @@ final class Schema {
 	/**
 	 * Core schema version (semver). Raise with every structural change.
 	 *
-	 * 1.0.0 = R1 release (E-396); 1.1.0 = R2-01 learning notes (`ccap_note`, additive).
+	 * 1.0.0 = R1 release (E-396); 1.1.0 = R2-01 learning notes (`ccap_note`, additive);
+	 * 1.2.0 = R3-01 connector contract (`ccap_integration`, command columns in
+	 * `ccap_inbox_event`, additive).
 	 */
-	public const VERSION = '1.1.0';
+	public const VERSION = '1.2.0';
 
 	/**
 	 * Lowest code version that can work with this schema (E-90, R0-37 §6.2).
@@ -946,12 +948,50 @@ final class Schema {
 					'occurred_at'      => self::DT,
 					'received_at'      => self::DT,
 					'processed_at'     => self::DTN,
+					// Schema 1.2.0 (R3-01, E-431): inbound connector commands (dedupe, replay, order).
+					'causation_id'     => 'char(36) NULL',
+					'object_ref'       => 'varchar(191) NULL',
+					'object_version'   => 'int(10) unsigned NULL',
+					'error_class'      => 'varchar(32) NULL',
+					'result'           => self::JSONN,
 				),
 				'keys'    => array(
 					'PRIMARY KEY  (id)',
 					'UNIQUE KEY connector_event (connector_id,event_id)',
 					'KEY status_next (status,next_attempt_at)',
 					'KEY correlation_id (correlation_id)',
+					'KEY connector_object (connector_id,object_ref)',
+					'KEY connector_received (connector_id,received_at)',
+				),
+			),
+			// R3-01 (schema 1.2.0, E-431): one status row per registered connector (R0-34 §2.6).
+			'ccap_integration'           => array(
+				'columns' => array(
+					'id'                  => self::ID,
+					'connector_id'        => 'varchar(64) NOT NULL',
+					'state'               => "varchar(32) NOT NULL DEFAULT 'not_installed'",
+					'state_reason'        => "varchar(48) NOT NULL DEFAULT ''",
+					'state_since'         => self::DT,
+					'checked_at'          => self::DT,
+					'connector_version'   => 'varchar(32) NULL',
+					'contract_range'      => 'varchar(64) NULL',
+					'partner_version'     => 'varchar(32) NULL',
+					'opt_in'              => self::FLAG0,
+					'opt_in_at'           => self::DTN,
+					'opt_in_role'         => 'varchar(32) NULL',
+					'granted_tags'        => "varchar(191) NOT NULL DEFAULT ''",
+					'last_success_at'     => self::DTN,
+					'last_success_kind'   => 'varchar(16) NULL',
+					'last_success_ref'    => 'varchar(191) NULL',
+					'last_correlation_id' => 'char(36) NULL',
+					'last_failure_at'     => self::DTN,
+					'last_failure'        => self::JSONN,
+					'row_version'         => self::CAS,
+				) + self::ts(),
+				'keys'    => array(
+					'PRIMARY KEY  (id)',
+					'UNIQUE KEY connector_id (connector_id)',
+					'KEY state (state)',
 				),
 			),
 			'ccap_outbox_event'          => array(

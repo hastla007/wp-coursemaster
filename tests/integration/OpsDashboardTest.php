@@ -632,7 +632,7 @@ final class OpsDashboardTest extends SchemaTestCase {
 			self::assertStringContainsString( $placeholder, $first['body'] );
 		}
 		$package = json_decode( $first['body'], true );
-		self::assertSame( array( 'manifest', 'versions', 'environment', 'plugins', 'health', 'jobs', 'imports', 'outbox', 'notifications', 'integrations', 'counts', 'schema' ), array_keys( $package ) );
+		self::assertSame( array( 'manifest', 'versions', 'environment', 'plugins', 'health', 'jobs', 'imports', 'outbox', 'notifications', 'integrations', 'connectors', 'counts', 'schema' ), array_keys( $package ) );
 		foreach ( $package['manifest']['sections'] as $name => $sum ) {
 			self::assertSame( $sum, hash( 'sha256', (string) wp_json_encode( $package[ $name ] ) ), 'checksum ' . $name );
 		}

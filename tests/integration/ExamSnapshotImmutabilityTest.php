@@ -189,12 +189,14 @@ final class ExamSnapshotImmutabilityTest extends SchemaTestCase {
 	/**
 	 * Start an attempt with the fixed seed.
 	 *
-	 * @param int $rule    Rule.
-	 * @param int $learner Learner index.
+	 * @param int               $rule    Rule.
+	 * @param int               $learner Learner index.
+	 * @param ExamSessions|null $sessions Instance with a fixed clock, if any.
 	 * @return int
 	 */
-	private function start( int $rule, int $learner = 0 ): int {
-		return ExamSessions::current()->start( Actor::user( $this->learners[ $learner ] ), $rule, null, wp_generate_uuid4(), new Randomizer( self::SEED ) );
+	private function start( int $rule, int $learner = 0, ?ExamSessions $sessions = null ): int {
+		// Pass the instance whose clock a test fixed (set_now); current() builds a new one each call.
+		return ( $sessions ?? ExamSessions::current() )->start( Actor::user( $this->learners[ $learner ] ), $rule, null, wp_generate_uuid4(), new Randomizer( self::SEED ) );
 	}
 
 	/**
@@ -313,7 +315,7 @@ final class ExamSnapshotImmutabilityTest extends SchemaTestCase {
 		$now      = time();
 		$sessions->set_now( $now );
 		try {
-			$session  = $this->start( $old );
+			$session  = $this->start( $old, 0, $sessions );
 			$deadline = self::row( $session )['deadline_at'];
 
 			$new = $this->rule( 5, 60 );

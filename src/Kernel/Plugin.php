@@ -275,6 +275,8 @@ final class Plugin {
 		 * @param Api $api Version handshake.
 		 */
 		do_action( 'course_captain_loaded_v1', new Api() );
+		// R3-01 (R0-19 §4.2): connectors register directly after `course_captain_loaded_v1`.
+		\CourseCaptain\Connector\ConnectorRegistry::instance()->boot();
 	}
 
 	/**

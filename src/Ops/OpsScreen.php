@@ -35,13 +35,17 @@ final class OpsScreen {
 	 * @var array<string, array{0: string, 1: bool, 2: bool}>
 	 */
 	public const OPS = array(
-		'migration_retry' => array( 'status', false, false ),
-		'storage_recheck' => array( 'status', false, false ),
-		'outbox_retry'    => array( 'jobs', false, false ),
-		'outbox_discard'  => array( 'jobs', true, true ),
-		'held_release'    => array( 'jobs', true, true ),
-		'held_discard'    => array( 'jobs', true, true ),
-		'cache_flush'     => array( 'jobs', false, false ),
+		'migration_retry'   => array( 'status', false, false ),
+		'storage_recheck'   => array( 'status', false, false ),
+		'outbox_retry'      => array( 'jobs', false, false ),
+		'outbox_discard'    => array( 'jobs', true, true ),
+		'held_release'      => array( 'jobs', true, true ),
+		'held_discard'      => array( 'jobs', true, true ),
+		'cache_flush'       => array( 'jobs', false, false ),
+		// R3-01: operator opt-in/opt-out of a registered connector (`ccap_manage_integrations`).
+		'connector_enable'  => array( 'integrations', false, true ),
+		'connector_disable' => array( 'integrations', false, true ),
+		'connector_test'    => array( 'integrations', false, false ),
 	);
 
 	/**
@@ -135,6 +139,9 @@ final class OpsScreen {
 			return $out;
 		}
 		$actor = Actor::user( $user_id );
+		if ( str_starts_with( $op, 'connector_' ) ) {
+			return self::connector_op( $op, $post, $actor, $out );
+		}
 		if ( ! RepairService::can( $actor ) ) {
 			$out['result'] = 'ccap_forbidden';
 			return $out;
@@ -170,6 +177,38 @@ final class OpsScreen {
 				case 'cache_flush':
 					$service->flush_cache( $actor, absint( $post['user'] ?? 0 ), absint( $post['course'] ?? 0 ) );
 					break;
+			}
+		} catch ( CourseException $e ) {
+			$out['result'] = $e->error_code;
+		}
+		return $out;
+	}
+
+	/**
+	 * Connector opt-in, opt-out and connection test (R3-01; the registry checks `ccap_manage_integrations`).
+	 *
+	 * @param string                                                      $op    Action.
+	 * @param array<string, mixed>                                        $post  POST data.
+	 * @param Actor                                                       $actor Actor.
+	 * @param array{op: string, area: string, result: string, count: int} $out   Result skeleton.
+	 * @return array{op: string, area: string, result: string, count: int}
+	 */
+	private static function connector_op( string $op, array $post, Actor $actor, array $out ): array {
+		$id       = isset( $post['connector'] ) ? sanitize_key( (string) $post['connector'] ) : '';
+		$registry = \CourseCaptain\Connector\ConnectorRegistry::instance();
+		if ( self::OPS[ $op ][2] && empty( $post['confirm'] ) ) {
+			$out['result'] = 'ccap_confirmation_required';
+			return $out;
+		}
+		try {
+			if ( 'connector_enable' === $op ) {
+				$registry->enable( $actor, $id );
+				$out['count'] = 1;
+			} elseif ( 'connector_disable' === $op ) {
+				$registry->disable( $actor, $id, isset( $post['reason'] ) ? sanitize_textarea_field( (string) $post['reason'] ) : '' );
+				$out['count'] = 1;
+			} else {
+				$out['result'] = $registry->test( $actor, $id )['ok'] ? 'connector_test_ok' : 'connector_test_failed';
 			}
 		} catch ( CourseException $e ) {
 			$out['result'] = $e->error_code;
@@ -253,8 +292,13 @@ final class OpsScreen {
 			'ccap_not_found'             => __( 'The user, course or action was not found.', 'course-captain' ),
 			'ccap_idempotency_conflict'  => __( 'This form was already used for another action. Reload the page.', 'course-captain' ),
 			'ccap_request_in_progress'   => __( 'The action is still running. Reload the page in a moment.', 'course-captain' ),
+			'ccap_incompatible_contract' => __( 'The connector does not fit this Course Captain version or its plugin is not active. It stays switched off.', 'course-captain' ),
+			'connector_test_failed'      => __( 'The connection test failed. See the last error of the connector.', 'course-captain' ),
 		);
-		if ( 'ok' === $code ) {
+		if ( 'connector_test_ok' === $code ) {
+			$text = __( 'The connection test was successful.', 'course-captain' );
+			$type = 'success';
+		} elseif ( 'ok' === $code ) {
 			/* translators: %d: number of affected entries */
 			$text = sprintf( __( 'Done. Affected entries: %d.', 'course-captain' ), $count );
 			$type = 'success';
@@ -419,13 +463,95 @@ final class OpsScreen {
 		if ( array() === $records ) {
 			return $html . '<p>' . esc_html__( 'No partner plugin is installed. Course Captain works without them.', 'course-captain' ) . '</p>';
 		}
-		$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Integrations', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Name', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'State', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Version found / required', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Contract', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Privacy class', 'course-captain' ) . '</th></tr></thead><tbody>';
+		$html      .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Integrations', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Name', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'State', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Version found / required', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Contract', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Privacy class', 'course-captain' ) . '</th></tr></thead><tbody>';
+		$connectors = array();
 		foreach ( $records as $record ) {
 			$texts   = IntegrationStatus::texts( $record );
 			$partner = (array) $record['partner'];
-			$html   .= '<tr><td>' . esc_html( (string) $record['label'] ) . '</td><td><strong>' . esc_html( $texts['badge'] ) . '</strong> <code>' . esc_html( $record['state'] . '/' . $record['state_reason'] ) . '</code><br>' . esc_html( $texts['text'] ) . '</td><td>' . esc_html( (string) ( $partner['version'] ?? '-' ) . ' / ' . ( '' === $partner['required'] ? '-' : (string) $partner['required'] ) ) . '</td><td>' . esc_html( (string) ( $partner['contract_version'] ?? '-' ) ) . '</td><td>' . esc_html__( 'No personal data. Course Captain only checks version and contract.', 'course-captain' ) . '</td></tr>';
+			$privacy = isset( $record['connector'] ) ? self::privacy_text( (string) ( $record['privacy']['class'] ?? 'IK-0' ) ) : __( 'No personal data. Course Captain only checks version and contract.', 'course-captain' );
+			$html   .= '<tr><td>' . esc_html( (string) $record['label'] ) . '</td><td><strong>' . esc_html( $texts['badge'] ) . '</strong> <code>' . esc_html( $record['state'] . '/' . $record['state_reason'] ) . '</code><br>' . esc_html( $texts['text'] ) . '</td><td>' . esc_html( (string) ( $partner['version'] ?? '-' ) . ' / ' . ( '' === (string) $partner['required'] ? '-' : (string) $partner['required'] ) ) . '</td><td>' . esc_html( (string) ( $partner['contract_version'] ?? $record['course']['contract_version'] ?? '-' ) ) . '</td><td>' . esc_html( $privacy ) . '</td></tr>';
+			if ( isset( $record['connector'] ) ) {
+				$connectors[] = $record;
+			}
+		}
+		$html .= '</tbody></table>';
+		return $html . self::connectors( $actor, $connectors );
+	}
+
+	/**
+	 * Connector details (R3-01, R3-16 basis): contract, last accepted
+	 * exchange, last error with correlation ID; actions only with
+	 * `ccap_manage_integrations`.
+	 *
+	 * @param Actor                      $actor   Viewer.
+	 * @param list<array<string, mixed>> $records Connector records.
+	 * @return string
+	 */
+	private static function connectors( Actor $actor, array $records ): string {
+		$rejected = \CourseCaptain\Connector\ConnectorRegistry::instance()->rejected();
+		if ( array() === $records && array() === $rejected ) {
+			return '';
+		}
+		$manage = $actor->user_id > 0 && user_can( $actor->user_id, \CourseCaptain\Connector\ConnectorRegistry::MANAGE_CAP );
+		$html   = '<h2>' . esc_html__( 'Connectors', 'course-captain' ) . '</h2><table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Connectors', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Connector', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Contract', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Last accepted exchange', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Last error', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Actions', 'course-captain' ) . '</th></tr></thead><tbody>';
+		foreach ( $records as $record ) {
+			$id      = (string) $record['provider_id'];
+			$success = is_array( $record['last_success'] ?? null ) ? $record['last_success'] : null;
+			$failure = is_array( $record['last_failure'] ?? null ) ? $record['last_failure'] : null;
+			$html   .= '<tr><td>' . esc_html( (string) $record['label'] ) . ' <code>' . esc_html( $id ) . '</code> ' . esc_html( (string) ( $record['connector']['version'] ?? '' ) ) . '</td>';
+			$html   .= '<td>' . esc_html( (string) $record['connector']['contract_range'] ) . ' / ' . esc_html( (string) $record['course']['contract_version'] ) . '</td>';
+			$html   .= '<td>' . ( null === $success ? esc_html__( 'None yet', 'course-captain' ) : esc_html( (string) $success['at'] . ' · ' . (string) $success['kind'] . ' · ' . (string) $success['ref'] ) . ( null === $success['correlation_id'] ? '' : '<br><code>' . esc_html( (string) $success['correlation_id'] ) . '</code>' ) ) . '</td>';
+			$html   .= '<td>' . ( null === $failure ? esc_html__( 'None', 'course-captain' ) : esc_html( (string) ( $failure['at'] ?? '' ) . ' · ' . (string) ( $failure['error_class'] ?? '' ) . ' · ' . (string) ( $failure['error_code'] ?? '' ) . ' · ' . (string) ( $failure['ref'] ?? '' ) ) . ( empty( $failure['correlation_id'] ) ? '' : '<br><code>' . esc_html( (string) $failure['correlation_id'] ) . '</code>' ) ) . '</td><td>';
+			if ( $manage ) {
+				if ( 'active_compatible' === $record['state'] ) {
+					$html .= self::connector_form( 'connector_enable', $id, __( 'Enable connector', 'course-captain' ), __( 'The connector may then create, suspend and revoke access from its own source and receive access events.', 'course-captain' ) );
+				} elseif ( ! empty( $record['opt_in']['enabled'] ) ) {
+					$html .= self::connector_form( 'connector_test', $id, __( 'Test connection', 'course-captain' ), __( 'Runs the connection test of the connector without personal data.', 'course-captain' ) );
+					$html .= self::connector_form( 'connector_disable', $id, __( 'Disable connector', 'course-captain' ), __( 'No further data exchange. Existing access stays in place.', 'course-captain' ) );
+				}
+			}
+			$html .= '</td></tr>';
+		}
+		foreach ( $rejected as $entry ) {
+			/* translators: %s: reason code */
+			$text  = sprintf( __( 'Registration rejected (%s). The connector is never called.', 'course-captain' ), $entry['error_class'] );
+			$html .= '<tr><td><code>' . esc_html( $entry['id'] ) . '</code></td><td>-</td><td>-</td><td>' . esc_html( $text ) . '</td><td></td></tr>';
 		}
 		return $html . '</tbody></table>';
+	}
+
+	/**
+	 * Small action form for one connector.
+	 *
+	 * @param string $op     Action.
+	 * @param string $id     Connector ID.
+	 * @param string $button Button text.
+	 * @param string $effect Effect in plain text.
+	 * @return string
+	 */
+	private static function connector_form( string $op, string $id, string $button, string $effect ): string {
+		$dom   = 'ccap-ops-' . str_replace( '_', '-', $op ) . '-' . $id;
+		$html  = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ccap-ops-form"><input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="connector" value="' . esc_attr( $id ) . '">' . wp_nonce_field( 'ccap_ops_' . $op, '_wpnonce', true, false );
+		$html .= '<p id="' . esc_attr( $dom ) . '-effect">' . esc_html( $effect ) . '</p>';
+		if ( self::OPS[ $op ][2] ) {
+			$html .= '<p><input type="checkbox" id="' . esc_attr( $dom ) . '-confirm" name="confirm" value="1" required> <label for="' . esc_attr( $dom ) . '-confirm">' . esc_html__( 'I have read the effect and want to continue.', 'course-captain' ) . '</label></p>';
+		}
+		return $html . '<p><button class="button" aria-describedby="' . esc_attr( $dom ) . '-effect">' . esc_html( $button ) . '</button></p></form>';
+	}
+
+	/**
+	 * Privacy class text (R0-34 §2.4).
+	 *
+	 * @param string $privacy_class Class.
+	 * @return string
+	 */
+	private static function privacy_text( string $privacy_class ): string {
+		return match ( $privacy_class ) {
+			'IK-1'  => __( 'Pseudonymous user reference and access status.', 'course-captain' ),
+			'IK-2'  => __( 'Learning progress (completions, milestones), pseudonymous.', 'course-captain' ),
+			'IK-3'  => __( 'Exam results or certificate status, pseudonymous.', 'course-captain' ),
+			default => __( 'No personal data. Course Captain only checks version and contract.', 'course-captain' ),
+		};
 	}
 
 	/**

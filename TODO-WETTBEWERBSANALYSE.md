@@ -487,7 +487,7 @@
 
 ### R3 – Optionale Connectoren und Pro
 
-- [ ] **R3-01 · Öffentliche Connector-Schnittstelle absichern**
+- [x] **R3-01 · Öffentliche Connector-Schnittstelle absichern** — erledigt 30.11.2026 (Start nach E-396 ohne R2-GATE): Nachweis `docs/r3/R3-01-nachweis.md`; Connector-Vertrag v1 im Free-Kern ohne mitgelieferten Connector (E-430): `src/Connector/` (`Connector`, `GrantSourceConnector`, `EventSubscriber`, `ConnectorRegistry` mit Versionshandshake `ContractRange`, Partnererkennung, Betreiberfreigabe, Statuswechsel-Action/Audit; `ConnectorClient` mit versionierten Befehlen `grant.create|revoke|suspend|resume`, `source.sync` und Abfragen `contract|grants|command`; `CommandProcessor` mit Idempotenzschlüssel, Inbox-Dedupe, Replay, `stale` bei veralteter Quellrevision), ausgehende Events über die Outbox an verbundene Abonnenten (E-120-Filter), Correlation-/Causation-ID (`CorrelationContext`), Diagnose in Systemstatus/Integrationen, Site Health, CLI `integrations enable|disable|test`, Diagnosepaket; Schema 1.1.0 → 1.2.0 (`ccap_integration`, Befehlsspalten `ccap_inbox_event`) mit Migrationstests; `tests/integration/ConnectorContractTest.php` CONN-001…CONN-016 mit Test-Double `tests/support/FakeConnector.php`, `tests/unit/ContractRangeTest.php`; E-430…E-434; de_DE/de_DE_formal übersetzt. Offen: öffentliche Event-Hooks/Pull/Webhooks (R3-12, Pro), Dispatcher-Stopp/Pause je Provider (R3-16).
   - **Voraussetzung:** R2-GATE.
   - **Ergebnis/Definition of Done:** Versionierte Events/Commands/Queries, Idempotenz, Outbox, Partnererkennung, Diagnose.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.

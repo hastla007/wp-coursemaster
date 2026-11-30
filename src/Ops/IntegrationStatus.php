@@ -137,10 +137,21 @@ final class IntegrationStatus {
 		if ( ! $actor->is_system() && ( $actor->user_id <= 0 || ! user_can( $actor->user_id, self::CAP ) ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Not allowed to view the integration status.', 403 );
 		}
-		$plugins = $plugins ?? self::plugins();
-		$now     = gmdate( 'Y-m-d\TH:i:s\Z' );
-		$out     = array();
+		$plugins    = $plugins ?? self::plugins();
+		$now        = gmdate( 'Y-m-d\TH:i:s\Z' );
+		$out        = array();
+		$registry   = \CourseCaptain\Connector\ConnectorRegistry::instance();
+		$connectors = $registry->all();
 		foreach ( self::catalog() as $entry ) {
+			if ( isset( $connectors[ $entry['id'] ] ) ) {
+				// R0-34 §1.3: a registered connector with the catalog ID replaces the catalog rule.
+				$record = $registry->status( $entry['id'] );
+				if ( null !== $record && ! ( $detected_only && self::NOT_INSTALLED === $record['state'] ) ) {
+					$out[] = array( 'kind' => 'partner_connector' ) + $record;
+				}
+				unset( $connectors[ $entry['id'] ] );
+				continue;
+			}
 			$probe   = self::probe( $entry, $plugins );
 			$derived = self::derive( $entry, $probe );
 			if ( $detected_only && self::NOT_INSTALLED === $derived['state'] ) {
@@ -164,6 +175,12 @@ final class IntegrationStatus {
 				'actions'        => array(),
 				'schema_version' => self::SCHEMA_VERSION,
 			);
+		}
+		foreach ( array_keys( $connectors ) as $id ) {
+			$record = $registry->status( (string) $id );
+			if ( null !== $record && ! ( $detected_only && self::NOT_INSTALLED === $record['state'] ) ) {
+				$out[] = $record;
+			}
 		}
 		return $out;
 	}
@@ -301,6 +318,33 @@ final class IntegrationStatus {
 				$badge = __( 'No contract', 'course-captain' );
 				/* translators: %s: plugin name */
 				$text = sprintf( __( '%s is active. There is no agreed exchange contract for this plugin yet; no data is exchanged.', 'course-captain' ), $label );
+				break;
+			case 'active_incompatible/connector_contract_mismatch':
+				$badge = __( 'Not compatible', 'course-captain' );
+				/* translators: 1: connector name, 2: supported contract range, 3: contract version of Course Captain */
+				$text = sprintf( __( 'The connector %1$s supports the contract %2$s, Course Captain uses %3$s. The connector stays switched off; no data is exchanged.', 'course-captain' ), $label, $required, (string) ( $record['course']['contract_version'] ?? '' ) );
+				break;
+			case 'active_compatible/not_enabled':
+				$badge = __( 'Not enabled', 'course-captain' );
+				/* translators: %s: connector name */
+				$text = sprintf( __( 'The connector %s is compatible but not enabled. No data is exchanged until an administrator enables it.', 'course-captain' ), $label );
+				break;
+			case 'connected/ok':
+				$badge = __( 'Connected', 'course-captain' );
+				/* translators: %s: connector name */
+				$text = sprintf( __( 'The connector %s is enabled and exchanges data.', 'course-captain' ), $label );
+				break;
+			case 'degraded/dead_letters_present':
+			case 'degraded/retries_pending':
+				$badge = __( 'Disrupted', 'course-captain' );
+				/* translators: %s: connector name */
+				$text = sprintf( __( 'The connector %s is enabled, but some events could not be delivered yet. Course Captain retries them.', 'course-captain' ), $label );
+				break;
+			case 'failed/dead_letter_threshold':
+			case 'failed/health_check_failed':
+				$badge = __( 'Failed', 'course-captain' );
+				/* translators: %s: connector name */
+				$text = sprintf( __( 'The connector %s reported errors. Course Captain keeps working; check the last error below.', 'course-captain' ), $label );
 				break;
 			case 'active_compatible/no_exchange_planned':
 				$badge = __( 'Detected', 'course-captain' );

@@ -80,6 +80,7 @@ final class Diagnostics {
 			'outbox'        => $report['outbox'],
 			'notifications' => $report['notifications'],
 			'integrations'  => $this->integrations( $report['integrations'] ),
+			'connectors'    => $this->connectors(),
 			'counts'        => $this->counts(),
 			'schema'        => $this->schema( $report['migration'] ),
 		);
@@ -356,6 +357,51 @@ final class Diagnostics {
 				'contract'     => $r['partner']['contract_version'] ?? null,
 			),
 			$records
+		);
+	}
+
+	/**
+	 * Connectors (R3-01, R0-34 §5): handshake, state, opt-in, last accepted
+	 * exchange and last failure; IDs, versions and codes only (no payload,
+	 * no user reference, no partner data). Rejected registrations included.
+	 *
+	 * @return array{registered: list<array<string, mixed>>, rejected: list<array<string, string>>, inbox: array<string, int>}
+	 */
+	private function connectors(): array {
+		$registry   = \CourseCaptain\Connector\ConnectorRegistry::instance();
+		$registered = array();
+		foreach ( array_keys( $registry->all() ) as $id ) {
+			$status = $registry->status( (string) $id );
+			if ( null === $status ) {
+				continue;
+			}
+			$failure      = is_array( $status['last_failure'] ) ? $status['last_failure'] : null;
+			$registered[] = array(
+				'id'              => $status['provider_id'],
+				'version'         => $status['connector']['version'],
+				'contract_range'  => $status['connector']['contract_range'],
+				'capabilities'    => $status['connector']['capabilities'],
+				'partner'         => $status['partner']['detected'],
+				'partner_version' => $status['partner']['version'],
+				'state'           => $status['state'],
+				'state_reason'    => $status['state_reason'],
+				'enabled'         => $status['opt_in']['enabled'],
+				'last_success'    => $status['last_success'],
+				'last_failure'    => null === $failure ? null : array_intersect_key( $failure, array_flip( array( 'at', 'error_class', 'error_code', 'ref', 'correlation_id' ) ) ),
+			);
+		}
+		$inbox = array();
+		try {
+			foreach ( $this->db->rows( 'SELECT status, COUNT(*) AS n FROM `' . $this->db->table( 'ccap_inbox_event' ) . '` GROUP BY status' ) as $row ) {
+				$inbox[ (string) $row['status'] ] = (int) $row['n'];
+			}
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+		return array(
+			'registered' => $registered,
+			'rejected'   => array_map( static fn( array $r ): array => array_intersect_key( $r, array_flip( array( 'id', 'error_class', 'at' ) ) ), $registry->rejected() ),
+			'inbox'      => $inbox,
 		);
 	}
 
