@@ -12,6 +12,8 @@
 /tests/**           export-ignore
 /tools              export-ignore
 /tools/**           export-ignore
+/.woo               export-ignore
+/.woo/**            export-ignore
 /vendor             export-ignore
 /vendor/**          export-ignore
 /node_modules       export-ignore

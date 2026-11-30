@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:36:34+00:00\n"
+"POT-Creation-Date: 2026-11-30T14:54:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -22,7 +22,7 @@ msgstr ""
 #: src/Admin/Notices.php:120
 #: src/Notification/NotificationService.php:1192
 #: src/Ops/Compatibility.php:571
-#: src/Ops/HealthChecks.php:292
+#: src/Ops/HealthChecks.php:295
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:198
 #: src/Privacy/PrivacyService.php:208
@@ -135,7 +135,8 @@ msgstr ""
 #: src/Admin/LearnersScreen.php:517
 #: src/Admin/QuestionsScreen.php:1102
 #: src/Learner/GroupsView.php:272
-#: src/Ops/OpsScreen.php:496
+#: src/Ops/ConnectorScreen.php:206
+#: src/Ops/OpsScreen.php:514
 msgid "Actions"
 msgstr ""
 
@@ -305,14 +306,14 @@ msgstr ""
 #: src/Admin/SettingsScreen.php:604
 #: src/Admin/SetupWizard.php:720
 #: src/Admin/TestMail.php:121
-#: src/Ops/OpsScreen.php:288
+#: src/Ops/OpsScreen.php:293
 msgid "The form has expired. Reload the page and try again."
 msgstr ""
 
 #: src/Admin/AdminUi.php:133
 #: src/Admin/CertificatesScreen.php:396
 #: src/Admin/GroupsScreen.php:562
-#: src/Ops/OpsScreen.php:289
+#: src/Ops/OpsScreen.php:294
 msgid "You are not allowed to run this action."
 msgstr ""
 
@@ -337,9 +338,9 @@ msgid "The action failed (%s)."
 msgstr ""
 
 #: src/Admin/AuthoringRoutes.php:163
-#: src/Learner/LearnerRoutes.php:210
+#: src/Learner/LearnerRoutes.php:212
 #: src/Ops/Monitor.php:160
-#: src/Rest/RestContract.php:244
+#: src/Rest/RestContract.php:253
 msgid "Please log in."
 msgstr ""
 
@@ -484,9 +485,10 @@ msgstr ""
 #: src/Learner/AssignmentView.php:58
 #: src/Learner/GroupsView.php:272
 #: src/Learner/ProgressPanel.php:63
-#: src/Ops/OpsScreen.php:256
-#: src/Ops/OpsScreen.php:331
-#: src/Ops/OpsScreen.php:414
+#: src/Ops/ConnectorScreen.php:206
+#: src/Ops/OpsScreen.php:261
+#: src/Ops/OpsScreen.php:349
+#: src/Ops/OpsScreen.php:432
 msgid "Status"
 msgstr ""
 
@@ -1225,11 +1227,15 @@ msgstr ""
 #: src/Admin/CourseSettingsPanel.php:259
 #: src/Admin/ExamsScreen.php:617
 #: src/Admin/RightsArea.php:267
+#: src/Ops/ConnectorScreen.php:210
 msgid "yes"
 msgstr ""
 
+#. translators: 1: date and time, 2: role
 #: src/Admin/CourseSettingsPanel.php:259
 #: src/Admin/ExamsScreen.php:617
+#: src/Ops/ConnectorScreen.php:161
+#: src/Ops/ConnectorScreen.php:210
 msgid "no"
 msgstr ""
 
@@ -1471,7 +1477,7 @@ msgid "The item could not be duplicated."
 msgstr ""
 
 #: src/Admin/EditorScreens.php:557
-#: src/Rest/RestContract.php:278
+#: src/Rest/RestContract.php:287
 msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
 msgstr ""
 
@@ -2364,7 +2370,7 @@ msgstr ""
 #: src/Admin/GroupsScreen.php:466
 #: src/Admin/GroupsScreen.php:517
 #: src/Certificate/CertificatePages.php:326
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:484
 #: src/Progress/CourseReport.php:116
 msgid "Name"
 msgstr ""
@@ -2933,9 +2939,9 @@ msgstr ""
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
 #: src/Admin/QuestionsScreen.php:1170
-#: src/Ops/AuditView.php:408
-#: src/Ops/AuditView.php:432
-#: src/Ops/AuditView.php:448
+#: src/Ops/AuditView.php:414
+#: src/Ops/AuditView.php:438
+#: src/Ops/AuditView.php:454
 msgid "changed"
 msgstr ""
 
@@ -3002,6 +3008,7 @@ msgid "Confirm: discard this import (nothing of it stays)"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:478
+#: src/Ops/ConnectorScreen.php:217
 msgid "Discard"
 msgstr ""
 
@@ -3728,12 +3735,12 @@ msgid "Group invitation"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:277
-#: src/Ops/AuditView.php:141
+#: src/Ops/AuditView.php:142
 msgid "Certificate corrected"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:278
-#: src/Ops/AuditView.php:142
+#: src/Ops/AuditView.php:143
 msgid "Certificate revoked"
 msgstr ""
 
@@ -3910,7 +3917,7 @@ msgstr ""
 #. translators: %d: version number
 #: src/Admin/MailTextsScreen.php:442
 #: src/Admin/QuestionsScreen.php:1165
-#: src/Ops/OpsScreen.php:331
+#: src/Ops/OpsScreen.php:349
 msgid "Result"
 msgstr ""
 
@@ -4137,7 +4144,7 @@ msgstr ""
 
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:153
-#: src/Rest/RestContract.php:234
+#: src/Rest/RestContract.php:243
 msgid "Error"
 msgstr ""
 
@@ -6734,7 +6741,7 @@ msgid "Sender"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:134
-#: src/Ops/OpsScreen.php:431
+#: src/Ops/OpsScreen.php:449
 msgid "Messages"
 msgstr ""
 
@@ -8999,7 +9006,7 @@ msgid "%1$s (%2$d)"
 msgstr ""
 
 #: src/Admin/SetupWizard.php:977
-#: src/Ops/OpsScreen.php:384
+#: src/Ops/OpsScreen.php:402
 msgid "Check again"
 msgstr ""
 
@@ -9834,7 +9841,7 @@ msgid "Your text is too long. Please check the maximum number of characters."
 msgstr ""
 
 #: src/Learner/AssignmentView.php:156
-#: src/Rest/RestContract.php:270
+#: src/Rest/RestContract.php:279
 msgid "Please add the required text or file before submitting."
 msgstr ""
 
@@ -10180,7 +10187,7 @@ msgid "The time is up. Your answers have been submitted."
 msgstr ""
 
 #: src/Learner/ExamRoom.php:340
-#: src/Rest/RestContract.php:265
+#: src/Rest/RestContract.php:274
 msgid "This attempt was cancelled."
 msgstr ""
 
@@ -11720,7 +11727,7 @@ msgid "Assignment returned"
 msgstr ""
 
 #: src/Notification/NotificationPrefs.php:247
-#: src/Ops/AuditView.php:62
+#: src/Ops/AuditView.php:63
 msgid "Assignment graded"
 msgstr ""
 
@@ -11833,6 +11840,7 @@ msgstr ""
 
 #: src/Ops/AuditScreen.php:132
 #: src/Ops/AuditScreen.php:153
+#: src/Ops/ConnectorScreen.php:206
 msgid "Event"
 msgstr ""
 
@@ -11938,411 +11946,435 @@ msgid "Ended group reinstated"
 msgstr ""
 
 #: src/Ops/AuditView.php:60
-msgid "Learning progress reset"
+msgid "Group seats changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:61
+msgid "Learning progress reset"
+msgstr ""
+
+#: src/Ops/AuditView.php:62
 msgid "Exam attempt re-evaluated"
 msgstr ""
 
-#: src/Ops/AuditView.php:63
+#: src/Ops/AuditView.php:64
 msgid "Assignment re-graded"
 msgstr ""
 
-#: src/Ops/AuditView.php:64
+#: src/Ops/AuditView.php:65
 msgid "Assignment returned for revision"
 msgstr ""
 
-#: src/Ops/AuditView.php:65
+#: src/Ops/AuditView.php:66
 msgid "Assignment file opened by a grader"
 msgstr ""
 
-#: src/Ops/AuditView.php:66
+#: src/Ops/AuditView.php:67
 msgid "Settings saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:67
+#: src/Ops/AuditView.php:68
 msgid "Settings reset"
 msgstr ""
 
-#: src/Ops/AuditView.php:68
+#: src/Ops/AuditView.php:69
 msgid "Setting locked for all courses"
 msgstr ""
 
-#: src/Ops/AuditView.php:69
+#: src/Ops/AuditView.php:70
 msgid "Setting lock removed"
 msgstr ""
 
-#: src/Ops/AuditView.php:70
+#: src/Ops/AuditView.php:71
 msgid "Course and exam overrides reset to inherit"
 msgstr ""
 
-#: src/Ops/AuditView.php:71
+#: src/Ops/AuditView.php:72
 msgid "Settings exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:72
+#: src/Ops/AuditView.php:73
 msgid "Audit log exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:73
+#: src/Ops/AuditView.php:74
 msgid "Course settings saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:74
+#: src/Ops/AuditView.php:75
 msgid "Course settings reset to the defaults"
 msgstr ""
 
-#: src/Ops/AuditView.php:75
+#: src/Ops/AuditView.php:76
 msgid "Settings imported"
 msgstr ""
 
-#: src/Ops/AuditView.php:76
+#: src/Ops/AuditView.php:77
 msgid "Country profile suggestions applied"
 msgstr ""
 
-#: src/Ops/AuditView.php:77
+#: src/Ops/AuditView.php:78
 msgid "Role permissions changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:78
+#: src/Ops/AuditView.php:79
 msgid "Data request processed automatically"
 msgstr ""
 
-#: src/Ops/AuditView.php:79
+#: src/Ops/AuditView.php:80
 msgid "Data request filed by the person"
 msgstr ""
 
-#: src/Ops/AuditView.php:80
+#: src/Ops/AuditView.php:81
 msgid "Event delivery replayed"
 msgstr ""
 
-#: src/Ops/AuditView.php:81
+#: src/Ops/AuditView.php:82
 msgid "Import approved"
 msgstr ""
 
-#: src/Ops/AuditView.php:82
+#: src/Ops/AuditView.php:83
 msgid "Import published"
 msgstr ""
 
-#: src/Ops/AuditView.php:83
+#: src/Ops/AuditView.php:84
 msgid "Import rollback started"
 msgstr ""
 
-#: src/Ops/AuditView.php:84
+#: src/Ops/AuditView.php:85
 msgid "Import resumed"
 msgstr ""
 
-#: src/Ops/AuditView.php:85
+#: src/Ops/AuditView.php:86
 msgid "Import resumed automatically"
 msgstr ""
 
-#: src/Ops/AuditView.php:86
+#: src/Ops/AuditView.php:87
 msgid "Import cancellation requested"
 msgstr ""
 
-#: src/Ops/AuditView.php:87
+#: src/Ops/AuditView.php:88
 msgid "Import stopped: too many failed objects"
 msgstr ""
 
-#: src/Ops/AuditView.php:88
+#: src/Ops/AuditView.php:89
 msgid "Imported course held back by the course check"
 msgstr ""
 
-#: src/Ops/AuditView.php:89
+#: src/Ops/AuditView.php:90
 msgid "Import discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:90
+#: src/Ops/AuditView.php:91
 msgid "Import report exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:91
+#: src/Ops/AuditView.php:92
 msgid "Import package downloaded from a link"
 msgstr ""
 
-#: src/Ops/AuditView.php:92
+#: src/Ops/AuditView.php:93
 msgid "Rights status of a content item changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:93
+#: src/Ops/AuditView.php:94
 msgid "Unclear rights of an import released"
 msgstr ""
 
-#: src/Ops/AuditView.php:94
+#: src/Ops/AuditView.php:95
 msgid "Disallowed legacy media files moved to the quarantine"
 msgstr ""
 
-#: src/Ops/AuditView.php:95
+#: src/Ops/AuditView.php:96
 msgid "Website hardening state changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:96
+#: src/Ops/AuditView.php:97
 msgid "Website hardening switched off by constant"
 msgstr ""
 
-#: src/Ops/AuditView.php:97
+#: src/Ops/AuditView.php:98
 msgid "Maintenance action"
 msgstr ""
 
-#: src/Ops/AuditView.php:98
+#: src/Ops/AuditView.php:99
 msgid "Personal data erased"
 msgstr ""
 
-#: src/Ops/AuditView.php:99
+#: src/Ops/AuditView.php:100
 msgid "Retention applied"
 msgstr ""
 
-#: src/Ops/AuditView.php:100
+#: src/Ops/AuditView.php:101
 msgid "Old audit entries removed"
 msgstr ""
 
-#: src/Ops/AuditView.php:101
+#: src/Ops/AuditView.php:102
 msgid "Audit chain re-sealed with pseudonyms"
 msgstr ""
 
-#: src/Ops/AuditView.php:102
+#: src/Ops/AuditView.php:103
 msgid "Maintenance task failed"
 msgstr ""
 
-#: src/Ops/AuditView.php:103
+#: src/Ops/AuditView.php:104
 msgid "Mail template saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:104
+#: src/Ops/AuditView.php:105
 msgid "Built-in mail text restored"
 msgstr ""
 
-#: src/Ops/AuditView.php:105
+#: src/Ops/AuditView.php:106
 msgid "Mail texts imported"
 msgstr ""
 
-#: src/Ops/AuditView.php:106
+#: src/Ops/AuditView.php:107
 msgid "Notification opt-out changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:107
+#: src/Ops/AuditView.php:108
 msgid "Notification sent again"
 msgstr ""
 
-#: src/Ops/AuditView.php:108
+#: src/Ops/AuditView.php:109
 msgid "Group invitation sent again"
 msgstr ""
 
-#: src/Ops/AuditView.php:109
+#: src/Ops/AuditView.php:110
 msgid "Held notifications released"
 msgstr ""
 
-#: src/Ops/AuditView.php:110
+#: src/Ops/AuditView.php:111
 msgid "Held notifications discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:111
+#: src/Ops/AuditView.php:112
 msgid "Course revision published"
 msgstr ""
 
-#: src/Ops/AuditView.php:112
+#: src/Ops/AuditView.php:113
 msgid "Enrollment of a course closed"
 msgstr ""
 
-#: src/Ops/AuditView.php:113
+#: src/Ops/AuditView.php:114
 msgid "Enrollment of a course reopened"
 msgstr ""
 
-#: src/Ops/AuditView.php:114
+#: src/Ops/AuditView.php:115
 msgid "Course duplicated as a draft"
 msgstr ""
 
-#: src/Ops/AuditView.php:115
+#: src/Ops/AuditView.php:116
 msgid "Course created from a template"
 msgstr ""
 
-#: src/Ops/AuditView.php:116
+#: src/Ops/AuditView.php:117
 msgid "Progress report exported as CSV"
 msgstr ""
 
-#: src/Ops/AuditView.php:117
+#: src/Ops/AuditView.php:118
 msgid "Question saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:118
+#: src/Ops/AuditView.php:119
 msgid "Question published"
 msgstr ""
 
-#: src/Ops/AuditView.php:119
+#: src/Ops/AuditView.php:120
 msgid "Question archived"
 msgstr ""
 
-#: src/Ops/AuditView.php:120
+#: src/Ops/AuditView.php:121
 msgid "Questions of a module changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:121
+#: src/Ops/AuditView.php:122
 msgid "Exam saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:122
+#: src/Ops/AuditView.php:123
 msgid "Exam published"
 msgstr ""
 
-#: src/Ops/AuditView.php:123
+#: src/Ops/AuditView.php:124
 msgid "Fixed exam form saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:124
+#: src/Ops/AuditView.php:125
 msgid "Fixed exam form frozen"
 msgstr ""
 
-#: src/Ops/AuditView.php:125
+#: src/Ops/AuditView.php:126
 msgid "Fixed exam form retired"
 msgstr ""
 
-#: src/Ops/AuditView.php:126
+#: src/Ops/AuditView.php:127
 msgid "Question type changed (new version)"
 msgstr ""
 
-#: src/Ops/AuditView.php:127
+#: src/Ops/AuditView.php:128
 msgid "Course exported as a package"
 msgstr ""
 
-#: src/Ops/AuditView.php:128
+#: src/Ops/AuditView.php:129
 msgid "Course exported with foreign content"
 msgstr ""
 
-#: src/Ops/AuditView.php:129
+#: src/Ops/AuditView.php:130
 msgid "Rights information of a course changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:130
+#: src/Ops/AuditView.php:131
 msgid "Unclear rights of a course released"
 msgstr ""
 
-#: src/Ops/AuditView.php:131
+#: src/Ops/AuditView.php:132
 msgid "Access ended manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:132
+#: src/Ops/AuditView.php:133
 msgid "Access suspended manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:133
+#: src/Ops/AuditView.php:134
 msgid "Access resumed manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:134
+#: src/Ops/AuditView.php:135
 msgid "Access rule of a course changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:135
+#: src/Ops/AuditView.php:136
 msgid "Question tags changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:136
+#: src/Ops/AuditView.php:137
 msgid "Question duplicated"
 msgstr ""
 
-#: src/Ops/AuditView.php:137
+#: src/Ops/AuditView.php:138
 msgid "Older question version restored as draft"
 msgstr ""
 
-#: src/Ops/AuditView.php:138
+#: src/Ops/AuditView.php:139
 msgid "Questions of a lesson changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:139
+#: src/Ops/AuditView.php:140
 msgid "Order of the lessons of a module changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:140
+#: src/Ops/AuditView.php:141
 msgid "Certificate issued manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:143
+#: src/Ops/AuditView.php:144
 msgid "Certificate list exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:144
+#: src/Ops/AuditView.php:145
 msgid "Certificate needs review after re-evaluation"
 msgstr ""
 
-#: src/Ops/AuditView.php:145
+#: src/Ops/AuditView.php:146
 msgid "Job retried"
 msgstr ""
 
-#: src/Ops/AuditView.php:146
+#: src/Ops/AuditView.php:147
 msgid "Dead letters discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:147
+#: src/Ops/AuditView.php:148
 msgid "Cache emptied"
 msgstr ""
 
-#: src/Ops/AuditView.php:148
+#: src/Ops/AuditView.php:149
 msgid "Diagnostics package exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:149
+#: src/Ops/AuditView.php:150
 msgid "Connector enabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:150
+#: src/Ops/AuditView.php:151
 msgid "Connector disabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:151
+#: src/Ops/AuditView.php:152
 msgid "Connector state changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:152
-msgid "Site identity confirmed after restore, move or copy"
-msgstr ""
-
 #: src/Ops/AuditView.php:153
-msgid "Protected folders moved"
+msgid "Connector delivery paused"
 msgstr ""
 
 #: src/Ops/AuditView.php:154
+msgid "Connector delivery resumed"
+msgstr ""
+
+#: src/Ops/AuditView.php:155
+msgid "Connector events retried"
+msgstr ""
+
+#: src/Ops/AuditView.php:156
+msgid "Connector events discarded"
+msgstr ""
+
+#: src/Ops/AuditView.php:157
+msgid "Connector source reconciled"
+msgstr ""
+
+#: src/Ops/AuditView.php:158
+msgid "Site identity confirmed after restore, move or copy"
+msgstr ""
+
+#: src/Ops/AuditView.php:159
+msgid "Protected folders moved"
+msgstr ""
+
+#: src/Ops/AuditView.php:160
 msgid "Moving the protected folders failed"
 msgstr ""
 
-#: src/Ops/AuditView.php:213
-#: src/Ops/AuditView.php:389
+#: src/Ops/AuditView.php:219
+#: src/Ops/AuditView.php:395
 msgid "Deleted user"
 msgstr ""
 
-#: src/Ops/AuditView.php:213
-#: src/Ops/AuditView.php:389
+#: src/Ops/AuditView.php:219
+#: src/Ops/AuditView.php:395
 msgid "System"
 msgstr ""
 
-#: src/Ops/AuditView.php:408
-#: src/Ops/AuditView.php:416
-#: src/Ops/AuditView.php:448
+#: src/Ops/AuditView.php:414
+#: src/Ops/AuditView.php:422
+#: src/Ops/AuditView.php:454
 msgid "(not shown)"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:418
-#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:424
+#: src/Ops/AuditView.php:427
 msgid "not locked"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:418
+#: src/Ops/AuditView.php:424
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr ""
 
-#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:427
 msgid "locked"
 msgstr ""
 
-#: src/Ops/AuditView.php:424
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:430
+#: src/Ops/AuditView.php:438
 msgid "inherit"
 msgstr ""
 
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:438
 msgid "(own value of the course)"
 msgstr ""
 
@@ -12498,146 +12530,445 @@ msgstr ""
 msgid "Without intl, texts are not normalised: certificate checksums and import fingerprints can differ from those of other servers. Ask your host to enable the PHP extension intl."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:105
+#. translators: 1: connector ID, 2: state and reason, 3: error class, 4: error code, 5: correlation ID
+#: src/Ops/ConnectorAlerts.php:132
+#, php-format
+msgid "- %1$s: %2$s, error class %3$s, error code %4$s, process %5$s"
+msgstr ""
+
+#. translators: %s: site name
+#: src/Ops/ConnectorAlerts.php:156
+#, php-format
+msgid "[%s] Course Captain: a connector needs attention"
+msgstr ""
+
+#: src/Ops/ConnectorAlerts.php:157
+msgid "Course Captain stopped delivering events to the following connectors because they failed repeatedly. Course Captain itself keeps working; existing access stays in place."
+msgstr ""
+
+#. translators: %s: link to the system status page
+#: src/Ops/ConnectorAlerts.php:159
+#, php-format
+msgid "Details and repair actions: %s"
+msgstr ""
+
+#: src/Ops/ConnectorAlerts.php:160
+msgid "This message contains no personal data. Further alerts are bundled and sent at most once a day."
+msgstr ""
+
+#. translators: 1: connector ID, 2: state reason
+#: src/Ops/ConnectorAlerts.php:213
+#, php-format
+msgid "The connector %1$s failed (%2$s). Course Captain stopped delivering events to it until the cause is fixed. See System status > Integrations."
+msgstr ""
+
+#. translators: %s: connector ID
+#: src/Ops/ConnectorAlerts.php:221
+#, php-format
+msgid "The connector %s has been paused for more than 7 days. Waiting events are discarded after 30 days."
+msgstr ""
+
+#. translators: 1: number of events, 2: connector ID
+#: src/Ops/ConnectorAlerts.php:229
+#, php-format
+msgid "%1$s event for the connector %2$s could not be delivered for more than 24 hours. Retry or discard it under System status > Integrations."
+msgid_plural "%1$s events for the connector %2$s could not be delivered for more than 24 hours. Retry or discard them under System status > Integrations."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Ops/ConnectorScreen.php:137
+msgid "Back to all integrations"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:143
+msgid "The connector was not found."
+msgstr ""
+
+#. translators: 1: connector name, 2: connector ID
+#: src/Ops/ConnectorScreen.php:153
+#, php-format
+msgid "Connector %1$s (%2$s)"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:155
+msgid "Only technical metadata is shown here: no event contents, no error texts and no personal data."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:158
+msgid "State since"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:159
+msgid "Delivery"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:159
+msgid "stopped (paused or failed)"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:159
+msgid "running"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:159
+msgid "not enabled"
+msgstr ""
+
+#. translators: 1: date and time, 2: role
+#: src/Ops/ConnectorScreen.php:161
+#: src/Ops/IntegrationStatus.php:349
+msgid "Paused"
+msgstr ""
+
+#. translators: 1: date and time, 2: role
+#: src/Ops/ConnectorScreen.php:161
+#, php-format
+msgid "since %1$s by %2$s"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:162
+msgid "Last success"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:162
+#: src/Ops/OpsScreen.php:521
+msgid "None yet"
+msgstr ""
+
+#. translators: 1: current value, 2: threshold
+#: src/Ops/ConnectorScreen.php:164
+msgid "Failures in a row"
+msgstr ""
+
+#. translators: 1: current value, 2: threshold
+#: src/Ops/ConnectorScreen.php:164
+#: src/Ops/ConnectorScreen.php:166
+#: src/Ops/ConnectorScreen.php:170
+#, php-format
+msgid "%1$d (fails at %2$d)"
+msgstr ""
+
+#. translators: 1: current value, 2: threshold
+#: src/Ops/ConnectorScreen.php:166
+msgid "Failed tests in a row"
+msgstr ""
+
+#. translators: 1: current value, 2: threshold
+#: src/Ops/ConnectorScreen.php:170
+msgid "New failed events in the last hour"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:175
+#: src/Ops/ConnectorScreen.php:202
+#: src/Ops/ConnectorScreen.php:206
+msgid "Failed events"
+msgstr ""
+
+#. translators: 1: waiting, 2: waiting for a retry, 3: oldest waiting since, 4: next attempt
+#: src/Ops/ConnectorScreen.php:177
+msgid "Waiting events"
+msgstr ""
+
+#. translators: 1: waiting, 2: waiting for a retry, 3: oldest waiting since, 4: next attempt
+#: src/Ops/ConnectorScreen.php:177
+#, php-format
+msgid "%1$d, of which %2$d wait for a retry; oldest %3$s; next attempt %4$s"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:179
+msgid "Connector health"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:204
+msgid "There are no failed events for this connector."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:206
+msgid "Error class"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:206
+msgid "Attempts"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:206
+msgid "Created / last attempt"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:206
+msgid "Correlation ID"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:206
+msgid "Person affected"
+msgstr ""
+
+#. translators: 1: automatic attempts, 2: manual retries
+#: src/Ops/ConnectorScreen.php:209
+#, php-format
+msgid "%1$d automatic, %2$d manual"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:214
+msgid "Retry"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:214
+msgid "Delivers this event again with the same event ID."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:217
+msgid "Marks this event as discarded for the connector. The event stays in the log."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:239
+msgid "Failed events: pages"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:254
+msgid "Repair"
+msgstr ""
+
+#. translators: %s: number of failed events
+#: src/Ops/ConnectorScreen.php:258
+#: src/Ops/ConnectorScreen.php:267
+msgid "Discard all failed events"
+msgstr ""
+
+#. translators: %s: number of failed events
+#: src/Ops/ConnectorScreen.php:258
+#: src/Ops/ConnectorScreen.php:267
+#, php-format
+msgid "%s failed event is marked as discarded. The event stays in the log."
+msgid_plural "%s failed events are marked as discarded. The events stay in the log."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Ops/ConnectorScreen.php:260
+msgid "The connector is not enabled; delivery and reconcile are not available."
+msgstr ""
+
+#. translators: %s: number of failed events
+#: src/Ops/ConnectorScreen.php:264
+msgid "Retry all failed events"
+msgstr ""
+
+#. translators: %s: number of failed events
+#: src/Ops/ConnectorScreen.php:264
+#, php-format
+msgid "%s failed event is delivered again with the same event ID (at most 1,000 per run, at most 5 manual retries per event). Fix the cause first."
+msgid_plural "%s failed events are delivered again with the same event ID (at most 1,000 per run, at most 5 manual retries per event). Fix the cause first."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Ops/ConnectorScreen.php:271
+msgid "Resume delivery"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:271
+msgid "Waiting events are delivered again in their order."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:273
+msgid "Pause delivery"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:273
+msgid "No events are sent to the connector until you resume. New events wait; waiting events are discarded after 30 days. Commands of the connector (for example revocations) keep working."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:276
+msgid "Delivery is stopped while the connector is failed. After fixing the cause, run the connection test; a successful test restarts the delivery."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:278
+#: src/Ops/OpsScreen.php:537
+msgid "Test connection"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:278
+#: src/Ops/OpsScreen.php:537
+msgid "Runs the connection test of the connector without personal data."
+msgstr ""
+
+#. translators: 1: checked references, 2: created, 3: changed, 4: unchanged or stale, 5: errors
+#: src/Ops/ConnectorScreen.php:284
+#, php-format
+msgid "Last reconcile run: %1$d checked, %2$d access rights created, %3$d changed, %4$d unchanged, %5$d errors."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:289
+msgid "Continue reconcile"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:289
+msgid "Reconcile with the source"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:289
+msgid "Asks the connector for the current state of its source objects (one reference or up to 200 known references per run) and corrects the access rights. Already applied states are not applied twice."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:312
+msgid "Source reference (optional, otherwise all known references)"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:315
+#: src/Ops/OpsScreen.php:613
+msgid "Reason (required, at least 10 characters)"
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:315
+#: src/Ops/OpsScreen.php:613
+msgid "Ticket number and cause. No health data, passwords or payment data."
+msgstr ""
+
+#: src/Ops/ConnectorScreen.php:318
+#: src/Ops/OpsScreen.php:565
+#: src/Ops/OpsScreen.php:616
+msgid "I have read the effect and want to continue."
+msgstr ""
+
+#: src/Ops/HealthChecks.php:107
 msgid "Course Captain protected storage"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:109
+#: src/Ops/HealthChecks.php:111
 msgid "Course Captain direct access to protected files"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:113
+#: src/Ops/HealthChecks.php:115
 msgid "Course Captain maintenance"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:117
+#: src/Ops/HealthChecks.php:119
 msgid "Course Captain event delivery"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:122
+#: src/Ops/HealthChecks.php:124
 msgid "Course Captain database"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:126
+#: src/Ops/HealthChecks.php:128
 msgid "Course Captain site identity"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:130
+#: src/Ops/HealthChecks.php:132
 msgid "Course Captain connectors"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:144
+#: src/Ops/HealthChecks.php:146
 msgid "This site is marked as a copy: Course Captain never sends messages here."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:144
+#: src/Ops/HealthChecks.php:146
 msgid "If this copy became a site of its own, confirm \"moved\" with \"wp course-captain identity confirm moved\"."
 msgstr ""
 
 #. translators: %s: changed parts, e.g. "site address, database"
-#: src/Ops/HealthChecks.php:149
+#: src/Ops/HealthChecks.php:151
 #, php-format
 msgid "Course Captain holds all outgoing messages because the site changed (%s)."
 msgstr ""
 
 #. translators: %s: changed parts, e.g. "site address, database"
-#: src/Ops/HealthChecks.php:149
+#: src/Ops/HealthChecks.php:151
 msgid "After a restore or move, confirm it in the notice on the dashboard or with \"wp course-captain identity confirm same_place|moved|copy\". Held messages are then listed for release; by default they are discarded."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:151
+#: src/Ops/HealthChecks.php:153
 #: src/Ops/RestoreCheck.php:466
 msgid "The site identity is unchanged."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:162
+#: src/Ops/HealthChecks.php:164
 msgid "Run \"wp course-captain migrate\" or check the database permissions."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:165
+#: src/Ops/HealthChecks.php:167
 #: src/Ops/OpsStatus.php:171
 msgid "The database schema is newer than the plugin."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:165
+#: src/Ops/HealthChecks.php:167
 #: src/Ops/OpsStatus.php:171
 msgid "Install the matching plugin version or restore database and files together."
 msgstr ""
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:168
+#: src/Ops/HealthChecks.php:170
 #, php-format
 msgid "The database update stopped after repeated aborts: %s"
 msgstr ""
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:171
+#: src/Ops/HealthChecks.php:173
 #, php-format
 msgid "The database update failed: %s"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:173
+#: src/Ops/HealthChecks.php:175
 #: src/Ops/OpsStatus.php:179
 msgid "The database update is running."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:175
+#: src/Ops/HealthChecks.php:177
 #: src/Ops/OpsStatus.php:177
 msgid "A database update is due."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:177
+#: src/Ops/HealthChecks.php:179
 #: src/Ops/OpsStatus.php:181
 msgid "Existing data is being updated in the background."
 msgstr ""
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:181
+#: src/Ops/HealthChecks.php:183
 #, php-format
 msgid "Completed update steps were changed afterwards: %s"
 msgstr ""
 
-#: src/Ops/HealthChecks.php:184
+#: src/Ops/HealthChecks.php:186
 msgid "The database does not support named locks; updates are protected by a lease only."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:186
+#: src/Ops/HealthChecks.php:188
 #: src/Ops/OpsStatus.php:183
 msgid "The database schema is up to date."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:197
+#: src/Ops/HealthChecks.php:199
 msgid "Moving the protected folders to the new location failed; the previous folder is still in use."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:197
+#: src/Ops/HealthChecks.php:199
 msgid "Check that the new folder is writable and has enough space. Course Captain tries again after one hour."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:205
+#: src/Ops/HealthChecks.php:207
 msgid "Protected files are stored in a guarded folder."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:205
+#: src/Ops/HealthChecks.php:207
 msgid "The protected folder is missing or not writable."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:205
+#: src/Ops/HealthChecks.php:207
 msgid "On nginx add a rule that denies direct access to the course-captain protected and packages folders, or set COURSE_CAPTAIN_PRIVATE_DIR outside the web root."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:219
+#: src/Ops/HealthChecks.php:221
 msgid "The hourly maintenance is not scheduled."
 msgstr ""
 
 #. translators: %s: step names
-#: src/Ops/HealthChecks.php:223
+#: src/Ops/HealthChecks.php:225
 #, php-format
 msgid "Maintenance steps failed: %s"
 msgstr ""
 
 #. translators: %d: number of minutes (setting "Warn when background jobs did not run for longer than")
-#: src/Ops/HealthChecks.php:229
+#: src/Ops/HealthChecks.php:231
 #, php-format
 msgid "The maintenance has not run in the last %d minute."
 msgid_plural "The maintenance has not run in the last %d minutes."
@@ -12646,22 +12977,22 @@ msgstr[1] ""
 
 #. translators: %d: number of minutes (setting "Warn when background jobs did not run for longer than")
 #. translators: %s: UTC time
-#: src/Ops/HealthChecks.php:229
+#: src/Ops/HealthChecks.php:231
 #: src/Ops/OpsStatus.php:266
 msgid "Check that WP-Cron or a server cron job runs regularly."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:231
+#: src/Ops/HealthChecks.php:233
 msgid "Maintenance runs regularly."
 msgstr ""
 
 #. translators: %d: number
-#: src/Ops/HealthChecks.php:243
+#: src/Ops/HealthChecks.php:245
 msgid "All internal events were delivered."
 msgstr ""
 
 #. translators: %d: number
-#: src/Ops/HealthChecks.php:243
+#: src/Ops/HealthChecks.php:245
 #, php-format
 msgid "%d event delivery failed permanently."
 msgid_plural "%d event deliveries failed permanently."
@@ -12669,21 +13000,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: list of connector IDs with state
-#: src/Ops/HealthChecks.php:267
+#: src/Ops/HealthChecks.php:270
 #, php-format
 msgid "Affected: %s. Course Captain keeps working; a connector that does not fit is never called. Details are under Status > Integrations."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:268
+#: src/Ops/HealthChecks.php:271
 msgid "A Course Captain connector needs attention."
 msgstr ""
 
-#: src/Ops/HealthChecks.php:272
+#: src/Ops/HealthChecks.php:275
 msgid "No Course Captain connector is registered."
 msgstr ""
 
 #. translators: %d: number of connectors
-#: src/Ops/HealthChecks.php:275
+#: src/Ops/HealthChecks.php:278
 #, php-format
 msgid "%d Course Captain connector is registered and fits."
 msgid_plural "%d Course Captain connectors are registered and fit."
@@ -12767,45 +13098,61 @@ msgstr ""
 msgid "The connector %s is enabled, but some events could not be delivered yet. Course Captain retries them."
 msgstr ""
 
-#: src/Ops/IntegrationStatus.php:345
+#: src/Ops/IntegrationStatus.php:344
+msgid "Delayed"
+msgstr ""
+
+#. translators: %s: connector name
+#: src/Ops/IntegrationStatus.php:346
+#, php-format
+msgid "Events for the connector %s are waiting longer than usual. Check that the WordPress scheduled tasks run."
+msgstr ""
+
+#. translators: %s: connector name
+#: src/Ops/IntegrationStatus.php:351
+#, php-format
+msgid "An administrator paused the delivery to the connector %s. New events wait and are delivered after resuming; waiting events are discarded after 30 days."
+msgstr ""
+
+#: src/Ops/IntegrationStatus.php:357
 msgid "Failed"
 msgstr ""
 
 #. translators: %s: connector name
-#: src/Ops/IntegrationStatus.php:347
+#: src/Ops/IntegrationStatus.php:359
 #, php-format
 msgid "The connector %s reported errors. Course Captain keeps working; check the last error below."
 msgstr ""
 
-#: src/Ops/IntegrationStatus.php:350
-#: src/Ops/IntegrationStatus.php:355
+#: src/Ops/IntegrationStatus.php:362
+#: src/Ops/IntegrationStatus.php:367
 msgid "Detected"
 msgstr ""
 
 #. translators: %s: plugin name
-#: src/Ops/IntegrationStatus.php:352
+#: src/Ops/IntegrationStatus.php:364
 #, php-format
 msgid "%s is active. Course Captain sends no data to this plugin."
 msgstr ""
 
 #. translators: 1: plugin name, 2: version
-#: src/Ops/IntegrationStatus.php:357
+#: src/Ops/IntegrationStatus.php:369
 #, php-format
 msgid "%1$s %2$s is active and compatible. A connector is needed for a data exchange; none is installed."
 msgstr ""
 
 #: src/Ops/Monitor.php:162
-#: src/Rest/RestContract.php:245
+#: src/Rest/RestContract.php:254
 msgid "You are not allowed to do this."
 msgstr ""
 
 #: src/Ops/Monitor.php:209
-#: src/Rest/RestContract.php:257
+#: src/Rest/RestContract.php:266
 msgid "Too many requests. Please wait a moment."
 msgstr ""
 
 #: src/Ops/OpsScreen.php:60
-#: src/Ops/OpsScreen.php:231
+#: src/Ops/OpsScreen.php:235
 msgid "System status"
 msgstr ""
 
@@ -12813,192 +13160,222 @@ msgstr ""
 msgid "You are not allowed to export diagnostics."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:257
+#: src/Ops/OpsScreen.php:262
 msgid "Jobs"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:258
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:263
+#: src/Ops/OpsScreen.php:484
 msgid "Integrations"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:259
+#: src/Ops/OpsScreen.php:264
 msgid "Diagnostics"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:261
+#: src/Ops/OpsScreen.php:266
 msgid "System status: areas"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:290
+#: src/Ops/OpsScreen.php:295
 msgid "This action needs a confirmation. Tick the confirmation box and submit again."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:291
+#: src/Ops/OpsScreen.php:296
 msgid "Reason: required, at least 10 characters (for example the ticket number and the cause)."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:292
+#: src/Ops/OpsScreen.php:297
 msgid "The user, course or action was not found."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:293
+#: src/Ops/OpsScreen.php:298
 msgid "This form was already used for another action. Reload the page."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:294
+#: src/Ops/OpsScreen.php:299
 msgid "The action is still running. Reload the page in a moment."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:295
+#: src/Ops/OpsScreen.php:300
 msgid "The connector does not fit this Course Captain version or its plugin is not active. It stays switched off."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:296
+#: src/Ops/OpsScreen.php:301
 msgid "The connection test failed. See the last error of the connector."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:299
+#: src/Ops/OpsScreen.php:302
+msgid "This action is not possible in the current state of the connector (for example not enabled, or retried too often)."
+msgstr ""
+
+#: src/Ops/OpsScreen.php:303
+msgid "Another run for this connector is still active. Try again in a moment."
+msgstr ""
+
+#: src/Ops/OpsScreen.php:304
+msgid "The entered value is not valid."
+msgstr ""
+
+#: src/Ops/OpsScreen.php:307
 msgid "The connection test was successful."
 msgstr ""
 
+#: src/Ops/OpsScreen.php:308
+msgid "The delivery to the connector is paused."
+msgstr ""
+
+#: src/Ops/OpsScreen.php:309
+msgid "The delivery to the connector runs again."
+msgstr ""
+
+#: src/Ops/OpsScreen.php:310
+msgid "Nothing to do: the connector was already in this state."
+msgstr ""
+
+#. translators: %d: number of checked source references
+#: src/Ops/OpsScreen.php:317
+#, php-format
+msgid "Reconcile finished. Checked source references: %d."
+msgstr ""
+
 #. translators: %d: number of affected entries
-#: src/Ops/OpsScreen.php:303
+#: src/Ops/OpsScreen.php:321
 #, php-format
 msgid "Done. Affected entries: %d."
 msgstr ""
 
 #. translators: %s: self test result, e.g. "blocked"
-#: src/Ops/OpsScreen.php:307
+#: src/Ops/OpsScreen.php:325
 #, php-format
 msgid "The storage self test ran again. Result: %s."
 msgstr ""
 
 #. translators: %s: migration result
-#: src/Ops/OpsScreen.php:311
+#: src/Ops/OpsScreen.php:329
 #, php-format
 msgid "The database update did not finish (result: %s). See the status below."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:314
+#: src/Ops/OpsScreen.php:332
 msgid "The action failed."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:328
-#: src/Ops/OpsScreen.php:331
+#: src/Ops/OpsScreen.php:346
+#: src/Ops/OpsScreen.php:349
 msgid "Checks"
 msgstr ""
 
 #. translators: %s: overall status word
-#: src/Ops/OpsScreen.php:330
+#: src/Ops/OpsScreen.php:348
 #, php-format
 msgid "Overall: %s"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:331
+#: src/Ops/OpsScreen.php:349
 msgid "Check"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:331
+#: src/Ops/OpsScreen.php:349
 msgid "What to do"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:331
+#: src/Ops/OpsScreen.php:349
 msgid "IDs"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:338
+#: src/Ops/OpsScreen.php:356
 msgid "Database update"
 msgstr ""
 
 #. translators: 1: state, 2: stored schema version, 3: code schema version
-#: src/Ops/OpsScreen.php:340
+#: src/Ops/OpsScreen.php:358
 #, php-format
 msgid "State: %1$s. Schema: %2$s (code %3$s)."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:351
+#: src/Ops/OpsScreen.php:369
 msgid "Retry now"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:351
+#: src/Ops/OpsScreen.php:369
 msgid "Runs the database update immediately, ignores the waiting time and tries a blocked step again (like \"wp course-captain migrate\")."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:365
+#: src/Ops/OpsScreen.php:383
 msgid "Storage self test"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:367
+#: src/Ops/OpsScreen.php:385
 msgid "The self test has not run yet or its result has expired."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:370
+#: src/Ops/OpsScreen.php:388
 msgid "Protected files"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:371
+#: src/Ops/OpsScreen.php:389
 msgid "Packages and exports"
 msgstr ""
 
 #. translators: 1: overall result, 2: date and time of the check
-#: src/Ops/OpsScreen.php:374
+#: src/Ops/OpsScreen.php:392
 #, php-format
 msgid "Result: %1$s (checked %2$s)."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:378
+#: src/Ops/OpsScreen.php:396
 msgid "Scripts in the media folder"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:384
+#: src/Ops/OpsScreen.php:402
 msgid "Places a harmless test file in each storage folder, requests it over HTTP and removes it again. The result replaces the cached one."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:397
+#: src/Ops/OpsScreen.php:415
 msgid "outside the web root"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:398
+#: src/Ops/OpsScreen.php:416
 msgid "blocked"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:399
+#: src/Ops/OpsScreen.php:417
 msgid "reachable from the web (critical)"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:400
-#: src/Ops/OpsScreen.php:402
+#: src/Ops/OpsScreen.php:418
+#: src/Ops/OpsScreen.php:420
 msgid "could not be checked"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:414
+#: src/Ops/OpsScreen.php:432
 msgid "Internal deliveries"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:414
+#: src/Ops/OpsScreen.php:432
 msgid "Deliveries by status"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:414
+#: src/Ops/OpsScreen.php:432
 msgid "Number"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:425
+#: src/Ops/OpsScreen.php:443
 msgid "Retry dead letters"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:425
+#: src/Ops/OpsScreen.php:443
 msgid "Delivers the events again with the same event ID. Fix the cause first."
 msgstr ""
 
 #. translators: %s: number of dead letters
-#: src/Ops/OpsScreen.php:427
+#: src/Ops/OpsScreen.php:445
 msgid "Discard dead letters"
 msgstr ""
 
 #. translators: %s: number of dead letters
-#: src/Ops/OpsScreen.php:427
+#: src/Ops/OpsScreen.php:445
 #, php-format
 msgid "%s dead letter is marked as discarded and no longer delivered. The event stays in the log."
 msgid_plural "%s dead letters are marked as discarded and no longer delivered. The events stay in the log."
@@ -13006,18 +13383,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: held, 2: failed in 24 h, 3: unknown, 4: waiting
-#: src/Ops/OpsScreen.php:433
+#: src/Ops/OpsScreen.php:451
 #, php-format
 msgid "Held: %1$s · failed in 24 hours: %2$s · outcome unknown: %3$s · waiting: %4$s"
 msgstr ""
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:436
+#: src/Ops/OpsScreen.php:454
 msgid "Send held messages"
 msgstr ""
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:436
+#: src/Ops/OpsScreen.php:454
 #, php-format
 msgid "%s held message is sent. Only do this if the site identity is confirmed (same site)."
 msgid_plural "%s held messages are sent. Only do this if the site identity is confirmed (same site)."
@@ -13025,165 +13402,144 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:438
+#: src/Ops/OpsScreen.php:456
 msgid "Discard held messages"
 msgstr ""
 
 #. translators: %s: number of held messages
-#: src/Ops/OpsScreen.php:438
+#: src/Ops/OpsScreen.php:456
 #, php-format
 msgid "%s held message is discarded and never sent."
 msgid_plural "%s held messages are discarded and never sent."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Ops/OpsScreen.php:442
+#: src/Ops/OpsScreen.php:460
 msgid "Cache"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:443
+#: src/Ops/OpsScreen.php:461
 msgid "Empty cache"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:443
+#: src/Ops/OpsScreen.php:461
 msgid "Starts a new cache generation. Access decisions are never cached, so this is always safe. Optionally limit it to one user or course."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:457
+#: src/Ops/OpsScreen.php:475
 msgid "Here you see which plugins Course Captain detects and whether a data exchange is set up. Course Captain does not install or activate other plugins."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:462
+#: src/Ops/OpsScreen.php:480
 msgid "Only detected"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:462
+#: src/Ops/OpsScreen.php:480
 msgid "All known"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:464
+#: src/Ops/OpsScreen.php:482
 msgid "No partner plugin is installed. Course Captain works without them."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:484
 msgid "State"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:484
 msgid "Version found / required"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:466
-#: src/Ops/OpsScreen.php:496
+#: src/Ops/OpsScreen.php:484
+#: src/Ops/OpsScreen.php:514
 msgid "Contract"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:466
+#: src/Ops/OpsScreen.php:484
 msgid "Privacy class"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:471
-#: src/Ops/OpsScreen.php:553
+#: src/Ops/OpsScreen.php:489
+#: src/Ops/OpsScreen.php:581
 msgid "No personal data. Course Captain only checks version and contract."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:496
+#: src/Ops/OpsScreen.php:514
 msgid "Connectors"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:496
+#: src/Ops/OpsScreen.php:514
 msgid "Connector"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:496
+#: src/Ops/OpsScreen.php:514
 msgid "Last accepted exchange"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:496
+#: src/Ops/OpsScreen.php:514
 msgid "Last error"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:503
-msgid "None yet"
-msgstr ""
-
-#: src/Ops/OpsScreen.php:504
+#: src/Ops/OpsScreen.php:522
 msgid "None"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:507
+#: src/Ops/OpsScreen.php:532
+msgid "Health and failed events"
+msgstr ""
+
+#: src/Ops/OpsScreen.php:535
 msgid "Enable connector"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:507
+#: src/Ops/OpsScreen.php:535
 msgid "The connector may then create, suspend and revoke access from its own source and receive access events."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:509
-msgid "Test connection"
-msgstr ""
-
-#: src/Ops/OpsScreen.php:509
-msgid "Runs the connection test of the connector without personal data."
-msgstr ""
-
-#: src/Ops/OpsScreen.php:510
+#: src/Ops/OpsScreen.php:538
 msgid "Disable connector"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:510
+#: src/Ops/OpsScreen.php:538
 msgid "No further data exchange. Existing access stays in place."
 msgstr ""
 
 #. translators: %s: reason code
-#: src/Ops/OpsScreen.php:517
+#: src/Ops/OpsScreen.php:545
 #, php-format
 msgid "Registration rejected (%s). The connector is never called."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:537
-#: src/Ops/OpsScreen.php:588
-msgid "I have read the effect and want to continue."
-msgstr ""
-
-#: src/Ops/OpsScreen.php:550
+#: src/Ops/OpsScreen.php:578
 msgid "Pseudonymous user reference and access status."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:551
+#: src/Ops/OpsScreen.php:579
 msgid "Learning progress (completions, milestones), pseudonymous."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:552
+#: src/Ops/OpsScreen.php:580
 msgid "Exam results or certificate status, pseudonymous."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:563
+#: src/Ops/OpsScreen.php:591
 msgid "The diagnostics package helps the technical operator or the Course Captain support without an account on this site. It contains versions, settings of the environment, check results, failed jobs and imports with error codes."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:564
+#: src/Ops/OpsScreen.php:592
 msgid "Never included: names, email addresses, logins, user IDs, IP addresses, answers, course contents, audit entries, secrets, tokens, file paths and the domain in plain text. Error messages are redacted."
 msgstr ""
 
-#: src/Ops/OpsScreen.php:565
+#: src/Ops/OpsScreen.php:593
 msgid "Download diagnostics package"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:582
+#: src/Ops/OpsScreen.php:610
 msgid "User ID (optional)"
 msgstr ""
 
-#: src/Ops/OpsScreen.php:582
+#: src/Ops/OpsScreen.php:610
 msgid "Course ID (optional)"
-msgstr ""
-
-#: src/Ops/OpsScreen.php:585
-msgid "Reason (required, at least 10 characters)"
-msgstr ""
-
-#: src/Ops/OpsScreen.php:585
-msgid "Ticket number and cause. No health data, passwords or payment data."
 msgstr ""
 
 #. translators: 1: plugin version, 2: schema version, 3: contract version
@@ -14277,146 +14633,218 @@ msgstr ""
 msgid "Invitation for another address"
 msgstr ""
 
-#: src/Rest/RestContract.php:246
-msgid "Your learning access on this site is locked."
+#: src/Rest/RestContract.php:233
+msgid "Not available"
 msgstr ""
 
-#: src/Rest/RestContract.php:247
-msgid "This content is not available to you right now."
+#: src/Rest/RestContract.php:234
+msgid "Connected plugin error"
 msgstr ""
 
-#: src/Rest/RestContract.php:248
-msgid "The requested item was not found."
+#: src/Rest/RestContract.php:235
+msgid "Code not valid"
 msgstr ""
 
-#: src/Rest/RestContract.php:249
-msgid "Some data is not valid. Please check it."
+#: src/Rest/RestContract.php:236
+msgid "Code no longer valid"
 msgstr ""
 
-#: src/Rest/RestContract.php:250
-msgid "Please confirm the warnings first."
+#: src/Rest/RestContract.php:237
+msgid "Code not valid yet"
 msgstr ""
 
-#: src/Rest/RestContract.php:251
-msgid "A parameter is missing or invalid."
+#: src/Rest/RestContract.php:238
+msgid "Code already used"
 msgstr ""
 
-#: src/Rest/RestContract.php:252
-msgid "This link or token is not valid."
+#: src/Rest/RestContract.php:239
+msgid "Code is being redeemed"
 msgstr ""
 
-#: src/Rest/RestContract.php:253
-msgid "The request key is missing or invalid. Please reload the page and try again."
+#: src/Rest/RestContract.php:240
+msgid "Code for another course"
 msgstr ""
 
-#: src/Rest/RestContract.php:254
-msgid "This request key was already used for a different request."
+#: src/Rest/RestContract.php:241
+msgid "Code for another account"
 msgstr ""
 
 #: src/Rest/RestContract.php:255
-msgid "The same request is still being processed. Please try again shortly."
+msgid "Your learning access on this site is locked."
 msgstr ""
 
 #: src/Rest/RestContract.php:256
-msgid "Someone changed this in the meantime. Please reload."
+msgid "This content is not available to you right now."
+msgstr ""
+
+#: src/Rest/RestContract.php:257
+msgid "The requested item was not found."
 msgstr ""
 
 #: src/Rest/RestContract.php:258
-msgid "Maintenance is running. Please try again shortly."
+msgid "Some data is not valid. Please check it."
 msgstr ""
 
 #: src/Rest/RestContract.php:259
-msgid "This is temporarily unavailable. Please try again later."
+msgid "Please confirm the warnings first."
 msgstr ""
 
 #: src/Rest/RestContract.php:260
-msgid "This exam cannot be started right now."
+msgid "A parameter is missing or invalid."
 msgstr ""
 
 #: src/Rest/RestContract.php:261
-msgid "The exam is already starting. Please wait a moment."
+msgid "This link or token is not valid."
 msgstr ""
 
 #: src/Rest/RestContract.php:262
-msgid "You have no attempts left for this exam right now."
+msgid "The request key is missing or invalid. Please reload the page and try again."
 msgstr ""
 
 #: src/Rest/RestContract.php:263
-msgid "The time for this exam is over."
+msgid "This request key was already used for a different request."
 msgstr ""
 
 #: src/Rest/RestContract.php:264
-msgid "This attempt has already been submitted."
+msgid "The same request is still being processed. Please try again shortly."
 msgstr ""
 
-#: src/Rest/RestContract.php:266
-msgid "This answer can no longer be changed."
+#: src/Rest/RestContract.php:265
+msgid "Someone changed this in the meantime. Please reload."
 msgstr ""
 
 #: src/Rest/RestContract.php:267
-msgid "Please choose a valid answer."
+msgid "Maintenance is running. Please try again shortly."
 msgstr ""
 
 #: src/Rest/RestContract.php:268
-msgid "The attempt changed in the meantime. Please try again."
+msgid "This is temporarily unavailable. Please try again later."
 msgstr ""
 
 #: src/Rest/RestContract.php:269
-msgid "This submission can no longer be changed."
+msgid "This exam cannot be started right now."
+msgstr ""
+
+#: src/Rest/RestContract.php:270
+msgid "The exam is already starting. Please wait a moment."
 msgstr ""
 
 #: src/Rest/RestContract.php:271
-msgid "This file was not accepted. Please check its type and size."
+msgid "You have no attempts left for this exam right now."
 msgstr ""
 
 #: src/Rest/RestContract.php:272
-msgid "Please check the points and add the required comment or reason."
+msgid "The time for this exam is over."
 msgstr ""
 
 #: src/Rest/RestContract.php:273
-msgid "Your export is still being created. Please try again shortly."
-msgstr ""
-
-#: src/Rest/RestContract.php:274
-msgid "This download has expired. Please request a new export."
+msgid "This attempt has already been submitted."
 msgstr ""
 
 #: src/Rest/RestContract.php:275
-msgid "The export could not be created. Please request a new export."
+msgid "This answer can no longer be changed."
 msgstr ""
 
 #: src/Rest/RestContract.php:276
-msgid "There is no free place in this group right now. Please ask the person who manages the group."
+msgid "Please choose a valid answer."
 msgstr ""
 
 #: src/Rest/RestContract.php:277
-msgid "Enrollment for this course is closed. People who are already enrolled keep their access."
+msgid "The attempt changed in the meantime. Please try again."
 msgstr ""
 
-#: src/Rest/RestContract.php:279
-msgid "The template did not pass the import check. Nothing was created."
+#: src/Rest/RestContract.php:278
+msgid "This submission can no longer be changed."
 msgstr ""
 
 #: src/Rest/RestContract.php:280
-msgid "This function is switched off on this website."
+msgid "This file was not accepted. Please check its type and size."
 msgstr ""
 
 #: src/Rest/RestContract.php:281
-msgid "This group is not active at the moment. Please contact the person who manages the group."
+msgid "Please check the points and add the required comment or reason."
 msgstr ""
 
 #: src/Rest/RestContract.php:282
-msgid "Many people are joining at the same time. Please try again in a moment."
+msgid "Your export is still being created. Please try again shortly."
 msgstr ""
 
 #: src/Rest/RestContract.php:283
+msgid "This download has expired. Please request a new export."
+msgstr ""
+
 #: src/Rest/RestContract.php:284
+msgid "The export could not be created. Please request a new export."
+msgstr ""
+
 #: src/Rest/RestContract.php:285
-msgid "This invitation is no longer valid. Please ask the person who manages the group for a new invitation."
+msgid "There is no free place in this group right now. Please ask the person who manages the group."
 msgstr ""
 
 #: src/Rest/RestContract.php:286
+msgid "Enrollment for this course is closed. People who are already enrolled keep their access."
+msgstr ""
+
+#: src/Rest/RestContract.php:288
+msgid "The template did not pass the import check. Nothing was created."
+msgstr ""
+
+#: src/Rest/RestContract.php:289
+msgid "This function is switched off on this website."
+msgstr ""
+
+#: src/Rest/RestContract.php:290
+msgid "This group is not active at the moment. Please contact the person who manages the group."
+msgstr ""
+
+#: src/Rest/RestContract.php:291
+msgid "Many people are joining at the same time. Please try again in a moment."
+msgstr ""
+
+#: src/Rest/RestContract.php:292
+#: src/Rest/RestContract.php:293
+#: src/Rest/RestContract.php:294
+msgid "This invitation is no longer valid. Please ask the person who manages the group for a new invitation."
+msgstr ""
+
+#: src/Rest/RestContract.php:295
 msgid "This invitation is for a different email address. Log in with the invited account or ask the person who manages the group for a new invitation."
+msgstr ""
+
+#: src/Rest/RestContract.php:296
+msgid "This function is not available on this website."
+msgstr ""
+
+#: src/Rest/RestContract.php:297
+msgid "A connected plugin reported an error. Please try again later or contact support."
+msgstr ""
+
+#: src/Rest/RestContract.php:298
+msgid "This code cannot be redeemed. Please check your input."
+msgstr ""
+
+#: src/Rest/RestContract.php:299
+msgid "This code is no longer valid."
+msgstr ""
+
+#: src/Rest/RestContract.php:300
+msgid "This code cannot be redeemed yet. Please try again later."
+msgstr ""
+
+#: src/Rest/RestContract.php:301
+msgid "This code has already been redeemed."
+msgstr ""
+
+#: src/Rest/RestContract.php:302
+msgid "This code is being redeemed right now. Please try again in a moment."
+msgstr ""
+
+#: src/Rest/RestContract.php:303
+msgid "This code is not valid for this course."
+msgstr ""
+
+#: src/Rest/RestContract.php:304
+msgid "This code cannot be redeemed with your account."
 msgstr ""
 
 #: src/Security/Hardening.php:418

@@ -534,6 +534,48 @@ final class GrantService {
 	}
 
 	/**
+	 * Source-owned end date (E-482): a source that sets `valid_until` itself
+	 * (e.g. a subscription cancelled at the end of its period, R0-40 §2.4)
+	 * moves the end of an `active`/`suspended` grant, also back to open
+	 * (`null`). An end locked by a manual extension (G-14) is never touched;
+	 * no policy check (callers are source adapters through the reconciler).
+	 *
+	 * @param Actor       $actor       Source actor.
+	 * @param int         $grant_id    Grant.
+	 * @param string|null $valid_until New end (UTC `Y-m-d H:i:s`) or null.
+	 * @param string      $reason_code Reason.
+	 * @return bool Whether the end changed.
+	 * @throws CourseException `ccap_conflict` when the CAS keeps failing.
+	 */
+	public function source_validity( Actor $actor, int $grant_id, ?string $valid_until, string $reason_code ): bool {
+		for ( $attempt = 0; $attempt < self::CAS_RETRIES; $attempt++ ) {
+			$row = $this->relations->row( 'ccap_grant', $grant_id );
+			if ( null === $row || ! in_array( (string) $row['status'], array( GrantTransitions::ACTIVE, GrantTransitions::SUSPENDED ), true ) || 1 === (int) $row['valid_until_locked'] || $row['valid_until'] === $valid_until ) {
+				return false;
+			}
+			$user   = (int) ( $row['user_id'] ?? 0 );
+			$course = (int) $row['course_id'];
+			$before = $this->has_access( $user, $course );
+			$done   = $this->db->transaction(
+				function ( Database $db ) use ( $row, $grant_id, $valid_until, $reason_code, $actor, $user, $course, $before ): bool {
+					if ( ! $db->compare_and_swap( 'ccap_grant', $grant_id, (int) $row['row_version'], array( 'valid_until' => $valid_until ) ) ) {
+						return false;
+					}
+					$this->event( $grant_id, 'extended', (string) $row['status'], (string) $row['status'], $reason_code, $actor, null );
+					$this->outbox( $grant_id, 'grant.extended', $actor );
+					$this->access_changed( $user, $course, $before, $actor );
+					return true;
+				}
+			);
+			if ( $done ) {
+				do_action( 'course_captain_policy_changed' );
+				return true;
+			}
+		}
+		throw new CourseException( 'ccap_conflict', 'Concurrent change, please retry.', 409 );
+	}
+
+	/**
 	 * Reactivation after `expired`/`revoked` as a new source revision (G-15, E-29).
 	 *
 	 * @param Actor       $actor       Actor.

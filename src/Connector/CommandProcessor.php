@@ -536,7 +536,7 @@ final class CommandProcessor {
 	 */
 	private function fail( string $id, string $code, string $message, int $status, string $error_class, string $correlation, string $command, array $extra = array() ): WP_Error {
 		if ( '' !== $id ) {
-			$this->registry->record_failure( $id, $error_class, $code, '' === $command ? 'command' : $command, $correlation );
+			$this->registry->record_failure( $id, $error_class, $code, '' === $command ? 'command' : $command, $correlation, false );
 		}
 		return new WP_Error(
 			$code,

@@ -371,7 +371,7 @@ final class RepairService {
 	 * @return string
 	 * @throws CourseException Shorter than 10 characters.
 	 */
-	private static function reason( string $reason ): string {
+	public static function reason( string $reason ): string {
 		$reason = trim( $reason );
 		if ( mb_strlen( $reason ) < self::REASON_MIN ) {
 			throw new CourseException( 'ccap_reason_required', 'A reason of at least 10 characters is required.', 422 );
@@ -390,7 +390,7 @@ final class RepairService {
 	 * @return array<string, mixed>|null
 	 * @throws CourseException `ccap_idempotency_conflict`, `ccap_request_in_progress`.
 	 */
-	private function claim( Actor $actor, string $scope, string $key, string $params ): ?array {
+	public function claim( Actor $actor, string $scope, string $key, string $params ): ?array {
 		$key = substr( trim( $key ), 0, 36 );
 		if ( '' === $key ) {
 			return null;
@@ -431,7 +431,7 @@ final class RepairService {
 	 * @param array<string, mixed> $result Result.
 	 * @return void
 	 */
-	private function complete( Actor $actor, string $scope, string $key, array $result ): void {
+	public function complete( Actor $actor, string $scope, string $key, array $result ): void {
 		$key = substr( trim( $key ), 0, 36 );
 		if ( '' === $key ) {
 			return;
