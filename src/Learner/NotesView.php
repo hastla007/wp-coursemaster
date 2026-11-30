@@ -27,7 +27,9 @@ defined( 'ABSPATH' ) || exit;
  * `h2`, every text field has a visible label and its limit as description,
  * the privacy notice is read with the new-note field, edit and delete sit
  * in a native `details` element per note (keyboard operable), statuses are
- * text in a `status`/`alert` region, the search form is a `search`
+ * text in a `status`/`alert` region (R2-07 D-4: deleting on "My notes" is
+ * one step behind a `details` element as on the lesson page, and both say
+ * that it cannot be undone), the search form is a `search`
  * landmark and announces the number of results. Note texts are the
  * learner's own words: always escaped, never run through content filters.
  * While the notes table is missing (code newer than the schema, MIG-016)
@@ -114,7 +116,8 @@ final class NotesView {
 					. '<input type="hidden" name="note" value="' . esc_attr( $uid ) . '"><input type="hidden" name="row_version" value="' . (int) $note['row_version'] . '">'
 					. '<p><label for="ccap-note-edit-' . esc_attr( $uid ) . '">' . esc_html__( 'Note text', 'course-captain' ) . '</label><br><textarea id="ccap-note-edit-' . esc_attr( $uid ) . '" name="note_body" rows="6" cols="60" maxlength="' . (int) Notes::MAX_LENGTH . '" aria-describedby="ccap-notes-limit">' . esc_textarea( (string) $note['body'] ) . '</textarea></p>'
 					. '<p><button type="submit" class="ccap-button" name="ccap_do" value="note_save">' . esc_html__( 'Save changes', 'course-captain' ) . '</button> '
-					. '<button type="submit" class="ccap-button" name="ccap_do" value="note_delete">' . esc_html__( 'Delete note', 'course-captain' ) . '</button></p>'
+					. '<button type="submit" class="ccap-button" name="ccap_do" value="note_delete" aria-describedby="ccap-note-final-' . esc_attr( $uid ) . '">' . esc_html__( 'Delete note', 'course-captain' ) . '</button></p>'
+					. '<p id="ccap-note-final-' . esc_attr( $uid ) . '" class="ccap-note-meta">' . esc_html__( 'Deleting a note cannot be undone.', 'course-captain' ) . '</p>'
 					. '</form></details></li>';
 			}
 			$html .= '</ol>';
@@ -327,7 +330,8 @@ final class NotesView {
 		$html .= '<div class="ccap-note-body">' . self::body( (string) $note['body'] ) . '</div><p class="ccap-note-meta">' . esc_html( self::changed( $note ) ) . '</p>';
 		$html .= '<form method="post" action="' . esc_url( self::url() ) . '">' . wp_nonce_field( self::NONCE, '_wpnonce', false, false )
 			. '<input type="hidden" name="note" value="' . esc_attr( $uid ) . '"><input type="hidden" name="ccap_q" value="' . esc_attr( $q ) . '">'
-			. '<p><button type="submit" class="ccap-button" name="ccap_do" value="note_delete" aria-describedby="' . esc_attr( $heading ) . '">' . esc_html__( 'Delete note', 'course-captain' ) . '</button></p></form>';
+			. '<details><summary>' . esc_html__( 'Delete this note', 'course-captain' ) . '</summary><p id="ccap-note-final-' . esc_attr( $uid ) . '">' . esc_html__( 'Deleting a note cannot be undone.', 'course-captain' ) . '</p>'
+			. '<p><button type="submit" class="ccap-button" name="ccap_do" value="note_delete" aria-describedby="' . esc_attr( $heading . ' ccap-note-final-' . $uid ) . '">' . esc_html__( 'Delete note', 'course-captain' ) . '</button></p></details></form>';
 		return $html . '</article></li>';
 	}
 

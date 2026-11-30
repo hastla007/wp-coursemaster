@@ -451,7 +451,8 @@ final class LessonQuestions {
 			if ( '' !== trim( (string) ( $new['text'] ?? '' ) ) && self::claim_token( $user_id, (string) ( $post['ccap_lq_token'] ?? '' ) ) ) {
 				$created = self::quick_create( $actor, $lesson_id, $new );
 				if ( array() !== $created['errors'] ) {
-					$messages[] = __( 'The new question was saved as a draft and added to the lesson, but it is not complete yet:', 'course-captain' ) . ' ' . implode( ' ', QuestionForm::messages( $created['errors'] ) );
+					// R2-07 D-5: say how to recover (the quick form cannot change a created question).
+					$messages[] = __( 'The new question was saved as a draft and added to the lesson, but it is not complete yet:', 'course-captain' ) . ' ' . implode( ' ', QuestionForm::messages( $created['errors'] ) ) . ' ' . __( 'Open the question from the list "Questions of this lesson" to complete and publish it; in the quick form, start each correct answer with an asterisk (*).', 'course-captain' );
 				}
 			}
 		} catch ( CourseException $e ) {

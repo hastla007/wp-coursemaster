@@ -111,7 +111,10 @@ final class EditorScreens {
 		echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Modules of this course', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Module', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Position', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Required', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Remove', 'course-captain' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $i => $row ) {
 			$id = 'ccap-module-' . $row['module_id'];
-			echo '<tr data-ccap-row data-ccap-title="' . esc_attr( $row['title'] ) . '"><td>' . esc_html( $row['title'] ) . ' <span class="description">(' . esc_html( sprintf( /* translators: %d: lesson count */ _n( '%d lesson', '%d lessons', $row['lessons'], 'course-captain' ), $row['lessons'] ) ) . ')</span><input type="hidden" name="ccap_modules[' . (int) $i . '][module_id]" value="' . (int) $row['module_id'] . '"></td>';
+			// R2-07 D-2: the module title opens the module editor (as the lessons of the module panel does).
+			$edit = current_user_can( 'edit_post', (int) $row['module_id'] ) ? (string) get_edit_post_link( (int) $row['module_id'], 'raw' ) : '';
+			$name = '' === $edit ? esc_html( $row['title'] ) : '<a href="' . esc_url( $edit ) . '">' . esc_html( $row['title'] ) . '</a>';
+			echo '<tr data-ccap-row data-ccap-title="' . esc_attr( $row['title'] ) . '"><td>' . $name . ' <span class="description">(' . esc_html( sprintf( /* translators: %d: lesson count */ _n( '%d lesson', '%d lessons', $row['lessons'], 'course-captain' ), $row['lessons'] ) ) . ')</span><input type="hidden" name="ccap_modules[' . (int) $i . '][module_id]" value="' . (int) $row['module_id'] . '"></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
 			echo '<td><label class="screen-reader-text" for="' . esc_attr( $id ) . '-sort">' . esc_html__( 'Position', 'course-captain' ) . '</label><input id="' . esc_attr( $id ) . '-sort" type="number" min="0" step="1" class="small-text" data-ccap-pos name="ccap_modules[' . (int) $i . '][sort_order]" value="' . (int) $row['sort_order'] . '"> ' . BuilderUi::move_buttons( $row['title'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
 			echo '<td><input type="hidden" name="ccap_modules[' . (int) $i . '][required]" value="0"><label><input type="checkbox" name="ccap_modules[' . (int) $i . '][required]" value="1"' . checked( $row['required'], true, false ) . '> ' . esc_html__( 'Required', 'course-captain' ) . '</label></td>';
 			echo '<td><label><input type="checkbox" name="ccap_modules[' . (int) $i . '][remove]" value="1"> ' . esc_html__( 'Remove from course', 'course-captain' ) . '</label></td></tr>';
@@ -469,6 +472,7 @@ final class EditorScreens {
 		if ( '' === $items && 'auto-draft' !== $post->post_status ) {
 			$items = '<li>' . esc_html( $is_lesson ? __( 'Preview: put the lesson into a module of a course first.', 'course-captain' ) : __( 'Preview: add the module to a course first.', 'course-captain' ) ) . '</li>';
 		}
+		$items .= BuilderUi::parent_links( $post );
 		$items .= BuilderUi::duplicate_link( $post );
 		$type   = get_post_type_object( Relations::LESSON_TYPE );
 		if ( $is_lesson && $module > 0 && null !== $type && current_user_can( (string) $type->cap->create_posts ) ) {
@@ -570,12 +574,28 @@ final class EditorScreens {
 		if ( '' !== $error ) {
 			Notices::add( 'editor_save', 'error', $error );
 		}
+		$success = self::success_message();
+		if ( '' !== $success ) {
+			Notices::add( isset( $_GET['ccap_duplicated'] ) ? 'course_duplicated' : 'course_template_created', 'success', $success ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display flag only.
+		}
+	}
+
+	/**
+	 * Success message after "Duplicate" or "Create course" from a template
+	 * (display flags of the redirect). R2-07 D-1: the block editor hides
+	 * classic admin notices, so editor-notices.js shows it as an editor
+	 * notice as well.
+	 *
+	 * @return string Message or ''.
+	 */
+	public static function success_message(): string {
 		if ( isset( $_GET['ccap_duplicated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display flag only.
-			Notices::add( 'course_duplicated', 'success', __( 'The course was duplicated as a draft. Learners, access and progress were not copied.', 'course-captain' ) );
+			return __( 'The course was duplicated as a draft. Learners, access and progress were not copied.', 'course-captain' );
 		}
 		if ( isset( $_GET['ccap_template_created'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display flag only.
-			Notices::add( 'course_template_created', 'success', __( 'The course was created from the template as a draft. Replace the placeholder texts before you publish it.', 'course-captain' ) );
+			return __( 'The course was created from the template as a draft. Replace the placeholder texts before you publish it.', 'course-captain' );
 		}
+		return '';
 	}
 
 	/**
@@ -633,6 +653,7 @@ final class EditorScreens {
 				'url'     => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'ccap_editor_flash' ),
 				'message' => self::page_view() ? self::pull_flash() : '',
+				'success' => self::page_view() ? self::success_message() : '',
 				'postId'  => isset( $GLOBALS['post'] ) && $GLOBALS['post'] instanceof \WP_Post ? (int) $GLOBALS['post']->ID : 0,
 			)
 		);

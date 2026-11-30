@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T09:58:57+00:00\n"
+"POT-Creation-Date: 2026-11-30T10:27:52+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -187,7 +187,7 @@ msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:227
 #: src/Admin/EditorScreens.php:111
-#: src/Admin/EditorScreens.php:296
+#: src/Admin/EditorScreens.php:299
 #: src/Admin/ExamsScreen.php:641
 #: src/Admin/ExamsScreen.php:878
 #: src/Admin/QuestionsScreen.php:722
@@ -382,7 +382,7 @@ msgid "%s is already in the last position."
 msgstr ""
 
 #: src/Admin/BuilderUi.php:118
-#: src/Admin/EditorScreens.php:151
+#: src/Admin/EditorScreens.php:154
 #: src/Admin/PreviewScreen.php:51
 #: src/Admin/PreviewScreen.php:84
 #: src/Admin/PreviewScreen.php:97
@@ -396,11 +396,23 @@ msgstr ""
 msgid "Preview as learner in \"%s\""
 msgstr ""
 
-#: src/Admin/BuilderUi.php:135
+#. translators: %s: module title
+#: src/Admin/BuilderUi.php:138
+#, php-format
+msgid "Edit module \"%s\""
+msgstr ""
+
+#. translators: %s: course title
+#: src/Admin/BuilderUi.php:142
+#, php-format
+msgid "Edit course \"%s\""
+msgstr ""
+
+#: src/Admin/BuilderUi.php:158
 msgid "Duplicate this module (as draft)"
 msgstr ""
 
-#: src/Admin/BuilderUi.php:135
+#: src/Admin/BuilderUi.php:158
 msgid "Duplicate this lesson (as draft)"
 msgstr ""
 
@@ -561,7 +573,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: src/Admin/CertificatesScreen.php:260
-#: src/Learner/NotesView.php:392
+#: src/Learner/NotesView.php:396
 msgid "Next page"
 msgstr ""
 
@@ -990,7 +1002,7 @@ msgid "Published (UTC)"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:45
-#: src/Admin/EditorScreens.php:154
+#: src/Admin/EditorScreens.php:157
 #: src/Admin/QuestionsScreen.php:1004
 #: src/Admin/QuestionsScreen.php:1102
 msgid "Kind of change"
@@ -1002,7 +1014,7 @@ msgid "Correction"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:48
-#: src/Admin/EditorScreens.php:156
+#: src/Admin/EditorScreens.php:159
 msgid "Content change"
 msgstr ""
 
@@ -1285,14 +1297,14 @@ msgstr ""
 
 #. translators: %d: lesson count
 #: src/Admin/EditorScreens.php:111
-#: src/Admin/EditorScreens.php:115
+#: src/Admin/EditorScreens.php:118
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/ModuleLessons.php:68
 msgid "Position"
 msgstr ""
 
 #: src/Admin/EditorScreens.php:111
-#: src/Admin/EditorScreens.php:116
+#: src/Admin/EditorScreens.php:119
 msgid "Required"
 msgstr ""
 
@@ -1303,179 +1315,179 @@ msgid "Remove"
 msgstr ""
 
 #. translators: %d: lesson count
-#: src/Admin/EditorScreens.php:114
+#: src/Admin/EditorScreens.php:117
 #, php-format
 msgid "%d lesson"
 msgid_plural "%d lessons"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/EditorScreens.php:117
+#: src/Admin/EditorScreens.php:120
 msgid "Remove from course"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:132
+#: src/Admin/EditorScreens.php:135
 #: src/Course/PostTypes.php:73
 msgid "Add module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:132
-#: src/Admin/EditorScreens.php:296
+#: src/Admin/EditorScreens.php:135
+#: src/Admin/EditorScreens.php:299
 #: src/Admin/LessonQuestions.php:366
 msgid "— none —"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:138
+#: src/Admin/EditorScreens.php:141
 msgid "Changes apply to the draft. Learners keep their published revision until you publish again."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:149
+#: src/Admin/EditorScreens.php:152
 msgid "Not published yet."
 msgstr ""
 
 #. translators: %d: revision number
-#: src/Admin/EditorScreens.php:149
+#: src/Admin/EditorScreens.php:152
 #, php-format
 msgid "Published revision: %d"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:155
+#: src/Admin/EditorScreens.php:158
 msgid "Correction (no effect on progress)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:157
+#: src/Admin/EditorScreens.php:160
 msgid "Note for learners (optional)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:162
+#: src/Admin/EditorScreens.php:165
 msgid "Publish a new revision when saving"
 msgstr ""
 
 #. translators: 1: blockers, 2: warnings, 3: notices
-#: src/Admin/EditorScreens.php:208
+#: src/Admin/EditorScreens.php:211
 #, php-format
 msgid "Check: %1$d blockers, %2$d warnings, %3$d notes"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:215
+#: src/Admin/EditorScreens.php:218
 msgid "Blocker"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:216
+#: src/Admin/EditorScreens.php:219
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:153
 msgid "Warning"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:217
+#: src/Admin/EditorScreens.php:220
 #: src/Admin/Notices.php:148
 msgid "Note"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:222
+#: src/Admin/EditorScreens.php:225
 msgid "Read:"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:255
+#: src/Admin/EditorScreens.php:258
 msgid "Check rights"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:257
+#: src/Admin/EditorScreens.php:260
 msgid "Please inform the course administration."
 msgstr ""
 
 #. translators: %s: module or lesson title
-#: src/Admin/EditorScreens.php:270
+#: src/Admin/EditorScreens.php:273
 #, php-format
 msgid "Edit \"%s\""
 msgstr ""
 
 #. translators: %d: module ID
-#: src/Admin/EditorScreens.php:299
+#: src/Admin/EditorScreens.php:302
 #, php-format
 msgid "Module without title (#%d)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:303
+#: src/Admin/EditorScreens.php:306
 #: src/Admin/ModuleLessons.php:68
 msgid "Activity type"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:308
+#: src/Admin/EditorScreens.php:311
 msgid "Settings (JSON)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:310
+#: src/Admin/EditorScreens.php:313
 msgid "Completion rule"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:310
+#: src/Admin/EditorScreens.php:313
 msgid "Leave empty for the default rule of the type."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:311
+#: src/Admin/EditorScreens.php:314
 msgid "The order of lessons in a module follows the \"Order\" field in the page attributes. Use \"Preview\" to see the lesson as a learner."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:360
+#: src/Admin/EditorScreens.php:363
 msgid "The module list was changed by an earlier save. Only an added module was saved; reload the page to change positions or remove modules."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:391
+#: src/Admin/EditorScreens.php:394
 msgid "Not published again: this revision was already published by an earlier save. Tick \"Publish a new revision when saving\" again to publish another revision."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:470
+#: src/Admin/EditorScreens.php:473
 msgid "Preview: put the lesson into a module of a course first."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:470
+#: src/Admin/EditorScreens.php:473
 msgid "Preview: add the module to a course first."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:475
+#: src/Admin/EditorScreens.php:479
 msgid "Add another lesson to this module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:479
+#: src/Admin/EditorScreens.php:483
 msgid "Compare or restore earlier text versions"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Admin/EditorScreens.php:512
+#: src/Admin/EditorScreens.php:516
 #, php-format
 msgid "Duplicate the course \"%s\" as a draft"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:513
 #: src/Admin/EditorScreens.php:517
+#: src/Admin/EditorScreens.php:521
 #: src/Admin/QuestionsScreen.php:1016
 msgid "Duplicate"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:534
+#: src/Admin/EditorScreens.php:538
 msgid "The item could not be duplicated."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:553
+#: src/Admin/EditorScreens.php:557
 #: src/Rest/RestContract.php:278
 msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:554
+#: src/Admin/EditorScreens.php:558
 msgid "The course could not be duplicated."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:574
+#: src/Admin/EditorScreens.php:593
 msgid "The course was duplicated as a draft. Learners, access and progress were not copied."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:577
+#: src/Admin/EditorScreens.php:596
 msgid "The course was created from the template as a draft. Replace the placeholder texts before you publish it."
 msgstr ""
 
 #. translators: %s: error details
-#: src/Admin/EditorScreens.php:709
+#: src/Admin/EditorScreens.php:730
 #, php-format
 msgid "Not saved: %s"
 msgstr ""
@@ -2271,7 +2283,7 @@ msgid "Answer"
 msgstr ""
 
 #: src/Admin/GradingArea.php:233
-#: src/Admin/LessonQuestions.php:532
+#: src/Admin/LessonQuestions.php:533
 #: src/Admin/QuestionsScreen.php:745
 msgid "(no text)"
 msgstr ""
@@ -3679,12 +3691,16 @@ msgstr ""
 msgid "The question list of this lesson was changed by an earlier save. Order and removals were not saved; reload the page to change them."
 msgstr ""
 
-#: src/Admin/LessonQuestions.php:454
+#: src/Admin/LessonQuestions.php:455
 msgid "The new question was saved as a draft and added to the lesson, but it is not complete yet:"
 msgstr ""
 
+#: src/Admin/LessonQuestions.php:455
+msgid "Open the question from the list \"Questions of this lesson\" to complete and publish it; in the quick form, start each correct answer with an asterisk (*)."
+msgstr ""
+
 #. translators: %s: error details
-#: src/Admin/LessonQuestions.php:459
+#: src/Admin/LessonQuestions.php:460
 #, php-format
 msgid "Questions of the lesson not saved: %s"
 msgstr ""
@@ -8521,7 +8537,7 @@ msgid "Changed in the meantime to: %s"
 msgstr ""
 
 #: src/Admin/SettingsScreen.php:703
-#: src/Learner/NotesView.php:116
+#: src/Learner/NotesView.php:118
 msgid "Save changes"
 msgstr ""
 
@@ -10617,8 +10633,8 @@ msgid "Skip to content"
 msgstr ""
 
 #: src/Learner/LearningArea.php:399
-#: src/Learner/NotesView.php:86
-#: src/Learner/NotesView.php:406
+#: src/Learner/NotesView.php:88
+#: src/Learner/NotesView.php:410
 msgid "My notes"
 msgstr ""
 
@@ -10996,79 +11012,84 @@ msgstr ""
 msgid "Please take a little more time with this lesson before you mark it as read."
 msgstr ""
 
-#: src/Learner/NotesView.php:93
-#: src/Learner/NotesView.php:239
+#: src/Learner/NotesView.php:95
+#: src/Learner/NotesView.php:242
 msgid "Notes are not available at the moment. Please try again later."
 msgstr ""
 
-#: src/Learner/NotesView.php:97
-#: src/Learner/NotesView.php:223
+#: src/Learner/NotesView.php:99
+#: src/Learner/NotesView.php:226
 msgid "Only you can see your notes. Trainers and administrators cannot read them."
 msgstr ""
 
-#: src/Learner/NotesView.php:100
+#: src/Learner/NotesView.php:102
 msgid "You have no notes on this lesson yet."
 msgstr ""
 
 #. translators: %s: number of the note on this lesson
-#: src/Learner/NotesView.php:107
+#: src/Learner/NotesView.php:109
 #, php-format
 msgid "Edit or delete note %s"
 msgstr ""
 
-#: src/Learner/NotesView.php:115
+#: src/Learner/NotesView.php:117
 msgid "Note text"
 msgstr ""
 
-#: src/Learner/NotesView.php:117
-#: src/Learner/NotesView.php:330
+#: src/Learner/NotesView.php:119
+#: src/Learner/NotesView.php:334
 msgid "Delete note"
 msgstr ""
 
-#: src/Learner/NotesView.php:123
+#: src/Learner/NotesView.php:120
+#: src/Learner/NotesView.php:333
+msgid "Deleting a note cannot be undone."
+msgstr ""
+
+#: src/Learner/NotesView.php:126
 msgid "New note"
 msgstr ""
 
-#: src/Learner/NotesView.php:124
+#: src/Learner/NotesView.php:127
 msgid "Add note"
 msgstr ""
 
-#: src/Learner/NotesView.php:125
+#: src/Learner/NotesView.php:128
 msgid "All my notes and search"
 msgstr ""
 
-#: src/Learner/NotesView.php:173
+#: src/Learner/NotesView.php:176
 msgid "Your note has been saved."
 msgstr ""
 
-#: src/Learner/NotesView.php:174
+#: src/Learner/NotesView.php:177
 msgid "Your changes to the note have been saved."
 msgstr ""
 
-#: src/Learner/NotesView.php:175
+#: src/Learner/NotesView.php:178
 msgid "The note has been deleted."
 msgstr ""
 
-#: src/Learner/NotesView.php:184
+#: src/Learner/NotesView.php:187
 msgid "The note is empty. Please write some text."
 msgstr ""
 
-#: src/Learner/NotesView.php:186
+#: src/Learner/NotesView.php:189
 msgid "You have reached the maximum number of notes. Please delete notes you no longer need."
 msgstr ""
 
-#: src/Learner/NotesView.php:189
+#: src/Learner/NotesView.php:192
 msgid "The note is too long."
 msgstr ""
 
 #. translators: 1: minimum, 2: maximum number of characters
-#: src/Learner/NotesView.php:231
+#: src/Learner/NotesView.php:234
 #, php-format
 msgid "Please enter between %1$s and %2$s characters to search."
 msgstr ""
 
 #. translators: 1: number of notes, 2: search text
-#: src/Learner/NotesView.php:245
+#: src/Learner/NotesView.php:248
 #, php-format
 msgid "%1$s note found for “%2$s”."
 msgid_plural "%1$s notes found for “%2$s”."
@@ -11076,68 +11097,72 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of notes
-#: src/Learner/NotesView.php:252
+#: src/Learner/NotesView.php:255
 #, php-format
 msgid "You have %s note."
 msgid_plural "You have %s notes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/NotesView.php:258
+#: src/Learner/NotesView.php:261
 msgid "You can write notes on every lesson you have access to."
 msgstr ""
 
-#: src/Learner/NotesView.php:258
+#: src/Learner/NotesView.php:261
 msgid "No notes match your search."
 msgstr ""
 
-#: src/Learner/NotesView.php:317
+#: src/Learner/NotesView.php:320
 msgid "Lesson no longer available"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Learner/NotesView.php:324
+#: src/Learner/NotesView.php:327
 #, php-format
 msgid "Course: %s"
 msgstr ""
 
-#: src/Learner/NotesView.php:342
-#: src/Learner/NotesView.php:343
+#: src/Learner/NotesView.php:333
+msgid "Delete this note"
+msgstr ""
+
+#: src/Learner/NotesView.php:346
+#: src/Learner/NotesView.php:347
 msgid "Search your notes"
 msgstr ""
 
-#: src/Learner/NotesView.php:344
+#: src/Learner/NotesView.php:348
 msgid "Search"
 msgstr ""
 
 #. translators: %s: minimum number of characters
-#: src/Learner/NotesView.php:347
+#: src/Learner/NotesView.php:351
 #, php-format
 msgid "At least %s characters. Leave the field empty to see all notes."
 msgstr ""
 
-#: src/Learner/NotesView.php:374
+#: src/Learner/NotesView.php:378
 msgid "Previous page"
 msgstr ""
 
 #. translators: 1: current page, 2: number of pages
-#: src/Learner/NotesView.php:379
+#: src/Learner/NotesView.php:383
 #, php-format
 msgid "Page %1$s of %2$s"
 msgstr ""
 
-#: src/Learner/NotesView.php:394
+#: src/Learner/NotesView.php:398
 msgid "Pages of your notes"
 msgstr ""
 
 #. translators: %s: date and time
-#: src/Learner/NotesView.php:432
+#: src/Learner/NotesView.php:436
 #, php-format
 msgid "Last changed on %s"
 msgstr ""
 
 #. translators: %s: maximum number of characters
-#: src/Learner/NotesView.php:445
+#: src/Learner/NotesView.php:449
 #, php-format
 msgid "Each note can have up to %s characters."
 msgstr ""

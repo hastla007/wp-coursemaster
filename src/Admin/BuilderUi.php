@@ -30,7 +30,7 @@ final class BuilderUi {
 	/**
 	 * Layout rules: the move buttons stay hidden until the script runs.
 	 */
-	public const CSS = '.ccap-move{display:none;white-space:nowrap}.ccap-reorder-js .ccap-move{display:inline-block}.ccap-move .button{margin:2px 2px 2px 0}';
+	public const CSS = '.ccap-move{display:none;white-space:nowrap}.ccap-reorder-js .ccap-move{display:inline-block}.ccap-move .button{margin:2px 2px 2px 0}#ccap-course-structure td a{text-decoration:underline}';
 
 	/**
 	 * Move buttons of one row.
@@ -117,6 +117,29 @@ final class BuilderUi {
 		foreach ( $courses as $course ) {
 			$label = 1 === count( $courses ) ? __( 'Preview as learner', 'course-captain' ) : sprintf( /* translators: %s: course title */ __( 'Preview as learner in "%s"', 'course-captain' ), (string) get_the_title( $course ) );
 			$html .= '<li><a href="' . esc_url( PreviewScreen::url( $course ) . '#' . $anchor ) . '">' . esc_html( $label ) . '</a></li>';
+		}
+		return $html;
+	}
+
+	/**
+	 * R2-07 D-3: links back up the structure from a module or lesson editor:
+	 * the module of a lesson and every editable course that contains the
+	 * module, so an author returns to the course to publish without the
+	 * course list (where copies share the same title).
+	 *
+	 * @param \WP_Post $post Module or lesson.
+	 * @return string List items (escaped) or ''.
+	 */
+	public static function parent_links( \WP_Post $post ): string {
+		$html   = '';
+		$module = Relations::LESSON_TYPE === $post->post_type ? (int) $post->post_parent : (int) $post->ID;
+		if ( Relations::LESSON_TYPE === $post->post_type && $module > 0 && current_user_can( 'edit_post', $module ) ) {
+			/* translators: %s: module title */
+			$html .= '<li><a href="' . esc_url( (string) get_edit_post_link( $module, 'raw' ) ) . '">' . esc_html( sprintf( __( 'Edit module "%s"', 'course-captain' ), (string) get_the_title( $module ) ) ) . '</a></li>';
+		}
+		foreach ( self::editable_courses_of_module( $module ) as $course ) {
+			/* translators: %s: course title */
+			$html .= '<li><a href="' . esc_url( (string) get_edit_post_link( $course, 'raw' ) ) . '">' . esc_html( sprintf( __( 'Edit course "%s"', 'course-captain' ), (string) get_the_title( $course ) ) ) . '</a></li>';
 		}
 		return $html;
 	}
