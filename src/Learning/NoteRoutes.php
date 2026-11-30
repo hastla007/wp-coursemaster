@@ -13,6 +13,7 @@ use CourseCaptain\Course\CourseException;
 use CourseCaptain\Learner\LearnerQueries;
 use CourseCaptain\Learner\LearnerRoutes;
 use CourseCaptain\Policy\Actor;
+use CourseCaptain\Storage\StorageException;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -152,6 +153,18 @@ final class NoteRoutes {
 			return $response;
 		} catch ( CourseException $e ) {
 			return new \WP_Error( $e->error_code, $e->getMessage(), array( 'status' => $e->status ) + $e->data );
+		} catch ( StorageException $e ) {
+			// K-2 (R0-37 §3.4, MIG-016; R3-11): new code before the 1.1.0 migration has no
+			// `ccap_note` table yet – answer 503 like the lesson page, never 500.
+			unset( $e );
+			return new \WP_Error(
+				'ccap_temporarily_unavailable',
+				'Notes are not available at the moment.',
+				array(
+					'status'    => 503,
+					'retryable' => true,
+				)
+			);
 		}
 	}
 }

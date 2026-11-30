@@ -173,10 +173,12 @@ final class LearningArea {
 		}
 		$status = isset( $_GET['ccap_status'] ) ? sanitize_key( wp_unslash( $_GET['ccap_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
 		$query  = array(
-			'ccap_seat' => isset( $_GET['ccap_seat'] ) ? absint( $_GET['ccap_seat'] ) : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only (confirmation step).
+			'ccap_seat'   => isset( $_GET['ccap_seat'] ) ? absint( $_GET['ccap_seat'] ) : 0, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only (confirmation step).
 			// R2-01: search text and page of "My notes" (read-only GET search of own notes).
-			'ccap_q'    => isset( $_GET['ccap_q'] ) && is_string( $_GET['ccap_q'] ) ? sanitize_text_field( wp_unslash( $_GET['ccap_q'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
-			'ccap_page' => isset( $_GET['ccap_page'] ) ? absint( $_GET['ccap_page'] ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+			'ccap_q'      => isset( $_GET['ccap_q'] ) && is_string( $_GET['ccap_q'] ) ? sanitize_text_field( wp_unslash( $_GET['ccap_q'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+			'ccap_page'   => isset( $_GET['ccap_page'] ) ? absint( $_GET['ccap_page'] ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
+			// R3-13: course the "Redeem code" screen is opened for (display only, checked against published courses).
+			'ccap_course' => isset( $_GET['ccap_course'] ) && is_string( $_GET['ccap_course'] ) ? sanitize_key( wp_unslash( $_GET['ccap_course'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display only.
 		);
 		echo self::page( $actor, (string) $path, $status, (string) $claim, $query ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
 		exit;
@@ -246,6 +248,9 @@ final class LearningArea {
 				}
 				if ( 1 === preg_match( NotesView::ROUTE, $path ) ) {
 					return NotesView::handle_page( $actor, $post );
+				}
+				if ( 1 === preg_match( CodeRedeemView::ROUTE, $path ) ) {
+					return CodeRedeemView::handle( $actor, $post );
 				}
 				if ( 1 === preg_match( '#^(?:course|kurs)/([0-9a-f-]+)$#', $path, $m ) && 'enroll' === ( $post['ccap_do'] ?? '' ) ) {
 					$course = LearnerQueries::current()->course_id( $m[1] );
@@ -330,6 +335,9 @@ final class LearningArea {
 			} elseif ( 1 === preg_match( NotesView::ROUTE, $path ) ) {
 				// R2-01: own notes with search.
 				$result = NotesView::page( $actor, $status, $query );
+			} elseif ( 1 === preg_match( CodeRedeemView::ROUTE, $path ) ) {
+				// R3-13: redeem an access code (only while a code redeemer is enabled).
+				$result = CodeRedeemView::page( $actor, $status, $query );
 			} elseif ( $is_lesson ) {
 				$m = $lesson;
 				// Unknown course references resolve to 0 and end as 404 in the read model.
@@ -339,7 +347,7 @@ final class LearningArea {
 				$room                 = LearnerQueries::current()->course( $actor, $course );
 				$result['title']      = $room['title'];
 				$result['title_attr'] = Locale::content_attributes( CourseStructure::course_language( $course ) );
-				$result['body']       = ExamRoom::take_flash( $actor->user_id ) . self::course_status( $status ) . self::enrollment( $actor, $room ) . self::course_room( $room ) . self::dimensions( $actor, $room ) . self::practice( $room ) . ExamRoom::course_exams( $actor, $course );
+				$result['body']       = ExamRoom::take_flash( $actor->user_id ) . self::course_status( $status ) . GrantNotices::html( $actor, $course ) . self::enrollment( $actor, $room ) . self::code_hint( $room ) . self::course_room( $room ) . self::dimensions( $actor, $room ) . self::practice( $room ) . ExamRoom::course_exams( $actor, $course );
 			} elseif ( 1 === preg_match( '#^(?:exam|pruefung)/(\d+)$#', $path, $m ) ) {
 				$exam            = ExamRoom::render( $actor, (int) $m[1], $status );
 				$result['title'] = $exam['title'];
@@ -348,13 +356,15 @@ final class LearningArea {
 				$result['title'] = __( 'Group invitation', 'course-captain' );
 				$result['body']  = Invitation::body( $actor, $claim, $status );
 			} else {
-				$result['body'] = self::flash_notice( $actor ) . self::my_learning( $actor );
+				$result['body'] = self::flash_notice( $actor ) . GrantNotices::html( $actor ) . self::my_learning( $actor );
 			}
 		} catch ( CourseException $e ) {
 			$text = $is_lesson ? __( 'This lesson is not available.', 'course-captain' ) : __( 'This course is not available.', 'course-captain' );
 			if ( 1 === preg_match( self::GROUP_ROUTE, $path ) ) {
 				$text = __( 'This group is not available.', 'course-captain' );
 			} elseif ( 1 === preg_match( self::PRACTICE_ROUTE, $path ) && 'ccap_not_found' !== $e->error_code ) {
+				$text = RestContract::user_message( $e->error_code );
+			} elseif ( 1 === preg_match( CodeRedeemView::ROUTE, $path ) ) {
 				$text = RestContract::user_message( $e->error_code );
 			}
 			$result = array(
@@ -396,7 +406,7 @@ final class LearningArea {
 		ob_start();
 		wp_footer();
 		$foot = (string) ob_get_clean();
-		return '<!doctype html><html' . Locale::ui_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '"><meta name="viewport" content="width=device-width, initial-scale=1">' . $own_title . '<style>' . self::css() . self::brand_css() . '</style>' . $head . '</head><body class="ccap-learning ccap-width-' . esc_attr( self::container_width( $path ) ) . '"><a class="ccap-skip" href="#ccap-main">' . esc_html__( 'Skip to content', 'course-captain' ) . '</a><header class="ccap-bar">' . self::logo() . '<a class="ccap-home" href="' . esc_url( self::url() ) . '">' . esc_html__( 'My learning', 'course-captain' ) . '</a>' . ( GroupsView::has_groups( $actor ) ? ' <a class="ccap-groups-link" href="' . esc_url( GroupsView::url() ) . '">' . esc_html__( 'My groups', 'course-captain' ) . '</a>' : '' ) . ( NotesView::has_notes( $actor ) ? ' <a class="ccap-notes-link" href="' . esc_url( NotesView::url() ) . '">' . esc_html__( 'My notes', 'course-captain' ) . '</a>' : '' ) . '</header><main id="ccap-main" tabindex="-1"><h1' . $title_attr . '>' . esc_html( $title ) . '</h1>' . $body . '</main>' . self::footer() . $foot . '</body></html>';
+		return '<!doctype html><html' . Locale::ui_attributes() . '><head><meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '"><meta name="viewport" content="width=device-width, initial-scale=1">' . $own_title . '<style>' . self::css() . self::brand_css() . '</style>' . $head . '</head><body class="ccap-learning ccap-width-' . esc_attr( self::container_width( $path ) ) . '"><a class="ccap-skip" href="#ccap-main">' . esc_html__( 'Skip to content', 'course-captain' ) . '</a><header class="ccap-bar">' . self::logo() . '<a class="ccap-home" href="' . esc_url( self::url() ) . '">' . esc_html__( 'My learning', 'course-captain' ) . '</a>' . ( GroupsView::has_groups( $actor ) ? ' <a class="ccap-groups-link" href="' . esc_url( GroupsView::url() ) . '">' . esc_html__( 'My groups', 'course-captain' ) . '</a>' : '' ) . ( NotesView::has_notes( $actor ) ? ' <a class="ccap-notes-link" href="' . esc_url( NotesView::url() ) . '">' . esc_html__( 'My notes', 'course-captain' ) . '</a>' : '' ) . ( $actor->user_id > 0 && CodeRedeemView::available() ? ' <a class="ccap-redeem-link" href="' . esc_url( CodeRedeemView::url() ) . '">' . esc_html__( 'Redeem code', 'course-captain' ) . '</a>' : '' ) . '</header><main id="ccap-main" tabindex="-1"><h1' . $title_attr . '>' . esc_html( $title ) . '</h1>' . $body . '</main>' . self::footer() . $foot . '</body></html>';
 	}
 
 	/**
@@ -619,6 +629,20 @@ final class LearningArea {
 			return $e->error_code;
 		}
 		return 'enrolled';
+	}
+
+	/**
+	 * Link to the "Redeem code" screen for this course (R3-13): only while a
+	 * code redeemer is enabled and the learner has no full access.
+	 *
+	 * @param array<string, mixed> $room Course room.
+	 * @return string
+	 */
+	private static function code_hint( array $room ): string {
+		if ( ! in_array( (string) $room['access']['state'], array( 'not_granted', 'limited', 'expired' ), true ) || ! CodeRedeemView::available() ) {
+			return '';
+		}
+		return '<p class="ccap-code-hint"><a href="' . esc_url( CodeRedeemView::url( self::course_uid( (int) $room['course_id'] ) ) ) . '">' . esc_html__( 'Do you have an access code for this course? Redeem it here.', 'course-captain' ) . '</a></p>';
 	}
 
 	/**
@@ -904,7 +928,8 @@ final class LearningArea {
 			. '@media (max-height:32rem){.ccap-exam-bar{position:static}html{scroll-padding-block-start:0}}'
 			. '.ccap-note-list,.ccap-note-results{padding-inline-start:1.25rem}.ccap-note-list>li,.ccap-note-results>li{margin-block-end:1rem}.ccap-notes textarea,.ccap-note-search input[type=search]{font:inherit;inline-size:100%;max-inline-size:40rem;min-block-size:44px;box-sizing:border-box;padding:.5rem}.ccap-note-meta{font-size:.875rem}'
 			. '.ccap-lesson-nav{padding:0;display:flex;flex-wrap:wrap;gap:1rem;list-style:none}.ccap-status{border-inline-start:4px solid #00a32a;padding-inline-start:.75rem}'
-			. '.ccap-error{border-inline-start:4px solid #b32d2e;padding-inline-start:.75rem}'
+			. '.ccap-error{border-inline-start:4px solid #b32d2e;padding-inline-start:.75rem}.ccap-warning{border-inline-start:4px solid #996800;padding-inline-start:.75rem}'
+			. '.ccap-notices ul{padding:0;list-style:none}.ccap-notices li{margin-block:.5rem}.ccap-redeem-form input[type=text]{inline-size:100%;max-inline-size:28rem;letter-spacing:.05em}.ccap-redeem-form [aria-disabled=true]{opacity:.7;cursor:progress}'
 			. '.ccap-offline{position:fixed;inset-inline:0;inset-block-end:0;margin:0;padding:.75rem 1rem;background:#fcf0f1;color:#1d2327;border-block-start:4px solid #b32d2e;z-index:20}.ccap-model-answer{border-inline-start:4px solid #8c8f94;padding-inline-start:.75rem}[hidden]{display:none!important}'
 			. '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
 			. '@media (forced-colors:active){:focus-visible{outline:3px solid CanvasText}.ccap-button{border-color:ButtonText}}';

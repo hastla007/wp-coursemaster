@@ -82,9 +82,13 @@ final class GroupsView {
 		} else {
 			$html .= '<ul class="ccap-cards">';
 			foreach ( $groups as $group ) {
-				$html .= '<li class="ccap-card"><h2><a href="' . esc_url( self::url( $group['uid'] ) ) . '">' . esc_html( $group['name'] ) . '</a></h2>';
-				$html .= '<p>' . esc_html( self::status_label( $group['status'] ) ) . '</p>';
-				$html .= '<p>' . esc_html( self::seats_text( $group ) ) . '</p>';
+				$html  .= '<li class="ccap-card"><h2><a href="' . esc_url( self::url( $group['uid'] ) ) . '">' . esc_html( $group['name'] ) . '</a></h2>';
+				$html  .= '<p>' . esc_html( self::status_label( $group['status'] ) ) . '</p>';
+				$html  .= '<p>' . esc_html( self::seats_text( $group ) ) . '</p>';
+				$source = self::source( $group['id'], $group['uid'] );
+				if ( null !== $source ) {
+					$html .= '<p class="ccap-group-source">' . esc_html__( 'Places from a purchase: the number follows the purchase.', 'course-captain' ) . '</p>';
+				}
 				if ( array() !== $group['courses'] ) {
 					/* translators: %s: list of course titles */
 					$html .= '<p>' . esc_html( sprintf( __( 'Courses: %s', 'course-captain' ), implode( ', ', $group['courses'] ) ) ) . '</p>';
@@ -136,7 +140,11 @@ final class GroupsView {
 			/* translators: %s: date */
 			$html .= '<li>' . esc_html( sprintf( __( 'Valid until: %s', 'course-captain' ), wp_date( (string) get_option( 'date_format' ), (int) strtotime( $group['valid_until'] . ' UTC' ) ) ) ) . '</li>';
 		}
-		$html .= '</ul>';
+		$html  .= '</ul>';
+		$source = self::source( $id, $group['uid'] );
+		if ( null !== $source ) {
+			$html .= self::source_html( $source, $group['status'] );
+		}
 		if ( ! $writable ) {
 			$html .= '<p class="ccap-error" role="alert">' . esc_html__( 'This group is not active. You can view it, but you cannot invite anyone or change it.', 'course-captain' ) . '</p>';
 		}
@@ -500,6 +508,69 @@ final class GroupsView {
 			number_format_i18n( (int) $group['seats_total'] ),
 			number_format_i18n( (int) $group['invites_open'] )
 		);
+	}
+
+	/**
+	 * Source of a source-bound group (R3-13, E-602): `null` for groups of the
+	 * administration; otherwise the newest change of the number of places
+	 * from the outbox (kept 90 days): `{changed_at, from, to}` or empty.
+	 *
+	 * @param int    $id  Group.
+	 * @param string $uid Group UID.
+	 * @return array{changed_at?: string, from?: int, to?: int}|null
+	 */
+	public static function source( int $id, string $uid ): ?array {
+		$db   = Database::current();
+		$type = (string) $db->scalar( $db->prepare( 'SELECT source_type FROM `' . $db->table( 'ccap_group' ) . '` WHERE id = %d', $id ) );
+		if ( '' === $type || 'manual' === $type ) {
+			return null;
+		}
+		$rows = $db->rows( $db->prepare( 'SELECT event_type, payload, created_at FROM `' . $db->table( 'ccap_outbox_event' ) . "` WHERE object_type = 'seat' AND object_id = %s AND event_type IN ('group.created', 'group.seats_changed') ORDER BY id DESC LIMIT 2", $uid ) );
+		if ( array() === $rows || 'group.seats_changed' !== $rows[0]['event_type'] ) {
+			return array();
+		}
+		$seats = static function ( array $row ): ?int {
+			$envelope = json_decode( (string) $row['payload'], true );
+			return is_array( $envelope ) && isset( $envelope['payload']['seats'] ) ? (int) $envelope['payload']['seats'] : null;
+		};
+		$to    = $seats( $rows[0] );
+		$from  = isset( $rows[1] ) ? $seats( $rows[1] ) : null;
+		if ( null === $to || null === $from || $from === $to ) {
+			return array();
+		}
+		return array(
+			'changed_at' => (string) $rows[0]['created_at'],
+			'from'       => $from,
+			'to'         => $to,
+		);
+	}
+
+	/**
+	 * Read-only explanation of a source-bound group's places.
+	 *
+	 * @param array{changed_at?: string, from?: int, to?: int} $source Source info.
+	 * @param string                                           $status Group status.
+	 * @return string
+	 */
+	private static function source_html( array $source, string $status ): string {
+		$html = '<div class="ccap-group-source" id="ccap-group-source"><p>' . esc_html__( 'The places of this group come from a purchase. Their number follows the purchase and changes automatically, for example after an upgrade or a refund; it cannot be changed here.', 'course-captain' ) . '</p>';
+		if ( isset( $source['changed_at'], $source['from'], $source['to'] ) ) {
+			$html .= '<p class="ccap-status">' . esc_html(
+				sprintf(
+					/* translators: 1: date, 2: previous number of places, 3: new number of places */
+					__( 'On %1$s the number of places changed from %2$s to %3$s.', 'course-captain' ),
+					wp_date( (string) get_option( 'date_format' ), (int) strtotime( $source['changed_at'] . ' UTC' ) ),
+					number_format_i18n( $source['from'] ),
+					number_format_i18n( $source['to'] )
+				)
+			) . ( $source['to'] < $source['from'] ? ' ' . esc_html__( 'If fewer places are left than were taken, open invitations were withdrawn first, then the places of the members who joined last were freed.', 'course-captain' ) : '' ) . '</p>';
+		}
+		if ( 'suspended' === $status ) {
+			$html .= '<p class="ccap-warning">' . esc_html__( 'The purchase of these places is paused, for example because a payment is being checked. Members keep their learning progress; their access resumes automatically.', 'course-captain' ) . '</p>';
+		} elseif ( 'revoked' === $status ) {
+			$html .= '<p class="ccap-warning">' . esc_html__( 'The purchase of these places has ended, for example after a refund. Members keep their learning progress.', 'course-captain' ) . '</p>';
+		}
+		return $html . '</div>';
 	}
 
 	/**

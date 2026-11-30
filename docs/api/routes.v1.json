@@ -439,6 +439,27 @@
         "public": false
     },
     {
+        "route": "/course-captain/v1/integrations",
+        "methods": [
+            "GET"
+        ],
+        "args": {
+            "filter": {
+                "type": "string",
+                "required": false
+            }
+        },
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/integrations/(?P<connector>[a-z0-9][a-z0-9-]{0,47})",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
         "route": "/course-captain/v1/items/(?P<id>\\d+)/duplicate",
         "methods": [
             "POST"

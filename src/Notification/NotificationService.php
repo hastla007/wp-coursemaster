@@ -163,7 +163,7 @@ final class NotificationService {
 					break;
 				}
 				// Business key: course + the access change event (object_version of access.changed is constant in R1-13).
-				if ( ! empty( $payload['has_access'] ) && 'activated' === $this->access_cause( $user, $this->course_id( $envelope ) ) ) {
+				if ( ! empty( $payload['has_access'] ) && 'activated' === $this->access_cause( $user, $this->course_id( $envelope ), (string) ( $envelope['correlation_id'] ?? '' ) ) ) {
 					$rows[] = array( 'access_granted', $user, null, $course . ':' . $uuid );
 				}
 				break;
@@ -774,15 +774,24 @@ final class NotificationService {
 	}
 
 	/**
-	 * Cause of an access flip from the newest grant event (N-01): `activated`, `expired` or `other`
+	 * Cause of an access flip from the grant event behind it (N-01): `activated`, `expired` or `other`
 	 * (resume after suspension, retry, reconcile, revocation: no mail, E-136; seat grants: N-03 instead).
 	 *
-	 * @param int $user   Learner.
-	 * @param int $course Course.
+	 * R3-13 (E-603): the event is looked up by the correlation ID of the `access.changed` envelope
+	 * first (grant event and envelope are written in the same transaction, a connector command sets
+	 * the ID for both), so a later change of the same course before the outbox ran (activation, then
+	 * dispute and resumption) can no longer swallow or duplicate the mail of the activation. Without
+	 * a matching event (changes outside a correlation scope) the newest grant event decides as before.
+	 *
+	 * @param int    $user        Learner.
+	 * @param int    $course      Course.
+	 * @param string $correlation Correlation ID of the envelope ('' = none).
 	 * @return string
 	 */
-	private function access_cause( int $user, int $course ): string {
-		$event = $this->db->row( $this->db->prepare( 'SELECT e.from_status, e.to_status, e.reason_code, g.source_type FROM `' . $this->db->table( 'ccap_grant_event' ) . '` e JOIN `' . $this->db->table( 'ccap_grant' ) . "` g ON g.id = e.grant_id WHERE g.user_id = %d AND g.course_id = %d AND e.event_type IN ('created', 'status_changed') ORDER BY e.id DESC LIMIT 1", $user, $course ) );
+	private function access_cause( int $user, int $course, string $correlation = '' ): string {
+		$sql   = 'SELECT e.from_status, e.to_status, e.reason_code, g.source_type FROM `' . $this->db->table( 'ccap_grant_event' ) . '` e JOIN `' . $this->db->table( 'ccap_grant' ) . "` g ON g.id = e.grant_id WHERE g.user_id = %d AND g.course_id = %d AND e.event_type IN ('created', 'status_changed')";
+		$event = 1 === preg_match( '/^[0-9a-f-]{36}$/', $correlation ) ? $this->db->row( $this->db->prepare( $sql . ' AND e.correlation_id = %s ORDER BY e.id DESC LIMIT 1', $user, $course, $correlation ) ) : null; // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragment.
+		$event = $event ?? $this->db->row( $this->db->prepare( $sql . ' ORDER BY e.id DESC LIMIT 1', $user, $course ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Fixed fragment.
 		if ( null === $event ) {
 			return 'other';
 		}

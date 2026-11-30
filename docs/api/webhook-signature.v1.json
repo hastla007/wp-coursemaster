@@ -1,0 +1,174 @@
+{
+    "contract": "course-captain.webhook-signature",
+    "version": "1.0",
+    "status": "Contract and test vectors only. The core ships no webhook transport; signed webhooks are a Pro connector (E-38, E-430, E-583).",
+    "algorithm": "HMAC-SHA256, lower-case hex",
+    "signature_header": "X-CC-Signature",
+    "signature_format": "t=<unix seconds>,v1=<hex>[,v1=<hex>]",
+    "signed_payload": "<t> + \".\" + <raw request body, byte for byte>",
+    "tolerance_seconds": 300,
+    "rotation": "During a rotation the sender adds one v1 value per active secret; the receiver accepts when any v1 matches any of its valid secrets (constant-time compare).",
+    "other_headers": {
+        "X-CC-Event-Id": "event_id of the envelope (consumers deduplicate on it)",
+        "X-CC-Delivery-Id": "DeliveryContext::$delivery_id, stable across retries and replays",
+        "Content-Type": "application/json"
+    },
+    "receiver_rules": [
+        "reject bad_format, signature_mismatch and timestamp_out_of_tolerance with 401",
+        "deduplicate on X-CC-Event-Id: a repeated event_id is acknowledged with 202 and has no effect",
+        "never follow redirects; allow-listed hosts only"
+    ],
+    "results": [
+        "valid",
+        "bad_format",
+        "signature_mismatch",
+        "timestamp_out_of_tolerance"
+    ],
+    "vectors": [
+        {
+            "id": "WS-01",
+            "description": "valid signature with the current secret",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000012,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "valid"
+        },
+        {
+            "id": "WS-02",
+            "description": "rotation: sender signs with both secrets, receiver knows only the previous one",
+            "secrets": [
+                "test-secret-previous-0000-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7,v1=bd2c553fd209e8502b1a7b3240d66f0cb068169e1729c5bcb23850f8fd4bb7c5",
+            "expect": "valid"
+        },
+        {
+            "id": "WS-03",
+            "description": "rotation: receiver knows both secrets, sender only the new one",
+            "secrets": [
+                "test-secret-current-0001-not-real",
+                "test-secret-previous-0000-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1794999701,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "valid"
+        },
+        {
+            "id": "WS-04",
+            "description": "body changed after signing",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"revoked\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "signature_mismatch"
+        },
+        {
+            "id": "WS-05",
+            "description": "wrong secret",
+            "secrets": [
+                "test-secret-previous-0000-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "signature_mismatch"
+        },
+        {
+            "id": "WS-06",
+            "description": "timestamp 301 s old (tolerance 300 s)",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000301,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "timestamp_out_of_tolerance"
+        },
+        {
+            "id": "WS-07",
+            "description": "timestamp 301 s in the future",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1794999699,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "timestamp_out_of_tolerance"
+        },
+        {
+            "id": "WS-08",
+            "description": "timestamp changed in the header (signature covers it)",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000001,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000001,v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "signature_mismatch"
+        },
+        {
+            "id": "WS-09",
+            "description": "unknown scheme only (v0), no v1",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v0=cd0480c3196ce10828aba8e18d8ef5782df88c15",
+            "expect": "bad_format"
+        },
+        {
+            "id": "WS-10",
+            "description": "header without timestamp",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "v1=5cea465bca38283aaf90fb1cc9586c52b598bbcaf49c862d61caa78924631bd7",
+            "expect": "bad_format"
+        },
+        {
+            "id": "WS-11",
+            "description": "upper-case hex is not accepted (lower-case hex only)",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "{\"event_id\":\"8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11\",\"event_type\":\"grant.activated\",\"schema_version\":\"1.0\",\"payload\":{\"status\":\"active\"}}",
+            "header": "t=1795000000,v1=5CEA465BCA38283AAF90FB1CC9586C52B598BBCAF49C862D61CAA78924631BD7",
+            "expect": "bad_format"
+        },
+        {
+            "id": "WS-12",
+            "description": "empty body is signed as \"<t>.\"",
+            "secrets": [
+                "test-secret-current-0001-not-real"
+            ],
+            "timestamp": 1795000000,
+            "now": 1795000000,
+            "body": "",
+            "header": "t=1795000000,v1=f9e734f82ab124763ac74a2e4630e831a63a0ebb6cac492b2585df94a82f0103",
+            "expect": "valid"
+        }
+    ]
+}

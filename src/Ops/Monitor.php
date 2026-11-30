@@ -78,6 +78,8 @@ final class Monitor {
 	 */
 	public static function register(): void {
 		add_action( 'rest_api_init', array( self::class, 'routes' ) );
+		// R3-16: read-only provider status `GET /integrations[/{connector}]` (cap #22).
+		ProviderStatus::register();
 	}
 
 	/**

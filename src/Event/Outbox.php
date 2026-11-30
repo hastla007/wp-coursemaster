@@ -72,6 +72,27 @@ final class Outbox {
 	}
 
 	/**
+	 * Whether the caller of {@see self::record()} is plugin code under `src/` (tests may record hand-made events).
+	 *
+	 * @return bool
+	 */
+	private static function emitted_by_core(): bool {
+		$frames = debug_backtrace( DEBUG_BACKTRACE_IGNORE_ARGS, 3 ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_debug_backtrace -- Test-mode contract check only.
+		$file   = str_replace( '\\', '/', (string) ( $frames[1]['file'] ?? '' ) );
+		return str_starts_with( $file, str_replace( '\\', '/', dirname( __DIR__ ) ) . '/' );
+	}
+
+	/**
+	 * Schema version of an event type: the public catalogue (R3-12), else the default.
+	 *
+	 * @param string $event_type Event type.
+	 * @return string
+	 */
+	public static function schema_version( string $event_type ): string {
+		return EventCatalog::get( $event_type )['schema_version'] ?? self::SCHEMA_VERSION;
+	}
+
+	/**
 	 * Record an event (call inside the business transaction).
 	 *
 	 * @param Database             $db              Database (in transaction).
@@ -98,10 +119,13 @@ final class Outbox {
 		$correlation = (string) ( $meta['correlation_id'] ?? CorrelationContext::correlation_id() ?? $db->uuid() );
 		$meta       += array( 'causation_id' => CorrelationContext::causation_id() );
 		$tags        = implode( ',', (array) ( $meta['privacy_tags'] ?? array() ) );
-		$envelope    = array(
+		// R3-12: an empty course UID is no UID (envelope v1: UUID or null).
+		$meta['course_uid'] = isset( $meta['course_uid'] ) && '' !== (string) $meta['course_uid'] ? (string) $meta['course_uid'] : null;
+		$schema             = self::schema_version( $event_type );
+		$envelope           = array(
 			'event_id'         => $uuid,
 			'event_type'       => $event_type,
-			'schema_version'   => self::SCHEMA_VERSION,
+			'schema_version'   => $schema,
 			'contract_version' => defined( 'COURSE_CAPTAIN_CONTRACT_VERSION' ) ? COURSE_CAPTAIN_CONTRACT_VERSION : '0.0.0',
 			'source_plugin'    => 'course-captain',
 			'source_version'   => defined( 'COURSE_CAPTAIN_VERSION' ) ? COURSE_CAPTAIN_VERSION : '',
@@ -120,12 +144,19 @@ final class Outbox {
 			'privacy_tags'     => array_values( (array) ( $meta['privacy_tags'] ?? array() ) ),
 			'payload'          => $payload,
 		);
+		if ( defined( 'COURSE_CAPTAIN_TESTING' ) && COURSE_CAPTAIN_TESTING && EventCatalog::is_public( $event_type ) && self::emitted_by_core() ) {
+			// R3-12 (CT-06, E-581): in the test suites every public event the core emits must match the catalogue.
+			$violations = EventCatalog::validate( $envelope );
+			if ( array() !== $violations ) {
+				_doing_it_wrong( __METHOD__, esc_html( $event_type . ' violates the event catalogue: ' . implode( ', ', $violations ) ), '0.1.0' );
+			}
+		}
 		$db->insert(
 			'ccap_outbox_event',
 			array(
 				'event_uuid'       => $uuid,
 				'event_type'       => $event_type,
-				'schema_version'   => self::SCHEMA_VERSION,
+				'schema_version'   => $schema,
 				'contract_version' => $envelope['contract_version'],
 				'object_type'      => $object_type,
 				'object_id'        => $object_uid,

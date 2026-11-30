@@ -9,7 +9,9 @@
  * authors; missing nonces; personal data in duplicates and templates;
  * grader erasure; network-wide account deletion on multisite (MS-018);
  * orphaned notes after a downgrade (RT-46, E-90); a newer schema left
- * alone (MIG-019 a); uninstall with the uploaded files; privacy text.
+ * alone: normal operation with a compatible code, maintenance below the
+ * compatibility mark, re-upgrade (MIG-019 a–c, R2-06 O-1); uninstall with
+ * the uploaded files; privacy text.
  * Matrix: docs/r2/R2-06-nachweis.md.
  *
  * @package CourseCaptain
@@ -24,6 +26,8 @@ use CourseCaptain\Activity\ActivityService;
 use CourseCaptain\Admin\AuthoringService;
 use CourseCaptain\Admin\EditorScreens;
 use CourseCaptain\Admin\LessonQuestions;
+use CourseCaptain\Admin\MigrationNotice;
+use CourseCaptain\Admin\Notices;
 use CourseCaptain\Admin\ModuleLessons;
 use CourseCaptain\Assignment\AssignmentService;
 use CourseCaptain\Course\CourseException;
@@ -34,7 +38,11 @@ use CourseCaptain\Course\ObjectIdentity;
 use CourseCaptain\Kernel\Plugin;
 use CourseCaptain\Kernel\UninstallManifest;
 use CourseCaptain\Kernel\Uninstaller;
+use CourseCaptain\Kernel\CronHooks;
 use CourseCaptain\Learning\Notes;
+use CourseCaptain\Ops\HealthChecks;
+use CourseCaptain\Ops\MigrateCommand;
+use CourseCaptain\Ops\OpsStatus;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\PolicyService;
 use CourseCaptain\Privacy\DataExport;
@@ -46,6 +54,7 @@ use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\MigrationTrigger;
 use CourseCaptain\Storage\Migrator;
 use CourseCaptain\Storage\Schema;
+use CourseCaptain\Storage\StepLog;
 
 /**
  * Two authors with one course each (C-A: text lesson LA1 and assignment
@@ -139,6 +148,8 @@ final class R2AcceptanceTest extends SchemaTestCase {
 				wp_delete_file( $file );
 			}
 		}
+		// Table of the simulated later release (MIG-019 b), also after a failed assertion.
+		$GLOBALS['wpdb']->query( 'DROP TABLE IF EXISTS `' . $GLOBALS['wpdb']->prefix . 'ccap_future_probe`' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared -- Fixed test table name.
 		parent::tear_down();
 	}
 
@@ -733,10 +744,12 @@ final class R2AcceptanceTest extends SchemaTestCase {
 		}
 		Notes::current()->create( Actor::user( $this->u['l1'] ), $this->ca, $this->l['LA1'], 'Survives' );
 
-		// A newer schema (a later update, then this code again): no action.
+		// A newer schema this code is not compatible with (compat mark above the code, MIG-019 c): no action, maintenance.
 		update_option( Migrator::DB_VERSION, '99.0.0+abcdefabcdef' );
 		update_option( Migrator::COMPAT_MIN, '99.0.0' );
 		delete_option( Migrator::FINGERPRINT );
+		self::assertFalse( Plugin::schema_ready(), 'incompatible: maintenance' );
+		self::assertSame( array( 503, 'schema_newer' ), self::write_gate( Migrator::for_current_site() ) );
 		self::assertSame(
 			MigrationTrigger::NONE,
 			MigrationTrigger::action(
@@ -763,6 +776,232 @@ final class R2AcceptanceTest extends SchemaTestCase {
 		self::assertSame( Schema::COMPAT_MIN, get_option( Migrator::COMPAT_MIN ) );
 		self::assertSame( 1, self::rows( 'ccap_note' ), 'existing notes survive the re-run' );
 		self::assertTrue( Plugin::schema_ready() );
+	}
+
+	/**
+	 * MIG-019 b (E-90, R2-06 O-1): this code on the schema of a later
+	 * Expand-only release (extra table, extra nullable column, a step of the
+	 * later code still running) with `compat_min` ≤ this code runs normally:
+	 * reads and writes work and leave the extra column empty, no DDL, the
+	 * stored version, mark, fingerprint and step log stay untouched, the
+	 * unknown step is ignored; Site Health "recommended", ops dashboard
+	 * "info", an info admin notice, CLI exit 0.
+	 *
+	 * @group MIG-019
+	 * @group E-90
+	 */
+	public function test_MIG_019_b_newer_compatible_schema_runs_normally(): void {
+		$db    = Database::current();
+		$l1    = Actor::user( $this->u['l1'] );
+		$first = Notes::current()->create( $l1, $this->ca, $this->l['LA1'], 'Before the downgrade' );
+		// The later release: one more table, one more nullable column, its own step still running.
+		$db->execute( 'CREATE TABLE `' . $db->table( 'ccap_future_probe' ) . "` (id bigint(20) unsigned NOT NULL AUTO_INCREMENT, PRIMARY KEY (id)) ENGINE=InnoDB COMMENT='course-captain:core'" );
+		$db->execute( 'ALTER TABLE `' . $db->table( 'ccap_note' ) . '` ADD COLUMN future_flag tinyint(1) NULL' );
+		$db->execute( $db->prepare( 'INSERT INTO `' . $db->table( 'ccap_migration_step' ) . "` (step_id, module, kind, status, checksum, released_in, started_at) VALUES (%s, 'core', 'backfill', 'running', %s, '9.9.9', %s)", 'core:9001_future_backfill', str_repeat( 'a', 40 ), $db->now() ) );
+		update_option( Migrator::DB_VERSION, '1.9.0+abcdefabcdef' );
+		update_option( Migrator::COMPAT_MIN, '1.0.0' );
+		update_option( Migrator::FINGERPRINT, 'later-release' );
+		update_option( Migrator::BACKFILL_OPEN, array( 'core:9001_future_backfill' ) );
+		$before = self::schema_state();
+		$ddl    = self::count_ddl();
+
+		$migrator = Migrator::for_current_site();
+		self::assertSame( Schema::NEWER_COMPATIBLE, $migrator->downgrade_mode() );
+		self::assertTrue( $migrator->operational() );
+		self::assertTrue( Plugin::schema_ready() );
+		$migrator->on_request();
+		self::assertFalse( has_filter( 'rest_pre_dispatch', array( $migrator, 'filter_rest_maintenance' ) ), 'no write gate' );
+		self::assertFalse( wp_next_scheduled( CronHooks::MIGRATE ), 'no migration scheduled' );
+		self::assertNull( self::write_gate( $migrator ) );
+		self::assertSame( MigrationTrigger::NONE, $migrator->dispatch( MigrationTrigger::CONTEXT_ADMIN ) );
+		foreach ( array( MigrationTrigger::CONTEXT_CRON, MigrationTrigger::CONTEXT_ADMIN, MigrationTrigger::CONTEXT_CLI ) as $context ) {
+			$result = $migrator->run( $context, MigrationTrigger::CONTEXT_CLI === $context );
+			self::assertSame( Schema::NEWER_COMPATIBLE, $result['status'], $context );
+			self::assertSame( array(), $result['dbdelta'], $context );
+		}
+		$cli = MigrateCommand::execute( $migrator, array() );
+		self::assertSame( array( 0, 'newer_compatible' ), array( $cli['exit'], $cli['status'] ) );
+		self::assertSame( 0, MigrateCommand::execute( $migrator, array( 'status' => '1' ) )['exit'] );
+
+		// Normal reads and writes over REST.
+		do_action( 'rest_api_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- Core hook.
+		wp_set_current_user( $this->u['l1'] );
+		$created = self::rest( 'POST', '/courses/' . self::uid( $this->ca ) . '/lessons/' . $this->l['LA1'] . '/notes', array( 'body' => 'Written by the older code' ) );
+		self::assertSame( 201, $created->get_status(), (string) wp_json_encode( $created->get_data() ) );
+		self::assertSame( 200, self::rest( 'PUT', '/me/notes/' . $first['uid'], array( 'body' => 'Changed by the older code' ) )->get_status() );
+		$list = self::rest( 'GET', '/me/notes' );
+		self::assertSame( 200, $list->get_status() );
+		self::assertSame( 2, self::rows( 'ccap_note' ) );
+		self::assertSame( 2, self::rows( 'ccap_note', 'future_flag IS NULL' ), 'the column of the later release stays empty' );
+		self::assertSame( 1, self::rows( 'ccap_note', "body = 'Changed by the older code'" ) );
+
+		// Health, ops dashboard, notice: informational only.
+		$report = $migrator->report();
+		self::assertSame( 'newer_compatible', $report['state'] );
+		self::assertSame( '1.0.0', $report['compat_min'] );
+		$health = HealthChecks::test_migration( $migrator );
+		self::assertSame( 'recommended', $health['status'] );
+		self::assertStringContainsString( 'runs normally', $health['label'] );
+		$h02 = self::ops_check( 'H-02', $migrator );
+		self::assertSame( 'info', $h02['status'] );
+		self::assertStringContainsString( '(1.9.0)', $h02['label'] );
+		wp_set_current_user( $this->u['admin'] );
+		Notices::reset();
+		self::assertTrue( MigrationNotice::maybe_add( $migrator ) );
+		$notices = Notices::visible( $this->u['admin'] );
+		self::assertSame( 'info', $notices[ MigrationNotice::CODE_NEWER_COMPATIBLE ]['severity'] ?? null );
+		self::assertArrayNotHasKey( MigrationNotice::CODE, $notices );
+
+		self::assertSame( 0, $ddl(), 'no DDL' );
+		self::assertSame( $before, self::schema_state(), 'version, mark, fingerprint, gates and step log untouched' );
+		self::assertArrayHasKey( 'ccap_future_probe', self::inspector()->tables() );
+		self::assertContains( 'future_flag', self::inspector()->columns( 'ccap_note' ) );
+	}
+
+	/**
+	 * MIG-019 c (E-90): code below the stored compatibility mark (a
+	 * Contract release or more than the allowed distance) stays in
+	 * maintenance: writes 503 `schema_newer`, background jobs paused, Site
+	 * Health "critical", error notice, CLI exit 1, no DDL, nothing written.
+	 * MIG-019 re-upgrade: after a compatible older code ran (simulated via
+	 * the schema version seam), the current code is ready at once, runs no
+	 * step again and keeps everything written meanwhile.
+	 *
+	 * @group MIG-019
+	 * @group E-90
+	 */
+	public function test_MIG_019_c_incompatible_code_keeps_maintenance_and_reupgrade(): void {
+		$attempts = self::attempts();
+		$before   = self::schema_state();
+		$ddl      = self::count_ddl();
+
+		// Code of schema 0.9.0 < compat_min 1.0.0: maintenance.
+		$old = ( new Migrator( Database::current(), '0.9.0' ) )->as_schema_version( '0.9.0' );
+		Plugin::override_migration_runner( $old );
+		self::assertSame( Schema::NEWER, $old->downgrade_mode() );
+		self::assertFalse( $old->operational() );
+		self::assertFalse( Plugin::schema_ready() );
+		self::assertSame( array( 503, 'schema_newer' ), self::write_gate( $old ) );
+		$response = $old->filter_rest_maintenance( null, null, new \WP_REST_Request( 'GET', '/course-captain/v1/me/notes' ) );
+		self::assertNull( $response, 'reads pass' );
+		self::assertSame( Schema::NEWER, $old->run( MigrationTrigger::CONTEXT_ADMIN )['status'] );
+		$cli = MigrateCommand::execute( $old, array() );
+		self::assertSame( array( 1, 'newer' ), array( $cli['exit'], $cli['status'] ) );
+		self::assertSame( 1, MigrateCommand::execute( $old, array( 'status' => '1' ) )['exit'] );
+		$health = HealthChecks::test_migration( $old );
+		self::assertSame( 'critical', $health['status'] );
+		self::assertStringContainsString( 'maintenance mode', $health['label'] );
+		self::assertSame( 'fail', self::ops_check( 'H-02', $old )['status'] );
+		wp_set_current_user( $this->u['admin'] );
+		Notices::reset();
+		self::assertTrue( MigrationNotice::maybe_add( $old ) );
+		$notice = Notices::visible( $this->u['admin'] )[ MigrationNotice::CODE ] ?? array();
+		self::assertSame( 'error', $notice['severity'] ?? null );
+		self::assertStringContainsString( 'maintenance mode', $notice['message'] ?? '' );
+		self::assertStringContainsString( '(' . Schema::VERSION . ')', $notice['message'] ?? '' );
+		wp_clear_scheduled_hook( CronHooks::OUTBOX_DISPATCH );
+		Plugin::run_outbox_dispatch();
+		self::assertNotFalse( wp_next_scheduled( CronHooks::OUTBOX_DISPATCH ), 'background delivery postponed' );
+
+		// Code of schema 1.1.0 ≥ compat_min 1.0.0: normal operation, writes pass.
+		$compatible = ( new Migrator( Database::current(), '1.1.0' ) )->as_schema_version( '1.1.0' );
+		Plugin::override_migration_runner( $compatible );
+		self::assertFalse( $compatible->fingerprint_current() );
+		self::assertTrue( Plugin::schema_ready() );
+		self::assertNull( self::write_gate( $compatible ) );
+		self::assertSame( Schema::NEWER_COMPATIBLE, $compatible->run( MigrationTrigger::CONTEXT_CRON )['status'] );
+		Notes::current()->create( Actor::user( $this->u['l1'] ), $this->ca, $this->l['LA1'], 'Written by 1.1.0' );
+
+		self::assertSame( 0, $ddl(), 'no DDL' );
+		self::assertSame( $before, self::schema_state(), 'stored version, mark, fingerprint and step log untouched' );
+
+		// Re-upgrade: the current code is back.
+		Plugin::override_migration_runner( null );
+		self::assertTrue( Plugin::schema_ready(), 'ready at once: nothing was changed meanwhile' );
+		$again = Migrator::for_current_site()->run( MigrationTrigger::CONTEXT_CRON );
+		self::assertContains( $again['status'], array( 'none', 'done' ), $again['error'] );
+		self::assertSame( array(), $again['dbdelta'] );
+		self::assertSame( $attempts, self::attempts(), 'no step ran twice' );
+		self::assertSame( 'ok', Migrator::for_current_site()->report()['state'] );
+		self::assertSame( 1, self::rows( 'ccap_note', "body = 'Written by 1.1.0'" ) );
+	}
+
+	/**
+	 * Status and `details.reason` of the REST write gate, or null when writes pass.
+	 *
+	 * @param Migrator $migrator Migrator.
+	 * @return array{0: int, 1: string}|null
+	 */
+	private static function write_gate( Migrator $migrator ): ?array {
+		$response = $migrator->filter_rest_maintenance( null, null, new \WP_REST_Request( 'POST', '/course-captain/v1/me/notes' ) );
+		if ( ! $response instanceof \WP_REST_Response ) {
+			return null;
+		}
+		$data = (array) $response->get_data();
+		return array( $response->get_status(), (string) ( $data['data']['details']['reason'] ?? '' ) );
+	}
+
+	/**
+	 * One check of the ops dashboard.
+	 *
+	 * @param string   $id       Check ID.
+	 * @param Migrator $migrator Migrator.
+	 * @return array<string, mixed>
+	 */
+	private static function ops_check( string $id, Migrator $migrator ): array {
+		foreach ( OpsStatus::report( Actor::cli(), $migrator )['checks'] as $check ) {
+			if ( $id === $check['id'] ) {
+				return $check;
+			}
+		}
+		self::fail( 'check ' . $id . ' missing' );
+	}
+
+	/**
+	 * Stored schema options and step log (must not change in downgrade mode).
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function schema_state(): array {
+		$db      = Database::current();
+		$options = array();
+		foreach ( array( Migrator::DB_VERSION, Migrator::COMPAT_MIN, Migrator::FINGERPRINT, Migrator::BACKFILL_OPEN ) as $option ) {
+			$options[ $option ] = $db->scalar( $db->prepare( "SELECT option_value FROM `{$db->wpdb()->options}` WHERE option_name = %s", $option ) );
+		}
+		return array(
+			'options' => $options,
+			'steps'   => $db->rows( 'SELECT * FROM `' . $db->table( 'ccap_migration_step' ) . '` ORDER BY step_id' ),
+		);
+	}
+
+	/**
+	 * Attempts per step.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function attempts(): array {
+		return array_map( static fn( array $row ): int => (int) $row['attempts'], ( new StepLog( Database::current() ) )->all() );
+	}
+
+	/**
+	 * Counter of CREATE/ALTER TABLE statements from now on.
+	 *
+	 * @return \Closure(): int
+	 */
+	private static function count_ddl(): \Closure {
+		$count = 0;
+		add_filter(
+			'query',
+			static function ( $query ) use ( &$count ) {
+				if ( 1 === preg_match( '/^\s*(CREATE|ALTER|DROP)\s+TABLE/i', (string) $query ) ) {
+					++$count;
+				}
+				return $query;
+			}
+		);
+		return static function () use ( &$count ): int {
+			return $count;
+		};
 	}
 
 	/**
