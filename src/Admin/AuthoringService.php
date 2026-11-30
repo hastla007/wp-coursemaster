@@ -225,6 +225,18 @@ final class AuthoringService {
 	}
 
 	/**
+	 * Duplicate a whole course as a new draft (R2-03, E-410).
+	 *
+	 * @param Actor $actor     Author with the edit right on the course.
+	 * @param int   $course_id Course.
+	 * @return array{course_id: int, modules: int, lessons: int, exam_rules: int, variants: int, skipped: list<string>}
+	 * @throws CourseException 404, 403 or 409 `ccap_duplicate_foreign`.
+	 */
+	public function duplicate_course( Actor $actor, int $course_id ): array {
+		return \CourseCaptain\Course\CourseDuplicator::current()->duplicate( $actor, $course_id );
+	}
+
+	/**
 	 * Publish a course revision through the validator (R0-22 §2.4/§2.5):
 	 * blockers stop publishing, every warning needs an acknowledgement of
 	 * its fingerprint; the acknowledged fingerprints are audited.

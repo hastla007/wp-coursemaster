@@ -48,6 +48,7 @@ final class EditorScreens {
 		add_action( 'save_post_' . Relations::LESSON_TYPE, array( self::class, 'save_lesson' ), 20, 2 );
 		add_filter( 'post_row_actions', array( self::class, 'row_actions' ), 10, 2 );
 		add_action( 'admin_post_ccap_duplicate', array( self::class, 'handle_duplicate' ) );
+		add_action( 'admin_post_ccap_duplicate_course', array( self::class, 'handle_duplicate_course' ) );
 		add_action( 'admin_notices', array( self::class, 'flash' ), 5 );
 		add_action( 'enqueue_block_editor_assets', array( self::class, 'editor_notices' ) );
 		add_action( 'wp_ajax_ccap_editor_flash', array( self::class, 'ajax_flash' ) );
@@ -422,13 +423,20 @@ final class EditorScreens {
 	}
 
 	/**
-	 * "Duplicate" row action for modules and lessons.
+	 * "Duplicate" row action for courses (whole course, R2-03), modules and lessons.
 	 *
 	 * @param array<string, string> $actions Actions.
 	 * @param \WP_Post              $post    Post.
 	 * @return array<string, string>
 	 */
 	public static function row_actions( array $actions, \WP_Post $post ): array {
+		if ( Relations::COURSE_TYPE === $post->post_type && ! in_array( $post->post_status, array( 'trash', 'auto-draft' ), true ) && current_user_can( 'edit_post', $post->ID ) && current_user_can( 'ccap_edit_courses' ) ) {
+			$url                              = wp_nonce_url( admin_url( 'admin-post.php?action=ccap_duplicate_course&post=' . (int) $post->ID ), 'ccap_duplicate_course_' . $post->ID );
+			$actions['ccap_duplicate_course'] = '<a href="' . esc_url( $url ) . '" aria-label="' . esc_attr(
+				/* translators: %s: course title */
+				sprintf( __( 'Duplicate the course "%s" as a draft', 'course-captain' ), $post->post_title )
+			) . '">' . esc_html__( 'Duplicate', 'course-captain' ) . '</a>';
+		}
 		if ( in_array( $post->post_type, array( Relations::MODULE_TYPE, Relations::LESSON_TYPE ), true ) && current_user_can( 'edit_post', $post->ID ) ) {
 			$url                       = wp_nonce_url( admin_url( 'admin-post.php?action=ccap_duplicate&post=' . (int) $post->ID ), 'ccap_duplicate_' . $post->ID );
 			$actions['ccap_duplicate'] = '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Duplicate', 'course-captain' ) . '</a>';
@@ -454,6 +462,27 @@ final class EditorScreens {
 	}
 
 	/**
+	 * `admin-post` handler of the course duplicate (R2-03): nonce, rights in
+	 * the service, then the editor of the new draft with a notice.
+	 *
+	 * @return void
+	 */
+	public static function handle_duplicate_course(): void {
+		$post_id = isset( $_GET['post'] ) ? absint( $_GET['post'] ) : 0;
+		check_admin_referer( 'ccap_duplicate_course_' . $post_id );
+		try {
+			$result = AuthoringService::current()->duplicate_course( Actor::user( get_current_user_id() ), $post_id );
+			wp_safe_redirect( add_query_arg( 'ccap_duplicated', '1', (string) get_edit_post_link( $result['course_id'], 'raw' ) ) );
+		} catch ( CourseException $e ) {
+			$message = 'ccap_duplicate_foreign' === $e->error_code
+				? __( 'The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content.', 'course-captain' )
+				: __( 'The course could not be duplicated.', 'course-captain' );
+			wp_die( esc_html( $message ), '', array( 'response' => (int) $e->status ) );
+		}
+		exit;
+	}
+
+	/**
 	 * Show errors stored during the save request.
 	 *
 	 * @return void
@@ -465,6 +494,12 @@ final class EditorScreens {
 		$error = self::pull_flash();
 		if ( '' !== $error ) {
 			Notices::add( 'editor_save', 'error', $error );
+		}
+		if ( isset( $_GET['ccap_duplicated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display flag only.
+			Notices::add( 'course_duplicated', 'success', __( 'The course was duplicated as a draft. Learners, access and progress were not copied.', 'course-captain' ) );
+		}
+		if ( isset( $_GET['ccap_template_created'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Display flag only.
+			Notices::add( 'course_template_created', 'success', __( 'The course was created from the template as a draft. Replace the placeholder texts before you publish it.', 'course-captain' ) );
 		}
 	}
 
