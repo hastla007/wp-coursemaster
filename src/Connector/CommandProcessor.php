@@ -394,7 +394,7 @@ final class CommandProcessor {
 			default:
 				$adapter = $connector->grant_source_adapter();
 				$mapper  = $connector->source_status_mapper();
-				$outcome = GrantReconciler::current()->reconcile( $adapter, $mapper, $reference, $envelope['idempotency_key'] );
+				$outcome = GrantReconciler::current()->reconcile( $adapter, $mapper, $reference, $envelope['idempotency_key'], $actor );
 				$code    = $outcome['stale'] ? 'stale' : ( $outcome['created'] + $outcome['changed'] > 0 ? 'updated' : 'unchanged' );
 				return array(
 					'code'      => $code,

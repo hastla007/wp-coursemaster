@@ -78,10 +78,11 @@ final class GrantReconciler {
 	 * @param SourceStatusMapper $mapper          Mapper.
 	 * @param string             $reference       Source reference.
 	 * @param string|null        $source_event_id External event ID (dedupe in events).
+	 * @param Actor|null         $actor           Acting connector (R3-19: `connector:<connector id>`); default: derived from the source type.
 	 * @return array{created: int, changed: int, ignored: int, stale: bool, no_change: bool}
 	 * @throws \CourseCaptain\Course\CourseException From the grant and group services.
 	 */
-	public function reconcile( GrantSourceAdapter $adapter, SourceStatusMapper $mapper, string $reference, ?string $source_event_id = null ): array {
+	public function reconcile( GrantSourceAdapter $adapter, SourceStatusMapper $mapper, string $reference, ?string $source_event_id = null, ?Actor $actor = null ): array {
 		$result = array(
 			'created'   => 0,
 			'changed'   => 0,
@@ -90,7 +91,9 @@ final class GrantReconciler {
 			'no_change' => false,
 		);
 		$type   = $adapter->source_type();
-		$actor  = Actor::connector( $type );
+		// R3-19 (E-661): events name the acting connector; a source type may contain `_`
+		// (`woo_order`), which the envelope's `actor_ref` (`[a-z0-9-]`) does not allow.
+		$actor ??= Actor::connector( str_replace( '_', '-', $type ) );
 		// R0-09 R-04: read the source only under the grant-source lock, so a slow
 		// callback cannot apply an older snapshot after a parallel refund.
 		$lock = NamedLock::for_key( $this->db, 'grant-source:' . $type . ':' . $reference );
