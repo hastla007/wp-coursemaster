@@ -11,3 +11,5 @@
 .env
 .env.*
 /.claude/worktrees/
+# WooCommerce copy for an add-on integration suite (R3-02, E-460): pinned download, never committed.
+/.woo/

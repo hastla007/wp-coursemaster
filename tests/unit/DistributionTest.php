@@ -141,5 +141,9 @@ final class DistributionTest extends TestCase {
 			self::assertSame( 1, $result['code'], $expected );
 			self::assertContains( $expected, $result['findings'], $expected . ': ' . implode( ',', $result['findings'] ) );
 		}
+		// E-460: a local WooCommerce copy of an integration suite (`.woo/`) never ships.
+		$result = self::check( self::variant( static fn( \ZipArchive $z ) => $z->addFromString( 'course-captain/.woo/woocommerce/woocommerce.php', '<?php' ) ) );
+		self::assertSame( 1, $result['code'], 'woocommerce copy' );
+		self::assertContains( 'NEGATIVE', $result['findings'] );
 	}
 }

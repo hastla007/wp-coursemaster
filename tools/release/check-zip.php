@@ -53,8 +53,9 @@ foreach ( array( 'course-captain.php', 'uninstall.php', 'readme.txt', 'LICENSE',
 	}
 }
 
-// Negative list (R0-18 §3.2): development files, VCS, dumps, source maps, secrets, legacy names.
-$negative = '#^course-captain/(tests|tools|docs|node_modules|vendor|\.github|\.wordpress-org)/|/\.git|\.(map|sql|log|bak|orig|swp|zip|phar)$|/(composer\.(json|lock)|phpunit[^/]*\.xml(\.dist)?|phpcs\.xml(\.dist)?|phpstan[^/]*\.neon(\.dist)?|\.env[^/]*|TODO[^/]*|konzept\.md|wp-config\.php)$#i';
+// Negative list (R0-18 §3.2): development files, VCS, dumps, source maps, secrets, legacy names;
+// `.woo/` holds a local WooCommerce copy for integration suites (E-460).
+$negative = '#^course-captain/(tests|tools|docs|node_modules|vendor|\.woo|\.github|\.wordpress-org)/|/\.git|\.(map|sql|log|bak|orig|swp|zip|phar)$|/(composer\.(json|lock)|phpunit[^/]*\.xml(\.dist)?|phpcs\.xml(\.dist)?|phpstan[^/]*\.neon(\.dist)?|\.env[^/]*|TODO[^/]*|konzept\.md|wp-config\.php)$#i';
 foreach ( $names as $name ) {
 	if ( 1 === preg_match( $negative, $name ) ) {
 		$fail( 'NEGATIVE', 'not allowed in the package: ' . $name );
