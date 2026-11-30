@@ -55,6 +55,9 @@ final class ConnectorRecovery {
 	public const RECONCILE_BATCH    = 200;
 	public const AUDIT_IDS          = 20;
 	public const CORE_SOURCES       = array( 'manual', 'group_seat', SelfEnrollment::SOURCE );
+	public const REPLAY_MAX_EVENTS  = 10000;
+	public const REPLAY_STEP        = 500;
+	public const TYPE_PATTERN       = '/^[a-z]+(\.[a-z_]+)*(\.\*)?$/';
 
 	/**
 	 * Constructor.
@@ -481,6 +484,210 @@ final class ConnectorRecovery {
 		);
 		RepairService::current()->complete( $actor, 'ia_reconcile:' . $id, $request_key, $result );
 		return $result;
+	}
+
+	/**
+	 * IA-03 Replay (R3-12, E-584): deliver events of the log again to one
+	 * connector, from a point in time and optionally only some types.
+	 *
+	 * - Events the connector would receive today (catalogue type, subscribed
+	 *   schema major, granted privacy classes) get a delivery row: a missing
+	 *   row is created (`INSERT IGNORE`, backfill after opt-in), a
+	 *   `failed`/`dead`/`skipped` row is reset to `pending`; `delivered` rows
+	 *   only with `$include_delivered` (E-311). Always the **same event ID**,
+	 *   so subscribers deduplicate on `event_id`; nothing new is created.
+	 * - Events with a class the operator did not grant end as
+	 *   `skipped/privacy_not_granted` (INT-037).
+	 * - `pending` and `dispatching` rows are left alone (counted `unchanged`).
+	 * - The start is clamped to the retention of the log (INT-034); Free keeps
+	 *   only events that had a subscriber when they were created (E-119 is Pro).
+	 * - At most 10 000 events per run in steps of 500, cursor `next`
+	 *   (`ccap_outbox_event.id`); one run per connector (named lock, busy →
+	 *   `ccap_resource_busy`, INT-035); not while paused (INT-039).
+	 *
+	 * @param Actor    $actor             Actor (#20 and #23).
+	 * @param string   $id                Connector ID.
+	 * @param string   $since             Start (`Y-m-d`, `Y-m-d H:i:s` or RFC 3339, UTC).
+	 * @param string[] $types             Type patterns (`grant.*`, `course.completed`); empty = all subscribed.
+	 * @phpstan-param list<string> $types
+	 * @param bool     $include_delivered Also re-send delivered events (E-311).
+	 * @param string   $reason            Justification (≥ 10 characters; audit).
+	 * @param int      $after             Cursor (`next` of the previous run).
+	 * @param string   $request_key       Form key.
+	 * @return array{scanned: int, created: int, reset: int, privacy_skipped: int, unchanged: int, since: string, clamped: bool, next: int|null, correlation_id: string}
+	 * @throws CourseException `ccap_forbidden`, `ccap_reason_required`, `ccap_not_found`, `ccap_invalid_param`, `ccap_integration_state_invalid`, `ccap_resource_busy`, `ccap_idempotency_conflict`.
+	 */
+	public function replay( Actor $actor, string $id, string $since, array $types, bool $include_delivered, string $reason, int $after = 0, string $request_key = '' ): array {
+		ConnectorRegistry::assert_cap( $actor, ConnectorRegistry::MANAGE_CAP );
+		self::assert_maintenance( $actor );
+		$reason = RepairService::reason( $reason );
+		$this->assert_enabled( $id );
+		$registry = ConnectorRegistry::instance();
+		if ( ! in_array( 'event_subscriber', $registry->handshake( $id )['capabilities'], true ) ) {
+			throw new CourseException( 'ccap_integration_state_invalid', 'The connector receives no events.', 409, array( 'reason' => 'no_event_subscriber' ) );
+		}
+		if ( null !== ConnectorHealth::paused( $id ) ) {
+			throw new CourseException( 'ccap_integration_state_invalid', 'Resume the delivery before a replay.', 409, array( 'reason' => 'paused' ) );
+		}
+		$time  = strtotime( trim( $since ) . ( 1 === preg_match( '/(Z|[+-]\d{2}:?\d{2})$/', trim( $since ) ) ? '' : ' UTC' ) );
+		$types = array_values( array_unique( array_filter( array_map( 'trim', $types ) ) ) );
+		if ( '' === trim( $since ) || false === $time || $after < 0 || count( $types ) > 50 || array() !== array_filter( $types, static fn( string $t ): bool => 1 !== preg_match( self::TYPE_PATTERN, $t ) ) ) {
+			throw new CourseException( 'ccap_invalid_param', 'Give a valid start date and event types such as grant.* or course.completed.', 400 );
+		}
+		$floor   = $this->db->time() - max( 1, \CourseCaptain\Privacy\RetentionPolicy::int( 'inbox_days' ) ) * DAY_IN_SECONDS;
+		$clamped = $time < $floor;
+		$start   = gmdate( 'Y-m-d H:i:s', max( $time, $floor ) );
+		$lock    = NamedLock::for_key( $this->db, 'integration-replay:' . $id );
+		if ( NamedLock::ACQUIRED !== $lock->acquire( 0 ) ) {
+			throw new CourseException( 'ccap_resource_busy', 'A replay for this connector is already running.', 409, array( 'reason' => 'lock' ) );
+		}
+		try {
+			$params = implode( '|', array( $start, implode( ',', $types ), $include_delivered ? '1' : '0', (string) $after, $reason ) );
+			$stored = RepairService::current()->claim( $actor, 'ia_replay:' . $id, $request_key, $params );
+			if ( null !== $stored ) {
+				return self::replay_result( $stored );
+			}
+			$result = array(
+				'scanned'         => 0,
+				'created'         => 0,
+				'reset'           => 0,
+				'privacy_skipped' => 0,
+				'unchanged'       => 0,
+				'since'           => self::rfc( $start ) ?? '',
+				'clamped'         => $clamped,
+				'next'            => null,
+				'correlation_id'  => $this->db->uuid(),
+			);
+			$events = $this->db->table( 'ccap_outbox_event' );
+			$cursor = $after;
+			while ( $result['scanned'] < self::REPLAY_MAX_EVENTS ) {
+				$rows = $this->db->rows( $this->db->prepare( "SELECT id, event_uuid, event_type, privacy_tags FROM `{$events}` WHERE id > %d AND created_at >= %s ORDER BY id LIMIT %d", $cursor, $start, self::REPLAY_STEP ) );
+				if ( array() === $rows ) {
+					break;
+				}
+				$this->db->transaction(
+					function ( Database $db ) use ( $rows, $id, $types, $include_delivered, $registry, &$result ): void {
+						foreach ( $rows as $row ) {
+							++$result['scanned'];
+							$type = (string) $row['event_type'];
+							if ( array() !== $types && array() === array_filter( $types, static fn( string $t ): bool => \CourseCaptain\Event\EventCatalog::matches( $t, $type ) ) ) {
+								continue;
+							}
+							$decision = $registry->delivery_decision( $id, $type, array_values( array_filter( explode( ',', (string) $row['privacy_tags'] ) ) ) );
+							if ( 'deliver' === $decision ) {
+								$this->replay_row( $db, (string) $row['event_uuid'], $id, $include_delivered, $result );
+							} elseif ( 'privacy_not_granted' === $decision ) {
+								$this->replay_privacy_skip( $db, (string) $row['event_uuid'], $id, $result );
+							}
+						}
+					}
+				);
+				$cursor = (int) $rows[ count( $rows ) - 1 ]['id'];
+				if ( count( $rows ) < self::REPLAY_STEP ) {
+					$cursor = 0;
+					break;
+				}
+			}
+			if ( $cursor > 0 && $result['scanned'] >= self::REPLAY_MAX_EVENTS ) {
+				$result['next'] = $cursor;
+			}
+			AuditLog::write(
+				$this->db,
+				$actor,
+				'deliveries_replayed',
+				'integration',
+				$id,
+				$reason,
+				array(
+					'since'             => $result['since'],
+					'clamped'           => $clamped,
+					'types'             => $types,
+					'include_delivered' => $include_delivered,
+					'correlation_id'    => $result['correlation_id'],
+					'more'              => null !== $result['next'],
+				) + array_intersect_key( $result, array_flip( array( 'scanned', 'created', 'reset', 'privacy_skipped', 'unchanged' ) ) )
+			);
+			RepairService::current()->complete( $actor, 'ia_replay:' . $id, $request_key, $result );
+		} finally {
+			$lock->release();
+		}
+		if ( $result['created'] + $result['reset'] > 0 ) {
+			OutboxDispatcher::schedule_soon();
+		}
+		return self::replay_result( $result );
+	}
+
+	/**
+	 * Create or reset the delivery row of one event (same event ID).
+	 *
+	 * @param Database             $db                Database (in transaction).
+	 * @param string               $event_uuid        Event.
+	 * @param string               $id                Connector ID.
+	 * @param bool                 $include_delivered Reset delivered rows too.
+	 * @param array<string, mixed> $result            Counters.
+	 * @return void
+	 */
+	private function replay_row( Database $db, string $event_uuid, string $id, bool $include_delivered, array &$result ): void {
+		$table = $db->table( 'ccap_outbox_delivery' );
+		$sub   = ConnectorRegistry::SUBSCRIBER_PREFIX . $id;
+		$now   = $db->now();
+		if ( 1 === $db->execute( $db->prepare( "INSERT IGNORE INTO `{$table}` (event_uuid, subscriber_id, status, created_at) VALUES (%s, %s, 'pending', %s)", $event_uuid, $sub, $now ) ) ) {
+			++$result['created'];
+			return;
+		}
+		$statuses = $include_delivered ? "'failed', 'dead', 'skipped', 'delivered'" : "'failed', 'dead', 'skipped'";
+		$reset    = $db->execute(
+			$db->prepare(
+				"UPDATE `{$table}` SET status = 'pending', attempts = 0, next_attempt_at = %s, manual_retries = LEAST(manual_retries + 1, 65535), skip_reason = NULL, discarded_at = NULL, locked_until = NULL, lock_owner = NULL WHERE event_uuid = %s AND subscriber_id = %s AND status IN ({$statuses})", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed status list.
+				$now,
+				$event_uuid,
+				$sub
+			)
+		);
+		if ( $reset > 0 ) {
+			++$result['reset'];
+		} else {
+			++$result['unchanged'];
+		}
+	}
+
+	/**
+	 * Mark one event as not deliverable for lack of a privacy grant (INT-037).
+	 *
+	 * @param Database             $db         Database (in transaction).
+	 * @param string               $event_uuid Event.
+	 * @param string               $id         Connector ID.
+	 * @param array<string, mixed> $result     Counters.
+	 * @return void
+	 */
+	private function replay_privacy_skip( Database $db, string $event_uuid, string $id, array &$result ): void {
+		$table = $db->table( 'ccap_outbox_delivery' );
+		$sub   = ConnectorRegistry::SUBSCRIBER_PREFIX . $id;
+		$done  = $db->execute( $db->prepare( "INSERT IGNORE INTO `{$table}` (event_uuid, subscriber_id, status, skip_reason, created_at) VALUES (%s, %s, 'skipped', 'privacy_not_granted', %s)", $event_uuid, $sub, $db->now() ) );
+		if ( 0 === $done ) {
+			$done = $db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'skipped', skip_reason = 'privacy_not_granted', locked_until = NULL, lock_owner = NULL WHERE event_uuid = %s AND subscriber_id = %s AND status IN ('failed', 'dead', 'skipped', 'pending')", $event_uuid, $sub ) );
+		}
+		$result['privacy_skipped'] += $done > 0 ? 1 : 0;
+	}
+
+	/**
+	 * Stored replay result.
+	 *
+	 * @param array<string, mixed> $stored Stored.
+	 * @return array{scanned: int, created: int, reset: int, privacy_skipped: int, unchanged: int, since: string, clamped: bool, next: int|null, correlation_id: string}
+	 */
+	private static function replay_result( array $stored ): array {
+		return array(
+			'scanned'         => (int) ( $stored['scanned'] ?? 0 ),
+			'created'         => (int) ( $stored['created'] ?? 0 ),
+			'reset'           => (int) ( $stored['reset'] ?? 0 ),
+			'privacy_skipped' => (int) ( $stored['privacy_skipped'] ?? 0 ),
+			'unchanged'       => (int) ( $stored['unchanged'] ?? 0 ),
+			'since'           => (string) ( $stored['since'] ?? '' ),
+			'clamped'         => ! empty( $stored['clamped'] ),
+			'next'            => isset( $stored['next'] ) ? (int) $stored['next'] : null,
+			'correlation_id'  => (string) ( $stored['correlation_id'] ?? '' ),
+		);
 	}
 
 	/**

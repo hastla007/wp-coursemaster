@@ -39,9 +39,12 @@ final class ConnectorScreen {
 		'integration_pause'     => array( 'pause', true, true ),
 		'integration_resume'    => array( 'resume', false, false ),
 		'integration_reconcile' => array( 'reconcile', false, true ),
+		// R3-12 (IA-03, E-584): replay from a date and for some types, with reason and confirmation.
+		'integration_replay'    => array( 'replay', true, true ),
 	);
 
 	public const RECONCILE_TRANSIENT = 'ccap_reconcile_';
+	public const REPLAY_TRANSIENT    = 'ccap_replay_';
 
 	/**
 	 * Nonce action of an operation for one connector.
@@ -109,6 +112,25 @@ final class ConnectorScreen {
 					set_transient( self::RECONCILE_TRANSIENT . $user_id, array( 'connector' => $id ) + $result, 10 * MINUTE_IN_SECONDS );
 					$out['result'] = 'reconcile_done';
 					$out['count']  = $result['checked'];
+					break;
+				case 'replay':
+					$last   = get_transient( self::REPLAY_TRANSIENT . $user_id );
+					$resume = ! empty( $post['continue'] ) && is_array( $last ) && ( $last['connector'] ?? '' ) === $id && ! empty( $last['next'] );
+					$since  = $resume ? (string) $last['since'] : ( isset( $post['since'] ) ? sanitize_text_field( (string) $post['since'] ) : '' );
+					$types  = $resume ? (array) $last['types'] : array_map( 'sanitize_text_field', explode( ',', isset( $post['types'] ) ? (string) $post['types'] : '' ) );
+					$all    = $resume ? ! empty( $last['include_delivered'] ) : ! empty( $post['include_delivered'] );
+					$result = $service->replay( $actor, $id, $since, array_values( array_map( 'strval', $types ) ), $all, $reason, $resume ? (int) $last['next'] : 0, $key );
+					set_transient(
+						self::REPLAY_TRANSIENT . $user_id,
+						array(
+							'connector'         => $id,
+							'types'             => array_values( array_filter( array_map( 'trim', array_map( 'strval', $types ) ) ) ),
+							'include_delivered' => $all,
+						) + $result,
+						10 * MINUTE_IN_SECONDS
+					);
+					$out['result'] = 'replay_done';
+					$out['count']  = $result['created'] + $result['reset'];
 					break;
 			}
 		} catch ( CourseException $e ) {
@@ -288,6 +310,18 @@ final class ConnectorScreen {
 			}
 			$html .= self::form( 'integration_reconcile', $id, isset( $extra['continue'] ) ? __( 'Continue reconcile', 'course-captain' ) : __( 'Reconcile with the source', 'course-captain' ), __( 'Asks the connector for the current state of its source objects (one reference or up to 200 known references per run) and corrects the access rights. Already applied states are not applied twice.', 'course-captain' ), $extra );
 		}
+		if ( $maint && ! is_array( $health['paused'] ) && in_array( 'event_subscriber', (array) ( ConnectorRegistry::instance()->status( $id )['connector']['capabilities'] ?? array() ), true ) ) {
+			$last  = get_transient( self::REPLAY_TRANSIENT . get_current_user_id() );
+			$extra = array();
+			if ( is_array( $last ) && ( $last['connector'] ?? '' ) === $id ) {
+				/* translators: 1: checked events, 2: new deliveries, 3: deliveries sent again, 4: skipped for missing privacy release, 5: start date */
+				$html .= '<p role="status">' . esc_html( sprintf( __( 'Last replay: %1$d events checked, %2$d new deliveries, %3$d sent again, %4$d skipped without privacy release (from %5$s).', 'course-captain' ), (int) $last['scanned'], (int) $last['created'], (int) $last['reset'], (int) $last['privacy_skipped'], (string) $last['since'] ) ) . '</p>';
+				if ( ! empty( $last['next'] ) ) {
+					$extra['continue'] = '1';
+				}
+			}
+			$html .= self::form( 'integration_replay', $id, isset( $extra['continue'] ) ? __( 'Continue replay', 'course-captain' ) : __( 'Replay events', 'course-captain' ), __( 'Delivers stored events from the given date to the connector again, with their original event IDs, so the connector can ignore duplicates. Events whose privacy class is not released are skipped. At most 10,000 events per run.', 'course-captain' ), $extra );
+		}
 		return $html;
 	}
 
@@ -308,6 +342,11 @@ final class ConnectorScreen {
 			$html .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
 		}
 		$html .= '<p id="' . esc_attr( $dom ) . '-effect">' . esc_html( $effect ) . '</p>';
+		if ( 'integration_replay' === $op && ! isset( $hidden['continue'] ) ) {
+			$html .= '<p><label for="' . esc_attr( $dom ) . '-since">' . esc_html__( 'From date (UTC)', 'course-captain' ) . '</label> <input type="date" id="' . esc_attr( $dom ) . '-since" name="since" required></p>';
+			$html .= '<p><label for="' . esc_attr( $dom ) . '-types">' . esc_html__( 'Event types (optional, comma separated, for example grant.*)', 'course-captain' ) . '</label> <input type="text" id="' . esc_attr( $dom ) . '-types" name="types" maxlength="500"></p>';
+			$html .= '<p><input type="checkbox" id="' . esc_attr( $dom ) . '-delivered" name="include_delivered" value="1"> <label for="' . esc_attr( $dom ) . '-delivered">' . esc_html__( 'Also send events again that were already delivered successfully', 'course-captain' ) . '</label></p>';
+		}
 		if ( 'integration_reconcile' === $op && ! isset( $hidden['continue'] ) ) {
 			$html .= '<p><label for="' . esc_attr( $dom ) . '-reference">' . esc_html__( 'Source reference (optional, otherwise all known references)', 'course-captain' ) . '</label> <input type="text" id="' . esc_attr( $dom ) . '-reference" name="reference" maxlength="191"></p>';
 		}

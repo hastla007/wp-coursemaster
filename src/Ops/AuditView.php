@@ -155,6 +155,7 @@ final class AuditView {
 			'delivery_retried'               => array( 'ops', __( 'Connector events retried', 'course-captain' ) ),
 			'dead_letter_discarded'          => array( 'ops', __( 'Connector events discarded', 'course-captain' ) ),
 			'reconcile_applied'              => array( 'ops', __( 'Connector source reconciled', 'course-captain' ) ),
+			'deliveries_replayed'            => array( 'ops', __( 'Connector events replayed', 'course-captain' ) ),
 			'site_identity_confirmed'        => array( 'ops', __( 'Site identity confirmed after restore, move or copy', 'course-captain' ) ),
 			'storage_moved'                  => array( 'ops', __( 'Protected folders moved', 'course-captain' ) ),
 			'storage_move_failed'            => array( 'ops', __( 'Moving the protected folders failed', 'course-captain' ) ),

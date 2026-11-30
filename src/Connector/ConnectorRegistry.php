@@ -11,6 +11,7 @@ namespace CourseCaptain\Connector;
 
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Event\AuditLog;
+use CourseCaptain\Event\EventCatalog;
 use CourseCaptain\Event\Outbox;
 use CourseCaptain\Event\PermanentDeliveryError;
 use CourseCaptain\Policy\Actor;
@@ -49,6 +50,9 @@ final class ConnectorRegistry {
 	public const SUBSCRIBER_PREFIX = 'connector:';
 	public const MANAGE_CAP        = 'ccap_manage_integrations';
 	public const VIEW_CAP          = 'ccap_view_system_status';
+	public const AUDIT_DAMP_OPTION = 'course_captain_connector_status_audit';
+	public const AUDIT_DAMP_WINDOW = 600;
+	public const TESTS_PER_HOUR    = 10;
 
 	public const NOT_INSTALLED       = 'not_installed';
 	public const INACTIVE            = 'inactive';
@@ -443,12 +447,16 @@ final class ConnectorRegistry {
 	 * @param Actor  $actor Actor (`ccap_manage_integrations`; CLI allowed).
 	 * @param string $id    Connector ID.
 	 * @return array{ok: bool, error_class: string|null}
-	 * @throws CourseException `ccap_forbidden`, `ccap_not_found`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_not_found`, `ccap_rate_limited` (bucket `integration_action`).
 	 */
 	public function test( Actor $actor, string $id ): array {
 		self::assert_cap( $actor, self::MANAGE_CAP );
 		if ( ! isset( $this->connectors[ $id ] ) ) {
 			throw new CourseException( 'ccap_not_found', 'Unknown connector.', 404 );
+		}
+		if ( ! $actor->is_system() ) {
+			// R3-16 (IA-02, INT-029, E-586): at most 10 tests per connector and hour from the admin; the CLI is the support fallback.
+			\CourseCaptain\Storage\RateLimiter::hit( Database::current(), 'integration_action', (int) sprintf( '%u', crc32( 'test:' . $id ) ), HOUR_IN_SECONDS, self::TESTS_PER_HOUR, time() );
 		}
 		if ( self::ACTIVE_COMPATIBLE !== $this->handshake( $id )['state'] ) {
 			$this->status( $id );
@@ -491,6 +499,10 @@ final class ConnectorRegistry {
 	 */
 	public function subscribers_for( string $event_type, array $privacy_tags ): array {
 		$out = array();
+		// R3-12 (E-581): only types of the public catalogue reach connectors.
+		if ( ! EventCatalog::is_public( $event_type ) ) {
+			return $out;
+		}
 		foreach ( $this->connectors as $id => $connector ) {
 			if ( ! $connector instanceof EventSubscriber || ! in_array( 'event_subscriber', $this->handshake( $id )['capabilities'], true ) || ! $this->exchange_allowed( $id ) ) {
 				continue;
@@ -500,7 +512,7 @@ final class ConnectorRegistry {
 				continue;
 			}
 			$major = $this->subscribed_major( $id, $event_type );
-			if ( null !== $major && strtok( Outbox::SCHEMA_VERSION, '.' ) === $major ) {
+			if ( null !== $major && strtok( Outbox::schema_version( $event_type ), '.' ) === $major ) {
 				$out[] = self::SUBSCRIBER_PREFIX . $id;
 			}
 		}
@@ -518,7 +530,7 @@ final class ConnectorRegistry {
 			if ( ! $connector instanceof EventSubscriber || ! $this->exchange_allowed( $id ) ) {
 				continue;
 			}
-			$out[ self::SUBSCRIBER_PREFIX . $id ] = function ( array $envelope ) use ( $id, $connector ): void {
+			$out[ self::SUBSCRIBER_PREFIX . $id ] = function ( array $envelope, ?DeliveryContext $context = null ) use ( $id, $connector ): void {
 				$type  = (string) ( $envelope['event_type'] ?? '' );
 				$major = $this->subscribed_major( $id, $type );
 				if ( null === $major || strtok( (string) ( $envelope['schema_version'] ?? '' ), '.' ) !== $major ) {
@@ -526,7 +538,11 @@ final class ConnectorRegistry {
 					throw new PermanentDeliveryError( 'incompatible_contract' );
 				}
 				try {
-					$connector->handle( $envelope );
+					if ( $connector instanceof ContextAwareSubscriber && null !== $context ) {
+						$connector->handle_delivery( $envelope, $context );
+					} else {
+						$connector->handle( $envelope );
+					}
 				} catch ( PermanentDeliveryError $e ) {
 					$this->record_failure( $id, 'validation', 'ccap_validation_failed', $type, $envelope['correlation_id'] ?? null );
 					throw $e;
@@ -538,6 +554,31 @@ final class ConnectorRegistry {
 			};
 		}
 		return $out;
+	}
+
+	/**
+	 * Whether an event would be delivered to a connector now (R3-12 replay,
+	 * E-584): `deliver`, `privacy_not_granted` (the event carries a class the
+	 * operator did not grant, E-120), `not_subscribed` (no subscription, other
+	 * schema major, internal type) or `not_enabled`.
+	 *
+	 * @param string   $id           Connector ID.
+	 * @param string   $event_type   Event type.
+	 * @param string[] $privacy_tags Privacy tags of the event.
+	 * @phpstan-param list<string> $privacy_tags
+	 * @return string
+	 */
+	public function delivery_decision( string $id, string $event_type, array $privacy_tags ): string {
+		$connector = $this->connectors[ $id ] ?? null;
+		if ( ! $connector instanceof EventSubscriber || ! $this->exchange_allowed( $id ) || ! in_array( 'event_subscriber', $this->handshake( $id )['capabilities'], true ) ) {
+			return 'not_enabled';
+		}
+		$major = $this->subscribed_major( $id, $event_type );
+		if ( ! EventCatalog::is_public( $event_type ) || null === $major || strtok( Outbox::schema_version( $event_type ), '.' ) !== $major ) {
+			return 'not_subscribed';
+		}
+		$allowed = array_merge( self::BASE_PRIVACY_TAGS, self::tags( (string) ( $this->row( $id )['granted_tags'] ?? '' ) ) );
+		return array() === array_diff( $privacy_tags, $allowed ) ? 'deliver' : 'privacy_not_granted';
 	}
 
 	/**
@@ -714,7 +755,7 @@ final class ConnectorRegistry {
 		$map = $this->guard( $id, 'subscribed_events', static fn(): array => $connector->subscribed_events(), array() );
 		foreach ( is_array( $map ) ? $map : array() as $pattern => $major ) {
 			$pattern = (string) $pattern;
-			if ( $pattern === $event_type || ( str_ends_with( $pattern, '*' ) && str_starts_with( $event_type, substr( $pattern, 0, -1 ) ) ) ) {
+			if ( EventCatalog::matches( $pattern, $event_type ) ) {
 				return (string) $major;
 			}
 		}
@@ -846,19 +887,25 @@ final class ConnectorRegistry {
 		if ( '' === $from || $from === $to ) {
 			return;
 		}
-		AuditLog::write(
-			Database::current(),
-			Actor::cron(),
-			'integration_status_changed',
-			'integration',
-			$id,
-			null,
-			array(
-				'from'        => $from,
-				'to'          => $to,
-				'error_class' => $error_class,
-			)
-		);
+		// R3-16 (AB-9, INT-045, E-585): at most one audit entry per connector and
+		// target state in 10 minutes; suppressed changes are counted in the next one.
+		$suppressed = self::damp( $id, $to );
+		if ( null !== $suppressed ) {
+			AuditLog::write(
+				Database::current(),
+				Actor::cron(),
+				'integration_status_changed',
+				'integration',
+				$id,
+				null,
+				array(
+					'from'        => $from,
+					'to'          => $to,
+					'error_class' => $error_class,
+					'suppressed'  => $suppressed,
+				)
+			);
+		}
 		/**
 		 * A connector changed its integration state (R0-19 §4.2, §6).
 		 *
@@ -869,6 +916,32 @@ final class ConnectorRegistry {
 		 * @param string|null $error_class  Error class, e.g. `incompatible_contract`.
 		 */
 		do_action( 'course_captain_connector_status_changed', $id, $from, $to, $error_class );
+	}
+
+	/**
+	 * Flapping damper of the status audit (AB-9): null = suppress this entry,
+	 * otherwise the number of changes to `$to` suppressed since the last entry.
+	 *
+	 * @param string $id Connector ID.
+	 * @param string $to Target state.
+	 * @return int|null
+	 */
+	private static function damp( string $id, string $to ): ?int {
+		$now   = time();
+		$store = get_option( self::AUDIT_DAMP_OPTION, array() );
+		$store = is_array( $store ) ? $store : array();
+		$entry = isset( $store[ $id ][ $to ] ) && is_array( $store[ $id ][ $to ] ) ? $store[ $id ][ $to ] : null;
+		if ( null !== $entry && $now - (int) ( $entry['at'] ?? 0 ) < self::AUDIT_DAMP_WINDOW ) {
+			$store[ $id ][ $to ]['suppressed'] = (int) ( $entry['suppressed'] ?? 0 ) + 1;
+			update_option( self::AUDIT_DAMP_OPTION, $store, false );
+			return null;
+		}
+		$store[ $id ][ $to ] = array(
+			'at'         => $now,
+			'suppressed' => 0,
+		);
+		update_option( self::AUDIT_DAMP_OPTION, $store, false );
+		return null === $entry ? 0 : (int) ( $entry['suppressed'] ?? 0 );
 	}
 
 	/**

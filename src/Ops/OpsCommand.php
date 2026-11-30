@@ -36,7 +36,7 @@ final class OpsCommand {
 		if ( ! ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) ) {
 			return;
 		}
-		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
+		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations providers', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'integrations replay', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
 			\WP_CLI::add_command(
 				'course-captain ' . $command,
 				static function ( array $args, array $assoc ) use ( $command ): void {
@@ -62,7 +62,7 @@ final class OpsCommand {
 			\WP_CLI::confirm( 'outbox retry' === $command ? 'Retry all dead letters?' : 'Discard all dead letters?' );
 			$assoc['yes'] = '';
 		}
-		if ( in_array( $command, array( 'integrations retry', 'integrations discard', 'integrations pause', 'integrations reconcile' ), true ) && ! isset( $assoc['yes'] ) ) {
+		if ( in_array( $command, array( 'integrations retry', 'integrations discard', 'integrations pause', 'integrations reconcile', 'integrations replay' ), true ) && ! isset( $assoc['yes'] ) ) {
 			\WP_CLI::confirm( 'Run "' . $command . '" for connector ' . sanitize_key( (string) ( $args[0] ?? '' ) ) . '?' );
 			$assoc['yes'] = '';
 		}
@@ -122,6 +122,16 @@ final class OpsCommand {
 						$lines[] = sprintf( '%-18s %s/%s %s', $record['provider_id'], $record['state'], $record['state_reason'], (string) ( $record['partner']['version'] ?? $record['partner']['contract_version'] ?? '' ) );
 					}
 					return self::out( 0, $json, $records, $lines );
+				case 'integrations providers':
+					// R3-16 (E-587): the same provider records as the admin page and `GET /integrations`.
+					$records = ProviderStatus::all( $actor, ! isset( $assoc['all'] ) );
+					$lines   = array();
+					foreach ( $records as $record ) {
+						$event   = is_array( $record['last_accepted_event'] ) ? $record['last_accepted_event']['at'] . ' ' . $record['last_accepted_event']['event_type'] : '-';
+						$error   = is_array( $record['last_error'] ) ? $record['last_error']['error_class'] . ' ' . (string) ( $record['last_error']['correlation_id'] ?? '-' ) : '-';
+						$lines[] = sprintf( '%-18s %s/%s contract=%s range=%s last_event=%s last_error=%s', $record['provider_id'], $record['state'], $record['state_reason'], $record['contract']['course'], (string) ( $record['contract']['connector_range'] ?? $record['contract']['required'] ?? '-' ), $event, $error );
+					}
+					return self::out( 0, $json, $records, $lines );
 				case 'integrations enable':
 				case 'integrations disable':
 				case 'integrations test':
@@ -146,7 +156,8 @@ final class OpsCommand {
 				case 'integrations pause':
 				case 'integrations resume':
 				case 'integrations reconcile':
-					// R3-10: connector health and recovery (metadata only, audited actions).
+				case 'integrations replay':
+					// R3-10/R3-12: connector health and recovery (metadata only, audited actions).
 					return self::recovery( $command, sanitize_key( (string) ( $args[0] ?? '' ) ), $assoc, $actor, $json );
 				case 'backup-check':
 					// Read only (R0-16 §1.4): exit 1 on fail, 2 on warn; `--full` hashes every file.
@@ -198,7 +209,7 @@ final class OpsCommand {
 	}
 
 	/**
-	 * `integrations health|failures|retry|discard|pause|resume|reconcile <id>` (R3-10).
+	 * `integrations health|failures|retry|discard|pause|resume|reconcile|replay <id>` (R3-10, R3-12).
 	 *
 	 * @param string                $command Sub-command.
 	 * @param string                $id      Connector ID.
@@ -212,7 +223,7 @@ final class OpsCommand {
 		$service  = ConnectorRecovery::current();
 		$delivery = isset( $assoc['delivery'] ) && '' !== (string) $assoc['delivery'] ? absint( $assoc['delivery'] ) : null;
 		$key      = (string) ( $assoc['request-key'] ?? '' );
-		if ( in_array( $command, array( 'integrations retry', 'integrations discard', 'integrations pause', 'integrations reconcile' ), true ) && ! isset( $assoc['yes'] ) ) {
+		if ( in_array( $command, array( 'integrations retry', 'integrations discard', 'integrations pause', 'integrations reconcile', 'integrations replay' ), true ) && ! isset( $assoc['yes'] ) ) {
 			return self::out( 1, $json, array( 'error' => 'ccap_confirmation_required' ), array( 'Error: add --yes to confirm.' ) );
 		}
 		switch ( $command ) {
@@ -246,6 +257,15 @@ final class OpsCommand {
 			case 'integrations resume':
 				$result = $service->resume( $actor, $id, $key );
 				return self::out( 0, $json, $result, array( 'updated' === $result['code'] ? 'Success: delivery to ' . $id . ' resumed.' : 'Success: not paused.' ) );
+			case 'integrations replay':
+				// R3-12 (IA-03, E-584): same event IDs; delivered ones only with --include-delivered.
+				$types  = '' === (string) ( $assoc['types'] ?? '' ) ? array() : array_map( 'trim', explode( ',', (string) $assoc['types'] ) );
+				$result = $service->replay( $actor, $id, (string) ( $assoc['since'] ?? '' ), $types, isset( $assoc['include-delivered'] ), (string) ( $assoc['reason'] ?? '' ), absint( $assoc['after'] ?? 0 ), $key );
+				$lines  = array( sprintf( 'Success: %d events checked from %s%s, %d new deliveries, %d sent again, %d skipped without privacy release, %d unchanged (correlation %s).', $result['scanned'], $result['since'], $result['clamped'] ? ' (limited to the retention)' : '', $result['created'], $result['reset'], $result['privacy_skipped'], $result['unchanged'], $result['correlation_id'] ) );
+				if ( null !== $result['next'] ) {
+					$lines[] = 'More events remain: run again with --after=' . $result['next'] . '.';
+				}
+				return self::out( 0, $json, $result, $lines );
 			default:
 				$result = $service->reconcile( $actor, $id, (string) ( $assoc['reference'] ?? '' ), absint( $assoc['after'] ?? 0 ), $key );
 				$lines  = array( sprintf( 'Success: %d checked, %d created, %d changed, %d stale, %d unchanged, %d errors (correlation %s).', $result['checked'], $result['created'], $result['changed'], $result['stale'], $result['no_change'], $result['errors'], $result['correlation_id'] ) );
