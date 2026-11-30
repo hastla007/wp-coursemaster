@@ -44,12 +44,15 @@ final class Outbox {
 	}
 
 	/**
-	 * Subscribers of an event type.
+	 * Subscribers of an event type: internal ones plus connected connector
+	 * subscribers whose privacy release covers the event (R3-01, E-120).
 	 *
-	 * @param string $event_type Event type.
+	 * @param string   $event_type   Event type.
+	 * @param string[] $privacy_tags Privacy tags of the event.
+	 * @phpstan-param list<string> $privacy_tags
 	 * @return list<string>
 	 */
-	public static function subscribers_for( string $event_type ): array {
+	public static function subscribers_for( string $event_type, array $privacy_tags = array() ): array {
 		$out = array();
 		foreach ( self::subscribers() as $subscriber => $patterns ) {
 			foreach ( (array) $patterns as $pattern ) {
@@ -58,6 +61,11 @@ final class Outbox {
 					$out[] = (string) $subscriber;
 					break;
 				}
+			}
+		}
+		foreach ( \CourseCaptain\Connector\ConnectorRegistry::instance()->subscribers_for( $event_type, array_values( array_map( 'strval', $privacy_tags ) ) ) as $subscriber ) {
+			if ( ! in_array( $subscriber, $out, true ) ) {
+				$out[] = $subscriber;
 			}
 		}
 		return $out;
@@ -80,13 +88,15 @@ final class Outbox {
 		if ( isset( $meta['user_id'] ) && (int) $meta['user_id'] > 0 ) {
 			\CourseCaptain\Cache\CacheStore::bump_user( (int) $meta['user_id'] );
 		}
-		$subscribers = self::subscribers_for( $event_type );
+		$subscribers = self::subscribers_for( $event_type, array_values( array_map( 'strval', (array) ( $meta['privacy_tags'] ?? array() ) ) ) );
 		if ( array() === $subscribers ) {
 			return null;
 		}
-		$uuid        = $db->uuid();
-		$user_ref    = isset( $meta['user_id'] ) && (int) $meta['user_id'] > 0 ? 'user:' . (int) $meta['user_id'] : null;
-		$correlation = (string) ( $meta['correlation_id'] ?? $db->uuid() );
+		$uuid     = $db->uuid();
+		$user_ref = isset( $meta['user_id'] ) && (int) $meta['user_id'] > 0 ? 'user:' . (int) $meta['user_id'] : null;
+		// R3-01: events inside a connector command carry its correlation and causation.
+		$correlation = (string) ( $meta['correlation_id'] ?? CorrelationContext::correlation_id() ?? $db->uuid() );
+		$meta       += array( 'causation_id' => CorrelationContext::causation_id() );
 		$tags        = implode( ',', (array) ( $meta['privacy_tags'] ?? array() ) );
 		$envelope    = array(
 			'event_id'         => $uuid,

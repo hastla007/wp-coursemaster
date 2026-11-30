@@ -118,13 +118,17 @@ final class HealthChecks {
 			'test'  => array( self::class, 'test_outbox' ),
 		);
 
-		$tests['direct']['course_captain_migration'] = array(
+		$tests['direct']['course_captain_migration']  = array(
 			'label' => __( 'Course Captain database', 'course-captain' ),
 			'test'  => array( self::class, 'test_migration' ),
 		);
-		$tests['direct']['course_captain_identity']  = array(
+		$tests['direct']['course_captain_identity']   = array(
 			'label' => __( 'Course Captain site identity', 'course-captain' ),
 			'test'  => array( self::class, 'test_identity' ),
+		);
+		$tests['direct']['course_captain_connectors'] = array(
+			'label' => __( 'Course Captain connectors', 'course-captain' ),
+			'test'  => array( self::class, 'test_connectors' ),
 		);
 		return $tests;
 	}
@@ -237,6 +241,38 @@ final class HealthChecks {
 		$dead = (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_outbox_delivery' ) . "` WHERE status = 'dead'" );
 		/* translators: %d: number */
 		return 0 === $dead ? self::result( 'course_captain_outbox', 'good', __( 'All internal events were delivered.', 'course-captain' ), '' ) : self::result( 'course_captain_outbox', 'recommended', sprintf( _n( '%d event delivery failed permanently.', '%d event deliveries failed permanently.', $dead, 'course-captain' ), $dead ), '' );
+	}
+
+	/**
+	 * Site Health test `course_captain_connectors` (R3-01): registered
+	 * connectors, handshake and last errors; IDs and states only, never
+	 * payloads or partner data.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function test_connectors(): array {
+		$registry = \CourseCaptain\Connector\ConnectorRegistry::instance();
+		$problems = array();
+		foreach ( array_keys( $registry->all() ) as $id ) {
+			$status = $registry->status( (string) $id );
+			if ( null !== $status && in_array( $status['state'], array( 'active_incompatible', 'degraded', 'failed' ), true ) ) {
+				$problems[] = $id . ' (' . $status['state'] . '/' . $status['state_reason'] . ')';
+			}
+		}
+		foreach ( $registry->rejected() as $rejected ) {
+			$problems[] = $rejected['id'] . ' (rejected/' . $rejected['error_class'] . ')';
+		}
+		if ( array() !== $problems ) {
+			/* translators: %s: list of connector IDs with state */
+			$detail = sprintf( __( 'Affected: %s. Course Captain keeps working; a connector that does not fit is never called. Details are under Status > Integrations.', 'course-captain' ), implode( ', ', $problems ) );
+			return self::result( 'course_captain_connectors', 'recommended', __( 'A Course Captain connector needs attention.', 'course-captain' ), $detail );
+		}
+		$count = count( $registry->all() );
+		if ( 0 === $count ) {
+			return self::result( 'course_captain_connectors', 'good', __( 'No Course Captain connector is registered.', 'course-captain' ), '' );
+		}
+		/* translators: %d: number of connectors */
+		return self::result( 'course_captain_connectors', 'good', sprintf( _n( '%d Course Captain connector is registered and fits.', '%d Course Captain connectors are registered and fit.', $count, 'course-captain' ), $count ), '' );
 	}
 
 	/**

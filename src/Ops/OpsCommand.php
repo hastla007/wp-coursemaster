@@ -36,7 +36,7 @@ final class OpsCommand {
 		if ( ! ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) ) {
 			return;
 		}
-		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
+		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations enable', 'integrations disable', 'integrations test', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
 			\WP_CLI::add_command(
 				'course-captain ' . $command,
 				static function ( array $args, array $assoc ) use ( $command ): void {
@@ -73,13 +73,12 @@ final class OpsCommand {
 	 * Testable core.
 	 *
 	 * @param string                $command Sub-command.
-	 * @param array<int, string>    $args    Positional arguments (unused).
+	 * @param array<int, string>    $args    Positional arguments (connector ID for `integrations enable|disable|test`).
 	 * @param array<string, string> $assoc   Options.
 	 * @param Actor                 $actor   Actor.
 	 * @return array{exit: int, lines: list<string>}
 	 */
 	public static function execute( string $command, array $args, array $assoc, Actor $actor ): array {
-		unset( $args );
 		$json = 'json' === ( $assoc['format'] ?? 'text' );
 		try {
 			switch ( $command ) {
@@ -119,6 +118,23 @@ final class OpsCommand {
 						$lines[] = sprintf( '%-18s %s/%s %s', $record['provider_id'], $record['state'], $record['state_reason'], (string) ( $record['partner']['version'] ?? $record['partner']['contract_version'] ?? '' ) );
 					}
 					return self::out( 0, $json, $records, $lines );
+				case 'integrations enable':
+				case 'integrations disable':
+				case 'integrations test':
+					// R3-01: operator opt-in/opt-out and connection test of a registered connector.
+					$id       = (string) ( $args[0] ?? '' );
+					$registry = \CourseCaptain\Connector\ConnectorRegistry::instance();
+					if ( 'integrations enable' === $command ) {
+						$tags   = '' === (string) ( $assoc['privacy-tags'] ?? '' ) ? array() : array_map( 'trim', explode( ',', (string) $assoc['privacy-tags'] ) );
+						$record = $registry->enable( $actor, $id, $tags );
+						return self::out( 0, $json, $record, array( 'Success: ' . $id . ' enabled (' . $record['state'] . '/' . $record['state_reason'] . ').' ) );
+					}
+					if ( 'integrations disable' === $command ) {
+						$registry->disable( $actor, $id, (string) ( $assoc['reason'] ?? '' ) );
+						return self::out( 0, $json, array( 'connector' => $id ), array( 'Success: ' . $id . ' disabled; existing access stays in place.' ) );
+					}
+					$test = $registry->test( $actor, $id );
+					return self::out( $test['ok'] ? 0 : 1, $json, $test, array( $test['ok'] ? 'Success: connection test passed.' : 'Error: connection test failed (' . (string) $test['error_class'] . ').' ) );
 				case 'backup-check':
 					// Read only (R0-16 §1.4): exit 1 on fail, 2 on warn; `--full` hashes every file.
 					$report = RestoreCheck::run( isset( $assoc['full'] ) );
