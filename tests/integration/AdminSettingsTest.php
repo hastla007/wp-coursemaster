@@ -355,6 +355,33 @@ final class AdminSettingsTest extends SchemaTestCase {
 	}
 
 	/**
+	 * Undo by a settings manager without manage_options never restores
+	 * admin-only fields (E-339 review: undo must respect the per-field cap
+	 * like reset()).
+	 */
+	public function test_undo_keeps_admin_only_fields_for_non_admins(): void {
+		$manager = (int) self::factory()->user->create( array( 'role' => Roles::COURSE_MANAGER ) );
+		get_role( Roles::COURSE_MANAGER )->add_cap( Settings::CAP );
+		$values = Settings::values( 'general' );
+		self::assertFalse( $values['delete_data_on_uninstall'] );
+		$undo                             = $values;
+		$undo['delete_data_on_uninstall'] = true;
+		$undo['learning_area_title']      = 'Restored title';
+		update_option(
+			Settings::UNDO_PREFIX . 'general',
+			array(
+				'values'     => $undo,
+				'expires_at' => time() + 3600,
+			),
+			false
+		);
+		self::assertTrue( Settings::undo( \CourseCaptain\Policy\Actor::user( $manager ), 'general' ) );
+		self::assertSame( 'Restored title', Settings::get( 'general.learning_area_title' ), 'manager field restored' );
+		self::assertFalse( Settings::get( 'general.delete_data_on_uninstall' ), 'admin-only field unchanged' );
+		get_role( Roles::COURSE_MANAGER )->remove_cap( Settings::CAP );
+	}
+
+	/**
 	 * ADM-075 / ADM-076 / ADM-077 / ADM-040: reset with confirmation and undo, conflict, nonce.
 	 *
 	 * @group ADM-075
@@ -441,10 +468,18 @@ final class AdminSettingsTest extends SchemaTestCase {
 
 		self::assertSame( 'invalid', SettingsScreen::process_save( $this->post( 'general', array( 'delete_data_on_uninstall' => '1' ) ), $this->admin )['result'] );
 		self::assertFalse( Settings::get( 'general.delete_data_on_uninstall' ) );
+		// SET-CC-30: the site name no longer confirms; the typed word does (any letter case).
 		$name = trim( wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) );
-		$ok   = SettingsScreen::process_save( $this->post( 'general', array( 'delete_data_on_uninstall' => '1' ), array( Settings::CONFIRM_SITE_FIELD => $name ) ), $this->admin );
+		self::assertSame( 'invalid', SettingsScreen::process_save( $this->post( 'general', array( 'delete_data_on_uninstall' => '1' ), array( Settings::CONFIRM_WORD_FIELD => $name ) ), $this->admin )['result'] );
+		$html = SettingsScreen::html( array( 'tab' => 'general' ), $this->admin );
+		self::assertStringContainsString( 'To switch it on, type LÖSCHEN or DELETE:', $html );
+		self::assertStringContainsString( 'name="' . Settings::CONFIRM_WORD_FIELD . '"', $html );
+		$ok = SettingsScreen::process_save( $this->post( 'general', array( 'delete_data_on_uninstall' => '1' ), array( Settings::CONFIRM_WORD_FIELD => 'Delete' ) ), $this->admin );
 		self::assertSame( 'saved', $ok['result'] );
 		self::assertTrue( Settings::get( 'general.delete_data_on_uninstall' ) );
+		self::assertStringNotContainsString( 'name="' . Settings::CONFIRM_WORD_FIELD . '"', SettingsScreen::html( array( 'tab' => 'general' ), $this->admin ), 'switching off needs no word' );
+		self::assertSame( 'saved', SettingsScreen::process_save( $this->post( 'general', array( 'delete_data_on_uninstall' => '0' ) ), $this->admin )['result'] );
+		self::assertFalse( Settings::get( 'general.delete_data_on_uninstall' ) );
 	}
 
 	/**
