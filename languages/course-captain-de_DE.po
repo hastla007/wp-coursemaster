@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T12:36:35+00:00\n"
+"PO-Revision-Date: 2026-11-30T14:08:56+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -337,9 +337,9 @@ msgid "The action failed (%s)."
 msgstr "Die Aktion ist fehlgeschlagen (%s)."
 
 #: src/Admin/AuthoringRoutes.php:163
-#: src/Learner/LearnerRoutes.php:210
+#: src/Learner/LearnerRoutes.php:212
 #: src/Ops/Monitor.php:160
-#: src/Rest/RestContract.php:244
+#: src/Rest/RestContract.php:253
 msgid "Please log in."
 msgstr "Bitte melde dich an."
 
@@ -1471,7 +1471,7 @@ msgid "The item could not be duplicated."
 msgstr "Das Element konnte nicht dupliziert werden."
 
 #: src/Admin/EditorScreens.php:557
-#: src/Rest/RestContract.php:278
+#: src/Rest/RestContract.php:287
 msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
 msgstr "Der Kurs enthält importierte Inhalte aus einer anderen Quelle. Solche Kurse lassen sich nicht duplizieren, weil die Kopie die Rechteprüfung dieser Inhalte verlieren würde."
 
@@ -2933,9 +2933,9 @@ msgstr "neu"
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
 #: src/Admin/QuestionsScreen.php:1170
-#: src/Ops/AuditView.php:408
-#: src/Ops/AuditView.php:432
-#: src/Ops/AuditView.php:448
+#: src/Ops/AuditView.php:409
+#: src/Ops/AuditView.php:433
+#: src/Ops/AuditView.php:449
 msgid "changed"
 msgstr "geändert"
 
@@ -3728,12 +3728,12 @@ msgid "Group invitation"
 msgstr "Gruppeneinladung"
 
 #: src/Admin/MailTextsScreen.php:277
-#: src/Ops/AuditView.php:141
+#: src/Ops/AuditView.php:142
 msgid "Certificate corrected"
 msgstr "Zertifikat korrigiert"
 
 #: src/Admin/MailTextsScreen.php:278
-#: src/Ops/AuditView.php:142
+#: src/Ops/AuditView.php:143
 msgid "Certificate revoked"
 msgstr "Zertifikat widerrufen"
 
@@ -4137,7 +4137,7 @@ msgstr "Ausblenden"
 
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:153
-#: src/Rest/RestContract.php:234
+#: src/Rest/RestContract.php:243
 msgid "Error"
 msgstr "Fehler"
 
@@ -9834,7 +9834,7 @@ msgid "Your text is too long. Please check the maximum number of characters."
 msgstr "Dein Text ist zu lang. Bitte beachte die Höchstzahl an Zeichen."
 
 #: src/Learner/AssignmentView.php:156
-#: src/Rest/RestContract.php:270
+#: src/Rest/RestContract.php:279
 msgid "Please add the required text or file before submitting."
 msgstr "Bitte füge vor dem Einreichen den erforderlichen Text oder die Datei hinzu."
 
@@ -10180,7 +10180,7 @@ msgid "The time is up. Your answers have been submitted."
 msgstr "Die Zeit ist abgelaufen. Deine Antworten wurden abgegeben."
 
 #: src/Learner/ExamRoom.php:340
-#: src/Rest/RestContract.php:265
+#: src/Rest/RestContract.php:274
 msgid "This attempt was cancelled."
 msgstr "Dieser Versuch wurde abgebrochen."
 
@@ -11720,7 +11720,7 @@ msgid "Assignment returned"
 msgstr "Aufgabe zurückgegeben"
 
 #: src/Notification/NotificationPrefs.php:247
-#: src/Ops/AuditView.php:62
+#: src/Ops/AuditView.php:63
 msgid "Assignment graded"
 msgstr "Aufgabe bewertet"
 
@@ -11938,411 +11938,415 @@ msgid "Ended group reinstated"
 msgstr "Beendete Gruppe wiedereingesetzt"
 
 #: src/Ops/AuditView.php:60
+msgid "Group seats changed"
+msgstr "Gruppenplätze geändert"
+
+#: src/Ops/AuditView.php:61
 msgid "Learning progress reset"
 msgstr "Lernfortschritt zurückgesetzt"
 
-#: src/Ops/AuditView.php:61
+#: src/Ops/AuditView.php:62
 msgid "Exam attempt re-evaluated"
 msgstr "Prüfungsversuch neu bewertet"
 
-#: src/Ops/AuditView.php:63
+#: src/Ops/AuditView.php:64
 msgid "Assignment re-graded"
 msgstr "Aufgabe neu bewertet"
 
-#: src/Ops/AuditView.php:64
+#: src/Ops/AuditView.php:65
 msgid "Assignment returned for revision"
 msgstr "Aufgabe zur Überarbeitung zurückgegeben"
 
-#: src/Ops/AuditView.php:65
+#: src/Ops/AuditView.php:66
 msgid "Assignment file opened by a grader"
 msgstr "Aufgabendatei von einer bewertenden Person geöffnet"
 
-#: src/Ops/AuditView.php:66
+#: src/Ops/AuditView.php:67
 msgid "Settings saved"
 msgstr "Einstellungen gespeichert"
 
-#: src/Ops/AuditView.php:67
+#: src/Ops/AuditView.php:68
 msgid "Settings reset"
 msgstr "Einstellungen zurückgesetzt"
 
-#: src/Ops/AuditView.php:68
+#: src/Ops/AuditView.php:69
 msgid "Setting locked for all courses"
 msgstr "Einstellung für alle Kurse gesperrt"
 
-#: src/Ops/AuditView.php:69
+#: src/Ops/AuditView.php:70
 msgid "Setting lock removed"
 msgstr "Sperre der Einstellung entfernt"
 
-#: src/Ops/AuditView.php:70
+#: src/Ops/AuditView.php:71
 msgid "Course and exam overrides reset to inherit"
 msgstr "Kurs- und Prüfungsabweichungen auf Erben zurückgesetzt"
 
-#: src/Ops/AuditView.php:71
+#: src/Ops/AuditView.php:72
 msgid "Settings exported"
 msgstr "Einstellungen exportiert"
 
-#: src/Ops/AuditView.php:72
+#: src/Ops/AuditView.php:73
 msgid "Audit log exported"
 msgstr "Protokoll exportiert"
 
-#: src/Ops/AuditView.php:73
+#: src/Ops/AuditView.php:74
 msgid "Course settings saved"
 msgstr "Kurseinstellungen gespeichert"
 
-#: src/Ops/AuditView.php:74
+#: src/Ops/AuditView.php:75
 msgid "Course settings reset to the defaults"
 msgstr "Kurseinstellungen auf die Standards zurückgesetzt"
 
-#: src/Ops/AuditView.php:75
+#: src/Ops/AuditView.php:76
 msgid "Settings imported"
 msgstr "Einstellungen importiert"
 
-#: src/Ops/AuditView.php:76
+#: src/Ops/AuditView.php:77
 msgid "Country profile suggestions applied"
 msgstr "Vorschläge eines Länderprofils übernommen"
 
-#: src/Ops/AuditView.php:77
+#: src/Ops/AuditView.php:78
 msgid "Role permissions changed"
 msgstr "Rollenrechte geändert"
 
-#: src/Ops/AuditView.php:78
+#: src/Ops/AuditView.php:79
 msgid "Data request processed automatically"
 msgstr "Datenanfrage automatisch bearbeitet"
 
-#: src/Ops/AuditView.php:79
+#: src/Ops/AuditView.php:80
 msgid "Data request filed by the person"
 msgstr "Datenanfrage von der Person gestellt"
 
-#: src/Ops/AuditView.php:80
+#: src/Ops/AuditView.php:81
 msgid "Event delivery replayed"
 msgstr "Ereigniszustellung wiederholt"
 
-#: src/Ops/AuditView.php:81
+#: src/Ops/AuditView.php:82
 msgid "Import approved"
 msgstr "Import freigegeben"
 
-#: src/Ops/AuditView.php:82
+#: src/Ops/AuditView.php:83
 msgid "Import published"
 msgstr "Import veröffentlicht"
 
-#: src/Ops/AuditView.php:83
+#: src/Ops/AuditView.php:84
 msgid "Import rollback started"
 msgstr "Rücknahme des Imports gestartet"
 
-#: src/Ops/AuditView.php:84
+#: src/Ops/AuditView.php:85
 msgid "Import resumed"
 msgstr "Import fortgesetzt"
 
-#: src/Ops/AuditView.php:85
+#: src/Ops/AuditView.php:86
 msgid "Import resumed automatically"
 msgstr "Import automatisch fortgesetzt"
 
-#: src/Ops/AuditView.php:86
+#: src/Ops/AuditView.php:87
 msgid "Import cancellation requested"
 msgstr "Abbruch des Imports angefordert"
 
-#: src/Ops/AuditView.php:87
+#: src/Ops/AuditView.php:88
 msgid "Import stopped: too many failed objects"
 msgstr "Import angehalten: zu viele fehlgeschlagene Objekte"
 
-#: src/Ops/AuditView.php:88
+#: src/Ops/AuditView.php:89
 msgid "Imported course held back by the course check"
 msgstr "Importierter Kurs von der Kursprüfung zurückgehalten"
 
-#: src/Ops/AuditView.php:89
+#: src/Ops/AuditView.php:90
 msgid "Import discarded"
 msgstr "Import verworfen"
 
-#: src/Ops/AuditView.php:90
+#: src/Ops/AuditView.php:91
 msgid "Import report exported"
 msgstr "Importbericht exportiert"
 
-#: src/Ops/AuditView.php:91
+#: src/Ops/AuditView.php:92
 msgid "Import package downloaded from a link"
 msgstr "Importpaket über einen Link heruntergeladen"
 
-#: src/Ops/AuditView.php:92
+#: src/Ops/AuditView.php:93
 msgid "Rights status of a content item changed"
 msgstr "Rechtestatus eines Inhalts geändert"
 
-#: src/Ops/AuditView.php:93
+#: src/Ops/AuditView.php:94
 msgid "Unclear rights of an import released"
 msgstr "Ungeklärte Rechte eines Imports freigegeben"
 
-#: src/Ops/AuditView.php:94
+#: src/Ops/AuditView.php:95
 msgid "Disallowed legacy media files moved to the quarantine"
 msgstr "Unzulässige Alt-Mediendateien in die Quarantäne verschoben"
 
-#: src/Ops/AuditView.php:95
+#: src/Ops/AuditView.php:96
 msgid "Website hardening state changed"
 msgstr "Härtungsstatus der Website geändert"
 
-#: src/Ops/AuditView.php:96
+#: src/Ops/AuditView.php:97
 msgid "Website hardening switched off by constant"
 msgstr "Härtung der Website per Konstante ausgeschaltet"
 
-#: src/Ops/AuditView.php:97
+#: src/Ops/AuditView.php:98
 msgid "Maintenance action"
 msgstr "Wartungsaktion"
 
-#: src/Ops/AuditView.php:98
+#: src/Ops/AuditView.php:99
 msgid "Personal data erased"
 msgstr "Personenbezogene Daten gelöscht"
 
-#: src/Ops/AuditView.php:99
+#: src/Ops/AuditView.php:100
 msgid "Retention applied"
 msgstr "Aufbewahrungsregel angewendet"
 
-#: src/Ops/AuditView.php:100
+#: src/Ops/AuditView.php:101
 msgid "Old audit entries removed"
 msgstr "Alte Protokolleinträge entfernt"
 
-#: src/Ops/AuditView.php:101
+#: src/Ops/AuditView.php:102
 msgid "Audit chain re-sealed with pseudonyms"
 msgstr "Protokollkette mit Pseudonymen neu versiegelt"
 
-#: src/Ops/AuditView.php:102
+#: src/Ops/AuditView.php:103
 msgid "Maintenance task failed"
 msgstr "Wartungsaufgabe fehlgeschlagen"
 
-#: src/Ops/AuditView.php:103
+#: src/Ops/AuditView.php:104
 msgid "Mail template saved"
 msgstr "Mailvorlage gespeichert"
 
-#: src/Ops/AuditView.php:104
+#: src/Ops/AuditView.php:105
 msgid "Built-in mail text restored"
 msgstr "Eingebauter Mailtext wiederhergestellt"
 
-#: src/Ops/AuditView.php:105
+#: src/Ops/AuditView.php:106
 msgid "Mail texts imported"
 msgstr "Mailtexte importiert"
 
-#: src/Ops/AuditView.php:106
+#: src/Ops/AuditView.php:107
 msgid "Notification opt-out changed"
 msgstr "Abmeldung von Benachrichtigungen geändert"
 
-#: src/Ops/AuditView.php:107
+#: src/Ops/AuditView.php:108
 msgid "Notification sent again"
 msgstr "Benachrichtigung erneut gesendet"
 
-#: src/Ops/AuditView.php:108
+#: src/Ops/AuditView.php:109
 msgid "Group invitation sent again"
 msgstr "Gruppeneinladung erneut gesendet"
 
-#: src/Ops/AuditView.php:109
+#: src/Ops/AuditView.php:110
 msgid "Held notifications released"
 msgstr "Zurückgehaltene Benachrichtigungen freigegeben"
 
-#: src/Ops/AuditView.php:110
+#: src/Ops/AuditView.php:111
 msgid "Held notifications discarded"
 msgstr "Zurückgehaltene Benachrichtigungen verworfen"
 
-#: src/Ops/AuditView.php:111
+#: src/Ops/AuditView.php:112
 msgid "Course revision published"
 msgstr "Kursrevision veröffentlicht"
 
-#: src/Ops/AuditView.php:112
+#: src/Ops/AuditView.php:113
 msgid "Enrollment of a course closed"
 msgstr "Einschreibung eines Kurses geschlossen"
 
-#: src/Ops/AuditView.php:113
+#: src/Ops/AuditView.php:114
 msgid "Enrollment of a course reopened"
 msgstr "Einschreibung eines Kurses wieder geöffnet"
 
-#: src/Ops/AuditView.php:114
+#: src/Ops/AuditView.php:115
 msgid "Course duplicated as a draft"
 msgstr "Kurs als Entwurf dupliziert"
 
-#: src/Ops/AuditView.php:115
+#: src/Ops/AuditView.php:116
 msgid "Course created from a template"
 msgstr "Kurs aus einer Vorlage angelegt"
 
-#: src/Ops/AuditView.php:116
+#: src/Ops/AuditView.php:117
 msgid "Progress report exported as CSV"
 msgstr "Fortschrittsbericht als CSV exportiert"
 
-#: src/Ops/AuditView.php:117
+#: src/Ops/AuditView.php:118
 msgid "Question saved"
 msgstr "Frage gespeichert"
 
-#: src/Ops/AuditView.php:118
+#: src/Ops/AuditView.php:119
 msgid "Question published"
 msgstr "Frage veröffentlicht"
 
-#: src/Ops/AuditView.php:119
+#: src/Ops/AuditView.php:120
 msgid "Question archived"
 msgstr "Frage archiviert"
 
-#: src/Ops/AuditView.php:120
+#: src/Ops/AuditView.php:121
 msgid "Questions of a module changed"
 msgstr "Fragen eines Moduls geändert"
 
-#: src/Ops/AuditView.php:121
+#: src/Ops/AuditView.php:122
 msgid "Exam saved"
 msgstr "Prüfung gespeichert"
 
-#: src/Ops/AuditView.php:122
+#: src/Ops/AuditView.php:123
 msgid "Exam published"
 msgstr "Prüfung veröffentlicht"
 
-#: src/Ops/AuditView.php:123
+#: src/Ops/AuditView.php:124
 msgid "Fixed exam form saved"
 msgstr "Fester Prüfungsbogen gespeichert"
 
-#: src/Ops/AuditView.php:124
+#: src/Ops/AuditView.php:125
 msgid "Fixed exam form frozen"
 msgstr "Fester Prüfungsbogen festgeschrieben"
 
-#: src/Ops/AuditView.php:125
+#: src/Ops/AuditView.php:126
 msgid "Fixed exam form retired"
 msgstr "Fester Prüfungsbogen außer Dienst gestellt"
 
-#: src/Ops/AuditView.php:126
+#: src/Ops/AuditView.php:127
 msgid "Question type changed (new version)"
 msgstr "Fragetyp geändert (neue Version)"
 
-#: src/Ops/AuditView.php:127
+#: src/Ops/AuditView.php:128
 msgid "Course exported as a package"
 msgstr "Kurs als Paket exportiert"
 
-#: src/Ops/AuditView.php:128
+#: src/Ops/AuditView.php:129
 msgid "Course exported with foreign content"
 msgstr "Kurs mit fremden Inhalten exportiert"
 
-#: src/Ops/AuditView.php:129
+#: src/Ops/AuditView.php:130
 msgid "Rights information of a course changed"
 msgstr "Rechteangaben eines Kurses geändert"
 
-#: src/Ops/AuditView.php:130
+#: src/Ops/AuditView.php:131
 msgid "Unclear rights of a course released"
 msgstr "Ungeklärte Rechte eines Kurses freigegeben"
 
-#: src/Ops/AuditView.php:131
+#: src/Ops/AuditView.php:132
 msgid "Access ended manually"
 msgstr "Zugang manuell beendet"
 
-#: src/Ops/AuditView.php:132
+#: src/Ops/AuditView.php:133
 msgid "Access suspended manually"
 msgstr "Zugang manuell ausgesetzt"
 
-#: src/Ops/AuditView.php:133
+#: src/Ops/AuditView.php:134
 msgid "Access resumed manually"
 msgstr "Zugang manuell fortgesetzt"
 
-#: src/Ops/AuditView.php:134
+#: src/Ops/AuditView.php:135
 msgid "Access rule of a course changed"
 msgstr "Zugangsregel eines Kurses geändert"
 
-#: src/Ops/AuditView.php:135
+#: src/Ops/AuditView.php:136
 msgid "Question tags changed"
 msgstr "Schlagwörter einer Frage geändert"
 
-#: src/Ops/AuditView.php:136
+#: src/Ops/AuditView.php:137
 msgid "Question duplicated"
 msgstr "Frage dupliziert"
 
-#: src/Ops/AuditView.php:137
+#: src/Ops/AuditView.php:138
 msgid "Older question version restored as draft"
 msgstr "Ältere Fragenversion als Entwurf wiederhergestellt"
 
-#: src/Ops/AuditView.php:138
+#: src/Ops/AuditView.php:139
 msgid "Questions of a lesson changed"
 msgstr "Fragen einer Lektion geändert"
 
-#: src/Ops/AuditView.php:139
+#: src/Ops/AuditView.php:140
 msgid "Order of the lessons of a module changed"
 msgstr "Reihenfolge der Lektionen eines Moduls geändert"
 
-#: src/Ops/AuditView.php:140
+#: src/Ops/AuditView.php:141
 msgid "Certificate issued manually"
 msgstr "Zertifikat manuell ausgestellt"
 
-#: src/Ops/AuditView.php:143
+#: src/Ops/AuditView.php:144
 msgid "Certificate list exported"
 msgstr "Zertifikatsliste exportiert"
 
-#: src/Ops/AuditView.php:144
+#: src/Ops/AuditView.php:145
 msgid "Certificate needs review after re-evaluation"
 msgstr "Zertifikat muss nach Neubewertung geprüft werden"
 
-#: src/Ops/AuditView.php:145
+#: src/Ops/AuditView.php:146
 msgid "Job retried"
 msgstr "Aufgabe erneut versucht"
 
-#: src/Ops/AuditView.php:146
+#: src/Ops/AuditView.php:147
 msgid "Dead letters discarded"
 msgstr "Unzustellbare Ereignisse verworfen"
 
-#: src/Ops/AuditView.php:147
+#: src/Ops/AuditView.php:148
 msgid "Cache emptied"
 msgstr "Cache geleert"
 
-#: src/Ops/AuditView.php:148
+#: src/Ops/AuditView.php:149
 msgid "Diagnostics package exported"
 msgstr "Diagnosepaket exportiert"
 
-#: src/Ops/AuditView.php:149
+#: src/Ops/AuditView.php:150
 msgid "Connector enabled"
 msgstr "Connector freigegeben"
 
-#: src/Ops/AuditView.php:150
+#: src/Ops/AuditView.php:151
 msgid "Connector disabled"
 msgstr "Connector abgeschaltet"
 
-#: src/Ops/AuditView.php:151
+#: src/Ops/AuditView.php:152
 msgid "Connector state changed"
 msgstr "Connector-Zustand geändert"
 
-#: src/Ops/AuditView.php:152
+#: src/Ops/AuditView.php:153
 msgid "Site identity confirmed after restore, move or copy"
 msgstr "Website-Identität nach Wiederherstellung, Umzug oder Kopie bestätigt"
 
-#: src/Ops/AuditView.php:153
+#: src/Ops/AuditView.php:154
 msgid "Protected folders moved"
 msgstr "Geschützte Ordner verschoben"
 
-#: src/Ops/AuditView.php:154
+#: src/Ops/AuditView.php:155
 msgid "Moving the protected folders failed"
 msgstr "Verschieben der geschützten Ordner fehlgeschlagen"
 
-#: src/Ops/AuditView.php:213
-#: src/Ops/AuditView.php:389
+#: src/Ops/AuditView.php:214
+#: src/Ops/AuditView.php:390
 msgid "Deleted user"
 msgstr "Gelöschter Benutzer"
 
-#: src/Ops/AuditView.php:213
-#: src/Ops/AuditView.php:389
+#: src/Ops/AuditView.php:214
+#: src/Ops/AuditView.php:390
 msgid "System"
 msgstr "System"
 
-#: src/Ops/AuditView.php:408
-#: src/Ops/AuditView.php:416
-#: src/Ops/AuditView.php:448
+#: src/Ops/AuditView.php:409
+#: src/Ops/AuditView.php:417
+#: src/Ops/AuditView.php:449
 msgid "(not shown)"
 msgstr "(nicht angezeigt)"
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:418
-#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:419
+#: src/Ops/AuditView.php:422
 msgid "not locked"
 msgstr "nicht gesperrt"
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:418
+#: src/Ops/AuditView.php:419
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr "gesperrt auf %1$s (%2$s)"
 
-#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:422
 msgid "locked"
 msgstr "gesperrt"
 
-#: src/Ops/AuditView.php:424
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:425
+#: src/Ops/AuditView.php:433
 msgid "inherit"
 msgstr "erben"
 
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:433
 msgid "(own value of the course)"
 msgstr "(eigener Wert des Kurses)"
 
@@ -12795,12 +12799,12 @@ msgid "%1$s %2$s is active and compatible. A connector is needed for a data exch
 msgstr "%1$s %2$s ist aktiv und kompatibel. Für einen Datenaustausch wird ein Connector benötigt; es ist keiner installiert."
 
 #: src/Ops/Monitor.php:162
-#: src/Rest/RestContract.php:245
+#: src/Rest/RestContract.php:254
 msgid "You are not allowed to do this."
 msgstr "Du darfst das nicht tun."
 
 #: src/Ops/Monitor.php:209
-#: src/Rest/RestContract.php:257
+#: src/Rest/RestContract.php:266
 msgid "Too many requests. Please wait a moment."
 msgstr "Zu viele Anfragen. Bitte warte einen Moment."
 
@@ -14277,147 +14281,219 @@ msgstr "Einladung nicht mehr gültig"
 msgid "Invitation for another address"
 msgstr "Einladung für eine andere Adresse"
 
-#: src/Rest/RestContract.php:246
+#: src/Rest/RestContract.php:233
+msgid "Not available"
+msgstr "Nicht verfügbar"
+
+#: src/Rest/RestContract.php:234
+msgid "Connected plugin error"
+msgstr "Fehler im verbundenen Plugin"
+
+#: src/Rest/RestContract.php:235
+msgid "Code not valid"
+msgstr "Code ungültig"
+
+#: src/Rest/RestContract.php:236
+msgid "Code no longer valid"
+msgstr "Code nicht mehr gültig"
+
+#: src/Rest/RestContract.php:237
+msgid "Code not valid yet"
+msgstr "Code noch nicht gültig"
+
+#: src/Rest/RestContract.php:238
+msgid "Code already used"
+msgstr "Code bereits eingelöst"
+
+#: src/Rest/RestContract.php:239
+msgid "Code is being redeemed"
+msgstr "Code wird gerade eingelöst"
+
+#: src/Rest/RestContract.php:240
+msgid "Code for another course"
+msgstr "Code für einen anderen Kurs"
+
+#: src/Rest/RestContract.php:241
+msgid "Code for another account"
+msgstr "Code für ein anderes Konto"
+
+#: src/Rest/RestContract.php:255
 msgid "Your learning access on this site is locked."
 msgstr "Dein Lernzugang auf dieser Website ist gesperrt."
 
-#: src/Rest/RestContract.php:247
+#: src/Rest/RestContract.php:256
 msgid "This content is not available to you right now."
 msgstr "Dieser Inhalt steht dir gerade nicht zur Verfügung."
 
-#: src/Rest/RestContract.php:248
+#: src/Rest/RestContract.php:257
 msgid "The requested item was not found."
 msgstr "Das angeforderte Element wurde nicht gefunden."
 
-#: src/Rest/RestContract.php:249
+#: src/Rest/RestContract.php:258
 msgid "Some data is not valid. Please check it."
 msgstr "Einige Daten sind ungültig. Bitte prüfe sie."
 
-#: src/Rest/RestContract.php:250
+#: src/Rest/RestContract.php:259
 msgid "Please confirm the warnings first."
 msgstr "Bitte bestätige zuerst die Warnungen."
 
-#: src/Rest/RestContract.php:251
+#: src/Rest/RestContract.php:260
 msgid "A parameter is missing or invalid."
 msgstr "Ein Parameter fehlt oder ist ungültig."
 
-#: src/Rest/RestContract.php:252
+#: src/Rest/RestContract.php:261
 msgid "This link or token is not valid."
 msgstr "Dieser Link oder Token ist ungültig."
 
-#: src/Rest/RestContract.php:253
+#: src/Rest/RestContract.php:262
 msgid "The request key is missing or invalid. Please reload the page and try again."
 msgstr "Der Anfrageschlüssel fehlt oder ist ungültig. Bitte lade die Seite neu und versuche es noch einmal."
 
-#: src/Rest/RestContract.php:254
+#: src/Rest/RestContract.php:263
 msgid "This request key was already used for a different request."
 msgstr "Dieser Anfrageschlüssel wurde bereits für eine andere Anfrage verwendet."
 
-#: src/Rest/RestContract.php:255
+#: src/Rest/RestContract.php:264
 msgid "The same request is still being processed. Please try again shortly."
 msgstr "Dieselbe Anfrage wird noch bearbeitet. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:256
+#: src/Rest/RestContract.php:265
 msgid "Someone changed this in the meantime. Please reload."
 msgstr "Jemand hat das inzwischen geändert. Bitte lade neu."
 
-#: src/Rest/RestContract.php:258
+#: src/Rest/RestContract.php:267
 msgid "Maintenance is running. Please try again shortly."
 msgstr "Es läuft eine Wartung. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:259
+#: src/Rest/RestContract.php:268
 msgid "This is temporarily unavailable. Please try again later."
 msgstr "Das ist vorübergehend nicht verfügbar. Bitte versuche es später noch einmal."
 
-#: src/Rest/RestContract.php:260
+#: src/Rest/RestContract.php:269
 msgid "This exam cannot be started right now."
 msgstr "Diese Prüfung kann gerade nicht gestartet werden."
 
-#: src/Rest/RestContract.php:261
+#: src/Rest/RestContract.php:270
 msgid "The exam is already starting. Please wait a moment."
 msgstr "Die Prüfung wird bereits gestartet. Bitte warte einen Moment."
 
-#: src/Rest/RestContract.php:262
+#: src/Rest/RestContract.php:271
 msgid "You have no attempts left for this exam right now."
 msgstr "Du hast für diese Prüfung gerade keine Versuche mehr."
 
-#: src/Rest/RestContract.php:263
+#: src/Rest/RestContract.php:272
 msgid "The time for this exam is over."
 msgstr "Die Zeit für diese Prüfung ist abgelaufen."
 
-#: src/Rest/RestContract.php:264
+#: src/Rest/RestContract.php:273
 msgid "This attempt has already been submitted."
 msgstr "Dieser Versuch wurde bereits abgegeben."
 
-#: src/Rest/RestContract.php:266
+#: src/Rest/RestContract.php:275
 msgid "This answer can no longer be changed."
 msgstr "Diese Antwort kann nicht mehr geändert werden."
 
-#: src/Rest/RestContract.php:267
+#: src/Rest/RestContract.php:276
 msgid "Please choose a valid answer."
 msgstr "Bitte wähle eine gültige Antwort."
 
-#: src/Rest/RestContract.php:268
+#: src/Rest/RestContract.php:277
 msgid "The attempt changed in the meantime. Please try again."
 msgstr "Der Versuch wurde inzwischen geändert. Bitte versuche es noch einmal."
 
-#: src/Rest/RestContract.php:269
+#: src/Rest/RestContract.php:278
 msgid "This submission can no longer be changed."
 msgstr "Diese Einreichung kann nicht mehr geändert werden."
 
-#: src/Rest/RestContract.php:271
+#: src/Rest/RestContract.php:280
 msgid "This file was not accepted. Please check its type and size."
 msgstr "Diese Datei wurde nicht akzeptiert. Bitte prüfe Typ und Größe."
 
-#: src/Rest/RestContract.php:272
+#: src/Rest/RestContract.php:281
 msgid "Please check the points and add the required comment or reason."
 msgstr "Bitte prüfe die Punkte und füge den erforderlichen Kommentar oder Grund hinzu."
 
-#: src/Rest/RestContract.php:273
+#: src/Rest/RestContract.php:282
 msgid "Your export is still being created. Please try again shortly."
 msgstr "Dein Export wird noch erstellt. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:274
+#: src/Rest/RestContract.php:283
 msgid "This download has expired. Please request a new export."
 msgstr "Dieser Download ist abgelaufen. Bitte fordere einen neuen Export an."
 
-#: src/Rest/RestContract.php:275
+#: src/Rest/RestContract.php:284
 msgid "The export could not be created. Please request a new export."
 msgstr "Der Export konnte nicht erstellt werden. Bitte fordere einen neuen Export an."
 
-#: src/Rest/RestContract.php:276
+#: src/Rest/RestContract.php:285
 msgid "There is no free place in this group right now. Please ask the person who manages the group."
 msgstr "In dieser Gruppe ist gerade kein Platz frei. Bitte wende dich an die Person, die die Gruppe verwaltet."
 
-#: src/Rest/RestContract.php:277
+#: src/Rest/RestContract.php:286
 msgid "Enrollment for this course is closed. People who are already enrolled keep their access."
 msgstr "Die Einschreibung für diesen Kurs ist geschlossen. Bereits Eingeschriebene behalten ihren Zugang."
 
-#: src/Rest/RestContract.php:279
+#: src/Rest/RestContract.php:288
 msgid "The template did not pass the import check. Nothing was created."
 msgstr "Die Vorlage hat die Importprüfung nicht bestanden. Es wurde nichts angelegt."
 
-#: src/Rest/RestContract.php:280
+#: src/Rest/RestContract.php:289
 msgid "This function is switched off on this website."
 msgstr "Diese Funktion ist auf dieser Website ausgeschaltet."
 
-#: src/Rest/RestContract.php:281
+#: src/Rest/RestContract.php:290
 msgid "This group is not active at the moment. Please contact the person who manages the group."
 msgstr "Diese Gruppe ist derzeit nicht aktiv. Bitte wende dich an die Person, die die Gruppe verwaltet."
 
-#: src/Rest/RestContract.php:282
+#: src/Rest/RestContract.php:291
 msgid "Many people are joining at the same time. Please try again in a moment."
 msgstr "Gerade treten viele Personen gleichzeitig bei. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:283
-#: src/Rest/RestContract.php:284
-#: src/Rest/RestContract.php:285
+#: src/Rest/RestContract.php:292
+#: src/Rest/RestContract.php:293
+#: src/Rest/RestContract.php:294
 msgid "This invitation is no longer valid. Please ask the person who manages the group for a new invitation."
 msgstr "Diese Einladung ist nicht mehr gültig. Bitte die Person, die die Gruppe verwaltet, um eine neue Einladung."
 
-#: src/Rest/RestContract.php:286
+#: src/Rest/RestContract.php:295
 msgid "This invitation is for a different email address. Log in with the invited account or ask the person who manages the group for a new invitation."
 msgstr "Diese Einladung gilt für eine andere E-Mail-Adresse. Melde dich mit dem eingeladenen Konto an oder bitte die Person, die die Gruppe verwaltet, um eine neue Einladung."
+
+#: src/Rest/RestContract.php:296
+msgid "This function is not available on this website."
+msgstr "Diese Funktion ist auf dieser Website nicht verfügbar."
+
+#: src/Rest/RestContract.php:297
+msgid "A connected plugin reported an error. Please try again later or contact support."
+msgstr "Ein verbundenes Plugin hat einen Fehler gemeldet. Bitte versuche es später erneut oder wende dich an den Support."
+
+#: src/Rest/RestContract.php:298
+msgid "This code cannot be redeemed. Please check your input."
+msgstr "Dieser Code kann nicht eingelöst werden. Bitte prüfe deine Eingabe."
+
+#: src/Rest/RestContract.php:299
+msgid "This code is no longer valid."
+msgstr "Dieser Code ist nicht mehr gültig."
+
+#: src/Rest/RestContract.php:300
+msgid "This code cannot be redeemed yet. Please try again later."
+msgstr "Dieser Code kann noch nicht eingelöst werden. Bitte versuche es später erneut."
+
+#: src/Rest/RestContract.php:301
+msgid "This code has already been redeemed."
+msgstr "Dieser Code wurde bereits eingelöst."
+
+#: src/Rest/RestContract.php:302
+msgid "This code is being redeemed right now. Please try again in a moment."
+msgstr "Dieser Code wird gerade eingelöst. Bitte versuche es gleich noch einmal."
+
+#: src/Rest/RestContract.php:303
+msgid "This code is not valid for this course."
+msgstr "Dieser Code gilt nicht für diesen Kurs."
+
+#: src/Rest/RestContract.php:304
+msgid "This code cannot be redeemed with your account."
+msgstr "Dieser Code kann mit deinem Konto nicht eingelöst werden."
 
 #: src/Security/Hardening.php:418
 msgid "Too many attempts. Please wait a few minutes and try again."

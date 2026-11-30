@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:36:34+00:00\n"
+"POT-Creation-Date: 2026-11-30T14:08:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -337,9 +337,9 @@ msgid "The action failed (%s)."
 msgstr ""
 
 #: src/Admin/AuthoringRoutes.php:163
-#: src/Learner/LearnerRoutes.php:210
+#: src/Learner/LearnerRoutes.php:212
 #: src/Ops/Monitor.php:160
-#: src/Rest/RestContract.php:244
+#: src/Rest/RestContract.php:253
 msgid "Please log in."
 msgstr ""
 
@@ -1471,7 +1471,7 @@ msgid "The item could not be duplicated."
 msgstr ""
 
 #: src/Admin/EditorScreens.php:557
-#: src/Rest/RestContract.php:278
+#: src/Rest/RestContract.php:287
 msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
 msgstr ""
 
@@ -2933,9 +2933,9 @@ msgstr ""
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
 #: src/Admin/QuestionsScreen.php:1170
-#: src/Ops/AuditView.php:408
-#: src/Ops/AuditView.php:432
-#: src/Ops/AuditView.php:448
+#: src/Ops/AuditView.php:409
+#: src/Ops/AuditView.php:433
+#: src/Ops/AuditView.php:449
 msgid "changed"
 msgstr ""
 
@@ -3728,12 +3728,12 @@ msgid "Group invitation"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:277
-#: src/Ops/AuditView.php:141
+#: src/Ops/AuditView.php:142
 msgid "Certificate corrected"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:278
-#: src/Ops/AuditView.php:142
+#: src/Ops/AuditView.php:143
 msgid "Certificate revoked"
 msgstr ""
 
@@ -4137,7 +4137,7 @@ msgstr ""
 
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:153
-#: src/Rest/RestContract.php:234
+#: src/Rest/RestContract.php:243
 msgid "Error"
 msgstr ""
 
@@ -9834,7 +9834,7 @@ msgid "Your text is too long. Please check the maximum number of characters."
 msgstr ""
 
 #: src/Learner/AssignmentView.php:156
-#: src/Rest/RestContract.php:270
+#: src/Rest/RestContract.php:279
 msgid "Please add the required text or file before submitting."
 msgstr ""
 
@@ -10180,7 +10180,7 @@ msgid "The time is up. Your answers have been submitted."
 msgstr ""
 
 #: src/Learner/ExamRoom.php:340
-#: src/Rest/RestContract.php:265
+#: src/Rest/RestContract.php:274
 msgid "This attempt was cancelled."
 msgstr ""
 
@@ -11720,7 +11720,7 @@ msgid "Assignment returned"
 msgstr ""
 
 #: src/Notification/NotificationPrefs.php:247
-#: src/Ops/AuditView.php:62
+#: src/Ops/AuditView.php:63
 msgid "Assignment graded"
 msgstr ""
 
@@ -11938,411 +11938,415 @@ msgid "Ended group reinstated"
 msgstr ""
 
 #: src/Ops/AuditView.php:60
-msgid "Learning progress reset"
+msgid "Group seats changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:61
+msgid "Learning progress reset"
+msgstr ""
+
+#: src/Ops/AuditView.php:62
 msgid "Exam attempt re-evaluated"
 msgstr ""
 
-#: src/Ops/AuditView.php:63
+#: src/Ops/AuditView.php:64
 msgid "Assignment re-graded"
 msgstr ""
 
-#: src/Ops/AuditView.php:64
+#: src/Ops/AuditView.php:65
 msgid "Assignment returned for revision"
 msgstr ""
 
-#: src/Ops/AuditView.php:65
+#: src/Ops/AuditView.php:66
 msgid "Assignment file opened by a grader"
 msgstr ""
 
-#: src/Ops/AuditView.php:66
+#: src/Ops/AuditView.php:67
 msgid "Settings saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:67
+#: src/Ops/AuditView.php:68
 msgid "Settings reset"
 msgstr ""
 
-#: src/Ops/AuditView.php:68
+#: src/Ops/AuditView.php:69
 msgid "Setting locked for all courses"
 msgstr ""
 
-#: src/Ops/AuditView.php:69
+#: src/Ops/AuditView.php:70
 msgid "Setting lock removed"
 msgstr ""
 
-#: src/Ops/AuditView.php:70
+#: src/Ops/AuditView.php:71
 msgid "Course and exam overrides reset to inherit"
 msgstr ""
 
-#: src/Ops/AuditView.php:71
+#: src/Ops/AuditView.php:72
 msgid "Settings exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:72
+#: src/Ops/AuditView.php:73
 msgid "Audit log exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:73
+#: src/Ops/AuditView.php:74
 msgid "Course settings saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:74
+#: src/Ops/AuditView.php:75
 msgid "Course settings reset to the defaults"
 msgstr ""
 
-#: src/Ops/AuditView.php:75
+#: src/Ops/AuditView.php:76
 msgid "Settings imported"
 msgstr ""
 
-#: src/Ops/AuditView.php:76
+#: src/Ops/AuditView.php:77
 msgid "Country profile suggestions applied"
 msgstr ""
 
-#: src/Ops/AuditView.php:77
+#: src/Ops/AuditView.php:78
 msgid "Role permissions changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:78
+#: src/Ops/AuditView.php:79
 msgid "Data request processed automatically"
 msgstr ""
 
-#: src/Ops/AuditView.php:79
+#: src/Ops/AuditView.php:80
 msgid "Data request filed by the person"
 msgstr ""
 
-#: src/Ops/AuditView.php:80
+#: src/Ops/AuditView.php:81
 msgid "Event delivery replayed"
 msgstr ""
 
-#: src/Ops/AuditView.php:81
+#: src/Ops/AuditView.php:82
 msgid "Import approved"
 msgstr ""
 
-#: src/Ops/AuditView.php:82
+#: src/Ops/AuditView.php:83
 msgid "Import published"
 msgstr ""
 
-#: src/Ops/AuditView.php:83
+#: src/Ops/AuditView.php:84
 msgid "Import rollback started"
 msgstr ""
 
-#: src/Ops/AuditView.php:84
+#: src/Ops/AuditView.php:85
 msgid "Import resumed"
 msgstr ""
 
-#: src/Ops/AuditView.php:85
+#: src/Ops/AuditView.php:86
 msgid "Import resumed automatically"
 msgstr ""
 
-#: src/Ops/AuditView.php:86
+#: src/Ops/AuditView.php:87
 msgid "Import cancellation requested"
 msgstr ""
 
-#: src/Ops/AuditView.php:87
+#: src/Ops/AuditView.php:88
 msgid "Import stopped: too many failed objects"
 msgstr ""
 
-#: src/Ops/AuditView.php:88
+#: src/Ops/AuditView.php:89
 msgid "Imported course held back by the course check"
 msgstr ""
 
-#: src/Ops/AuditView.php:89
+#: src/Ops/AuditView.php:90
 msgid "Import discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:90
+#: src/Ops/AuditView.php:91
 msgid "Import report exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:91
+#: src/Ops/AuditView.php:92
 msgid "Import package downloaded from a link"
 msgstr ""
 
-#: src/Ops/AuditView.php:92
+#: src/Ops/AuditView.php:93
 msgid "Rights status of a content item changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:93
+#: src/Ops/AuditView.php:94
 msgid "Unclear rights of an import released"
 msgstr ""
 
-#: src/Ops/AuditView.php:94
+#: src/Ops/AuditView.php:95
 msgid "Disallowed legacy media files moved to the quarantine"
 msgstr ""
 
-#: src/Ops/AuditView.php:95
+#: src/Ops/AuditView.php:96
 msgid "Website hardening state changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:96
+#: src/Ops/AuditView.php:97
 msgid "Website hardening switched off by constant"
 msgstr ""
 
-#: src/Ops/AuditView.php:97
+#: src/Ops/AuditView.php:98
 msgid "Maintenance action"
 msgstr ""
 
-#: src/Ops/AuditView.php:98
+#: src/Ops/AuditView.php:99
 msgid "Personal data erased"
 msgstr ""
 
-#: src/Ops/AuditView.php:99
+#: src/Ops/AuditView.php:100
 msgid "Retention applied"
 msgstr ""
 
-#: src/Ops/AuditView.php:100
+#: src/Ops/AuditView.php:101
 msgid "Old audit entries removed"
 msgstr ""
 
-#: src/Ops/AuditView.php:101
+#: src/Ops/AuditView.php:102
 msgid "Audit chain re-sealed with pseudonyms"
 msgstr ""
 
-#: src/Ops/AuditView.php:102
+#: src/Ops/AuditView.php:103
 msgid "Maintenance task failed"
 msgstr ""
 
-#: src/Ops/AuditView.php:103
+#: src/Ops/AuditView.php:104
 msgid "Mail template saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:104
+#: src/Ops/AuditView.php:105
 msgid "Built-in mail text restored"
 msgstr ""
 
-#: src/Ops/AuditView.php:105
+#: src/Ops/AuditView.php:106
 msgid "Mail texts imported"
 msgstr ""
 
-#: src/Ops/AuditView.php:106
+#: src/Ops/AuditView.php:107
 msgid "Notification opt-out changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:107
+#: src/Ops/AuditView.php:108
 msgid "Notification sent again"
 msgstr ""
 
-#: src/Ops/AuditView.php:108
+#: src/Ops/AuditView.php:109
 msgid "Group invitation sent again"
 msgstr ""
 
-#: src/Ops/AuditView.php:109
+#: src/Ops/AuditView.php:110
 msgid "Held notifications released"
 msgstr ""
 
-#: src/Ops/AuditView.php:110
+#: src/Ops/AuditView.php:111
 msgid "Held notifications discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:111
+#: src/Ops/AuditView.php:112
 msgid "Course revision published"
 msgstr ""
 
-#: src/Ops/AuditView.php:112
+#: src/Ops/AuditView.php:113
 msgid "Enrollment of a course closed"
 msgstr ""
 
-#: src/Ops/AuditView.php:113
+#: src/Ops/AuditView.php:114
 msgid "Enrollment of a course reopened"
 msgstr ""
 
-#: src/Ops/AuditView.php:114
+#: src/Ops/AuditView.php:115
 msgid "Course duplicated as a draft"
 msgstr ""
 
-#: src/Ops/AuditView.php:115
+#: src/Ops/AuditView.php:116
 msgid "Course created from a template"
 msgstr ""
 
-#: src/Ops/AuditView.php:116
+#: src/Ops/AuditView.php:117
 msgid "Progress report exported as CSV"
 msgstr ""
 
-#: src/Ops/AuditView.php:117
+#: src/Ops/AuditView.php:118
 msgid "Question saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:118
+#: src/Ops/AuditView.php:119
 msgid "Question published"
 msgstr ""
 
-#: src/Ops/AuditView.php:119
+#: src/Ops/AuditView.php:120
 msgid "Question archived"
 msgstr ""
 
-#: src/Ops/AuditView.php:120
+#: src/Ops/AuditView.php:121
 msgid "Questions of a module changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:121
+#: src/Ops/AuditView.php:122
 msgid "Exam saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:122
+#: src/Ops/AuditView.php:123
 msgid "Exam published"
 msgstr ""
 
-#: src/Ops/AuditView.php:123
+#: src/Ops/AuditView.php:124
 msgid "Fixed exam form saved"
 msgstr ""
 
-#: src/Ops/AuditView.php:124
+#: src/Ops/AuditView.php:125
 msgid "Fixed exam form frozen"
 msgstr ""
 
-#: src/Ops/AuditView.php:125
+#: src/Ops/AuditView.php:126
 msgid "Fixed exam form retired"
 msgstr ""
 
-#: src/Ops/AuditView.php:126
+#: src/Ops/AuditView.php:127
 msgid "Question type changed (new version)"
 msgstr ""
 
-#: src/Ops/AuditView.php:127
+#: src/Ops/AuditView.php:128
 msgid "Course exported as a package"
 msgstr ""
 
-#: src/Ops/AuditView.php:128
+#: src/Ops/AuditView.php:129
 msgid "Course exported with foreign content"
 msgstr ""
 
-#: src/Ops/AuditView.php:129
+#: src/Ops/AuditView.php:130
 msgid "Rights information of a course changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:130
+#: src/Ops/AuditView.php:131
 msgid "Unclear rights of a course released"
 msgstr ""
 
-#: src/Ops/AuditView.php:131
+#: src/Ops/AuditView.php:132
 msgid "Access ended manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:132
+#: src/Ops/AuditView.php:133
 msgid "Access suspended manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:133
+#: src/Ops/AuditView.php:134
 msgid "Access resumed manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:134
+#: src/Ops/AuditView.php:135
 msgid "Access rule of a course changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:135
+#: src/Ops/AuditView.php:136
 msgid "Question tags changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:136
+#: src/Ops/AuditView.php:137
 msgid "Question duplicated"
 msgstr ""
 
-#: src/Ops/AuditView.php:137
+#: src/Ops/AuditView.php:138
 msgid "Older question version restored as draft"
 msgstr ""
 
-#: src/Ops/AuditView.php:138
+#: src/Ops/AuditView.php:139
 msgid "Questions of a lesson changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:139
+#: src/Ops/AuditView.php:140
 msgid "Order of the lessons of a module changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:140
+#: src/Ops/AuditView.php:141
 msgid "Certificate issued manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:143
+#: src/Ops/AuditView.php:144
 msgid "Certificate list exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:144
+#: src/Ops/AuditView.php:145
 msgid "Certificate needs review after re-evaluation"
 msgstr ""
 
-#: src/Ops/AuditView.php:145
+#: src/Ops/AuditView.php:146
 msgid "Job retried"
 msgstr ""
 
-#: src/Ops/AuditView.php:146
+#: src/Ops/AuditView.php:147
 msgid "Dead letters discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:147
+#: src/Ops/AuditView.php:148
 msgid "Cache emptied"
 msgstr ""
 
-#: src/Ops/AuditView.php:148
+#: src/Ops/AuditView.php:149
 msgid "Diagnostics package exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:149
+#: src/Ops/AuditView.php:150
 msgid "Connector enabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:150
+#: src/Ops/AuditView.php:151
 msgid "Connector disabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:151
+#: src/Ops/AuditView.php:152
 msgid "Connector state changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:152
+#: src/Ops/AuditView.php:153
 msgid "Site identity confirmed after restore, move or copy"
 msgstr ""
 
-#: src/Ops/AuditView.php:153
+#: src/Ops/AuditView.php:154
 msgid "Protected folders moved"
 msgstr ""
 
-#: src/Ops/AuditView.php:154
+#: src/Ops/AuditView.php:155
 msgid "Moving the protected folders failed"
 msgstr ""
 
-#: src/Ops/AuditView.php:213
-#: src/Ops/AuditView.php:389
+#: src/Ops/AuditView.php:214
+#: src/Ops/AuditView.php:390
 msgid "Deleted user"
 msgstr ""
 
-#: src/Ops/AuditView.php:213
-#: src/Ops/AuditView.php:389
+#: src/Ops/AuditView.php:214
+#: src/Ops/AuditView.php:390
 msgid "System"
 msgstr ""
 
-#: src/Ops/AuditView.php:408
-#: src/Ops/AuditView.php:416
-#: src/Ops/AuditView.php:448
+#: src/Ops/AuditView.php:409
+#: src/Ops/AuditView.php:417
+#: src/Ops/AuditView.php:449
 msgid "(not shown)"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:418
-#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:419
+#: src/Ops/AuditView.php:422
 msgid "not locked"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:418
+#: src/Ops/AuditView.php:419
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr ""
 
-#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:422
 msgid "locked"
 msgstr ""
 
-#: src/Ops/AuditView.php:424
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:425
+#: src/Ops/AuditView.php:433
 msgid "inherit"
 msgstr ""
 
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:433
 msgid "(own value of the course)"
 msgstr ""
 
@@ -12795,12 +12799,12 @@ msgid "%1$s %2$s is active and compatible. A connector is needed for a data exch
 msgstr ""
 
 #: src/Ops/Monitor.php:162
-#: src/Rest/RestContract.php:245
+#: src/Rest/RestContract.php:254
 msgid "You are not allowed to do this."
 msgstr ""
 
 #: src/Ops/Monitor.php:209
-#: src/Rest/RestContract.php:257
+#: src/Rest/RestContract.php:266
 msgid "Too many requests. Please wait a moment."
 msgstr ""
 
@@ -14277,146 +14281,218 @@ msgstr ""
 msgid "Invitation for another address"
 msgstr ""
 
-#: src/Rest/RestContract.php:246
-msgid "Your learning access on this site is locked."
+#: src/Rest/RestContract.php:233
+msgid "Not available"
 msgstr ""
 
-#: src/Rest/RestContract.php:247
-msgid "This content is not available to you right now."
+#: src/Rest/RestContract.php:234
+msgid "Connected plugin error"
 msgstr ""
 
-#: src/Rest/RestContract.php:248
-msgid "The requested item was not found."
+#: src/Rest/RestContract.php:235
+msgid "Code not valid"
 msgstr ""
 
-#: src/Rest/RestContract.php:249
-msgid "Some data is not valid. Please check it."
+#: src/Rest/RestContract.php:236
+msgid "Code no longer valid"
 msgstr ""
 
-#: src/Rest/RestContract.php:250
-msgid "Please confirm the warnings first."
+#: src/Rest/RestContract.php:237
+msgid "Code not valid yet"
 msgstr ""
 
-#: src/Rest/RestContract.php:251
-msgid "A parameter is missing or invalid."
+#: src/Rest/RestContract.php:238
+msgid "Code already used"
 msgstr ""
 
-#: src/Rest/RestContract.php:252
-msgid "This link or token is not valid."
+#: src/Rest/RestContract.php:239
+msgid "Code is being redeemed"
 msgstr ""
 
-#: src/Rest/RestContract.php:253
-msgid "The request key is missing or invalid. Please reload the page and try again."
+#: src/Rest/RestContract.php:240
+msgid "Code for another course"
 msgstr ""
 
-#: src/Rest/RestContract.php:254
-msgid "This request key was already used for a different request."
+#: src/Rest/RestContract.php:241
+msgid "Code for another account"
 msgstr ""
 
 #: src/Rest/RestContract.php:255
-msgid "The same request is still being processed. Please try again shortly."
+msgid "Your learning access on this site is locked."
 msgstr ""
 
 #: src/Rest/RestContract.php:256
-msgid "Someone changed this in the meantime. Please reload."
+msgid "This content is not available to you right now."
+msgstr ""
+
+#: src/Rest/RestContract.php:257
+msgid "The requested item was not found."
 msgstr ""
 
 #: src/Rest/RestContract.php:258
-msgid "Maintenance is running. Please try again shortly."
+msgid "Some data is not valid. Please check it."
 msgstr ""
 
 #: src/Rest/RestContract.php:259
-msgid "This is temporarily unavailable. Please try again later."
+msgid "Please confirm the warnings first."
 msgstr ""
 
 #: src/Rest/RestContract.php:260
-msgid "This exam cannot be started right now."
+msgid "A parameter is missing or invalid."
 msgstr ""
 
 #: src/Rest/RestContract.php:261
-msgid "The exam is already starting. Please wait a moment."
+msgid "This link or token is not valid."
 msgstr ""
 
 #: src/Rest/RestContract.php:262
-msgid "You have no attempts left for this exam right now."
+msgid "The request key is missing or invalid. Please reload the page and try again."
 msgstr ""
 
 #: src/Rest/RestContract.php:263
-msgid "The time for this exam is over."
+msgid "This request key was already used for a different request."
 msgstr ""
 
 #: src/Rest/RestContract.php:264
-msgid "This attempt has already been submitted."
+msgid "The same request is still being processed. Please try again shortly."
 msgstr ""
 
-#: src/Rest/RestContract.php:266
-msgid "This answer can no longer be changed."
+#: src/Rest/RestContract.php:265
+msgid "Someone changed this in the meantime. Please reload."
 msgstr ""
 
 #: src/Rest/RestContract.php:267
-msgid "Please choose a valid answer."
+msgid "Maintenance is running. Please try again shortly."
 msgstr ""
 
 #: src/Rest/RestContract.php:268
-msgid "The attempt changed in the meantime. Please try again."
+msgid "This is temporarily unavailable. Please try again later."
 msgstr ""
 
 #: src/Rest/RestContract.php:269
-msgid "This submission can no longer be changed."
+msgid "This exam cannot be started right now."
+msgstr ""
+
+#: src/Rest/RestContract.php:270
+msgid "The exam is already starting. Please wait a moment."
 msgstr ""
 
 #: src/Rest/RestContract.php:271
-msgid "This file was not accepted. Please check its type and size."
+msgid "You have no attempts left for this exam right now."
 msgstr ""
 
 #: src/Rest/RestContract.php:272
-msgid "Please check the points and add the required comment or reason."
+msgid "The time for this exam is over."
 msgstr ""
 
 #: src/Rest/RestContract.php:273
-msgid "Your export is still being created. Please try again shortly."
-msgstr ""
-
-#: src/Rest/RestContract.php:274
-msgid "This download has expired. Please request a new export."
+msgid "This attempt has already been submitted."
 msgstr ""
 
 #: src/Rest/RestContract.php:275
-msgid "The export could not be created. Please request a new export."
+msgid "This answer can no longer be changed."
 msgstr ""
 
 #: src/Rest/RestContract.php:276
-msgid "There is no free place in this group right now. Please ask the person who manages the group."
+msgid "Please choose a valid answer."
 msgstr ""
 
 #: src/Rest/RestContract.php:277
-msgid "Enrollment for this course is closed. People who are already enrolled keep their access."
+msgid "The attempt changed in the meantime. Please try again."
 msgstr ""
 
-#: src/Rest/RestContract.php:279
-msgid "The template did not pass the import check. Nothing was created."
+#: src/Rest/RestContract.php:278
+msgid "This submission can no longer be changed."
 msgstr ""
 
 #: src/Rest/RestContract.php:280
-msgid "This function is switched off on this website."
+msgid "This file was not accepted. Please check its type and size."
 msgstr ""
 
 #: src/Rest/RestContract.php:281
-msgid "This group is not active at the moment. Please contact the person who manages the group."
+msgid "Please check the points and add the required comment or reason."
 msgstr ""
 
 #: src/Rest/RestContract.php:282
-msgid "Many people are joining at the same time. Please try again in a moment."
+msgid "Your export is still being created. Please try again shortly."
 msgstr ""
 
 #: src/Rest/RestContract.php:283
+msgid "This download has expired. Please request a new export."
+msgstr ""
+
 #: src/Rest/RestContract.php:284
+msgid "The export could not be created. Please request a new export."
+msgstr ""
+
 #: src/Rest/RestContract.php:285
-msgid "This invitation is no longer valid. Please ask the person who manages the group for a new invitation."
+msgid "There is no free place in this group right now. Please ask the person who manages the group."
 msgstr ""
 
 #: src/Rest/RestContract.php:286
+msgid "Enrollment for this course is closed. People who are already enrolled keep their access."
+msgstr ""
+
+#: src/Rest/RestContract.php:288
+msgid "The template did not pass the import check. Nothing was created."
+msgstr ""
+
+#: src/Rest/RestContract.php:289
+msgid "This function is switched off on this website."
+msgstr ""
+
+#: src/Rest/RestContract.php:290
+msgid "This group is not active at the moment. Please contact the person who manages the group."
+msgstr ""
+
+#: src/Rest/RestContract.php:291
+msgid "Many people are joining at the same time. Please try again in a moment."
+msgstr ""
+
+#: src/Rest/RestContract.php:292
+#: src/Rest/RestContract.php:293
+#: src/Rest/RestContract.php:294
+msgid "This invitation is no longer valid. Please ask the person who manages the group for a new invitation."
+msgstr ""
+
+#: src/Rest/RestContract.php:295
 msgid "This invitation is for a different email address. Log in with the invited account or ask the person who manages the group for a new invitation."
+msgstr ""
+
+#: src/Rest/RestContract.php:296
+msgid "This function is not available on this website."
+msgstr ""
+
+#: src/Rest/RestContract.php:297
+msgid "A connected plugin reported an error. Please try again later or contact support."
+msgstr ""
+
+#: src/Rest/RestContract.php:298
+msgid "This code cannot be redeemed. Please check your input."
+msgstr ""
+
+#: src/Rest/RestContract.php:299
+msgid "This code is no longer valid."
+msgstr ""
+
+#: src/Rest/RestContract.php:300
+msgid "This code cannot be redeemed yet. Please try again later."
+msgstr ""
+
+#: src/Rest/RestContract.php:301
+msgid "This code has already been redeemed."
+msgstr ""
+
+#: src/Rest/RestContract.php:302
+msgid "This code is being redeemed right now. Please try again in a moment."
+msgstr ""
+
+#: src/Rest/RestContract.php:303
+msgid "This code is not valid for this course."
+msgstr ""
+
+#: src/Rest/RestContract.php:304
+msgid "This code cannot be redeemed with your account."
 msgstr ""
 
 #: src/Security/Hardening.php:418
