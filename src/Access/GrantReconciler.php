@@ -23,6 +23,16 @@ defined( 'ABSPATH' ) || exit;
  * revocation (GrantService), revocation only touches this source. A
  * source without snapshot changes no grant; with the operator policy
  * `keep_and_flag` its open grants are marked for review (ACCESS-09).
+ *
+ * Opt-in keys of a desired grant (E-482, free-core contract extension):
+ * - `reactivate` (bool): an `active` target on an ended (`expired`/`revoked`)
+ *   grant creates a new source revision (E-29, R0-40 §2.4) instead of
+ *   being ignored;
+ * - `sync_valid_until` (bool): the source owns the end date; an existing
+ *   `active`/`suspended` grant takes over `valid_until` (also `null`)
+ *   unless an operator locked it by a manual extension.
+ * An ended grant is never ended again (`revoked`/`expired` on an ended
+ * grant changes nothing and logs nothing).
  */
 final class GrantReconciler {
 
@@ -91,7 +101,7 @@ final class GrantReconciler {
 			foreach ( $desired['grants'] as $grant ) {
 				$current = $this->db->row(
 					$this->db->prepare(
-						"SELECT id, status FROM `{$table}` WHERE source_type = %s AND source_id = %s AND source_line = %s AND course_id = %d AND module_id = %d ORDER BY source_revision DESC LIMIT 1",
+						"SELECT id, status, valid_until, valid_until_locked FROM `{$table}` WHERE source_type = %s AND source_id = %s AND source_line = %s AND course_id = %d AND module_id = %d ORDER BY source_revision DESC LIMIT 1",
 						$type,
 						$reference,
 						$grant['source_line'],
@@ -103,13 +113,14 @@ final class GrantReconciler {
 					'active'    => GrantTransitions::ACTIVE,
 					'pending'   => GrantTransitions::PENDING_CONFIRMATION,
 					'suspended' => GrantTransitions::SUSPENDED,
+					'expired'   => GrantTransitions::EXPIRED,
 					'revoked'   => GrantTransitions::REVOKED,
 				)[ (string) $grant['target_status'] ] ?? null;
 				if ( null === $target ) {
 					continue;
 				}
 				if ( null === $current ) {
-					if ( GrantTransitions::REVOKED === $target || GrantTransitions::SUSPENDED === $target || (int) $grant['user_id'] <= 0 ) {
+					if ( GrantTransitions::is_final( $target ) || GrantTransitions::SUSPENDED === $target || (int) $grant['user_id'] <= 0 ) {
 						continue;
 					}
 					$this->grants->create(
@@ -134,13 +145,32 @@ final class GrantReconciler {
 					++$result['created'];
 					continue;
 				}
-				if ( $current['status'] === $target ) {
+				$validity = ! empty( $grant['sync_valid_until'] );
+				$until    = isset( $grant['valid_until'] ) ? (string) $grant['valid_until'] : null;
+				if ( GrantTransitions::is_final( (string) $current['status'] ) ) {
+					if ( GrantTransitions::ACTIVE === $target && ! empty( $grant['reactivate'] ) && (int) $grant['user_id'] > 0 ) {
+						// E-29 / R0-40 §2.4: resumption after an end is a new source revision.
+						$this->grants->reactivate( $actor, (int) $current['id'], 'reactivated', $until );
+						++$result['created'];
+					} elseif ( ! GrantTransitions::is_final( $target ) ) {
+						$outcome = $this->grants->transition( $actor, (int) $current['id'], $target, (string) $grant['reason_code'], false );
+						++$result[ 'ignored' === $outcome ? 'ignored' : 'changed' ];
+					}
 					continue;
 				}
-				$outcome = $this->grants->transition( $actor, (int) $current['id'], $target, (string) $grant['reason_code'], false );
-				if ( 'ignored' === $outcome ) {
-					++$result['ignored'];
-				} else {
+				if ( $current['status'] !== $target ) {
+					$outcome = $this->grants->transition( $actor, (int) $current['id'], $target, (string) $grant['reason_code'], false );
+					if ( 'ignored' === $outcome ) {
+						++$result['ignored'];
+						continue;
+					}
+					++$result['changed'];
+					if ( $validity && ! GrantTransitions::is_final( $target ) ) {
+						$this->grants->source_validity( $actor, (int) $current['id'], $until, (string) $grant['reason_code'] );
+					}
+					continue;
+				}
+				if ( $validity && $current['valid_until'] !== $until && $this->grants->source_validity( $actor, (int) $current['id'], $until, (string) $grant['reason_code'] ) ) {
 					++$result['changed'];
 				}
 			}
