@@ -753,7 +753,8 @@ final class ConnectorRegistry {
 	/**
 	 * Outbox subscribers whose delivery is halted (R3-10, E-541): an
 	 * enabled connector paused by the operator (AB-7) or in the state
-	 * `failed` (AB-6). Their deliveries stay `pending`; a successful
+	 * `failed` (AB-6), and (R3-11, E-620) an enabled connector that cannot
+	 * exchange in this request. Their deliveries stay `pending`; a successful
 	 * connection test or the end of the dead-letter window lifts `failed`.
 	 *
 	 * @return list<string> Subscriber IDs `connector:<id>`.
@@ -769,7 +770,31 @@ final class ConnectorRegistry {
 				$out[] = self::SUBSCRIBER_PREFIX . $id;
 			}
 		}
-		return $out;
+		// R3-11 (E-620, R0-19 §6): a connector the operator enabled but that cannot
+		// exchange in this request (add-on not loaded, partner inactive or missing,
+		// contract no longer compatible) keeps its open deliveries `pending`; only
+		// the operator's opt-out ends them as `skipped/disabled` (IA-07). E-258 bounds the wait.
+		foreach ( $this->enabled_ids() as $id ) {
+			if ( ! $this->exchange_allowed( $id ) ) {
+				$out[] = self::SUBSCRIBER_PREFIX . $id;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Connector IDs with a stored operator opt-in (registered or not; never throws).
+	 *
+	 * @return list<string>
+	 */
+	private function enabled_ids(): array {
+		try {
+			$db = Database::current();
+			return array_map( 'strval', array_column( $db->rows( 'SELECT connector_id FROM `' . $db->table( 'ccap_integration' ) . '` WHERE opt_in = 1' ), 'connector_id' ) );
+		} catch ( Throwable $e ) {
+			unset( $e );
+			return array();
+		}
 	}
 
 	/**
