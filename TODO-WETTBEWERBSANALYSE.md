@@ -567,7 +567,7 @@
   - **Ergebnis/Definition of Done:** Partnerstatus/Vertragsversion/letzte Ereignisannahme, Fehler- und Correlation-ID ohne Cross-Plugin-Datenzugriff und mit Berechtigungschecks.
   - **Nachweis:** Quellkonzept/Abschnitt, Course-Delta, Datei/Commit, positive und negative Tests, Review; erst danach abhaken.
 
-- [ ] **R3-17 · Workflow-Captain-Fallback und Zuständigkeitsgrenzen**
+- [x] **R3-17 · Workflow-Captain-Fallback und Zuständigkeitsgrenzen** — erledigt 30.11.2026 (Free-Kern-Teil nach Inhaberentscheidung 30.11.2026: Pro-Code nur in captain-pro; schreibende Workflow-Aktionen in Workflow Captain Pro, E-570): Nachweis `docs/r3/R3-17-nachweis.md`; Zuständigkeitsgrenze (nur fünf informative Mails übernehmbar, Zustand/Zertifikate/Aufbewahrung/Pflichtmitteilungen immer nativ), additive Connector-Fähigkeit `flow_owner` (`FlowOwnerConnector`, `src/Connector/FlowOwnership.php`, `ConnectorClient::claim_flow()`), Betreiberannahme je Ablauf (E-259), Beanspruchung je Vorgang per CAS, nativer Fallback bei fehlendem/abgelaufenem/abgeschaltetem/inkompatiblem/pausiertem/fehlerhaftem Übernehmer, Diagnose `ownership_claims` im Providerstatus, CLI `integrations flows`; `tests/integration/FlowHandoverTest.php` FLW-001…FLW-012; E-640…E-647. Offen: Workflow-Connector (Partnerseite), F-24-Befehle `course.enroll`/`course.revoke` (E-646, späteres Suite-MINOR), Abnahme mit echtem Partner (R3-06/R3-19).
   - **Voraussetzung:** R3-12,R3-16.
   - **Ergebnis/Definition of Done:** Native Course-Abläufe bleiben bei fehlendem/abgelaufenem Workflow erhalten; keine Doppelaktion, Retry/Disable/Versionstest.
   - **Nachweis:** Quellkonzept/Abschnitt, Course-Delta, Datei/Commit, positive und negative Tests, Review; erst danach abhaken.
