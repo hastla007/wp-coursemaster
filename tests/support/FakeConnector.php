@@ -61,6 +61,13 @@ final class FakeConnector implements GrantSourceConnector, EventSubscriber {
 	public array $health = array( 'ok' => true );
 
 	/**
+	 * Detected partner version (R3-11: partner updates between requests).
+	 *
+	 * @var string
+	 */
+	public string $partner_version = '4.5.6';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string                $id           ID.
@@ -140,7 +147,7 @@ final class FakeConnector implements GrantSourceConnector, EventSubscriber {
 		return match ( $this->partner ) {
 			'missing'   => PartnerDetection::missing(),
 			'installed' => PartnerDetection::installed(),
-			default     => PartnerDetection::active( '4.5.6' ),
+			default     => PartnerDetection::active( $this->partner_version ),
 		};
 	}
 
