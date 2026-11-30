@@ -434,7 +434,7 @@ final class Settings {
 				$restored[ $field ] = $before[ $field ];
 			}
 		}
-		$context  = array( 'context' => 'undo' );
+		$context = array( 'context' => 'undo' );
 		// A restore the actor may not make (retention kept above) needs no reason.
 		$extended = isset( $schema['retention'] ) && ! self::can( $actor, (string) $schema['retention']['cap'] ) ? array() : self::undo_extended( $tab );
 		if ( array() !== $extended ) {
