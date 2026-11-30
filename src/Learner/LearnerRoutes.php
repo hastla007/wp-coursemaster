@@ -187,6 +187,8 @@ final class LearnerRoutes {
 		);
 		// R-33…R-37: owner routes of the group area (UI-F1).
 		GroupOwnerRoutes::routes();
+		// R-52: code redemption, only while a code redeemer is registered (R3-04, E-500).
+		CodeRedeemRoutes::routes();
 		foreach ( $routes as $route ) {
 			list( $path, $method, $callback ) = $route;
 			register_rest_route(

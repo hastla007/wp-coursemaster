@@ -44,6 +44,11 @@ defined( 'ABSPATH' ) || exit;
  * - mapper result key `groups`: source-bound seat groups, applied through
  *   {@see GroupService::sync_source_group()} with `source_id` =
  *   `{reference}:{source_line}` (R0-40 §2.2 group products, R0-09 RF-04).
+ *
+ * Target `failed` (R3-04, E-503): a pending grant whose source gave up
+ * (e.g. a reservation that timed out, partner unavailable) ends as `failed` (G-06);
+ * a missing grant is never created as `failed`, a `failed` grant stays
+ * `failed` against a later `revoked` (no `ignored` noise).
  */
 final class GrantReconciler {
 
@@ -128,12 +133,13 @@ final class GrantReconciler {
 					'suspended' => GrantTransitions::SUSPENDED,
 					'expired'   => GrantTransitions::EXPIRED,
 					'revoked'   => GrantTransitions::REVOKED,
+					'failed'    => GrantTransitions::FAILED,
 				)[ (string) $grant['target_status'] ] ?? null;
 				if ( null === $target ) {
 					continue;
 				}
 				if ( null === $current ) {
-					if ( GrantTransitions::is_final( $target ) || GrantTransitions::SUSPENDED === $target || (int) $grant['user_id'] <= 0 ) {
+					if ( GrantTransitions::is_final( $target ) || GrantTransitions::SUSPENDED === $target || GrantTransitions::FAILED === $target || (int) $grant['user_id'] <= 0 ) {
 						continue;
 					}
 					$this->grants->create(
@@ -170,6 +176,9 @@ final class GrantReconciler {
 						$outcome = $this->grants->transition( $actor, (int) $current['id'], $target, (string) $grant['reason_code'], false );
 						++$result[ 'ignored' === $outcome ? 'ignored' : 'changed' ];
 					}
+					continue;
+				}
+				if ( GrantTransitions::FAILED === $current['status'] && GrantTransitions::REVOKED === $target ) {
 					continue;
 				}
 				if ( $current['status'] !== $target ) {

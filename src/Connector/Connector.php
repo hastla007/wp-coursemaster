@@ -65,7 +65,7 @@ interface Connector {
 
 	/**
 	 * Capabilities out of {@see ConnectorRegistry::CAPABILITIES}
-	 * (`grant_source`, `event_subscriber`).
+	 * (`grant_source`, `event_subscriber`, `code_redeemer`).
 	 *
 	 * @return list<string>
 	 */

@@ -43,7 +43,7 @@ final class ConnectorRegistry {
 
 	public const SCHEMA_VERSION    = '1.0';
 	public const ID_PATTERN        = '/^[a-z0-9][a-z0-9-]{0,47}$/';
-	public const CAPABILITIES      = array( 'grant_source', 'event_subscriber' );
+	public const CAPABILITIES      = array( 'grant_source', 'event_subscriber', 'code_redeemer' );
 	public const BASE_PRIVACY_TAGS = array( 'personal_ref', 'access_state' );
 	public const GRANTABLE_TAGS    = array( 'learning_progress', 'assessment_result', 'certificate' );
 	public const SUBSCRIBER_PREFIX = 'connector:';
@@ -168,6 +168,9 @@ final class ConnectorRegistry {
 		}
 		if ( in_array( 'grant_source', $capabilities, true ) && ! $connector instanceof GrantSourceConnector ) {
 			return $this->reject( $id, 'invalid_capabilities', 'A grant source connector must implement GrantSourceConnector.' );
+		}
+		if ( in_array( 'code_redeemer', $capabilities, true ) && ( ! $connector instanceof CodeRedeemer || ! in_array( 'grant_source', $capabilities, true ) ) ) {
+			return $this->reject( $id, 'invalid_capabilities', 'A code redeemer must implement CodeRedeemer and be a grant source.' );
 		}
 		if ( in_array( 'event_subscriber', $capabilities, true ) && ! $connector instanceof EventSubscriber ) {
 			return $this->reject( $id, 'invalid_capabilities', 'An event subscriber must implement EventSubscriber.' );

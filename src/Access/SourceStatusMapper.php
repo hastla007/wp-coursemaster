@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Desired grant (array): `source_line`, `course_id`, `module_id`,
- * `scopes`, `user_id`, `target_status` (active|pending|suspended|expired|revoked),
+ * `scopes`, `user_id`, `target_status` (active|pending|suspended|expired|revoked|failed),
  * `reason_code`, `valid_until`; optional `reactivate` and
  * `sync_valid_until` ({@see GrantReconciler}). An unknown source status
  * means `no_change = true`: change nothing (K-02).

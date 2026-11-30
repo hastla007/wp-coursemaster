@@ -230,6 +230,15 @@ final class RestContract {
 			'ccap_claim_expired'             => __( 'Invitation no longer valid', 'course-captain' ),
 			'ccap_claim_used'                => __( 'Invitation no longer valid', 'course-captain' ),
 			'ccap_invite_other_account'      => __( 'Invitation for another address', 'course-captain' ),
+			'ccap_feature_unavailable'       => __( 'Not available', 'course-captain' ),
+			'ccap_partner_error'             => __( 'Connected plugin error', 'course-captain' ),
+			'ccap_code_invalid'              => __( 'Code not valid', 'course-captain' ),
+			'ccap_code_expired'              => __( 'Code no longer valid', 'course-captain' ),
+			'ccap_code_not_yet_valid'        => __( 'Code not valid yet', 'course-captain' ),
+			'ccap_code_already_used'         => __( 'Code already used', 'course-captain' ),
+			'ccap_code_in_progress'          => __( 'Code is being redeemed', 'course-captain' ),
+			'ccap_code_wrong_target'         => __( 'Code for another course', 'course-captain' ),
+			'ccap_code_not_allowed'          => __( 'Code for another account', 'course-captain' ),
 		);
 		return $titles[ $code ] ?? __( 'Error', 'course-captain' );
 	}
@@ -284,6 +293,15 @@ final class RestContract {
 			'ccap_claim_expired'             => __( 'This invitation is no longer valid. Please ask the person who manages the group for a new invitation.', 'course-captain' ),
 			'ccap_claim_used'                => __( 'This invitation is no longer valid. Please ask the person who manages the group for a new invitation.', 'course-captain' ),
 			'ccap_invite_other_account'      => __( 'This invitation is for a different email address. Log in with the invited account or ask the person who manages the group for a new invitation.', 'course-captain' ),
+			'ccap_feature_unavailable'       => __( 'This function is not available on this website.', 'course-captain' ),
+			'ccap_partner_error'             => __( 'A connected plugin reported an error. Please try again later or contact support.', 'course-captain' ),
+			'ccap_code_invalid'              => __( 'This code cannot be redeemed. Please check your input.', 'course-captain' ),
+			'ccap_code_expired'              => __( 'This code is no longer valid.', 'course-captain' ),
+			'ccap_code_not_yet_valid'        => __( 'This code cannot be redeemed yet. Please try again later.', 'course-captain' ),
+			'ccap_code_already_used'         => __( 'This code has already been redeemed.', 'course-captain' ),
+			'ccap_code_in_progress'          => __( 'This code is being redeemed right now. Please try again in a moment.', 'course-captain' ),
+			'ccap_code_wrong_target'         => __( 'This code is not valid for this course.', 'course-captain' ),
+			'ccap_code_not_allowed'          => __( 'This code cannot be redeemed with your account.', 'course-captain' ),
 		);
 	}
 }
