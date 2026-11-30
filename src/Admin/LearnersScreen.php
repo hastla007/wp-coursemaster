@@ -35,7 +35,10 @@ final class LearnersScreen {
 	public const SLUG   = 'course-captain-learners';
 	public const ACTION = 'ccap_learner_admin';
 	public const CAP    = 'ccap_view_learner_details';
-	public const OPS    = array( 'grant', 'revoke', 'enrollment', 'suspend', 'resume', 'extend', 'reset', 'lock', 'unlock' );
+
+	/** Rows of the ended/failed list and of the access history (E-684). */
+	private const ENDED_LIMIT = 20;
+	public const OPS          = array( 'grant', 'revoke', 'enrollment', 'suspend', 'resume', 'extend', 'reset', 'lock', 'unlock' );
 
 	/** Confirmation words of the progress reset (typed literally, either one; UI-F8). */
 	public const RESET_WORDS = array( 'ZURÜCKSETZEN', 'RESET' );
@@ -440,7 +443,7 @@ final class LearnersScreen {
 		if ( $grant > 0 ) {
 			return $html . self::grant_detail( $user_id, $course, $grant ) . '</div>';
 		}
-		return $html . self::enrollment_form( $user_id, $course ) . self::access_list( $user_id, $course ) . self::grant_form( $user_id, $course ) . self::report_form( $user_id, $course ) . '</div>';
+		return $html . self::enrollment_form( $user_id, $course ) . self::access_list( $user_id, $course ) . self::ended_list( $user_id, $course ) . self::grant_form( $user_id, $course ) . self::report_form( $user_id, $course ) . '</div>';
 	}
 
 	/**
@@ -560,6 +563,99 @@ final class LearnersScreen {
 	}
 
 	/**
+	 * Ended and failed accesses of the course (R3-FIRST-107, E-684): the
+	 * latest grants that a source or a person ended, or that could not be
+	 * confirmed, with the reason code – so that support finds the learner
+	 * who "bought but has no access" without database access. Only
+	 * learners the viewer may see (VIEW_LEARNER); nothing for courses
+	 * without such grants.
+	 *
+	 * @param int $user_id Viewer.
+	 * @param int $course  Course.
+	 * @return string
+	 */
+	private static function ended_list( int $user_id, int $course ): string {
+		$db     = Database::current();
+		$grants = $db->rows( $db->prepare( 'SELECT id, user_id, module_id, status, source_type, revocation_reason, updated_at FROM `' . $db->table( 'ccap_grant' ) . "` WHERE course_id = %d AND user_id IS NOT NULL AND status IN ('revoked','failed') ORDER BY updated_at DESC, id DESC LIMIT %d", $course, self::ENDED_LIMIT ) );
+		$viewer = Actor::user( $user_id );
+		$rows   = '';
+		foreach ( $grants as $grant ) {
+			$learner = (int) $grant['user_id'];
+			$user    = get_userdata( $learner );
+			if ( false === $user || ! PolicyService::instance()->decide( $viewer, PolicyService::VIEW_LEARNER, array( $learner, $course ) )->allowed ) {
+				continue;
+			}
+			$detail = add_query_arg(
+				array(
+					'page'    => self::SLUG,
+					'course'  => $course,
+					'learner' => $learner,
+				),
+				admin_url( 'admin.php' )
+			);
+			$rows  .= '<tr><th scope="row"><a href="' . esc_url( $detail ) . '">' . esc_html( $user->display_name ) . '</a> <span class="description">' . esc_html( self::mask( (string) $user->user_email ) ) . '</span></th>' . self::grant_cells( $grant ) . '</tr>';
+		}
+		if ( '' === $rows ) {
+			return '';
+		}
+		return '<h2>' . esc_html__( 'Ended or failed accesses', 'course-captain' ) . '</h2><p class="description">' . esc_html__( 'The latest accesses to this course that ended or could not be confirmed, with the reason recorded by the source or by hand. Open a learner for the full access history.', 'course-captain' ) . '</p><table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Ended or failed accesses', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Learner', 'course-captain' ) . '</th>' . self::grant_head() . '</tr></thead><tbody>' . $rows . '</tbody></table>';
+	}
+
+	/**
+	 * Access history of one learner in one course (R3-FIRST-107, E-684):
+	 * every grant, also ended and failed ones, with source and reason.
+	 * The caller has checked VIEW_LEARNER.
+	 *
+	 * @param int $course  Course.
+	 * @param int $learner Learner.
+	 * @return string
+	 */
+	private static function access_history( int $course, int $learner ): string {
+		$db     = Database::current();
+		$grants = $db->rows( $db->prepare( 'SELECT id, user_id, module_id, status, source_type, revocation_reason, updated_at FROM `' . $db->table( 'ccap_grant' ) . '` WHERE course_id = %d AND user_id = %d ORDER BY id DESC LIMIT %d', $course, $learner, self::ENDED_LIMIT ) );
+		if ( array() === $grants ) {
+			return '';
+		}
+		$html = '<h3>' . esc_html__( 'Access history', 'course-captain' ) . '</h3><p class="description">' . esc_html__( 'Every access of this learner to this course, also ended and failed ones, with the reason recorded by the source or by hand.', 'course-captain' ) . '</p><table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Access history', 'course-captain' ) . '</caption><thead><tr>' . self::grant_head() . '</tr></thead><tbody>';
+		foreach ( $grants as $grant ) {
+			$html .= '<tr>' . self::grant_cells( $grant ) . '</tr>';
+		}
+		return $html . '</tbody></table>';
+	}
+
+	/**
+	 * Header cells of the grant tables (ended list, access history).
+	 *
+	 * @return string
+	 */
+	private static function grant_head(): string {
+		$out = '';
+		foreach ( array( __( 'Access to', 'course-captain' ), __( 'Status', 'course-captain' ), __( 'Reason', 'course-captain' ), __( 'Source', 'course-captain' ), __( 'Last change (UTC)', 'course-captain' ) ) as $label ) {
+			$out .= '<th scope="col">' . esc_html( $label ) . '</th>';
+		}
+		return $out;
+	}
+
+	/**
+	 * Cells of one grant: scope, status, reason code, source, last change.
+	 * The reason is the stored revocation reason, otherwise the reason of
+	 * the latest grant event (for example `pending_timeout` of a failed
+	 * grant); codes only, never free text.
+	 *
+	 * @param array<string, mixed> $grant Grant row.
+	 * @return string
+	 */
+	private static function grant_cells( array $grant ): string {
+		$reason = (string) ( $grant['revocation_reason'] ?? '' );
+		if ( '' === $reason ) {
+			$db     = Database::current();
+			$reason = (string) $db->scalar( $db->prepare( 'SELECT reason_code FROM `' . $db->table( 'ccap_grant_event' ) . '` WHERE grant_id = %d ORDER BY id DESC LIMIT 1', (int) $grant['id'] ) );
+		}
+		$scope = 0 === (int) $grant['module_id'] ? __( 'whole course', 'course-captain' ) : sprintf( /* translators: %s: module */ __( 'module %s', 'course-captain' ), (string) get_the_title( (int) $grant['module_id'] ) );
+		return '<td>' . esc_html( $scope ) . '</td><td>' . esc_html( self::grant_label( (string) $grant['status'] ) ) . '</td><td>' . ( '' === $reason ? '–' : '<code>' . esc_html( $reason ) . '</code>' ) . '</td><td>' . esc_html( self::source_label( (string) $grant['source_type'] ) ) . '</td><td>' . esc_html( (string) $grant['updated_at'] ) . '</td>';
+	}
+
+	/**
 	 * Manual grant form.
 	 *
 	 * @param int $user_id Viewer.
@@ -629,7 +725,7 @@ final class LearnersScreen {
 			}
 			$html .= '</tbody></table>';
 		}
-		return $html . self::lock_form( $user_id, $course, $learner ) . self::reset_form( $user_id, $course, $learner );
+		return $html . self::access_history( $course, $learner ) . self::lock_form( $user_id, $course, $learner ) . self::reset_form( $user_id, $course, $learner );
 	}
 
 	/**
@@ -778,6 +874,8 @@ final class LearnersScreen {
 			'expired'              => __( 'expired', 'course-captain' ),
 			'pending_confirmation' => __( 'waiting for confirmation', 'course-captain' ),
 			'pending_claim'        => __( 'invitation not accepted yet', 'course-captain' ),
+			'revoked'              => __( 'ended', 'course-captain' ),
+			'failed'               => __( 'failed', 'course-captain' ),
 		);
 		return $labels[ $status ] ?? $status;
 	}

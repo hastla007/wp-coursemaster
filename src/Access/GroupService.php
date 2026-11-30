@@ -936,6 +936,69 @@ final class GroupService {
 	}
 
 	/**
+	 * Read-only lookup of a source-bound group (R3-06, E-687): the group
+	 * that {@see self::sync_source_group()} keeps for `source_type` and
+	 * `source_id` (`{reference}:{line}`), or null. Always read fresh from
+	 * the database (no K1/K2 cache: the caller compares it with partner
+	 * state, a stale copy would cause a wrong diff). No personal data
+	 * except the owner's user ID, which the source itself supplied.
+	 *
+	 * @param string $source_type Source type (not `manual`).
+	 * @param string $source_id   Source key `{reference}:{line}`.
+	 * @return array{group_uid: string, status: string, seats: int, occupied: int, owner_user_id: int, valid_from: string|null, valid_until: string|null, source_id: string, source_revision: int, targets: list<array{course_id: int, module_id: int, scopes: string}>}|null
+	 */
+	public function find_by_source( string $source_type, string $source_id ): ?array {
+		if ( 'manual' === $source_type || 1 !== preg_match( '/^[a-z0-9_]{1,32}$/', $source_type ) || '' === $source_id || strlen( $source_id ) > 191 ) {
+			return null;
+		}
+		$row = $this->db->row( $this->db->prepare( 'SELECT id, uid, status, seats, owner_user_id, valid_from, valid_until, source_id, source_revision FROM `' . $this->db->table( 'ccap_group' ) . '` WHERE source_type = %s AND source_id = %s', $source_type, $source_id ) );
+		if ( null === $row ) {
+			return null;
+		}
+		$targets = array();
+		foreach ( $this->db->rows( $this->db->prepare( 'SELECT course_id, module_id, scopes FROM `' . $this->db->table( 'ccap_group_course' ) . '` WHERE group_id = %d ORDER BY id', (int) $row['id'] ) ) as $target ) {
+			$targets[] = array(
+				'course_id' => (int) $target['course_id'],
+				'module_id' => (int) $target['module_id'],
+				'scopes'    => (string) $target['scopes'],
+			);
+		}
+		return array(
+			'group_uid'       => (string) $row['uid'],
+			'status'          => (string) $row['status'],
+			'seats'           => (int) $row['seats'],
+			'occupied'        => $this->occupied( (int) $row['id'] ),
+			'owner_user_id'   => (int) $row['owner_user_id'],
+			'valid_from'      => null === $row['valid_from'] ? null : (string) $row['valid_from'],
+			'valid_until'     => null === $row['valid_until'] ? null : (string) $row['valid_until'],
+			'source_id'       => (string) $row['source_id'],
+			'source_revision' => (int) $row['source_revision'],
+			'targets'         => $targets,
+		);
+	}
+
+	/**
+	 * Source-bound groups of one source reference (all lines `{reference}:*`).
+	 *
+	 * @param string $source_type Source type.
+	 * @param string $reference   Source reference.
+	 * @return list<array<string, mixed>> Entries of {@see self::find_by_source()}.
+	 */
+	public function find_by_reference( string $source_type, string $reference ): array {
+		if ( '' === $reference || strlen( $reference ) > 190 ) {
+			return array();
+		}
+		$out = array();
+		foreach ( $this->db->rows( $this->db->prepare( 'SELECT source_id FROM `' . $this->db->table( 'ccap_group' ) . '` WHERE source_type = %s AND source_id LIKE %s ORDER BY id', $source_type, $this->db->wpdb()->esc_like( $reference . ':' ) . '%' ) ) as $row ) {
+			$group = $this->find_by_source( $source_type, (string) $row['source_id'] );
+			if ( null !== $group ) {
+				$out[] = $group;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Occupied seats: active + open, unexpired invitations (§4.1).
 	 *
 	 * @param int $group_id Group.

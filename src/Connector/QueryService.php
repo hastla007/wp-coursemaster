@@ -21,7 +21,11 @@ defined( 'ABSPATH' ) || exit;
  *   and commands; allowed after the handshake (also before the opt-in).
  * - `grants` (`source_reference`): grants of the connector's **own** source
  *   type and reference (`grant_uid`, `status`, `course_id`, `module_id`,
- *   `source_line`, `valid_from`, `valid_until`, `user_ref`); opt-in required.
+ *   `source_line`, `valid_from`, `valid_until`, `user_ref`) and, additive
+ *   since R3-06 (E-687, feature `connectors.source_groups.v1`), the
+ *   source-bound seat groups of that reference (`groups`: `group_uid`,
+ *   `source_line`, `status`, `seats`, `occupied`, `owner_ref`, `valid_from`,
+ *   `valid_until`, `source_revision`, `targets`); opt-in required.
  * - `command` (`idempotency_key`): state of an own command (`processing|
  *   processed|rejected|failed`, stored result or error code); opt-in required.
  *
@@ -120,6 +124,21 @@ final class QueryService {
 						'user_ref'    => null === $r['user_id'] ? null : 'user:' . (int) $r['user_id'],
 					),
 					$rows
+				),
+				'groups'         => array_map(
+					static fn( array $g ): array => array(
+						'group_uid'       => $g['group_uid'],
+						'source_line'     => substr( (string) $g['source_id'], strlen( $reference ) + 1 ),
+						'status'          => $g['status'],
+						'seats'           => $g['seats'],
+						'occupied'        => $g['occupied'],
+						'owner_ref'       => $g['owner_user_id'] > 0 ? 'user:' . $g['owner_user_id'] : null,
+						'valid_from'      => $g['valid_from'],
+						'valid_until'     => $g['valid_until'],
+						'source_revision' => $g['source_revision'],
+						'targets'         => $g['targets'],
+					),
+					\CourseCaptain\Access\GroupService::current()->find_by_reference( $type, $reference )
 				),
 			);
 		} catch ( Throwable $e ) {
