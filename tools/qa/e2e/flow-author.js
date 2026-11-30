@@ -65,6 +65,24 @@ async function save( page, publish, metaBoxes ) {
 		// response arrives would be replaced. Wait for it like a person waits for the panel.
 		waits.push( page.waitForResponse( ( r ) => r.url().includes( 'admin-ajax.php' ) && 'POST' === r.request().method() && String( r.request().postData() || '' ).includes( 'ccap_editor_flash' ), { timeout: 60000 } ) );
 	}
+	if ( metaBoxes ) {
+		// SET-CC-P2-01: the plugin panels are busy and inert from the meta box save until they
+		// are redrawn (a choice made in between would be lost); record it with an observer.
+		await page.evaluate( () => {
+			window.ccapBusySeen = false;
+			const panels = document.querySelectorAll( '.postbox[id^="ccap-"] .inside' );
+			const seen = () => {
+				panels.forEach( ( el ) => {
+					if ( 'true' === el.getAttribute( 'aria-busy' ) && el.inert ) {
+						window.ccapBusySeen = true;
+					}
+				} );
+			};
+			const observer = new window.MutationObserver( seen );
+			panels.forEach( ( el ) => observer.observe( el, { attributes: true, attributeFilter: [ 'aria-busy' ] } ) );
+			window.ccapBusyObserver = observer;
+		} );
+	}
 	if ( publish ) {
 		await page.locator( '.editor-header__settings' ).getByRole( 'button', { name: 'Publish', exact: true } ).click();
 		const panel = page.locator( '.editor-post-publish-panel' );
@@ -74,6 +92,16 @@ async function save( page, publish, metaBoxes ) {
 	}
 	const responses = await Promise.all( waits );
 	assert( responses.every( ( r ) => r.status() < 400 ), 'save requests ok: ' + responses.map( ( r ) => r.status() ).join( ',' ) );
+	if ( metaBoxes ) {
+		await page.waitForFunction( () => ! document.querySelector( '.postbox[id^="ccap-"] .inside[aria-busy="true"]' ), null, { timeout: 15000 } );
+		const busy = await page.evaluate( () => {
+			window.ccapBusyObserver.disconnect();
+			const panels = Array.from( document.querySelectorAll( '.postbox[id^="ccap-"] .inside' ) );
+			return { seen: window.ccapBusySeen, panels: panels.length, inert: panels.some( ( el ) => el.inert ) };
+		} );
+		assert( 0 === busy.panels || busy.seen, 'plugin panels were busy while saving (SET-CC-P2-01)' );
+		assert( ! busy.inert, 'plugin panels usable again after the redraw (SET-CC-P2-01)' );
+	}
 }
 
 // Error notice of the editor (the plugin's save messages, editor-notices.js).
