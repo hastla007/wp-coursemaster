@@ -21,14 +21,18 @@ final class BackfillGate {
 	 * Whether the backfill is complete. While the schema of this code is not
 	 * current (W1) or no signal exists yet, nothing counts as done: a
 	 * backfill introduced by the new code is only listed once its upgrade
-	 * has started.
+	 * has started. A newer compatible schema (E-90 downgrade) counts as
+	 * current: the newer code ran this code's backfills before its own.
 	 *
 	 * @param string $step_id Backfill step ID.
 	 * @return bool
 	 */
 	public static function done( string $step_id ): bool {
 		if ( get_option( Migrator::FINGERPRINT ) !== Schema::fingerprint( COURSE_CAPTAIN_VERSION ) ) {
-			return false;
+			$stored = get_option( Migrator::DB_VERSION, null );
+			if ( Schema::NEWER_COMPATIBLE !== Schema::downgrade_mode( is_string( $stored ) ? $stored : null, get_option( Migrator::COMPAT_MIN, null ) ) ) {
+				return false;
+			}
 		}
 		$open = get_option( Migrator::BACKFILL_OPEN );
 		return is_array( $open ) && ! in_array( $step_id, $open, true );

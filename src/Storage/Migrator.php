@@ -27,6 +27,11 @@ defined( 'ABSPATH' ) || exit;
  * → P5 online backfill in batches within the time budget (R1-40). Crash
  * detection (`crash_count`, poison), fatal-error handler and fault points
  * follow R0-37 §4.5/§7. P4 and contract (P6) have no steps yet.
+ *
+ * Downgrade (E-90, R0-37 §6.2): a stored schema newer than the code is never
+ * touched. With code ≥ stored `course_captain_schema_compat_min` the plugin
+ * runs normally ({@see Schema::NEWER_COMPATIBLE}); below it, writes get 503
+ * until the newer code is back ({@see Schema::NEWER}).
  */
 final class Migrator implements MigrationRunner {
 
@@ -104,6 +109,13 @@ final class Migrator implements MigrationRunner {
 	private bool $shutdown_registered = false;
 
 	/**
+	 * Schema version of the running code (tests simulate older code).
+	 *
+	 * @var string
+	 */
+	private string $schema_version = Schema::VERSION;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Database                $db             Database access.
@@ -156,6 +168,18 @@ final class Migrator implements MigrationRunner {
 	 */
 	public function with_batch_size( int $size ): self {
 		$this->batch_size = $size;
+		return $this;
+	}
+
+	/**
+	 * Test seam: act as code of an older schema version (E-90 downgrade).
+	 *
+	 * @internal
+	 * @param string $version Schema semver of the simulated code.
+	 * @return self
+	 */
+	public function as_schema_version( string $version ): self {
+		$this->schema_version = $version;
 		return $this;
 	}
 
@@ -239,7 +263,7 @@ final class Migrator implements MigrationRunner {
 	 * @return void
 	 */
 	public function on_request(): void {
-		if ( $this->fingerprint_current() ) {
+		if ( $this->operational() ) {
 			return;
 		}
 		add_filter( 'rest_pre_dispatch', array( $this, 'filter_rest_maintenance' ), 5, 3 );
@@ -248,7 +272,9 @@ final class Migrator implements MigrationRunner {
 
 	/**
 	 * `rest_pre_dispatch`: writes to `course-captain/v1` get 503 while the
-	 * schema is pending (GM-149); reads pass.
+	 * schema is pending (GM-149, `details.reason = migration`) or newer than
+	 * an incompatible code (E-90, `details.reason = schema_newer`, no retry
+	 * hint: only the newer code or a restore helps); reads pass.
 	 *
 	 * @param mixed           $result  Pre-dispatch result.
 	 * @param mixed           $server  REST server (unused).
@@ -263,8 +289,21 @@ final class Migrator implements MigrationRunner {
 		if ( ! str_starts_with( ltrim( $request->get_route(), '/' ), 'course-captain/v1' ) ) {
 			return $result;
 		}
-		if ( in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) || $this->fingerprint_current() ) {
+		if ( in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) || $this->operational() ) {
 			return $result;
+		}
+		if ( Schema::NEWER === $this->downgrade_mode() ) {
+			return new WP_REST_Response(
+				array(
+					'code'    => 'ccap_maintenance',
+					'message' => __( 'Course Captain is in maintenance mode: the database belongs to a newer plugin version. Changes are not possible until that version is installed again.', 'course-captain' ),
+					'data'    => array(
+						'status'  => 503,
+						'details' => array( 'reason' => 'schema_newer' ),
+					),
+				),
+				503
+			);
 		}
 		$this->schedule();
 		return new WP_REST_Response(
@@ -289,6 +328,30 @@ final class Migrator implements MigrationRunner {
 	 */
 	public function fingerprint_current(): bool {
 		return get_option( self::FINGERPRINT ) === Schema::fingerprint( $this->plugin_version );
+	}
+
+	/**
+	 * Downgrade mode against the stored schema (autoload options, cheap).
+	 *
+	 * @param bool $fresh Read straight from the options table (inside the lock).
+	 * @return string|null {@see Schema::downgrade_mode()}.
+	 */
+	public function downgrade_mode( bool $fresh = false ): ?string {
+		$stored = $fresh ? $this->stored_option_raw( self::DB_VERSION ) : get_option( self::DB_VERSION, null );
+		$compat = $fresh ? $this->stored_option_raw( self::COMPAT_MIN ) : get_option( self::COMPAT_MIN, null );
+		return Schema::downgrade_mode( is_string( $stored ) ? $stored : null, $compat, $this->schema_version );
+	}
+
+	/**
+	 * Whether the plugin may read and write normally: the schema is current
+	 * for this code, or newer and compatible (E-90). Neither writes options
+	 * nor runs DDL, so a later re-upgrade finds the schema as the newer code
+	 * left it.
+	 *
+	 * @return bool
+	 */
+	public function operational(): bool {
+		return $this->fingerprint_current() || Schema::NEWER_COMPATIBLE === $this->downgrade_mode();
 	}
 
 	/**
@@ -330,7 +393,10 @@ final class Migrator implements MigrationRunner {
 	 *
 	 * Statuses: `done`, `none` (nothing to do), `partial` (budget used up or
 	 * transient error; `ccap_migrate` re-scheduled), `skipped_locked`,
-	 * `failed`, `poison`, `fenced`, `newer`, `blocked`.
+	 * `failed`, `poison`, `fenced`, `newer` (schema newer, code below the
+	 * compatibility mark), `newer_compatible` (schema newer, code may run:
+	 * E-90), `blocked`. Both `newer*` statuses leave schema, options and step
+	 * log untouched (no DDL, no lease).
 	 *
 	 * @param string $context Trigger context.
 	 * @param bool   $force   Run all phases even when the version is current (CLI/tests).
@@ -371,6 +437,13 @@ final class Migrator implements MigrationRunner {
 		$bootstrap_lock = false;
 		$lease          = null;
 		try {
+			// P1 preflight before any DDL, under the named lock: schema newer than code → no action (R0-06 §6.1, E-90).
+			$newer = $this->downgrade_mode( true );
+			if ( null !== $newer ) {
+				$result['status'] = $newer;
+				return $result;
+			}
+
 			// P0 bootstrap. Without GET_LOCK and before both bootstrap tables exist, an option lock protects it.
 			$bootstrap_missing = array() !== array_diff( Schema::BOOTSTRAP_TABLES, array_keys( $this->inspector->tables() ) );
 			if ( NamedLock::UNAVAILABLE === $lock_mode && $bootstrap_missing ) {
@@ -415,9 +488,10 @@ final class Migrator implements MigrationRunner {
 				return $result;
 			}
 
-			// P1 preflight: schema newer than code → no action (R0-06 §6.1).
-			if ( null !== $state['stored_version'] && version_compare( Schema::semver_of( $state['stored_version'] ), Schema::VERSION, '>' ) ) {
-				$result['status'] = 'newer';
+			// P1 again inside the lease (no named lock: another runner may have finished meanwhile).
+			$newer = $this->downgrade_mode( true );
+			if ( null !== $newer ) {
+				$result['status'] = $newer;
 				return $result;
 			}
 
@@ -725,7 +799,10 @@ final class Migrator implements MigrationRunner {
 	/**
 	 * Status report for health check and CLI (`--status`).
 	 *
-	 * @return array{state: string, stored_version: string|null, code_version: string, steps: array<string, array{status: string, kind: string, attempts: int, crash_count: int, blocked_reason: string|null, rows_done: int, rows_total: int|null, last_error: string|null}>, poison: list<string>, failed: list<string>, checksum_mismatch: list<string>, backfill_open: list<string>, lease_held: bool, named_lock_unavailable: int}
+	 * States: `ok`, `pending`, `running`, `backfill`, `failed`, `blocked`,
+	 * `newer`, `newer_compatible` ({@see Schema::downgrade_mode()}).
+	 *
+	 * @return array{state: string, stored_version: string|null, code_version: string, compat_min: string|null, steps: array<string, array{status: string, kind: string, attempts: int, crash_count: int, blocked_reason: string|null, rows_done: int, rows_total: int|null, last_error: string|null}>, poison: list<string>, failed: list<string>, checksum_mismatch: list<string>, backfill_open: list<string>, lease_held: bool, named_lock_unavailable: int}
 	 */
 	public function report(): array {
 		$state    = $this->state( true );
@@ -764,9 +841,12 @@ final class Migrator implements MigrationRunner {
 			$lease_held = null !== $this->db->scalar( $this->db->prepare( "SELECT 1 FROM `{$lease}` WHERE name = %s AND expires_at >= %s", self::LEASE_NAME, $this->db->now() ) );
 		}
 
-		$open = BackfillGate::open_ids();
-		if ( null !== $state['stored_version'] && version_compare( Schema::semver_of( $state['stored_version'] ), Schema::VERSION, '>' ) ) {
-			$summary = 'newer';
+		$open   = BackfillGate::open_ids();
+		$compat = $this->stored_option_raw( self::COMPAT_MIN );
+		$newer  = Schema::downgrade_mode( $state['stored_version'], $compat, $this->schema_version );
+		if ( null !== $newer ) {
+			// Steps of the newer code are unknown here and ignored (R0-16 R-B, REC-025).
+			$summary = $newer;
 		} elseif ( array() !== $poison ) {
 			$summary = 'blocked';
 		} elseif ( array() !== $failed ) {
@@ -785,6 +865,7 @@ final class Migrator implements MigrationRunner {
 			'state'                  => $summary,
 			'stored_version'         => $state['stored_version'],
 			'code_version'           => $state['code_version'],
+			'compat_min'             => $compat,
 			'steps'                  => $steps,
 			'poison'                 => $poison,
 			'failed'                 => $failed,

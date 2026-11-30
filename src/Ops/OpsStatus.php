@@ -168,7 +168,9 @@ final class OpsStatus {
 		$hint = __( 'Use "Retry now" below or run "wp course-captain migrate".', 'course-captain' );
 		switch ( $report['state'] ) {
 			case 'newer':
-				return self::check( 'H-02', 'fail', __( 'The database schema is newer than the plugin.', 'course-captain' ), __( 'Install the matching plugin version or restore database and files together.', 'course-captain' ) );
+				return self::check( 'H-02', 'fail', HealthChecks::newer_schema_label( $report ), HealthChecks::newer_schema_hint( $report ) );
+			case 'newer_compatible':
+				return self::check( 'H-02', 'info', HealthChecks::newer_schema_label( $report ), HealthChecks::newer_schema_hint( $report ) );
 			case 'blocked':
 				return self::check( 'H-03', 'fail', __( 'The database update stopped after repeated aborts.', 'course-captain' ), $hint, $ids );
 			case 'failed':

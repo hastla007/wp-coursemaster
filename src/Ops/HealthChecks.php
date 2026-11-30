@@ -17,6 +17,7 @@ use CourseCaptain\Kernel\SiteIdentity;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\Migrator;
+use CourseCaptain\Storage\Schema;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -162,7 +163,9 @@ final class HealthChecks {
 		$cli    = __( 'Run "wp course-captain migrate" or check the database permissions.', 'course-captain' );
 		switch ( $report['state'] ) {
 			case 'newer':
-				return self::result( 'course_captain_migration', 'critical', __( 'The database schema is newer than the plugin.', 'course-captain' ), __( 'Install the matching plugin version or restore database and files together.', 'course-captain' ) );
+				return self::result( 'course_captain_migration', 'critical', self::newer_schema_label( $report ), self::newer_schema_hint( $report ) );
+			case 'newer_compatible':
+				return self::result( 'course_captain_migration', 'recommended', self::newer_schema_label( $report ), self::newer_schema_hint( $report ) );
 			case 'blocked':
 				/* translators: %s: step IDs */
 				return self::result( 'course_captain_migration', 'critical', sprintf( __( 'The database update stopped after repeated aborts: %s', 'course-captain' ), implode( ', ', $report['poison'] ) ), $cli );
@@ -184,6 +187,46 @@ final class HealthChecks {
 			return self::result( 'course_captain_migration', 'recommended', __( 'The database does not support named locks; updates are protected by a lease only.', 'course-captain' ), '' );
 		}
 		return self::result( 'course_captain_migration', 'good', __( 'The database schema is up to date.', 'course-captain' ), '' );
+	}
+
+	/**
+	 * Label for a schema newer than the code (E-90): maintenance below the
+	 * compatibility mark, normal operation at or above it. Shared with the
+	 * ops dashboard (H-02).
+	 *
+	 * @param array<string, mixed> $report {@see Migrator::report()} with state `newer` or `newer_compatible`.
+	 * @return string
+	 */
+	public static function newer_schema_label( array $report ): string {
+		$stored = Schema::semver_of( (string) ( $report['stored_version'] ?? '' ) );
+		$code   = Schema::semver_of( (string) ( $report['code_version'] ?? '' ) );
+		if ( 'newer_compatible' === ( $report['state'] ?? '' ) ) {
+			return sprintf(
+				/* translators: 1: stored schema version, 2: schema version of the code */
+				__( 'The database schema (%1$s) is newer than this plugin version (schema %2$s), which can still work with it. Course Captain runs normally.', 'course-captain' ),
+				$stored,
+				$code
+			);
+		}
+		return sprintf(
+			/* translators: 1: stored schema version, 2: schema version of the code */
+			__( 'Course Captain is in maintenance mode: the database schema (%1$s) belongs to a newer plugin version, and this version (schema %2$s) cannot work with it. Changes are paused.', 'course-captain' ),
+			$stored,
+			$code
+		);
+	}
+
+	/**
+	 * Hint for a schema newer than the code (E-90).
+	 *
+	 * @param array<string, mixed> $report {@see Migrator::report()}.
+	 * @return string
+	 */
+	public static function newer_schema_hint( array $report ): string {
+		if ( 'newer_compatible' === ( $report['state'] ?? '' ) ) {
+			return __( 'This is expected after going back to an older plugin version. Install the newer plugin version again when possible; no database update runs until then.', 'course-captain' );
+		}
+		return __( 'Install the matching plugin version or restore database and files together.', 'course-captain' );
 	}
 
 	/**

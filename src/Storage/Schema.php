@@ -39,8 +39,24 @@ final class Schema {
 
 	/**
 	 * Lowest code version that can work with this schema (E-90, R0-37 §6.2).
+	 *
+	 * Stays 1.0.0 while every step since 1.0.0 is Expand-only (new tables,
+	 * new nullable or defaulted columns, new plain keys); a Contract step
+	 * raises it to its own version.
 	 */
 	public const COMPAT_MIN = '1.0.0';
+
+	/**
+	 * Stored schema newer than the code, code ≥ stored compatibility mark:
+	 * normal operation without migration (E-90 downgrade, R0-37 §6.2).
+	 */
+	public const NEWER_COMPATIBLE = 'newer_compatible';
+
+	/**
+	 * Stored schema newer than the code and the code below the stored
+	 * compatibility mark (or the mark is missing): maintenance (writes 503).
+	 */
+	public const NEWER = 'newer';
 
 	/**
 	 * Ownership marker stored as table comment (R0-20 D-20-03, KOMP-131).
@@ -1568,6 +1584,30 @@ final class Schema {
 	 */
 	public static function fingerprint( string $plugin_version ): string {
 		return substr( sha1( $plugin_version . '|' . self::definition_hash() ), 0, 16 );
+	}
+
+	/**
+	 * Downgrade mode of this code against the stored schema (E-90, R0-37 §6.2).
+	 *
+	 * Null when the stored schema is not newer than the code (missing,
+	 * equal or older: the normal migration rules apply). Otherwise
+	 * {@see self::NEWER_COMPATIBLE} when the code version is at least the
+	 * stored `course_captain_schema_compat_min`, else {@see self::NEWER}
+	 * (also for a missing or malformed mark: no guess in favour of writes).
+	 *
+	 * @param string|null $stored_version Stored `course_captain_db_version`.
+	 * @param mixed       $compat_min     Stored `course_captain_schema_compat_min`.
+	 * @param string      $code_version   Schema version of the code (tests); default {@see self::VERSION}.
+	 * @return string|null
+	 */
+	public static function downgrade_mode( ?string $stored_version, mixed $compat_min, string $code_version = self::VERSION ): ?string {
+		if ( null === $stored_version || ! version_compare( self::semver_of( $stored_version ), $code_version, '>' ) ) {
+			return null;
+		}
+		if ( ! is_string( $compat_min ) || 1 !== preg_match( '/^\d+\.\d+\.\d+$/', $compat_min ) ) {
+			return self::NEWER;
+		}
+		return version_compare( $code_version, $compat_min, '>=' ) ? self::NEWER_COMPATIBLE : self::NEWER;
 	}
 
 	/**
