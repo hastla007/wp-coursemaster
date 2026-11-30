@@ -223,6 +223,7 @@ final class Plugin {
 		\CourseCaptain\Admin\ExamsScreen::register();
 		\CourseCaptain\Admin\LearnersScreen::register();
 		\CourseCaptain\Admin\ImportScreen::register();
+		\CourseCaptain\Admin\TemplatesScreen::register();
 		\CourseCaptain\Admin\PreviewScreen::register();
 		\CourseCaptain\Admin\GroupsScreen::register();
 		\CourseCaptain\Admin\CertificatesScreen::register();

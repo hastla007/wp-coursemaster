@@ -300,7 +300,8 @@ final class AuthoringTest extends SchemaTestCase {
 
 		$actions = EditorScreens::row_actions( array(), get_post( $lesson ) );
 		self::assertStringContainsString( 'ccap_duplicate', $actions['ccap_duplicate'] );
-		self::assertSame( array(), EditorScreens::row_actions( array(), get_post( $this->course ) ) );
+		// Courses get the whole-course duplicate of R2-03, never the module/lesson action.
+		self::assertSame( array( 'ccap_duplicate_course' ), array_keys( EditorScreens::row_actions( array(), get_post( $this->course ) ) ) );
 	}
 
 	/**

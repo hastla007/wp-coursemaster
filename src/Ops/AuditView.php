@@ -111,6 +111,8 @@ final class AuditView {
 			'course_published'               => array( 'content', __( 'Course revision published', 'course-captain' ) ),
 			'course_enrollment_closed'       => array( 'content', __( 'Enrollment of a course closed', 'course-captain' ) ),
 			'course_enrollment_opened'       => array( 'content', __( 'Enrollment of a course reopened', 'course-captain' ) ),
+			'course_duplicated'              => array( 'content', __( 'Course duplicated as a draft', 'course-captain' ) ),
+			'course_created_from_template'   => array( 'content', __( 'Course created from a template', 'course-captain' ) ),
 			'report_exported'                => array( 'learner', __( 'Progress report exported as CSV', 'course-captain' ) ),
 			'question_saved'                 => array( 'content', __( 'Question saved', 'course-captain' ) ),
 			'question_published'             => array( 'content', __( 'Question published', 'course-captain' ) ),
