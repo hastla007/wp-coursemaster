@@ -364,12 +364,13 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 			'src/Exam/ExamSessions.php'              => array( 4, 'pk' ),
 			'src/Import/ImportRunner.php'            => array( 1, 'pk' ),
 			'src/Learning/Flashcards.php'            => array( 1, 'review: full unique key user_question after INSERT IGNORE (R-2)' ),
+			'src/Learning/Notes.php'                 => array( 1, 'review: rows of one user (prefix of user_lesson) to keep the note limits exact; gap-lock deadlocks are retried (NFR-011)' ),
 			'src/Learning/SmartTrainer.php'          => array( 2, 'review: full unique key user_question after insert (R-2)' ),
 			'src/Ops/RepairService.php'              => array( 2, 'review: dead outbox rows, admin repair (no interactive path)' ),
 			'src/Policy/LearnerLock.php'             => array( 1, 'review: open lock of one user (ORDER BY id LIMIT 1)' ),
 			'src/Progress/CourseProgress.php'        => array( 1, 'review: full unique key user_course' ),
 			'src/Progress/ProgressReset.php'         => array( 1, 'review: rows of one user and course before delete (admin reset)' ),
-			'src/Question/QuestionRepository.php'    => array( 2, 'review: revisions by question_id (prefix of question_rev)' ),
+			'src/Question/QuestionRepository.php'    => array( 3, 'review: revisions by question_id (prefix of question_rev); also restore of an older version (R2-04)' ),
 			'src/Storage/Backfiller.php'             => array( 1, 'review: PK range batch of the background backfill (I-M4)' ),
 		);
 		$root     = dirname( __DIR__, 2 );
