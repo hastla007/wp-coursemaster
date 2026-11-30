@@ -71,7 +71,9 @@ final class OutboxDispatcher {
 		 * @param array<string, callable> $defaults Subscriber id => handler.
 		 */
 		$filtered = apply_filters( 'course_captain_internal_subscriber_handlers', $defaults );
-		return is_array( $filtered ) ? $filtered : $defaults;
+		// R3-01: connected connector subscribers (`connector:<id>`); a disabled or
+		// incompatible connector has no handler, its deliveries end as `skipped`.
+		return ( is_array( $filtered ) ? $filtered : $defaults ) + \CourseCaptain\Connector\ConnectorRegistry::instance()->outbox_handlers();
 	}
 
 	/**

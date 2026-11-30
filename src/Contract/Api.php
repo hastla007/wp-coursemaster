@@ -49,6 +49,7 @@ final class Api {
 	 */
 	private static function features(): array {
 		// SET-CC-01: add-on register fields and settings hint lines (docking points, contract v1).
-		return array( 'certificates', 'settings.fields.v1', 'settings.hints.v1' );
+		// R3-01: connector contract v1 (registry, commands, queries, event subscribers).
+		return array( 'certificates', 'settings.fields.v1', 'settings.hints.v1', 'connectors.v1' );
 	}
 }

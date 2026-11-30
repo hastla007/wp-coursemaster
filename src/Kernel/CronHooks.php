@@ -104,6 +104,8 @@ final class CronHooks {
 				'media_quarantine'  => static fn() => \CourseCaptain\Import\MediaQuarantine::run_once(),
 				// Log level fall-back after 7 days and log file retention (SET-CC-22).
 				'logs'              => static fn() => \CourseCaptain\Ops\Log::hourly(),
+				// Connector detection and handshake (R0-34 AB-1, R3-01); state changes are audited.
+				'connectors'        => static fn() => \CourseCaptain\Connector\ConnectorRegistry::instance()->sync_all(),
 			)
 		);
 	}

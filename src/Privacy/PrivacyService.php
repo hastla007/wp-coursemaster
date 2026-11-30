@@ -101,6 +101,7 @@ final class PrivacyService {
 		'ccap_assignment_grade'      => 'personal',
 		'ccap_certificate'           => 'personal',
 		'ccap_inbox_event'           => 'system',
+		'ccap_integration'           => 'system',
 		'ccap_outbox_event'          => 'system',
 		'ccap_outbox_delivery'       => 'system',
 		'ccap_import_batch'          => 'system',

@@ -761,7 +761,7 @@ final class GrantService {
 			array(
 				'user_id'      => $user,
 				'course_uid'   => '' === $course_uid ? null : $course_uid,
-				'actor_type'   => $actor->is_system() ? 'system' : 'user',
+				'actor_type'   => $actor->is_system() ? ( Actor::CONNECTOR === $actor->type ? 'connector' : 'system' ) : 'user',
 				'actor_ref'    => $actor->key(),
 				'privacy_tags' => array( 'personal_ref', 'access_state' ),
 			)
@@ -793,6 +793,7 @@ final class GrantService {
 				'actor_type'      => $actor->is_system() ? ( Actor::CONNECTOR === $actor->type ? 'connector' : 'system' ) : 'user',
 				'actor_id'        => $actor->user_id > 0 ? $actor->user_id : null,
 				'source_event_id' => $source_event_id,
+				'correlation_id'  => \CourseCaptain\Event\CorrelationContext::correlation_id(),
 				'occurred_at'     => $now,
 				'created_at'      => $now,
 			)
@@ -825,7 +826,7 @@ final class GrantService {
 			),
 			array(
 				'user_id'      => (int) ( $row['user_id'] ?? 0 ),
-				'actor_type'   => $actor->is_system() ? 'system' : 'user',
+				'actor_type'   => $actor->is_system() ? ( Actor::CONNECTOR === $actor->type ? 'connector' : 'system' ) : 'user',
 				'actor_ref'    => $actor->key(),
 				'privacy_tags' => array( 'personal_ref', 'access_state' ),
 			)
