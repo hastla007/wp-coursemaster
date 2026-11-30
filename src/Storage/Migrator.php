@@ -395,6 +395,11 @@ final class Migrator implements MigrationRunner {
 				$result['status'] = 'skipped_locked';
 				return $result;
 			}
+			if ( $bootstrap_lock ) {
+				// From here the lease (with crash takeover) protects the run; a held bootstrap lock only covers the bootstrap.
+				delete_option( self::BOOTSTRAP_LOCK );
+				$bootstrap_lock = false;
+			}
 			if ( ! $bootstrap_missing ) {
 				// Drift repair of existing bootstrap tables only by the lease holder (MIG-003: no DDL outside the winner).
 				$result['dbdelta'] = $this->db_delta( Schema::BOOTSTRAP_TABLES );
