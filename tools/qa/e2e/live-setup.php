@@ -28,6 +28,10 @@
  *   service for that yet). A quiz with `source: module_pool` draws its
  *   questions from the module pool instead (UI-F5, `Question\QuizPool`).
  * - `uid <post id>` prints the object UID of a course.
+ * - `builder <lesson id>` (R2-04, builder-a11y.js) creates a quiz lesson
+ *   "R2-04 Quiz" without questions in the module of the given lesson and
+ *   prints its ID and the module ID; the questions are then created in the
+ *   lesson editor.
  *
  * @package CourseCaptain
  */
@@ -147,9 +151,33 @@ if ( 'bank' === $ccap_command ) {
 	exit( 0 );
 }
 
+if ( 'builder' === $ccap_command ) {
+	$ccap_admin  = Actor::user( (int) get_user_by( 'login', 'cc_fx_admin' )->ID );
+	$ccap_module = (int) wp_get_post_parent_id( (int) ( $argv[3] ?? 0 ) );
+	$ccap_lesson = (int) wp_insert_post(
+		array(
+			'post_type'   => 'ccap_lesson',
+			'post_status' => 'publish',
+			'post_parent' => $ccap_module,
+			'post_title'  => 'R2-04 Quiz',
+			'menu_order'  => 999,
+			'post_author' => $ccap_admin->user_id,
+		)
+	);
+	wp_set_current_user( $ccap_admin->user_id );
+	\CourseCaptain\Activity\ActivityService::current()->define( $ccap_admin, $ccap_lesson, 'quiz', array( 'source' => 'inline' ) );
+	echo wp_json_encode(
+		array(
+			'lesson' => $ccap_lesson,
+			'module' => $ccap_module,
+		)
+	);
+	exit( 0 );
+}
+
 if ( 'quiz' === $ccap_command ) {
-	// Inline questions of a quiz lesson: the first n questions of a module pool. There is no
-	// editor and no service for this yet (only the import writes `ccap_activity_question`).
+	// Inline questions of a quiz lesson: the first n questions of a module pool (the lesson
+	// editor's "Questions of this lesson" panel does the same since R2-04; Flow 1 keeps this step).
 	$ccap_lesson = (int) ( $argv[3] ?? 0 );
 	$ccap_db     = \CourseCaptain\Storage\Database::current();
 	foreach ( array_slice( QuestionRepository::current()->pool( (int) ( $argv[4] ?? 0 ) ), 0, (int) ( $argv[5] ?? 5 ) ) as $ccap_i => $ccap_q ) {

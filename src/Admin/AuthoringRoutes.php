@@ -105,6 +105,46 @@ final class AuthoringRoutes {
 		);
 		register_rest_route(
 			self::NAMESPACE,
+			'/courses/(?P<id>\d+)/duplicate',
+			array(
+				'methods'             => 'POST',
+				'callback'            => static fn( \WP_REST_Request $r ) => self::run( static fn( Actor $a ) => AuthoringService::current()->duplicate_course( $a, (int) $r['id'] ), 201 ),
+				'permission_callback' => $auth,
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
+			'/course-templates',
+			array(
+				'methods'             => 'GET',
+				'callback'            => static fn() => self::run(
+					static function ( Actor $a ): array {
+						if ( ! user_can( $a->user_id, 'ccap_edit_courses' ) ) {
+							throw new CourseException( 'ccap_forbidden', 'Not allowed.', 403 );
+						}
+						return array_values( \CourseCaptain\Course\CourseTemplates::catalog() );
+					}
+				),
+				'permission_callback' => $auth,
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
+			'/course-templates/(?P<key>[a-z0-9-]+)',
+			array(
+				'methods'             => 'POST',
+				'callback'            => static function ( \WP_REST_Request $r ) {
+					$dry = in_array( $r->get_param( 'dry_run' ), array( true, 1, '1', 'true' ), true );
+					return self::run( static fn( Actor $a ) => \CourseCaptain\Course\CourseTemplates::current()->install( $a, (string) $r['key'], $dry ), $dry ? 200 : 201 );
+				},
+				'permission_callback' => $auth,
+				'args'                => array(
+					'dry_run' => array( 'type' => 'boolean' ),
+				),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE,
 			'/items/(?P<id>\d+)/duplicate',
 			array(
 				'methods'             => 'POST',

@@ -750,6 +750,24 @@ final class AssignmentService {
 	}
 
 	/**
+	 * Confirmed uninstall with data deletion (R0-16 §2.5, R2-06): every
+	 * submission with its evaluations, file rows, media rows and the uploaded
+	 * files themselves, before the tables are dropped (the files are personal
+	 * data in the protected folder and would otherwise stay behind).
+	 *
+	 * @param Database $db Database.
+	 * @return int Rows affected.
+	 */
+	public static function purge_all( Database $db ): int {
+		$n = 0;
+		do {
+			$ids = array_map( 'intval', array_column( $db->rows( 'SELECT id FROM `' . $db->table( 'ccap_assignment_submission' ) . '` ORDER BY id LIMIT 500' ), 'id' ) );
+			$n  += self::delete_submissions( $db, $ids );
+		} while ( array() !== $ids );
+		return $n;
+	}
+
+	/**
 	 * Delete versions with evaluations, file rows, media rows and files.
 	 *
 	 * @param Database $db  Database.

@@ -14,7 +14,9 @@ e2e_init() {
 	PORT=${CCAP_E2E_PORT:-8765}
 	URL="http://127.0.0.1:$PORT"
 	CORE=${WP_CORE_DIR:-$ROOT/vendor/roots/wordpress-no-content}
-	WP="$ROOT/vendor/bin/wp --allow-root"
+	# B-07: plugin classes only from the site's plugin directory, never from the Composer
+	# autoloader of vendor/ (in a worktree with a symlinked vendor/ that maps to another checkout).
+	WP="$ROOT/vendor/bin/wp --allow-root --require=$ROOT/tools/qa/wp-cli-autoload-isolation.php"
 	SITE=$(mktemp -d /tmp/ccap-e2e-XXXX)
 	# The php Docker wrapper reaches MariaDB over TCP (host network), not over the socket.
 	local default_host=localhost

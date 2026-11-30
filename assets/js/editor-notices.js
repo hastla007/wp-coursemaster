@@ -11,6 +11,9 @@
  * published revision, validation) and "Publish a new revision when saving"
  * stayed ticked. After every meta box save the box is unticked at once and
  * the panels are replaced with HTML rendered from the stored state.
+ *
+ * R2-07 D-1: the success message after duplicating a course or creating one
+ * from a template is shown as an editor notice as well.
  */
 ( function ( wp, cfg ) {
 	'use strict';
@@ -71,6 +74,11 @@
 			.catch( function () {} );
 	}
 	show( cfg.message );
+	// R2-07 D-1: success after "Duplicate" or "Create course" from a template (the classic
+	// admin notice is hidden in the block editor).
+	if ( cfg.success ) {
+		wp.data.dispatch( 'core/notices' ).createSuccessNotice( cfg.success, { id: 'ccap-editor-success' } );
+	}
 	var saving = false;
 	wp.data.subscribe( function () {
 		var editPost = wp.data.select( 'core/edit-post' );

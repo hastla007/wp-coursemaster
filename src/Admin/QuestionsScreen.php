@@ -43,7 +43,7 @@ final class QuestionsScreen {
 	public const SLUG   = 'course-captain-questions';
 	public const ACTION = 'ccap_question_admin';
 	public const CAP    = 'ccap_edit_courses';
-	public const OPS    = array( 'save', 'save_publish', 'publish', 'archive', 'pool_add', 'pool_remove', 'change_type', 'bulk' );
+	public const OPS    = array( 'save', 'save_publish', 'publish', 'archive', 'pool_add', 'pool_remove', 'change_type', 'bulk', 'duplicate', 'restore' );
 
 	/**
 	 * Hooks.
@@ -76,11 +76,15 @@ final class QuestionsScreen {
 	 * @return void
 	 */
 	public static function handle(): void {
-		$out  = self::process( wp_unslash( $_POST ), get_current_user_id() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in process().
-		$args = array(
+		$out    = self::process( wp_unslash( $_POST ), get_current_user_id() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in process().
+		$args   = array(
 			'page'        => self::SLUG,
 			'ccap_result' => $out['result'],
 		);
+		$return = self::return_url( (string) wp_unslash( $_POST['return'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce verified in process(); validated as a local admin URL.
+		if ( '' !== $return ) {
+			$args['return'] = rawurlencode( $return );
+		}
 		if ( $out['question'] > 0 ) {
 			$args['action']   = 'edit';
 			$args['question'] = $out['question'];
@@ -98,6 +102,12 @@ final class QuestionsScreen {
 		} elseif ( '' !== $out['type'] ) {
 			$args['action'] = 'new';
 			$args['type']   = $out['type'];
+			foreach ( array( 'module', 'lesson' ) as $key ) {
+				$value = absint( $_POST[ $key ] ?? 0 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in process(); preselection only.
+				if ( $value > 0 ) {
+					$args[ $key ] = $value;
+				}
+			}
 		}
 		wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) );
 		exit;
@@ -185,6 +195,12 @@ final class QuestionsScreen {
 				case 'bulk':
 					$out['messages'] = self::bulk( $actor, $post );
 					break;
+				case 'duplicate':
+					$out = self::duplicate( $actor, $question, $out );
+					break;
+				case 'restore':
+					$out = self::restore( $actor, $question, $post, $out );
+					break;
 			}
 		} catch ( CourseException $e ) {
 			$out['result'] = $e->error_code;
@@ -240,6 +256,11 @@ final class QuestionsScreen {
 		if ( 0 === $question && $module > 0 ) {
 			CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::EDIT_COURSE_ITEM, array( $module, 'module' ) ), 'Not allowed to edit this module.' );
 		}
+		// R2-04: a question created from a lesson editor is linked to that lesson.
+		$lesson = 0 === $question ? absint( $post['lesson'] ?? 0 ) : 0;
+		if ( $lesson > 0 ) {
+			CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::EDIT_COURSE_ITEM, array( $lesson, 'lesson' ) ), 'Not allowed to edit this lesson.' );
+		}
 		$raw   = (array) $data['image'];
 		$image = array(
 			'attachment' => (int) ( $raw['attachment'] ?? 0 ),
@@ -266,6 +287,9 @@ final class QuestionsScreen {
 			$out['question'] = $question;
 			if ( $module > 0 ) {
 				$repo->add_to_pool( $actor, $module, $question );
+			}
+			if ( $lesson > 0 ) {
+				LessonQuestions::attach( $actor, $lesson, $question );
 			}
 			$revision = self::latest_revision( $question );
 		} else {
@@ -351,6 +375,134 @@ final class QuestionsScreen {
 			)
 		);
 		return $out;
+	}
+
+	/**
+	 * Duplicate a question (R2-04): new draft question with the newest
+	 * content, in the same module pools where the author may edit the module.
+	 *
+	 * @param Actor                $actor    Author.
+	 * @param int                  $question Source question.
+	 * @param array<string, mixed> $out      Result so far.
+	 * @phpstan-param array{op: string, question: int, type: string, result: string, messages: list<string>, fields: array<string, string>} $out
+	 * @return array{op: string, question: int, type: string, result: string, messages: list<string>, fields: array<string, string>}
+	 */
+	private static function duplicate( Actor $actor, int $question, array $out ): array {
+		$repo = QuestionRepository::current();
+		$db   = Database::current();
+		$copy = $repo->duplicate( $actor, $question );
+		foreach ( array_map( 'intval', $db->wpdb()->get_col( $db->prepare( 'SELECT module_id FROM `' . $db->table( 'ccap_module_question' ) . '` WHERE question_id = %d ORDER BY module_id', $question ) ) ) as $module ) {
+			if ( PolicyService::instance()->decide( $actor, PolicyService::EDIT_COURSE_ITEM, array( $module, 'module' ) )->allowed ) {
+				$repo->add_to_pool( $actor, $module, $copy );
+			}
+		}
+		AuditLog::write( $db, $actor, 'question_duplicated', 'question', (string) $copy, null, array( 'source' => $question ) );
+		$out['question'] = $copy;
+		$out['result']   = 'duplicated';
+		return $out;
+	}
+
+	/**
+	 * Restore an older version as the working draft (R2-04). An open draft
+	 * is overwritten only after confirmation; nothing is published.
+	 *
+	 * @param Actor                $actor    Author.
+	 * @param int                  $question Question.
+	 * @param array<string, mixed> $post     POST data (`revision`, `confirm`).
+	 * @param array<string, mixed> $out      Result so far.
+	 * @phpstan-param array{op: string, question: int, type: string, result: string, messages: list<string>, fields: array<string, string>} $out
+	 * @return array{op: string, question: int, type: string, result: string, messages: list<string>, fields: array<string, string>}
+	 * @throws CourseException For unknown revisions or missing rights.
+	 */
+	private static function restore( Actor $actor, int $question, array $post, array $out ): array {
+		$db       = Database::current();
+		$revision = absint( $post['revision'] ?? 0 );
+		$latest   = self::latest_revision( $question );
+		$draft    = 'draft' === (string) $db->scalar( $db->prepare( 'SELECT editorial_status FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $latest ) );
+		if ( $draft && $latest !== $revision && empty( $post['confirm'] ) ) {
+			// Validate first, so an unknown version is not reported as "please confirm".
+			CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::EDIT_QUESTION, array( $question ) ), 'Not allowed to edit this question.' );
+			if ( $question !== (int) $db->scalar( $db->prepare( 'SELECT question_id FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $revision ) ) ) {
+				throw new CourseException( 'ccap_not_found', 'revision', 404 );
+			}
+			$out['result'] = 'ccap_confirmation_required';
+			return $out;
+		}
+		$saved = QuestionRepository::current()->restore( $actor, $question, $revision );
+		AuditLog::write(
+			$db,
+			$actor,
+			'question_restored',
+			'question',
+			(string) $question,
+			null,
+			array(
+				'from_revision_id' => $revision,
+				'revision_id'      => $saved,
+			)
+		);
+		$out['result'] = $saved === $revision ? 'restore_unchanged' : 'restored';
+		return $out;
+	}
+
+	/**
+	 * URL of "Add question" (step 1), optionally for a module and/or a lesson
+	 * and with a way back to the calling editor (R2-04).
+	 *
+	 * @param int    $module Module to preselect (0 = none).
+	 * @param int    $lesson Lesson to link the new question to (0 = none).
+	 * @param string $back   Local admin URL to return to ('' = none).
+	 * @return string
+	 */
+	public static function new_url( int $module, int $lesson, string $back ): string {
+		$args = array(
+			'page'   => self::SLUG,
+			'action' => 'new',
+		);
+		if ( $module > 0 ) {
+			$args['module'] = $module;
+		}
+		if ( $lesson > 0 ) {
+			$args['lesson'] = $lesson;
+		}
+		if ( '' !== $back ) {
+			$args['return'] = rawurlencode( $back );
+		}
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * A "return to" address if it is a local admin URL, else ''.
+	 *
+	 * @param string $url Candidate.
+	 * @return string
+	 */
+	public static function return_url( string $url ): string {
+		$url = esc_url_raw( trim( rawurldecode( $url ) ) );
+		if ( '' === $url || ! str_starts_with( $url, admin_url() ) ) {
+			return '';
+		}
+		return (string) wp_validate_redirect( $url, '' );
+	}
+
+	/**
+	 * Hidden fields and link that lead back to the calling editor.
+	 *
+	 * @param array<string, mixed> $request GET.
+	 * @return array{field: string, link: string}
+	 */
+	private static function return_parts( array $request ): array {
+		$url = self::return_url( (string) ( $request['return'] ?? '' ) );
+		if ( '' === $url ) {
+			return array(
+				'field' => '',
+				'link'  => '',
+			);
+		}
+		return array(
+			'field' => '<input type="hidden" name="return" value="' . esc_attr( $url ) . '">',
+			'link'  => '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Back to the editor you came from', 'course-captain' ) . '</a>',
+		);
 	}
 
 	/**
@@ -482,6 +634,15 @@ final class QuestionsScreen {
 		}
 		if ( 'published' === $code ) {
 			return '<div class="notice notice-success" role="status"><p>' . esc_html__( 'Saved and published. New exam attempts use this version; running attempts keep theirs.', 'course-captain' ) . '</p></div>';
+		}
+		if ( 'duplicated' === $code ) {
+			return '<div class="notice notice-success" role="status"><p>' . esc_html__( 'Copy created as a draft in the same modules. Change it and publish it when it is ready.', 'course-captain' ) . '</p></div>';
+		}
+		if ( 'restored' === $code ) {
+			return '<div class="notice notice-success" role="status"><p>' . esc_html__( 'The older version is now the draft. Check it and publish it to use it; the published version stays until then.', 'course-captain' ) . '</p></div>';
+		}
+		if ( 'restore_unchanged' === $code ) {
+			return '<div class="notice notice-info" role="status"><p>' . esc_html__( 'This version is already the newest one. Nothing was changed.', 'course-captain' ) . '</p></div>';
 		}
 		return AdminUi::notice(
 			$code,
@@ -773,6 +934,11 @@ final class QuestionsScreen {
 			$first = false;
 		}
 		$html .= '</fieldset><p><label for="ccap-new-module">' . esc_html__( 'Add to module (optional)', 'course-captain' ) . '</label><br>' . self::module_select( 'ccap-new-module', 'module', absint( $request['module'] ?? 0 ), __( '— no module —', 'course-captain' ) ) . '</p>';
+		$html .= self::lesson_hint( absint( $request['lesson'] ?? 0 ) );
+		$back  = self::return_url( (string) ( $request['return'] ?? '' ) );
+		if ( '' !== $back ) {
+			$html .= '<input type="hidden" name="return" value="' . esc_attr( rawurlencode( $back ) ) . '">';
+		}
 		return $html . '<p><button type="submit" class="button button-primary">' . esc_html__( 'Next: enter the question', 'course-captain' ) . '</button></p></form>';
 	}
 
@@ -813,12 +979,13 @@ final class QuestionsScreen {
 		$image  = isset( $revision['image'] ) ? (array) $revision['image'] : $split['image'];
 		$labels = QuestionForm::type_labels();
 		$title  = 0 === $question ? __( 'Add question', 'course-captain' ) : __( 'Edit question', 'course-captain' );
-		$html   = '<h1>' . esc_html( $title ) . '</h1><p><a href="' . esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to the question bank', 'course-captain' ) . '</a></p>' . self::notice( $request, $user_id );
+		$return = self::return_parts( $request );
+		$html   = '<h1>' . esc_html( $title ) . '</h1><p>' . ( '' === $return['link'] ? '' : $return['link'] . ' · ' ) . '<a href="' . esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to the question bank', 'course-captain' ) . '</a></p>' . self::notice( $request, $user_id );
 		$html  .= '<p>' . esc_html( sprintf( /* translators: %s: question type */ __( 'Question type: %s', 'course-captain' ), $labels[ $type ] ?? $type ) ) . ( $question > 0 ? ' · ' . esc_html( sprintf( /* translators: %s: status */ __( 'Status: %s', 'course-captain' ), self::status_label( $status ) ) ) : '' ) . '</p>';
 		if ( 'published' === $status ) {
 			$html .= '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'This question is published.', 'course-captain' ) . '</strong> ' . esc_html__( 'Saving creates a new version. Running exam attempts keep the version they started with; new attempts use the new version once you publish it.', 'course-captain' ) . '</p></div>';
 		}
-		$fields  = '<input type="hidden" name="question_type" value="' . esc_attr( $type ) . '">';
+		$fields  = '<input type="hidden" name="question_type" value="' . esc_attr( $type ) . '">' . $return['field'];
 		$fields .= '<p><label for="ccap-q-text"><strong>' . esc_html__( 'Question text', 'course-captain' ) . '</strong></label><textarea id="ccap-q-text" name="question_text" rows="5" class="large-text" required>' . esc_textarea( $split['text'] ) . '</textarea>';
 		if ( QuestionTypes::CLOZE === $type ) {
 			$fields .= '<span class="description">' . esc_html__( 'Example: The capital of France is [1].', 'course-captain' ) . '</span>';
@@ -831,6 +998,7 @@ final class QuestionsScreen {
 		$fields .= '<p><label for="ccap-q-fb-no">' . esc_html__( 'Text after a wrong answer', 'course-captain' ) . '</label><textarea id="ccap-q-fb-no" name="feedback_incorrect" rows="2" class="large-text">' . esc_textarea( (string) ( $revision['feedback_incorrect'] ?? '' ) ) . '</textarea></p></fieldset>';
 		if ( 0 === $question ) {
 			$fields .= '<p><label for="ccap-q-module">' . esc_html__( 'Add to module (optional)', 'course-captain' ) . '</label><br>' . self::module_select( 'ccap-q-module', 'module', absint( $request['module'] ?? 0 ), __( '— no module —', 'course-captain' ) ) . '</p>';
+			$fields .= self::lesson_hint( absint( $request['lesson'] ?? 0 ) );
 		}
 		if ( 'published' === $status ) {
 			$fields .= '<fieldset><legend>' . esc_html__( 'Kind of change', 'course-captain' ) . '</legend><label><input type="radio" name="change_class" value="editorial" checked> ' . esc_html__( 'Correction (typing error, wording; the meaning stays the same)', 'course-captain' ) . '</label><br><label><input type="radio" name="change_class" value="substantive"> ' . esc_html__( 'Change of content (other correct answer or other meaning)', 'course-captain' ) . '</label></fieldset>';
@@ -843,7 +1011,9 @@ final class QuestionsScreen {
 			}
 			$html .= self::pool_section( $question );
 			$html .= self::preview( $revision );
-			$html .= self::history( $question );
+			$html .= self::history( $question, $return['field'] );
+			$html .= self::compare( $question, absint( $request['compare'] ?? 0 ) );
+			$html .= '<h2>' . esc_html__( 'Duplicate', 'course-captain' ) . '</h2>' . AdminUi::form( self::ACTION, 'duplicate', $question, '<p class="description">' . esc_html__( 'Creates a new draft question with the same content, in the same modules. Use it for similar questions.', 'course-captain' ) . '</p>' . $return['field'], __( 'Duplicate question', 'course-captain' ) );
 			if ( 'archived' !== $status ) {
 				$html .= '<h2>' . esc_html__( 'Archive', 'course-captain' ) . '</h2>' . AdminUi::form( self::ACTION, 'archive', $question, '<p><label><input type="checkbox" name="confirm" value="1"> ' . esc_html__( 'Confirm: archive the question (it is no longer delivered; results stay)', 'course-captain' ) . '</label></p>', __( 'Archive question', 'course-captain' ) );
 			}
@@ -878,8 +1048,9 @@ final class QuestionsScreen {
 		}
 		$html .= '</select><br><span class="description">' . esc_html__( 'Upload new images under Media › Add New first.', 'course-captain' ) . '</span></p>';
 		$html .= '<p><label for="ccap-q-image-alt">' . esc_html__( 'Alternative text (what the image shows, for screen readers)', 'course-captain' ) . '</label><input id="ccap-q-image-alt" type="text" class="large-text" name="image_alt" value="' . esc_attr( (string) ( $image['alt'] ?? '' ) ) . '" aria-describedby="ccap-q-image-alt-help"><br><span id="ccap-q-image-alt-help" class="description">' . esc_html__( 'Required unless the image is only decoration. Without it the course cannot be published.', 'course-captain' ) . '</span></p>';
-		$html .= '<p><label><input type="checkbox" name="image_decorative" value="1"' . checked( ! empty( $image['decorative'] ), true, false ) . '> ' . esc_html__( 'The image is only decoration (no alternative text needed)', 'course-captain' ) . '</label><br>';
-		$html .= '<label><input type="checkbox" name="image_required" value="1"' . checked( $required, true, false ) . '> ' . esc_html__( 'The question can only be solved with the image', 'course-captain' ) . '</label></p></fieldset>';
+		$html .= '<p><label><input type="checkbox" name="image_decorative" value="1"' . checked( ! empty( $image['decorative'] ), true, false ) . '> ' . esc_html__( 'The image is only decoration (no alternative text needed)', 'course-captain' ) . '</label></p>';
+		// R2-04 (axe target-size, WCAG 2.5.8): one checkbox per paragraph, not two lines apart.
+		$html .= '<p><label><input type="checkbox" name="image_required" value="1"' . checked( $required, true, false ) . '> ' . esc_html__( 'The question can only be solved with the image', 'course-captain' ) . '</label></p></fieldset>';
 		return $html;
 	}
 
@@ -917,24 +1088,153 @@ final class QuestionsScreen {
 	}
 
 	/**
-	 * Revision history.
+	 * Revision history with compare and restore (R2-04).
 	 *
-	 * @param int $question Question.
+	 * @param int    $question Question.
+	 * @param string $back     Hidden "return" field ('' = none).
 	 * @return string
 	 */
-	private static function history( int $question ): string {
-		$db    = Database::current();
-		$rows  = $db->rows( $db->prepare( 'SELECT revision_no, editorial_status, change_class, created_at, published_at FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE question_id = %d ORDER BY revision_no DESC', $question ) );
-		$html  = '<h2>' . esc_html__( 'Versions', 'course-captain' ) . '</h2><table class="widefat striped"><thead><tr><th scope="col">' . esc_html__( 'Version', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Kind of change', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Created (UTC)', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Published (UTC)', 'course-captain' ) . '</th></tr></thead><tbody>';
+	private static function history( int $question, string $back = '' ): string {
+		$db     = Database::current();
+		$rows   = $db->rows( $db->prepare( 'SELECT id, revision_no, editorial_status, change_class, created_at, published_at FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE question_id = %d ORDER BY revision_no DESC', $question ) );
+		$latest = (int) ( $rows[0]['id'] ?? 0 );
+		$draft  = 'draft' === (string) ( $rows[0]['editorial_status'] ?? '' );
+		$html   = '<h2 id="ccap-q-versions">' . esc_html__( 'Versions', 'course-captain' ) . '</h2><table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Versions of this question', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Version', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Kind of change', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Created (UTC)', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Published (UTC)', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Actions', 'course-captain' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as $row ) {
+			$id      = (int) $row['id'];
+			$no      = (int) $row['revision_no'];
+			$actions = '';
+			if ( $id !== $latest ) {
+				$url      = add_query_arg(
+					array(
+						'page'     => self::SLUG,
+						'action'   => 'edit',
+						'question' => $question,
+						'compare'  => $id,
+					),
+					admin_url( 'admin.php' )
+				) . '#ccap-q-compare';
+				$confirm  = $draft ? '<p><label><input type="checkbox" name="confirm" value="1"> ' . esc_html( sprintf( /* translators: %d: version number */ __( 'Confirm: replace the current draft with version %d', 'course-captain' ), $no ) ) . '</label></p>' : '';
+				$actions  = '<a href="' . esc_url( $url ) . '">' . esc_html( sprintf( /* translators: %d: version number */ __( 'Compare version %d with the newest version', 'course-captain' ), $no ) ) . '</a>';
+				$actions .= AdminUi::form( self::ACTION, 'restore', $question, '<input type="hidden" name="revision" value="' . $id . '">' . $back . $confirm, sprintf( /* translators: %d: version number */ __( 'Restore version %d as draft', 'course-captain' ), $no ) );
+			}
+			$html .= '<tr><td>' . $no . '</td><td>' . esc_html( self::revision_state( (string) $row['editorial_status'] ) ) . '</td><td>' . esc_html( 'substantive' === $row['change_class'] ? __( 'change of content', 'course-captain' ) : __( 'correction', 'course-captain' ) ) . '</td><td>' . esc_html( (string) $row['created_at'] ) . '</td><td>' . esc_html( (string) ( $row['published_at'] ?? '–' ) ) . '</td><td>' . $actions . '</td></tr>';
+		}
+		return $html . '</tbody></table>';
+	}
+
+	/**
+	 * Label of a revision status.
+	 *
+	 * @param string $status Editorial status.
+	 * @return string
+	 */
+	private static function revision_state( string $status ): string {
 		$state = array(
 			'draft'      => __( 'draft', 'course-captain' ),
 			'published'  => __( 'published', 'course-captain' ),
 			'deprecated' => __( 'replaced', 'course-captain' ),
 		);
-		foreach ( $rows as $row ) {
-			$html .= '<tr><td>' . (int) $row['revision_no'] . '</td><td>' . esc_html( $state[ (string) $row['editorial_status'] ] ?? (string) $row['editorial_status'] ) . '</td><td>' . esc_html( 'substantive' === $row['change_class'] ? __( 'change of content', 'course-captain' ) : __( 'correction', 'course-captain' ) ) . '</td><td>' . esc_html( (string) $row['created_at'] ) . '</td><td>' . esc_html( (string) ( $row['published_at'] ?? '–' ) ) . '</td></tr>';
+		return $state[ $status ] ?? $status;
+	}
+
+	/**
+	 * Side-by-side comparison of an older version with the newest one
+	 * (R2-04): one row per part, each marked "changed" or "same" in words.
+	 *
+	 * @param int $question Question.
+	 * @param int $revision Older revision ID (0 = no comparison).
+	 * @return string
+	 */
+	private static function compare( int $question, int $revision ): string {
+		if ( $revision <= 0 ) {
+			return '';
 		}
-		return $html . '</tbody></table>';
+		$repo   = QuestionRepository::current();
+		$latest = self::latest_revision( $question );
+		$old    = $repo->revision_data( $revision );
+		$new    = $repo->revision_data( $latest );
+		$older  = $repo->revision( $revision );
+		$newer  = $repo->revision( $latest );
+		if ( null === $old || null === $new || null === $older || null === $newer || $question !== (int) $older['question_id'] ) {
+			return '<h2 id="ccap-q-compare">' . esc_html__( 'Compare versions', 'course-captain' ) . '</h2><p>' . esc_html__( 'This version does not exist.', 'course-captain' ) . '</p>';
+		}
+		$a     = self::compare_parts( $old );
+		$b     = self::compare_parts( $new );
+		$html  = '<h2 id="ccap-q-compare" tabindex="-1">' . esc_html( sprintf( /* translators: 1: older version number, 2: newest version number */ __( 'Compare version %1$d with version %2$d (newest)', 'course-captain' ), (int) $older['revision_no'], (int) $newer['revision_no'] ) ) . '</h2>';
+		$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Differences between the two versions', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Part', 'course-captain' ) . '</th><th scope="col">' . esc_html( sprintf( /* translators: %d: version number */ __( 'Version %d', 'course-captain' ), (int) $older['revision_no'] ) ) . '</th><th scope="col">' . esc_html( sprintf( /* translators: %d: version number */ __( 'Version %d', 'course-captain' ), (int) $newer['revision_no'] ) ) . '</th><th scope="col">' . esc_html__( 'Result', 'course-captain' ) . '</th></tr></thead><tbody>';
+		$n     = 0;
+		foreach ( $a as $key => $part ) {
+			$same  = $part['value'] === $b[ $key ]['value'];
+			$n    += $same ? 0 : 1;
+			$html .= '<tr><th scope="row">' . esc_html( $part['label'] ) . '</th><td>' . nl2br( esc_html( $part['value'] ) ) . '</td><td>' . nl2br( esc_html( $b[ $key ]['value'] ) ) . '</td><td>' . ( $same ? esc_html__( 'same', 'course-captain' ) : '<strong>' . esc_html__( 'changed', 'course-captain' ) . '</strong>' ) . '</td></tr>';
+		}
+		$html .= '</tbody></table>';
+		return $html . '<p role="status">' . esc_html( sprintf( /* translators: %d: number of changed parts */ _n( '%d part changed.', '%d parts changed.', $n, 'course-captain' ), $n ) ) . '</p>';
+	}
+
+	/**
+	 * Comparable parts of a revision as plain text.
+	 *
+	 * @param array<string, mixed> $data Revision data ({@see QuestionRepository::revision_data()}).
+	 * @return array<string, array{label: string, value: string}>
+	 */
+	private static function compare_parts( array $data ): array {
+		$labels  = QuestionForm::type_labels();
+		$answers = array();
+		foreach ( (array) $data['answers'] as $answer ) {
+			$answers[] = $answer['key'] . ': ' . $answer['text'] . ( $answer['correct'] ? ' (' . __( 'correct', 'course-captain' ) . ')' : '' );
+		}
+		$settings = (array) $data['settings'];
+		ksort( $settings );
+		$lines = array();
+		foreach ( $settings as $key => $value ) {
+			$lines[] = $key . ': ' . ( is_scalar( $value ) ? var_export( $value, true ) : (string) wp_json_encode( $value ) ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export -- Plain text of a setting value.
+		}
+		return array(
+			'type'     => array(
+				'label' => __( 'Question type', 'course-captain' ),
+				'value' => (string) ( $labels[ (string) $data['question_type'] ] ?? $data['question_type'] ),
+			),
+			'text'     => array(
+				'label' => __( 'Question text', 'course-captain' ),
+				'value' => trim( wp_strip_all_tags( (string) $data['question_text'] ) ),
+			),
+			'answers'  => array(
+				'label' => __( 'Answers', 'course-captain' ),
+				'value' => implode( "\n", $answers ),
+			),
+			'settings' => array(
+				'label' => __( 'Other settings', 'course-captain' ),
+				'value' => implode( "\n", $lines ),
+			),
+			'correct'  => array(
+				'label' => __( 'Text after a correct answer', 'course-captain' ),
+				'value' => (string) ( $data['feedback_correct'] ?? '' ),
+			),
+			'wrong'    => array(
+				'label' => __( 'Text after a wrong answer', 'course-captain' ),
+				'value' => (string) ( $data['feedback_incorrect'] ?? '' ),
+			),
+			'tags'     => array(
+				'label' => __( 'Tags', 'course-captain' ),
+				'value' => QuestionBulk::format_tags( (array) $data['tags'] ),
+			),
+		);
+	}
+
+	/**
+	 * Hidden lesson field and hint when a question is created for a lesson.
+	 *
+	 * @param int $lesson Lesson (0 = none).
+	 * @return string
+	 */
+	private static function lesson_hint( int $lesson ): string {
+		$post = $lesson > 0 ? get_post( $lesson ) : null;
+		if ( ! $post instanceof \WP_Post || Relations::LESSON_TYPE !== $post->post_type || ! current_user_can( 'edit_post', $lesson ) ) {
+			return '';
+		}
+		return '<input type="hidden" name="lesson" value="' . (int) $lesson . '"><p class="description">' . esc_html( sprintf( /* translators: %s: lesson title */ __( 'The new question is added to the lesson "%s".', 'course-captain' ), $post->post_title ) ) . '</p>';
 	}
 
 	/**

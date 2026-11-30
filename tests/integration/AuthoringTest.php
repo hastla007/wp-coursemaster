@@ -300,7 +300,8 @@ final class AuthoringTest extends SchemaTestCase {
 
 		$actions = EditorScreens::row_actions( array(), get_post( $lesson ) );
 		self::assertStringContainsString( 'ccap_duplicate', $actions['ccap_duplicate'] );
-		self::assertSame( array(), EditorScreens::row_actions( array(), get_post( $this->course ) ) );
+		// Courses get the whole-course duplicate of R2-03, never the module/lesson action.
+		self::assertSame( array( 'ccap_duplicate_course' ), array_keys( EditorScreens::row_actions( array(), get_post( $this->course ) ) ) );
 	}
 
 	/**
@@ -489,7 +490,8 @@ final class AuthoringTest extends SchemaTestCase {
 
 		// Lesson panel; nothing for posts the viewer may not edit.
 		$lesson = $this->post( 'ccap_lesson', 'draft', 'L', $this->modules[0] );
-		self::assertSame( array( 'ccap-lesson-activity' ), array_keys( EditorScreens::fresh_boxes( $lesson ) ) );
+		// R2-04: plus the lesson's questions and the tools panel.
+		self::assertSame( array( 'ccap-lesson-activity', 'ccap-lesson-questions', 'ccap-builder-tools' ), array_keys( EditorScreens::fresh_boxes( $lesson ) ) );
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		self::assertSame( array(), EditorScreens::fresh_boxes( $this->course ) );
 		self::assertSame( array(), EditorScreens::fresh_boxes( 0 ) );

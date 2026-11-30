@@ -448,7 +448,7 @@
 
 ### R2 – Zusätzliche universelle P0-Funktionen
 
-- [ ] **R2-01 · Private Lernnotizen**
+- [x] **R2-01 · Private Lernnotizen** — erledigt 30.11.2026: Nachweis `docs/r2/R2-01-nachweis.md`; `Notes` (Notizen je Lektion, Suche, Grenzen 10 000 Zeichen/50 je Lektion/2 000 je Person, Rate-Limit `note_write`), `NoteRoutes` (`/me/notes`, `/me/notes/{uid}`, `/courses/{course}/lessons/{lesson}/notes`), `NotesView` (Notizbereich je Lektion, Seite „Meine Notizen“ mit Suche, ohne JS), privat per Voreinstellung (E-397: nur die verfassende Person, Verwaltung/Trainer 404), Export `cc-notes`/Eraser/Kontolöschung, Retention RT-46 wie RT-03, Löschschutz der Lektion, Schema 1.0.0 → 1.1.0 (`ccap_note`) mit Migrationstests; `tests/integration/NotesTest.php` NOTE-001…NOTE-012 (positiv, negativ, Rechte/IDOR, E2E ohne JS, Export/Eraser, Migration, MIG-016); de_DE/de_DE_formal übersetzt. Offen: Lernkarten aus Notizen (optional), Modulschalter, Browser-E2E-Lauf.
   - **Voraussetzung:** R1-GATE.
   - **Ergebnis/Definition of Done:** Notizen pro Lektion, Suche, Export/Löschung, Rechte- und E2E-Tests.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
@@ -458,27 +458,27 @@
   - **Ergebnis/Definition of Done:** Sichere Abgabe, Upload, Status, Feedback, Retakes und Objektberechtigung.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-03 · Kursvorlagen und neutrale Demos**
+- [x] **R2-03 · Kursvorlagen und neutrale Demos** — erledigt 30.11.2026: Nachweis `docs/r2/R2-03-nachweis.md`; Kurs duplizieren als tiefe Kopie in einen neuen Entwurf (`CourseDuplicator`, Zeilenaktion, REST `POST /courses/{id}/duplicate`; neue IDs/UIDs, Revisionen neu, keine Lernendendaten/Grants/Staff, Fragen geteilt, Prüfungen als Entwurf, fremde Inhalte abgelehnt, E-410); drei neutrale Starter-Vorlagen als `cc-package` über den Importer mit Trockenlauf (Seite „Kursvorlagen“, REST `/course-templates`; Kurs bleibt Entwurf, fünf Kurs-FAQ-Starttexte nach E-16, E-411); Tests `CourseTemplatesTest` (7 Tests, Katalog D-2); Unit 175, Integration 743 grün, Multisite 757 (3 vorbestehende Fehlschläge in `MultisiteTest`, auch auf `d1a9773`). Offen: Lerntipps-Starttexte, Vorlage im Setup-Assistenten, UX-Nachtest E-170 (Nachweis §5)
   - **Voraussetzung:** R2-01.
   - **Ergebnis/Definition of Done:** Duplikation, Starter-Templates, kein Fremd-/Fachcontent, Importtests.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-04 · Verbesserter Builder-Workflow**
+- [x] **R2-04 · Verbesserter Builder-Workflow** — erledigt 30.11.2026: Nachweis `docs/r2/R2-04-nachweis.md` (Lückenanalyse L-1…L-14); direkte Fragenanlage im Lektions-Editor (Panel „Fragen dieser Lektion“: Schnellanlage für 5 Typen, vorhandene Frage, Reihenfolge, entfernen; voller Frageneditor mit Lektionsbezug und Rückweg; „Frage hinzufügen“ je Modul im Prüfungs- und Modul-Editor), Vorschau aus jedem Editor (Lektion/Modul mit Sprungmarke, Prüfung; feste Lektionsfragen in der Vorschau), Duplizieren von Fragen und aus dem Editor (Lektions-Duplikat behält feste Fragen), Revisionen (Fragen vergleichen/als Entwurf wiederherstellen, Kurs-Revisionsliste und Entwurfs-Diff, Link zu WP-Textversionen), Keyboard-UX (Nach oben/Nach unten mit Live-Ansage für Module, Lektionen, Lektionsfragen; kein Ziehen, keine Tastenkürzel LA-1); Tests `tests/integration/BuilderWorkflowTest.php` (D-2-Katalog), Tastatur-Durchgang + axe `tools/qa/e2e/builder-a11y.sh` (E-393, 0 Befunde). Offen: Kurs-Export ohne feste Lektionsfragen (R-1, vorbestehend → R2-03/R2-06), Menschen-Runde/Screenreader (E-394, R1-29), Produktivitätsmessung (R2-07); Kurs duplizieren in R2-03.
   - **Voraussetzung:** R2-02, R2-03.
   - **Ergebnis/Definition of Done:** Direkte Fragenanlage, Preview, Duplikation, Revisionen, Keyboard-UX.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-05 · R2-Abnahme und Free-/Pro-Check**
+- [x] **R2-05 · R2-Abnahme und Free-/Pro-Check** — erledigt 30.11.2026: Nachweis `docs/r2/R2-05-nachweis.md`; Free-/Pro-Check gegen R0-11 (Notizen F2/BS-07, Aufgaben F1/E-168, Duplikat/Vorlagen F2/BS-24/BS-29, Builder F2/BS-05): nichts Pro-gesperrt, kein Lizenz-/Pro-/Woo-/Voucher-/Connector-Code in den 14 R2-Dateien (`tests/unit/R2FreeBoundaryTest.php`, Free-Guard 0); Gate D-2 je Feature geprüft, Lücken mit `tests/integration/R2AcceptanceTest.php` geschlossen; Unit 177, Integration 773 grün, Multisite 788 (nur die 3 vorbestehenden MS-005/014/015). Offen: UX-Nachtest E-170 mit Menschen (E-394/R1-29), Messung R2-07.
   - **Voraussetzung:** R2-01, R2-02, R2-03, R2-04.
   - **Ergebnis/Definition of Done:** P0-Neuheiten getestet, keine Regression oder vorgezogene Suite-Abhängigkeit.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-06 · Zusätzliche Funktionen auf Lizenz- und Datenschutzgrenzen prüfen**
+- [x] **R2-06 · Zusätzliche Funktionen auf Lizenz- und Datenschutzgrenzen prüfen** — erledigt 30.11.2026: Nachweis `docs/r2/R2-06-nachweis.md` (Matrix Funktion × Prüfung → Test); Befunde behoben: netzweite Kontolöschung löscht jetzt auf allen Sites (MS-018), Deinstallation löscht hochgeladene Aufgaben- und Exportdateien, Retention entfernt Notizen gelöschter Konten (RT-46 nach Downgrade E-90), Datenschutztext nennt Aufgaben-Abgaben (RT-45); Tests Export/Eraser (inkl. Dateien, Bewerter-Löschung, Selbstauskunft), IDOR (Person, Kurs, Trainer/Autor, Multisite), fehlende Nonce aller neuen Schreibrouten, Migration 1.0.0→1.1.0/`COMPAT_MIN`, Uninstall, keine Personendaten in Duplikat/Vorlagen. Offen: E-90 „Betrieb normal“ bei neuerem Schema (Migration R1-40/R1-23 O-6), Ordner-Schritt der Deinstallation (R1-23 O-5).
   - **Voraussetzung:** R2-02,R2-03,R2-04.
   - **Ergebnis/Definition of Done:** Notizen/Abgaben/Vorlagen mit Export, Eraser, Rechte- und Datenmigrations-Tests abgeschlossen.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
 
-- [ ] **R2-07 · Kursänderungs- und Autorenproduktivität messen**
+- [x] **R2-07 · Kursänderungs- und Autorenproduktivität messen** — erledigt 30.11.2026 (Agententeil nach E-393): Nachweis `docs/r2/R2-07-nachweis.md`; skriptierte Autoren-Referenzflows nur mit Tastatur `tools/qa/e2e/author-productivity.sh` (`composer qa:author-productivity`): F1 Kurs aus Vorlage → anpassen → veröffentlichen, F2 Duplikat → Lektion ändern → Revision 1, Kursänderung → Revision 2, F3 Fragen in der Lektion (Fehlgriff, vervollständigen, verschieben, Version vergleichen/wiederherstellen, duplizieren) + Referenz voller Editor, F4 Notizen; Zählung `action-meter.js` (Aktivierungen, Tasten, Seiten, Zeit), R1-Basis `flow-author.js` gleich gemessen (F1 gegen R1: Zeit −79 %, Aktivierungen −95 %), 15/15 Läufe erfolgreich, 0 unerwartete Meldungen, Fehlgriffe 6/6 erkannt, axe 4.10.2 auf 14 Bildschirmen 0 Befunde, Regressionsschwellen `author-productivity-thresholds.json`; Heuristik-Review mit 5 behobenen Befunden D-1…D-5 (`tests/integration/AuthorProductivityTest.php`) und offenen O-1…O-7. **Offen nach E-394:** Runde mit Menschen, Screenreader-Prüfung (NVDA/VoiceOver), UX-090/S-06 mit Personen (R1-29).
   - **Voraussetzung:** R2-04,R1-29.
   - **Ergebnis/Definition of Done:** Vorlage, Duplikation und Fragenbearbeitung mit messbaren Autoren-Referenzflows, Fehlerquoten und Regression abgenommen.
   - **Nachweis:** konkrete Datei/Commit, Testkommando und Ergebnis, Review/Freigabe, Zuordnung zu Konzept/FLOW/CORE/PAR/LB; erst danach abhaken.
@@ -653,10 +653,10 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 ## P0 – Fachliche Wichtigkeit; Umsetzung strikt nach Release-Stufen R0–R2
 
 - [ ] **LearnBoating-Paritätsmatrix abschließen:** alle fachneutralen Funktionen, Quellkomponenten, Übernahmestrategien, Regressionstests und Abnahmekriterien inventarisieren. Fachmodule ausdrücklich ausschließen. — *Stand 24.11.2026: Inventar und Matrix liegen vor (R0-02 A…E mit Quellpfad und Klasse, R0-04 §6 INV → Baustein, R0-05 §1/§6 GM-001…GM-210 mit Rechte-, Performance- und Migrationstests und R1-Akzeptanz); Abweichungen A-01…A-06/B-01…B-19 freigegeben (R0-GATE-Nachtrag); GM-Rückverfolgung `tools/qa/gm-coverage.php`. Offen: Referenzlauf des Originals für die Rechenlogik-Fälle (E-328/E-56, `docs/r1/gate/E-328-referenzlauf-protokoll.md`) – erst damit sind die Erwartungswerte abgeschlossen; Abnahme mit R1-18.*
-- [ ] **Kurs-/Quiz-Builder im Admin prüfen und vervollständigen:** Fragen direkt in Lektionen erstellen, Vorschau, Duplizieren, Revisionen, barrierearme Bedienung. — *Stand 24.11.2026: R1-Paritätsteil umgesetzt: Inline-Fragen in Lektionen (R1-07), Vorschau als Lernende und Fragenbank (`docs/r1/R1-05-ui-nachtrag-h10.md`), Duplizieren von Modulen und Lektionen (`docs/r1/R1-05-nachweis.md`), Revisionen (R1-06, `docs/r1/SET-CC-autor-ui-2.md`), A11y-Prüfungen (R1-19). Offen: Kurs duplizieren (R2-03, E-16/E-102) und zusätzliche Builder-UX (R2-04, Gate D-2); R2 erst nach R1-GATE (E-368).*
-- [ ] **Persönliche Lernnotizen evaluieren:** private Notizen je Lektion, Suche, Export und optionales Umwandeln in Lernkarten; Datenschutz und Speicherlast prüfen.
+- [x] **Kurs-/Quiz-Builder im Admin prüfen und vervollständigen:** Fragen direkt in Lektionen erstellen, Vorschau, Duplizieren, Revisionen, barrierearme Bedienung. — **Erledigt (30.11.2026):** R1-Paritätsteil (Inline-Fragen R1-07, Vorschau `docs/r1/R1-05-ui-nachtrag-h10.md`, Duplizieren von Modulen/Lektionen `docs/r1/R1-05-nachweis.md`, Revisionen R1-06, A11y R1-19); Kurs duplizieren mit R2-03 (`docs/r2/R2-03-nachweis.md`); zusätzliche Builder-UX mit R2-04 (`docs/r2/R2-04-nachweis.md`). Offen bleiben nur die Usability-Runde mit Menschen (R1-29, E-394) und die Messung R2-07.
+- [x] **Persönliche Lernnotizen evaluieren:** private Notizen je Lektion, Suche, Export und optionales Umwandeln in Lernkarten; Datenschutz und Speicherlast prüfen. — **Erledigt (30.11.2026):** umgesetzt mit R2-01, Nachweis `docs/r2/R2-01-nachweis.md`, `tests/integration/NotesTest.php`; Datenschutz E-397 (privat, RT-46), Speicherlast über Mengen- und Längengrenzen und Rate-Limit; optionales Umwandeln in Lernkarten nicht umgesetzt (Folgeaufgabe bei Bedarf). Zusammen mit Z. 749 abgehakt (R0-24 RT-3)
 - [x] **Aufgabenabgaben als universelle Aktivität spezifizieren:** Text- und Datei-Einreichungen, sichere Uploads, Status und Feedback; Abgrenzung zur vorhandenen Praxisaufgabenlogik prüfen. — **Erledigt (24.11.2026):** Nachweis `docs/r1/R1-46-nachweis.md`, `tests/integration/AssignmentTest.php` (GM-195 Zustandsautomat, GM-196 Dateien/Rechte/Datenschutz, MED-033/034, Abschlussregeln, REV-047/048, NTF-035…037, REST R-46/R-54…R-58, RT-45); Spezifikation R0-08 §2.4/§2.5 (E-168, aus R2-02 vorgezogen); Abgrenzung Praxisaufgaben: INV-A-059 `exclude` (E-22). Zusammen mit Z. 712 und Z. 750 abgehakt (R0-24 RT-3). Review durch zweite Person ausstehend (AG-05)
-- [ ] **Kursvorlagen und Demokurse:** Duplizieren, neutrale Vorlagen (Onboarding, Sprachen, IT, Weiterbildung), sicherer Import/Export und keine Fach-Altinhalte.
+- [x] **Kursvorlagen und Demokurse:** Duplizieren, neutrale Vorlagen (Onboarding, Sprachen, IT, Weiterbildung), sicherer Import/Export und keine Fach-Altinhalte. — **Erledigt (30.11.2026):** mit R2-03, Nachweis `docs/r2/R2-03-nachweis.md`; drei fachneutrale Strukturvorlagen statt Fachvorlagen je Bereich (E-411, A-7), Installation über den geprüften Import mit Trockenlauf; zusammen mit Z. 751 abgehakt
 
 ## P1 – Professioneller LMS-Betrieb
 
@@ -746,9 +746,9 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 
 ### R2 – Zusätzliche P0-Wettbewerbsfunktionen (erst nach R1)
 
-- [ ] Persönliche Lernnotizen, Suche/Export und optional Lernkarten aus Notizen.
+- [x] Persönliche Lernnotizen, Suche/Export und optional Lernkarten aus Notizen. — **Erledigt (30.11.2026):** Duplikat von Z. 657 (R0-24), gemeinsam abgehakt; Nachweis `docs/r2/R2-01-nachweis.md`, `tests/integration/NotesTest.php` (Lernkarten aus Notizen optional, nicht umgesetzt)
 - [x] Text-/Datei-Aufgabenabgaben mit sicherem Upload und Basisfeedback. — **Erledigt (24.11.2026):** Basisumfang aus R2-02 nach R1-46 vorgezogen (E-168); Duplikat von Z. 658 (R0-24), gemeinsam abgehakt; Nachweis `docs/r1/R1-46-nachweis.md`, `tests/integration/AssignmentTest.php`
-- [ ] Neutrale Kursvorlagen, Demokurse und Duplizierungs-Komfortfunktionen.
+- [x] Neutrale Kursvorlagen, Demokurse und Duplizierungs-Komfortfunktionen. — **Erledigt (30.11.2026):** R2-03, Nachweis `docs/r2/R2-03-nachweis.md`; Duplikat von Z. 659, gemeinsam abgehakt
 - [ ] Zusätzliche Kurs-/Quiz-Builder-UX, soweit **nicht** bereits für R1-Parität erforderlich.
 - [ ] Jedes R2-Feature einzeln auf Nutzen, Free-/Pro-Grenzen, UX, Sicherheit und Regression abnehmen.
 

@@ -73,6 +73,27 @@
         "public": true
     },
     {
+        "route": "/course-captain/v1/course-templates",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/course-templates/(?P<key>[a-z0-9-]+)",
+        "methods": [
+            "POST"
+        ],
+        "args": {
+            "dry_run": {
+                "type": "boolean",
+                "required": false
+            }
+        },
+        "public": false
+    },
+    {
         "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)",
         "methods": [
             "GET"
@@ -154,6 +175,27 @@
         "public": false
     },
     {
+        "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\\d+)/notes",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\\d+)/notes",
+        "methods": [
+            "POST"
+        ],
+        "args": {
+            "body": {
+                "type": "string",
+                "required": true
+            }
+        },
+        "public": false
+    },
+    {
         "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\\d+)/progress",
         "methods": [
             "PUT"
@@ -181,6 +223,14 @@
         "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/progress",
         "methods": [
             "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/courses/(?P<id>\\d+)/duplicate",
+        "methods": [
+            "POST"
         ],
         "args": [],
         "public": false
@@ -506,6 +556,60 @@
             "POST"
         ],
         "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes",
+        "methods": [
+            "GET"
+        ],
+        "args": {
+            "course": {
+                "type": "string",
+                "required": false
+            },
+            "page": {
+                "type": "integer",
+                "required": false
+            },
+            "per_page": {
+                "type": "integer",
+                "required": false
+            },
+            "q": {
+                "type": "string",
+                "required": false
+            }
+        },
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        "methods": [
+            "DELETE"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        "methods": [
+            "PUT"
+        ],
+        "args": {
+            "body": {
+                "type": "string",
+                "required": true
+            }
+        },
         "public": false
     },
     {

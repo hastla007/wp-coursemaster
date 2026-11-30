@@ -309,6 +309,15 @@ final class RetentionService {
 				array( array( 'ccap_question_progress', 'user_id' ), array( 'ccap_activity_progress', 'user_id' ), array( 'ccap_course_progress', 'user_id' ) ),
 				'people'
 			),
+			// RT-46 (E-397): notes live until the person, the eraser or the account deletion removes them.
+			// Notes of accounts that no longer exist (deleted while an older plugin version without notes
+			// ran after a downgrade, E-90, or while the plugin was inactive) are removed here.
+			'RT-46_orphan_notes'          => array(
+				'key'   => null,
+				'kind'  => 'rows',
+				'count' => null,
+				'run'   => static fn(): int => $db->execute( 'DELETE FROM ' . $t( 'ccap_note' ) . ' WHERE NOT EXISTS (SELECT 1 FROM `' . $db->wpdb()->users . '` u WHERE u.ID = ' . $t( 'ccap_note' ) . '.user_id) LIMIT ' . self::BATCH ),
+			),
 			'RT-39_idempotency'           => array(
 				'key'   => null,
 				'kind'  => 'rows',

@@ -223,6 +223,7 @@ final class Plugin {
 		\CourseCaptain\Admin\ExamsScreen::register();
 		\CourseCaptain\Admin\LearnersScreen::register();
 		\CourseCaptain\Admin\ImportScreen::register();
+		\CourseCaptain\Admin\TemplatesScreen::register();
 		\CourseCaptain\Admin\PreviewScreen::register();
 		\CourseCaptain\Admin\GroupsScreen::register();
 		\CourseCaptain\Admin\CertificatesScreen::register();
@@ -243,6 +244,7 @@ final class Plugin {
 		\CourseCaptain\Certificate\CertificateService::register();
 		\CourseCaptain\Certificate\CertificateRoutes::register();
 		\CourseCaptain\Assignment\AssignmentRoutes::register();
+		\CourseCaptain\Learning\NoteRoutes::register();
 		\CourseCaptain\Certificate\CertificatePages::register();
 		\CourseCaptain\Certificate\CertificateAdmin::register();
 		\CourseCaptain\Privacy\PrivacyService::register();

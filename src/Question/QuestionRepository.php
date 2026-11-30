@@ -559,6 +559,124 @@ final class QuestionRepository {
 	}
 
 	/**
+	 * Full content of a revision as data for {@see save()}/{@see create()}:
+	 * the learner-relevant fields plus tags, image flag, rights and validity
+	 * columns (R2-04: duplicate, restore).
+	 *
+	 * @param int $revision_id Revision.
+	 * @return array<string, mixed>|null
+	 */
+	public function revision_data( int $revision_id ): ?array {
+		$revision = $this->revision( $revision_id );
+		if ( null === $revision ) {
+			return null;
+		}
+		$extra = (array) $this->db->row( $this->db->prepare( 'SELECT image_required, rights_status, rights_owner, license_reference, valid_from, valid_to FROM `' . $this->db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $revision_id ) );
+		return array(
+			'question_type'      => (string) $revision['question_type'],
+			'question_text'      => (string) $revision['question_text'],
+			'settings'           => (array) $revision['settings'],
+			'answers'            => array_map(
+				static fn( array $a ): array => array(
+					'key'     => (string) $a['key'],
+					'text'    => (string) $a['text'],
+					'correct' => (bool) $a['correct'],
+					'sort'    => (int) $a['sort'],
+				),
+				(array) $revision['answers']
+			),
+			'feedback_correct'   => $revision['feedback_correct'],
+			'feedback_incorrect' => $revision['feedback_incorrect'],
+			'tags'               => (array) $revision['tags'],
+			'image_required'     => '1' === (string) ( $extra['image_required'] ?? '0' ),
+			'rights_status'      => (string) ( $extra['rights_status'] ?? 'own' ),
+			'rights_owner'       => $extra['rights_owner'] ?? null,
+			'license_reference'  => $extra['license_reference'] ?? null,
+			'valid_from'         => $extra['valid_from'] ?? null,
+			'valid_to'           => $extra['valid_to'] ?? null,
+		);
+	}
+
+	/**
+	 * Restore an older revision (R2-04): its content becomes the working
+	 * draft. A published or referenced revision is never changed: an
+	 * unreferenced newest draft is overwritten, otherwise a new draft
+	 * revision is added. Nothing is published; the caller decides.
+	 *
+	 * @param Actor $actor       Actor (M-07).
+	 * @param int   $question_id Question.
+	 * @param int   $revision_id Revision of this question to restore.
+	 * @return int Revision ID now holding the restored content (the newest one).
+	 * @throws CourseException 404 for a revision of another question.
+	 */
+	public function restore( Actor $actor, int $question_id, int $revision_id ): int {
+		$this->authorize( $actor, $question_id );
+		$table = $this->db->table( 'ccap_question_revision' );
+		$owner = (int) $this->db->scalar( $this->db->prepare( "SELECT question_id FROM `{$table}` WHERE id = %d", $revision_id ) );
+		$data  = $owner === $question_id ? $this->revision_data( $revision_id ) : null;
+		if ( null === $data ) {
+			throw new CourseException( 'ccap_not_found', 'Unknown revision.', 404 );
+		}
+		return $this->db->transaction(
+			function () use ( $actor, $question_id, $revision_id, $data, $table ): int {
+				$latest = $this->db->row( $this->db->prepare( "SELECT id, revision_no, editorial_status FROM `{$table}` WHERE question_id = %d ORDER BY revision_no DESC LIMIT 1 FOR UPDATE", $question_id ) );
+				if ( null === $latest || (int) $latest['id'] === $revision_id ) {
+					return $revision_id;
+				}
+				if ( 'draft' === $latest['editorial_status'] && ! $this->is_referenced( (int) $latest['id'] ) ) {
+					$this->replace_draft( (int) $latest['id'], $data, 'substantive' );
+					$target = (int) $latest['id'];
+				} else {
+					$target = $this->insert_revision( $question_id, (int) $latest['revision_no'] + 1, $data, $actor->user_id, 'substantive' );
+				}
+				$this->copy_media( $revision_id, $target );
+				return $target;
+			}
+		);
+	}
+
+	/**
+	 * Duplicate a question (R2-04): a new question with the content of the
+	 * newest revision as its first draft; nothing is published, no pool or
+	 * lesson link is copied here. Media of the source revision (question
+	 * image) are linked to the new draft.
+	 *
+	 * @param Actor $actor       Author (needs `ccap_edit_courses`, M-07 on the source).
+	 * @param int   $question_id Source question.
+	 * @return int New question ID.
+	 * @throws CourseException 404 for unknown questions, 403 without rights.
+	 */
+	public function duplicate( Actor $actor, int $question_id ): int {
+		$this->authorize( $actor, $question_id );
+		$table  = $this->db->table( 'ccap_question_revision' );
+		$latest = (int) $this->db->scalar( $this->db->prepare( "SELECT id FROM `{$table}` WHERE question_id = %d ORDER BY revision_no DESC LIMIT 1", $question_id ) );
+		$data   = $latest > 0 ? $this->revision_data( $latest ) : null;
+		if ( null === $data ) {
+			throw new CourseException( 'ccap_not_found', 'Unknown question.', 404 );
+		}
+		$source           = (array) $this->db->row( $this->db->prepare( 'SELECT language FROM `' . $this->db->table( 'ccap_question' ) . '` WHERE id = %d', $question_id ) );
+		$data['language'] = (string) ( $source['language'] ?? '' );
+		$copy             = $this->create( $actor, $data );
+		$this->copy_media( $latest, (int) $this->db->scalar( $this->db->prepare( "SELECT id FROM `{$table}` WHERE question_id = %d ORDER BY revision_no DESC LIMIT 1", $copy ) ) );
+		return $copy;
+	}
+
+	/**
+	 * Link the media of one revision to another (draft) revision.
+	 *
+	 * @param int $from Source revision.
+	 * @param int $to   Target revision.
+	 * @return void
+	 */
+	private function copy_media( int $from, int $to ): void {
+		if ( $from === $to || $to <= 0 ) {
+			return;
+		}
+		$cm = $this->db->table( 'ccap_content_media' );
+		$this->db->execute( $this->db->prepare( "INSERT IGNORE INTO `{$cm}` (object_type, object_id, media_id, role, sort_order) SELECT object_type, %d, media_id, role, sort_order FROM `{$cm}` WHERE object_type = 'question_revision' AND object_id = %d", $to, $from ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
+	}
+
+	/**
 	 * Whether attempts or exam sessions reference a revision.
 	 *
 	 * @param int $revision_id Revision.

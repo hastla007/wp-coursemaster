@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T08:50:47+00:00\n"
+"PO-Revision-Date: 2026-11-30T11:10:04+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -18,15 +18,15 @@ msgstr ""
 #. Author of the plugin
 #: course-captain.php:3
 #: course-captain.php:9
-#: src/Admin/EditorScreens.php:63
+#: src/Admin/EditorScreens.php:66
 #: src/Admin/Notices.php:120
 #: src/Notification/NotificationService.php:1192
 #: src/Ops/Compatibility.php:571
 #: src/Ops/HealthChecks.php:256
 #: src/Ops/StorageSelfTest.php:200
-#: src/Privacy/PrivacyService.php:192
-#: src/Privacy/PrivacyService.php:202
-#: src/Privacy/PrivacyService.php:531
+#: src/Privacy/PrivacyService.php:197
+#: src/Privacy/PrivacyService.php:207
+#: src/Privacy/PrivacyService.php:593
 msgid "Course Captain"
 msgstr "Course Captain"
 
@@ -83,7 +83,7 @@ msgstr "Zurück zur Liste der Lernenden"
 #: src/Admin/ExamsScreen.php:506
 #: src/Admin/ImportScreen.php:297
 #: src/Admin/LearnersScreen.php:423
-#: src/Admin/QuestionsScreen.php:491
+#: src/Admin/QuestionsScreen.php:652
 msgid "Please confirm the action (tick the confirmation box)."
 msgstr "Bitte bestätige die Aktion (Bestätigungsfeld ankreuzen)."
 
@@ -122,7 +122,7 @@ msgstr "Regel"
 #. translators: 1: exam version, 2: status
 #: src/Admin/AccessRulesPanel.php:187
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:603
+#: src/Admin/ExamsScreen.php:615
 msgid "Value"
 msgstr "Wert"
 
@@ -133,6 +133,7 @@ msgstr "Gültig (UTC)"
 #: src/Admin/AccessRulesPanel.php:187
 #: src/Admin/GroupsScreen.php:434
 #: src/Admin/LearnersScreen.php:517
+#: src/Admin/QuestionsScreen.php:1102
 #: src/Learner/GroupsView.php:272
 msgid "Actions"
 msgstr "Aktionen"
@@ -185,11 +186,11 @@ msgid "Add free access"
 msgstr "Freien Zugang hinzufügen"
 
 #: src/Admin/AccessRulesPanel.php:227
-#: src/Admin/EditorScreens.php:103
-#: src/Admin/EditorScreens.php:282
-#: src/Admin/ExamsScreen.php:629
-#: src/Admin/ExamsScreen.php:864
-#: src/Admin/QuestionsScreen.php:561
+#: src/Admin/EditorScreens.php:111
+#: src/Admin/EditorScreens.php:299
+#: src/Admin/ExamsScreen.php:641
+#: src/Admin/ExamsScreen.php:878
+#: src/Admin/QuestionsScreen.php:722
 #: src/Course/PostTypes.php:73
 msgid "Module"
 msgstr "Modul"
@@ -334,18 +335,86 @@ msgstr "Nicht gespeichert: Bitte prüfe die Angaben."
 msgid "The action failed (%s)."
 msgstr "Die Aktion ist fehlgeschlagen (%s)."
 
-#: src/Admin/AuthoringRoutes.php:123
+#: src/Admin/AuthoringRoutes.php:163
 #: src/Learner/LearnerRoutes.php:210
 #: src/Ops/Monitor.php:160
-#: src/Rest/RestContract.php:242
+#: src/Rest/RestContract.php:244
 msgid "Please log in."
 msgstr "Bitte melde dich an."
 
 #. translators: %s: original title
 #: src/Admin/AuthoringService.php:205
+#: src/Course/CourseDuplicator.php:239
 #, php-format
 msgid "%s (copy)"
 msgstr "%s (Kopie)"
+
+#: src/Admin/BuilderUi.php:42
+#: src/Admin/BuilderUi.php:87
+#: src/Admin/ModuleLessons.php:73
+msgid "(no title)"
+msgstr "(ohne Titel)"
+
+#: src/Admin/BuilderUi.php:44
+msgid "Move up"
+msgstr "Nach oben"
+
+#: src/Admin/BuilderUi.php:45
+msgid "Move down"
+msgstr "Nach unten"
+
+#. translators: 1: item title, 2: new position, 3: number of items
+#: src/Admin/BuilderUi.php:82
+#, php-format
+msgid "%1$s moved to position %2$d of %3$d. Save to keep the new order."
+msgstr "„%1$s“ steht jetzt an Position %2$d von %3$d. Speichere, um die neue Reihenfolge zu behalten."
+
+#. translators: %s: item title
+#: src/Admin/BuilderUi.php:84
+#, php-format
+msgid "%s is already in the first position."
+msgstr "„%s“ steht bereits an erster Stelle."
+
+#. translators: %s: item title
+#: src/Admin/BuilderUi.php:86
+#, php-format
+msgid "%s is already in the last position."
+msgstr "„%s“ steht bereits an letzter Stelle."
+
+#: src/Admin/BuilderUi.php:118
+#: src/Admin/EditorScreens.php:154
+#: src/Admin/PreviewScreen.php:51
+#: src/Admin/PreviewScreen.php:84
+#: src/Admin/PreviewScreen.php:97
+#: src/Admin/PreviewScreen.php:120
+msgid "Preview as learner"
+msgstr "Vorschau als Lernende"
+
+#. translators: %s: course title
+#: src/Admin/BuilderUi.php:118
+#, php-format
+msgid "Preview as learner in \"%s\""
+msgstr "Vorschau als Lernende in „%s“"
+
+#. translators: %s: module title
+#: src/Admin/BuilderUi.php:138
+#, php-format
+msgid "Edit module \"%s\""
+msgstr "Modul „%s“ bearbeiten"
+
+#. translators: %s: course title
+#: src/Admin/BuilderUi.php:142
+#, php-format
+msgid "Edit course \"%s\""
+msgstr "Kurs „%s“ bearbeiten"
+
+#: src/Admin/BuilderUi.php:158
+msgid "Duplicate this module (as draft)"
+msgstr "Dieses Modul duplizieren (als Entwurf)"
+
+#: src/Admin/BuilderUi.php:158
+msgid "Duplicate this lesson (as draft)"
+msgstr "Diese Lektion duplizieren (als Entwurf)"
 
 #: src/Admin/CertificatesScreen.php:51
 #: src/Admin/CertificatesScreen.php:191
@@ -364,7 +433,7 @@ msgid "Certificates are switched off under Settings → Certificates. Issued cer
 msgstr "Zertifikate sind unter Einstellungen → Zertifikate ausgeschaltet. Ausgestellte Zertifikate bleiben erhalten und weiterhin überprüfbar."
 
 #: src/Admin/CertificatesScreen.php:224
-#: src/Admin/QuestionsScreen.php:574
+#: src/Admin/QuestionsScreen.php:735
 #: src/Ops/AuditScreen.php:122
 msgid "Filter"
 msgstr "Filter"
@@ -375,7 +444,7 @@ msgstr "Filter"
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/ExamsScreen.php:526
 #: src/Admin/ExamsScreen.php:531
-#: src/Admin/ExamsScreen.php:551
+#: src/Admin/ExamsScreen.php:544
 #: src/Admin/GradingArea.php:168
 #: src/Admin/LearnersScreen.php:433
 #: src/Admin/RightsArea.php:177
@@ -405,9 +474,11 @@ msgstr "alle"
 #: src/Admin/ImportScreen.php:328
 #: src/Admin/LearnersScreen.php:517
 #: src/Admin/LearnersScreen.php:625
-#: src/Admin/QuestionsScreen.php:566
-#: src/Admin/QuestionsScreen.php:576
-#: src/Admin/QuestionsScreen.php:928
+#: src/Admin/LessonQuestions.php:304
+#: src/Admin/ModuleLessons.php:68
+#: src/Admin/QuestionsScreen.php:727
+#: src/Admin/QuestionsScreen.php:737
+#: src/Admin/QuestionsScreen.php:1102
 #: src/Admin/SettingLocksScreen.php:250
 #: src/Learner/AssignmentView.php:58
 #: src/Learner/GroupsView.php:272
@@ -472,7 +543,7 @@ msgstr "Gültig bis"
 #: src/Admin/CertificatesScreen.php:239
 #: src/Admin/CertificatesScreen.php:346
 #: src/Admin/GradingArea.php:168
-#: src/Admin/QuestionsScreen.php:928
+#: src/Admin/QuestionsScreen.php:1102
 msgid "Version"
 msgstr "Version"
 
@@ -484,7 +555,7 @@ msgstr "Keine Zertifikate entsprechen dem Filter."
 #. translators: %s: module
 #: src/Admin/CertificatesScreen.php:254
 #: src/Admin/ExamsScreen.php:480
-#: src/Admin/ExamsScreen.php:673
+#: src/Admin/ExamsScreen.php:687
 #: src/Admin/GroupsScreen.php:400
 #: src/Admin/GroupsScreen.php:426
 #: src/Admin/LearnersScreen.php:541
@@ -502,6 +573,7 @@ msgid "Page %1$d of %2$d"
 msgstr "Seite %1$d von %2$d"
 
 #: src/Admin/CertificatesScreen.php:260
+#: src/Learner/NotesView.php:396
 msgid "Next page"
 msgstr "Nächste Seite"
 
@@ -563,6 +635,7 @@ msgid "Issuer"
 msgstr "Aussteller"
 
 #: src/Admin/CertificatesScreen.php:297
+#: src/Admin/CourseHistory.php:45
 msgid "Revision"
 msgstr "Revision"
 
@@ -692,7 +765,7 @@ msgstr "Basisvorlage"
 
 #: src/Admin/CertificatesScreen.php:394
 #: src/Admin/ExamsScreen.php:511
-#: src/Admin/QuestionsScreen.php:499
+#: src/Admin/QuestionsScreen.php:660
 #: src/Admin/RightsArea.php:174
 msgid "Saved."
 msgstr "Gespeichert."
@@ -755,7 +828,7 @@ msgstr "Noch keine Einstellung"
 
 #: src/Admin/CountryProfilePanel.php:85
 #: src/Admin/ExamsScreen.php:475
-#: src/Admin/ExamsScreen.php:605
+#: src/Admin/ExamsScreen.php:617
 #: src/Admin/RoleSettings.php:290
 #: src/Admin/SettingsForm.php:526
 #: src/Admin/SettingsForm.php:552
@@ -857,7 +930,7 @@ msgstr "Auswählen"
 #: src/Admin/CountryProfilePanel.php:188
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:603
+#: src/Admin/ExamsScreen.php:615
 #: src/Admin/SettingLocksScreen.php:167
 #: src/Ops/AuditScreen.php:155
 msgid "Setting"
@@ -914,6 +987,92 @@ msgstr "Die aktuellen Werte haben sich inzwischen geändert. Prüfe den Vergleic
 #: src/Admin/SetupWizard.php:728
 msgid "You are not allowed to change these settings."
 msgstr "Du darfst diese Einstellungen nicht ändern."
+
+#: src/Admin/CourseHistory.php:45
+msgid "Published revisions"
+msgstr "Veröffentlichte Revisionen"
+
+#: src/Admin/CourseHistory.php:45
+msgid "Published revisions of this course"
+msgstr "Veröffentlichte Revisionen dieses Kurses"
+
+#: src/Admin/CourseHistory.php:45
+#: src/Admin/QuestionsScreen.php:1102
+msgid "Published (UTC)"
+msgstr "Veröffentlicht (UTC)"
+
+#: src/Admin/CourseHistory.php:45
+#: src/Admin/EditorScreens.php:157
+#: src/Admin/QuestionsScreen.php:1004
+#: src/Admin/QuestionsScreen.php:1102
+msgid "Kind of change"
+msgstr "Art der Änderung"
+
+#: src/Admin/CourseHistory.php:48
+#: src/Notification/MailTemplates.php:596
+msgid "Correction"
+msgstr "Korrektur"
+
+#: src/Admin/CourseHistory.php:48
+#: src/Admin/EditorScreens.php:159
+msgid "Content change"
+msgstr "Inhaltliche Änderung"
+
+#. translators: %d: number of modules
+#: src/Admin/CourseHistory.php:70
+#, php-format
+msgid "%d module added"
+msgid_plural "%d modules added"
+msgstr[0] "%d Modul hinzugefügt"
+msgstr[1] "%d Module hinzugefügt"
+
+#. translators: %d: number of modules
+#: src/Admin/CourseHistory.php:72
+#, php-format
+msgid "%d module removed"
+msgid_plural "%d modules removed"
+msgstr[0] "%d Modul entfernt"
+msgstr[1] "%d Module entfernt"
+
+#. translators: %d: number of modules
+#: src/Admin/CourseHistory.php:74
+#, php-format
+msgid "%d module moved or changed in its settings"
+msgid_plural "%d modules moved or changed in their settings"
+msgstr[0] "%d Modul verschoben oder in den Einstellungen geändert"
+msgstr[1] "%d Module verschoben oder in den Einstellungen geändert"
+
+#. translators: %d: number of lessons
+#: src/Admin/CourseHistory.php:76
+#, php-format
+msgid "%d lesson added"
+msgid_plural "%d lessons added"
+msgstr[0] "%d Lektion hinzugefügt"
+msgstr[1] "%d Lektionen hinzugefügt"
+
+#. translators: %d: number of lessons
+#: src/Admin/CourseHistory.php:78
+#, php-format
+msgid "%d lesson removed"
+msgid_plural "%d lessons removed"
+msgstr[0] "%d Lektion entfernt"
+msgstr[1] "%d Lektionen entfernt"
+
+#. translators: %d: number of lessons
+#: src/Admin/CourseHistory.php:80
+#, php-format
+msgid "%d lesson changed (text, activity or position)"
+msgid_plural "%d lessons changed (text, activity or position)"
+msgstr[0] "%d Lektion geändert (Text, Aktivität oder Position)"
+msgstr[1] "%d Lektionen geändert (Text, Aktivität oder Position)"
+
+#: src/Admin/CourseHistory.php:88
+msgid "No unpublished changes to modules and lessons."
+msgstr "Keine unveröffentlichten Änderungen an Modulen und Lektionen."
+
+#: src/Admin/CourseHistory.php:90
+msgid "Unpublished changes since the published revision:"
+msgstr "Unveröffentlichte Änderungen seit der veröffentlichten Revision:"
 
 #: src/Admin/CourseSettingsPanel.php:48
 msgid "Settings for this course"
@@ -999,7 +1158,7 @@ msgid "Leave empty for no limit."
 msgstr "Leer lassen für keine Begrenzung."
 
 #: src/Admin/CourseSettingsPanel.php:230
-#: src/Admin/ExamsScreen.php:603
+#: src/Admin/ExamsScreen.php:615
 msgid "Effective settings"
 msgstr "Wirksame Einstellungen"
 
@@ -1014,7 +1173,7 @@ msgstr "Aktueller Wert für Lernende"
 #. translators: 1: exam version, 2: status
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:603
+#: src/Admin/ExamsScreen.php:615
 #: src/Admin/LearnersScreen.php:517
 #: src/Admin/SettingsScreen.php:500
 msgid "Source"
@@ -1038,18 +1197,19 @@ msgstr "Prüfung %1$s (%2$s)"
 
 #. translators: 1: exam version, 2: status
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:903
-#: src/Admin/ExamsScreen.php:918
-#: src/Admin/QuestionsScreen.php:930
-#: src/Admin/QuestionsScreen.php:977
+#: src/Admin/ExamsScreen.php:917
+#: src/Admin/ExamsScreen.php:932
+#: src/Admin/QuestionsScreen.php:1134
+#: src/Admin/QuestionsScreen.php:1277
 msgid "draft"
 msgstr "Entwurf"
 
 #. translators: 1: exam version, 2: status
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:919
-#: src/Admin/QuestionsScreen.php:931
-#: src/Admin/QuestionsScreen.php:978
+#: src/Admin/ExamsScreen.php:933
+#: src/Admin/ModuleLessons.php:78
+#: src/Admin/QuestionsScreen.php:1135
+#: src/Admin/QuestionsScreen.php:1278
 msgid "published"
 msgstr "veröffentlicht"
 
@@ -1062,13 +1222,13 @@ msgid "none (no limit)"
 msgstr "keine (ohne Begrenzung)"
 
 #: src/Admin/CourseSettingsPanel.php:259
-#: src/Admin/ExamsScreen.php:605
+#: src/Admin/ExamsScreen.php:617
 #: src/Admin/RightsArea.php:267
 msgid "yes"
 msgstr "ja"
 
 #: src/Admin/CourseSettingsPanel.php:259
-#: src/Admin/ExamsScreen.php:605
+#: src/Admin/ExamsScreen.php:617
 msgid "no"
 msgstr "nein"
 
@@ -1100,192 +1260,234 @@ msgid "Logo (media ID)"
 msgstr "Logo (Medien-ID)"
 
 #. translators: %d: number of questions
-#: src/Admin/EditorScreens.php:85
+#: src/Admin/EditorScreens.php:88
 #: src/Admin/ImportScreen.php:516
-#: src/Admin/QuestionsScreen.php:576
+#: src/Admin/QuestionsScreen.php:737
 #: src/Admin/SettingsFields.php:112
 #: src/Course/PostTypes.php:73
 msgid "Modules"
 msgstr "Module"
 
-#: src/Admin/EditorScreens.php:86
+#: src/Admin/EditorScreens.php:89
 msgid "Publish revision"
 msgstr "Revision veröffentlichen"
 
-#: src/Admin/EditorScreens.php:87
-#: src/Learner/LessonView.php:119
+#: src/Admin/EditorScreens.php:90
+#: src/Learner/LessonView.php:121
 msgid "Activity"
 msgstr "Aktivität"
 
-#: src/Admin/EditorScreens.php:103
+#: src/Admin/EditorScreens.php:92
+#: src/Admin/LessonQuestions.php:304
+msgid "Questions of this lesson"
+msgstr "Fragen dieser Lektion"
+
+#: src/Admin/EditorScreens.php:93
+#: src/Admin/ModuleLessons.php:68
+msgid "Lessons of this module"
+msgstr "Lektionen dieses Moduls"
+
+#: src/Admin/EditorScreens.php:94
+msgid "Preview and tools"
+msgstr "Vorschau und Werkzeuge"
+
+#: src/Admin/EditorScreens.php:111
 msgid "Modules of this course"
 msgstr "Module dieses Kurses"
 
 #. translators: %d: lesson count
-#: src/Admin/EditorScreens.php:103
-#: src/Admin/EditorScreens.php:107
+#: src/Admin/EditorScreens.php:111
+#: src/Admin/EditorScreens.php:118
+#: src/Admin/LessonQuestions.php:304
+#: src/Admin/ModuleLessons.php:68
 msgid "Position"
 msgstr "Position"
 
-#: src/Admin/EditorScreens.php:103
-#: src/Admin/EditorScreens.php:108
+#: src/Admin/EditorScreens.php:111
+#: src/Admin/EditorScreens.php:119
 msgid "Required"
 msgstr "Pflicht"
 
-#: src/Admin/EditorScreens.php:103
+#: src/Admin/EditorScreens.php:111
 #: src/Admin/GroupsScreen.php:442
+#: src/Admin/LessonQuestions.php:304
 msgid "Remove"
 msgstr "Entfernen"
 
 #. translators: %d: lesson count
-#: src/Admin/EditorScreens.php:106
+#: src/Admin/EditorScreens.php:117
 #, php-format
 msgid "%d lesson"
 msgid_plural "%d lessons"
 msgstr[0] "%d Lektion"
 msgstr[1] "%d Lektionen"
 
-#: src/Admin/EditorScreens.php:109
+#: src/Admin/EditorScreens.php:120
 msgid "Remove from course"
 msgstr "Aus dem Kurs entfernen"
 
-#: src/Admin/EditorScreens.php:124
+#: src/Admin/EditorScreens.php:135
 #: src/Course/PostTypes.php:73
 msgid "Add module"
 msgstr "Modul hinzufügen"
 
-#: src/Admin/EditorScreens.php:124
-#: src/Admin/EditorScreens.php:282
+#: src/Admin/EditorScreens.php:135
+#: src/Admin/EditorScreens.php:299
+#: src/Admin/LessonQuestions.php:366
 msgid "— none —"
 msgstr "— keines —"
 
-#: src/Admin/EditorScreens.php:130
+#: src/Admin/EditorScreens.php:141
 msgid "Changes apply to the draft. Learners keep their published revision until you publish again."
 msgstr "Änderungen gelten für den Entwurf. Lernende behalten ihre veröffentlichte Revision, bis du erneut veröffentlichst."
 
-#: src/Admin/EditorScreens.php:141
+#: src/Admin/EditorScreens.php:152
 msgid "Not published yet."
 msgstr "Noch nicht veröffentlicht."
 
 #. translators: %d: revision number
-#: src/Admin/EditorScreens.php:141
+#: src/Admin/EditorScreens.php:152
 #, php-format
 msgid "Published revision: %d"
 msgstr "Veröffentlichte Revision: %d"
 
-#: src/Admin/EditorScreens.php:143
-#: src/Admin/PreviewScreen.php:51
-#: src/Admin/PreviewScreen.php:84
-#: src/Admin/PreviewScreen.php:97
-#: src/Admin/PreviewScreen.php:120
-msgid "Preview as learner"
-msgstr "Vorschau als Lernende"
-
-#: src/Admin/EditorScreens.php:145
-#: src/Admin/QuestionsScreen.php:836
-#: src/Admin/QuestionsScreen.php:928
-msgid "Kind of change"
-msgstr "Art der Änderung"
-
-#: src/Admin/EditorScreens.php:146
+#: src/Admin/EditorScreens.php:158
 msgid "Correction (no effect on progress)"
 msgstr "Korrektur (ohne Auswirkung auf den Fortschritt)"
 
-#: src/Admin/EditorScreens.php:147
-msgid "Content change"
-msgstr "Inhaltliche Änderung"
-
-#: src/Admin/EditorScreens.php:148
+#: src/Admin/EditorScreens.php:160
 msgid "Note for learners (optional)"
 msgstr "Hinweis für Lernende (optional)"
 
-#: src/Admin/EditorScreens.php:153
+#: src/Admin/EditorScreens.php:165
 msgid "Publish a new revision when saving"
 msgstr "Beim Speichern eine neue Revision veröffentlichen"
 
 #. translators: 1: blockers, 2: warnings, 3: notices
-#: src/Admin/EditorScreens.php:199
+#: src/Admin/EditorScreens.php:211
 #, php-format
 msgid "Check: %1$d blockers, %2$d warnings, %3$d notes"
 msgstr "Prüfung: %1$d Blocker, %2$d Warnungen, %3$d Hinweise"
 
-#: src/Admin/EditorScreens.php:206
+#: src/Admin/EditorScreens.php:218
 msgid "Blocker"
 msgstr "Blocker"
 
-#: src/Admin/EditorScreens.php:207
+#: src/Admin/EditorScreens.php:219
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:153
 msgid "Warning"
 msgstr "Warnung"
 
-#: src/Admin/EditorScreens.php:208
+#: src/Admin/EditorScreens.php:220
 #: src/Admin/Notices.php:148
 msgid "Note"
 msgstr "Hinweis"
 
-#: src/Admin/EditorScreens.php:213
+#: src/Admin/EditorScreens.php:225
 msgid "Read:"
 msgstr "Lesen:"
 
-#: src/Admin/EditorScreens.php:246
+#: src/Admin/EditorScreens.php:258
 msgid "Check rights"
 msgstr "Rechte prüfen"
 
-#: src/Admin/EditorScreens.php:248
+#: src/Admin/EditorScreens.php:260
 msgid "Please inform the course administration."
 msgstr "Bitte informiere die Kursverwaltung."
 
 #. translators: %s: module or lesson title
-#: src/Admin/EditorScreens.php:261
+#: src/Admin/EditorScreens.php:273
 #, php-format
 msgid "Edit \"%s\""
 msgstr "„%s“ bearbeiten"
 
 #. translators: %d: module ID
-#: src/Admin/EditorScreens.php:285
+#: src/Admin/EditorScreens.php:302
 #, php-format
 msgid "Module without title (#%d)"
 msgstr "Modul ohne Titel (#%d)"
 
-#: src/Admin/EditorScreens.php:289
+#: src/Admin/EditorScreens.php:306
+#: src/Admin/ModuleLessons.php:68
 msgid "Activity type"
 msgstr "Aktivitätstyp"
 
-#: src/Admin/EditorScreens.php:294
+#: src/Admin/EditorScreens.php:311
 msgid "Settings (JSON)"
 msgstr "Einstellungen (JSON)"
 
-#: src/Admin/EditorScreens.php:296
+#: src/Admin/EditorScreens.php:313
 msgid "Completion rule"
 msgstr "Abschlussregel"
 
-#: src/Admin/EditorScreens.php:296
+#: src/Admin/EditorScreens.php:313
 msgid "Leave empty for the default rule of the type."
 msgstr "Leer lassen für die Standardregel des Typs."
 
-#: src/Admin/EditorScreens.php:297
+#: src/Admin/EditorScreens.php:314
 msgid "The order of lessons in a module follows the \"Order\" field in the page attributes. Use \"Preview\" to see the lesson as a learner."
 msgstr "Die Reihenfolge der Lektionen in einem Modul folgt dem Feld „Reihenfolge“ in den Seiten-Attributen. Mit „Vorschau“ siehst du die Lektion wie Lernende."
 
-#: src/Admin/EditorScreens.php:346
+#: src/Admin/EditorScreens.php:363
 msgid "The module list was changed by an earlier save. Only an added module was saved; reload the page to change positions or remove modules."
 msgstr "Die Modulliste wurde durch ein früheres Speichern geändert. Gespeichert wurde nur ein hinzugefügtes Modul; lade die Seite neu, um Positionen zu ändern oder Module zu entfernen."
 
-#: src/Admin/EditorScreens.php:377
+#: src/Admin/EditorScreens.php:394
 msgid "Not published again: this revision was already published by an earlier save. Tick \"Publish a new revision when saving\" again to publish another revision."
 msgstr "Nicht erneut veröffentlicht: Diese Revision wurde bereits durch ein früheres Speichern veröffentlicht. Setze den Haken bei „Beim Speichern eine neue Revision veröffentlichen“ erneut, um eine weitere Revision zu veröffentlichen."
 
-#: src/Admin/EditorScreens.php:434
+#: src/Admin/EditorScreens.php:473
+msgid "Preview: put the lesson into a module of a course first."
+msgstr "Vorschau: Ordne die Lektion zuerst einem Modul eines Kurses zu."
+
+#: src/Admin/EditorScreens.php:473
+msgid "Preview: add the module to a course first."
+msgstr "Vorschau: Füge das Modul zuerst einem Kurs hinzu."
+
+#: src/Admin/EditorScreens.php:479
+msgid "Add another lesson to this module"
+msgstr "Weitere Lektion zu diesem Modul hinzufügen"
+
+#: src/Admin/EditorScreens.php:483
+msgid "Compare or restore earlier text versions"
+msgstr "Frühere Textversionen vergleichen oder wiederherstellen"
+
+#. translators: %s: course title
+#: src/Admin/EditorScreens.php:516
+#, php-format
+msgid "Duplicate the course \"%s\" as a draft"
+msgstr "Kurs „%s“ als Entwurf duplizieren"
+
+#: src/Admin/EditorScreens.php:517
+#: src/Admin/EditorScreens.php:521
+#: src/Admin/QuestionsScreen.php:1016
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/Admin/EditorScreens.php:451
+#: src/Admin/EditorScreens.php:538
 msgid "The item could not be duplicated."
 msgstr "Das Element konnte nicht dupliziert werden."
 
+#: src/Admin/EditorScreens.php:557
+#: src/Rest/RestContract.php:278
+msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
+msgstr "Der Kurs enthält importierte Inhalte aus einer anderen Quelle. Solche Kurse lassen sich nicht duplizieren, weil die Kopie die Rechteprüfung dieser Inhalte verlieren würde."
+
+#: src/Admin/EditorScreens.php:558
+msgid "The course could not be duplicated."
+msgstr "Der Kurs konnte nicht dupliziert werden."
+
+#: src/Admin/EditorScreens.php:593
+msgid "The course was duplicated as a draft. Learners, access and progress were not copied."
+msgstr "Der Kurs wurde als Entwurf dupliziert. Lernende, Zugänge und Fortschritt wurden nicht kopiert."
+
+#: src/Admin/EditorScreens.php:596
+msgid "The course was created from the template as a draft. Replace the placeholder texts before you publish it."
+msgstr "Der Kurs wurde aus der Vorlage als Entwurf angelegt. Ersetze die Platzhaltertexte, bevor du ihn veröffentlichst."
+
 #. translators: %s: error details
-#: src/Admin/EditorScreens.php:589
+#: src/Admin/EditorScreens.php:730
 #, php-format
 msgid "Not saved: %s"
 msgstr "Nicht gespeichert: %s"
@@ -1304,7 +1506,7 @@ msgstr "Quizze & Prüfungen"
 #: src/Admin/ExamsScreen.php:97
 #: src/Admin/ExamsScreen.php:531
 #: src/Admin/ImportScreen.php:521
-#: src/Admin/PreviewScreen.php:229
+#: src/Admin/PreviewScreen.php:274
 #: src/Admin/SettingsFields.php:48
 #: src/Learner/ExamRoom.php:517
 msgid "Exams"
@@ -1332,7 +1534,7 @@ msgstr "Gib die Bestehensgrenze als Prozentwert zwischen 1 und 100 ein."
 #: src/Admin/SettingLocksScreen.php:254
 #: src/Admin/SettingLocksScreen.php:292
 #: src/Learner/ExamRoom.php:168
-#: src/Learner/LessonView.php:328
+#: src/Learner/LessonView.php:337
 msgid "Exam"
 msgstr "Prüfung"
 
@@ -1446,409 +1648,423 @@ msgstr "Anzeigen"
 msgid "No exams yet."
 msgstr "Noch keine Prüfungen."
 
-#: src/Admin/ExamsScreen.php:550
+#: src/Admin/ExamsScreen.php:543
 msgid "New exam"
 msgstr "Neue Prüfung"
 
-#: src/Admin/ExamsScreen.php:552
-#: src/Admin/ExamsScreen.php:626
+#: src/Admin/ExamsScreen.php:545
+#: src/Admin/ExamsScreen.php:638
 msgid "Name of the exam"
 msgstr "Name der Prüfung"
 
-#: src/Admin/ExamsScreen.php:552
+#: src/Admin/ExamsScreen.php:545
+#: src/Course/CourseTemplates.php:223
+#: src/Course/CourseTemplates.php:232
 #: src/Notification/MailTemplates.php:597
 msgid "Final exam"
 msgstr "Abschlussprüfung"
 
-#: src/Admin/ExamsScreen.php:555
-#: src/Admin/ExamsScreen.php:663
+#: src/Admin/ExamsScreen.php:548
+#: src/Admin/ExamsScreen.php:677
 msgid "Pass mark in percent"
 msgstr "Bestehensgrenze in Prozent"
 
-#: src/Admin/ExamsScreen.php:555
+#: src/Admin/ExamsScreen.php:548
 msgid "For example 60 for 60 % of the points."
 msgstr "Zum Beispiel 60 für 60 % der Punkte."
 
-#: src/Admin/ExamsScreen.php:556
+#: src/Admin/ExamsScreen.php:549
 msgid "Create exam draft"
 msgstr "Prüfungsentwurf anlegen"
 
-#: src/Admin/ExamsScreen.php:570
+#: src/Admin/ExamsScreen.php:580
 msgid "This exam does not exist or you may not edit it."
 msgstr "Diese Prüfung gibt es nicht oder du darfst sie nicht bearbeiten."
 
-#: src/Admin/ExamsScreen.php:580
+#: src/Admin/ExamsScreen.php:590
 msgid "Back to the exams"
 msgstr "Zurück zu den Prüfungen"
 
 #. translators: 1: exam name, 2: course
-#: src/Admin/ExamsScreen.php:581
+#: src/Admin/ExamsScreen.php:591
 #, php-format
 msgid "%1$s (course: %2$s)"
 msgstr "%1$s (Kurs: %2$s)"
 
 #. translators: %s: status
-#: src/Admin/ExamsScreen.php:582
+#: src/Admin/ExamsScreen.php:592
 #: src/Admin/ImportScreen.php:408
-#: src/Admin/QuestionsScreen.php:817
+#: src/Admin/QuestionsScreen.php:984
 #, php-format
 msgid "Status: %s"
 msgstr "Status: %s"
 
-#: src/Admin/ExamsScreen.php:590
+#: src/Admin/ExamsScreen.php:594
+msgid "Preview the course as learner"
+msgstr "Kurs als Lernende ansehen (Vorschau)"
+
+#: src/Admin/ExamsScreen.php:602
 msgid "Save exam"
 msgstr "Prüfung speichern"
 
-#: src/Admin/ExamsScreen.php:592
+#: src/Admin/ExamsScreen.php:604
 msgid "Publish"
 msgstr "Veröffentlichen"
 
-#: src/Admin/ExamsScreen.php:594
+#: src/Admin/ExamsScreen.php:606
 msgid "Before publishing:"
 msgstr "Vor dem Veröffentlichen:"
 
-#: src/Admin/ExamsScreen.php:596
+#: src/Admin/ExamsScreen.php:608
 msgid "After publishing, learners can start the exam and the rules no longer change. A previously published version of this course is retired; running attempts keep their rules."
 msgstr "Nach dem Veröffentlichen können Lernende die Prüfung starten, und die Regeln ändern sich nicht mehr. Eine früher veröffentlichte Version dieses Kurses wird außer Dienst gestellt; laufende Versuche behalten ihre Regeln."
 
-#: src/Admin/ExamsScreen.php:596
+#: src/Admin/ExamsScreen.php:608
 msgid "Publish exam"
 msgstr "Prüfung veröffentlichen"
 
-#: src/Admin/ExamsScreen.php:600
+#: src/Admin/ExamsScreen.php:612
 msgid "A published exam never changes. Create a new version as a draft, change it and publish it."
 msgstr "Eine veröffentlichte Prüfung ändert sich nie. Lege eine neue Version als Entwurf an, ändere sie und veröffentliche sie."
 
-#: src/Admin/ExamsScreen.php:600
+#: src/Admin/ExamsScreen.php:612
 msgid "Create new version"
 msgstr "Neue Version anlegen"
 
-#: src/Admin/ExamsScreen.php:606
+#: src/Admin/ExamsScreen.php:618
 #: src/Settings/EffectiveSettings.php:121
 msgid "this exam"
 msgstr "diese Prüfung"
 
-#: src/Admin/ExamsScreen.php:606
-#: src/Admin/ExamsScreen.php:678
+#: src/Admin/ExamsScreen.php:618
 #: src/Admin/ExamsScreen.php:692
-#: src/Admin/ExamsScreen.php:718
+#: src/Admin/ExamsScreen.php:706
+#: src/Admin/ExamsScreen.php:732
 msgid "site default"
 msgstr "Vorgabe der Website"
 
-#: src/Admin/ExamsScreen.php:606
+#: src/Admin/ExamsScreen.php:618
 msgid "locked for all courses"
 msgstr "für alle Kurse gesperrt"
 
-#: src/Admin/ExamsScreen.php:627
+#: src/Admin/ExamsScreen.php:639
 msgid "Pass mark for the whole exam in percent"
 msgstr "Bestehensgrenze der ganzen Prüfung in Prozent"
 
-#: src/Admin/ExamsScreen.php:627
+#: src/Admin/ExamsScreen.php:639
 msgid "Share of the points needed to pass, for example 60."
 msgstr "Anteil der Punkte, der zum Bestehen nötig ist, zum Beispiel 60."
 
-#: src/Admin/ExamsScreen.php:629
-#: src/Admin/ExamsScreen.php:732
+#: src/Admin/ExamsScreen.php:641
+#: src/Admin/ExamsScreen.php:746
 msgid "Questions per module"
 msgstr "Fragen je Modul"
 
-#: src/Admin/ExamsScreen.php:629
+#: src/Admin/ExamsScreen.php:641
 msgid "Number of questions drawn at random from each module for every attempt. Leave empty or 0 to skip a module."
 msgstr "Zahl der Fragen, die je Versuch zufällig aus jedem Modul gezogen werden. Leer oder 0 lässt ein Modul aus."
 
-#: src/Admin/ExamsScreen.php:629
+#: src/Admin/ExamsScreen.php:641
 msgid "Questions drawn"
 msgstr "Gezogene Fragen"
 
-#: src/Admin/ExamsScreen.php:629
+#: src/Admin/ExamsScreen.php:641
 msgid "Points per question"
 msgstr "Punkte je Frage"
 
-#: src/Admin/ExamsScreen.php:629
+#: src/Admin/ExamsScreen.php:641
 msgid "Published questions in the module"
 msgstr "Veröffentlichte Fragen im Modul"
 
-#: src/Admin/ExamsScreen.php:631
+#: src/Admin/ExamsScreen.php:643
 #: src/Admin/PreviewScreen.php:178
 msgid "The course has no modules yet."
 msgstr "Der Kurs hat noch keine Module."
 
 #. translators: %s: module
-#: src/Admin/ExamsScreen.php:640
+#: src/Admin/ExamsScreen.php:652
 #, php-format
 msgid "Questions drawn from %s"
 msgstr "Aus %s gezogene Fragen"
 
 #. translators: %s: module
-#: src/Admin/ExamsScreen.php:641
+#: src/Admin/ExamsScreen.php:653
 #, php-format
 msgid "Points per question from %s"
 msgstr "Punkte je Frage aus %s"
 
 #. translators: 1: pool, 2: drawn
-#: src/Admin/ExamsScreen.php:642
+#: src/Admin/ExamsScreen.php:654
 #, php-format
 msgid "Pool too small (%1$d of %2$d)"
 msgstr "Fragenpool zu klein (%1$d von %2$d)"
 
-#: src/Admin/ExamsScreen.php:657
+#: src/Admin/ExamsScreen.php:656
+#: src/Admin/QuestionsScreen.php:719
+#: src/Admin/QuestionsScreen.php:928
+#: src/Admin/QuestionsScreen.php:981
+msgid "Add question"
+msgstr "Frage hinzufügen"
+
+#: src/Admin/ExamsScreen.php:671
 msgid "Part pass marks (optional)"
 msgstr "Teilgrenzen (optional)"
 
-#: src/Admin/ExamsScreen.php:657
+#: src/Admin/ExamsScreen.php:671
 msgid "A part groups one or more modules. Learners pass only if they reach the pass mark of the whole exam and of every part."
 msgstr "Ein Teil fasst ein oder mehrere Module zusammen. Lernende bestehen nur, wenn sie die Grenze der ganzen Prüfung und jedes Teils erreichen."
 
 #. translators: %d: part number
-#: src/Admin/ExamsScreen.php:661
+#: src/Admin/ExamsScreen.php:675
 #, php-format
 msgid "Part %d"
 msgstr "Teil %d"
 
 #. translators: %d: part number
-#: src/Admin/ExamsScreen.php:662
+#: src/Admin/ExamsScreen.php:676
 msgid "Name (optional)"
 msgstr "Name (optional)"
 
-#: src/Admin/ExamsScreen.php:671
+#: src/Admin/ExamsScreen.php:685
 msgid "Time and attempts"
 msgstr "Zeit und Versuche"
 
-#: src/Admin/ExamsScreen.php:672
+#: src/Admin/ExamsScreen.php:686
 msgid "Time limit"
 msgstr "Zeitlimit"
 
-#: src/Admin/ExamsScreen.php:672
+#: src/Admin/ExamsScreen.php:686
 #: src/Admin/SettingsFields.php:699
 #: src/Admin/SettingsFields.php:1087
 msgid "minutes"
 msgstr "Minuten"
 
-#: src/Admin/ExamsScreen.php:672
+#: src/Admin/ExamsScreen.php:686
 msgid "no time limit"
 msgstr "kein Zeitlimit"
 
-#: src/Admin/ExamsScreen.php:673
+#: src/Admin/ExamsScreen.php:687
 msgid "Attempts per learner"
 msgstr "Versuche je lernender Person"
 
-#: src/Admin/ExamsScreen.php:673
+#: src/Admin/ExamsScreen.php:687
 msgid "attempts"
 msgstr "Versuche"
 
-#: src/Admin/ExamsScreen.php:676
+#: src/Admin/ExamsScreen.php:690
 msgid "Order of the questions"
 msgstr "Reihenfolge der Fragen"
 
-#: src/Admin/ExamsScreen.php:679
+#: src/Admin/ExamsScreen.php:693
 msgid "fixed order"
 msgstr "feste Reihenfolge"
 
-#: src/Admin/ExamsScreen.php:680
+#: src/Admin/ExamsScreen.php:694
 msgid "shuffled within each module"
 msgstr "innerhalb jedes Moduls gemischt"
 
-#: src/Admin/ExamsScreen.php:681
+#: src/Admin/ExamsScreen.php:695
 msgid "shuffled across all modules"
 msgstr "über alle Module gemischt"
 
-#: src/Admin/ExamsScreen.php:690
+#: src/Admin/ExamsScreen.php:704
 msgid "What learners see after submitting"
 msgstr "Was Lernende nach der Abgabe sehen"
 
-#: src/Admin/ExamsScreen.php:693
+#: src/Admin/ExamsScreen.php:707
 msgid "result, points and the correct answers"
 msgstr "Ergebnis, Punkte und die richtigen Antworten"
 
-#: src/Admin/ExamsScreen.php:694
+#: src/Admin/ExamsScreen.php:708
 msgid "result and points only"
 msgstr "nur Ergebnis und Punkte"
 
-#: src/Admin/ExamsScreen.php:695
+#: src/Admin/ExamsScreen.php:709
 msgid "nothing (result only later)"
 msgstr "nichts (Ergebnis erst später)"
 
-#: src/Admin/ExamsScreen.php:720
+#: src/Admin/ExamsScreen.php:734
 msgid "this value:"
 msgstr "dieser Wert:"
 
-#: src/Admin/ExamsScreen.php:731
+#: src/Admin/ExamsScreen.php:745
 msgid "How questions are chosen: fixed exam forms"
 msgstr "Fragenauswahl: feste Prüfungsbögen"
 
-#: src/Admin/ExamsScreen.php:731
+#: src/Admin/ExamsScreen.php:745
 msgid "How questions are chosen: random draw per attempt"
 msgstr "Fragenauswahl: Zufallsziehung je Versuch"
 
 #. translators: 1: module, 2: questions
-#: src/Admin/ExamsScreen.php:734
+#: src/Admin/ExamsScreen.php:748
 #, php-format
 msgid "%1$s: %2$d questions"
 msgstr "%1$s: %2$d Fragen"
 
-#: src/Admin/ExamsScreen.php:739
+#: src/Admin/ExamsScreen.php:753
 msgid "Part pass marks"
 msgstr "Teilgrenzen"
 
 #. translators: 1: part, 2: modules, 3: percent
-#: src/Admin/ExamsScreen.php:741
+#: src/Admin/ExamsScreen.php:755
 #, php-format
 msgid "%1$s (%2$s): %3$s %%"
 msgstr "%1$s (%2$s): %3$s %%"
 
-#: src/Admin/ExamsScreen.php:784
+#: src/Admin/ExamsScreen.php:798
 msgid "Enter the positions as whole numbers from 1 to 1000, or leave the field empty."
 msgstr "Gib die Positionen als ganze Zahlen von 1 bis 1000 ein oder lass das Feld leer."
 
-#: src/Admin/ExamsScreen.php:798
+#: src/Admin/ExamsScreen.php:812
 msgid "The exam form contains a flashcard. Flashcards never count in exams: remove it from the form."
 msgstr "Der Prüfungsbogen enthält eine Karteikarte. Karteikarten zählen nie in Prüfungen: Entferne sie aus dem Bogen."
 
-#: src/Admin/ExamsScreen.php:800
+#: src/Admin/ExamsScreen.php:814
 msgid "Choose at least one question for the exam form first."
 msgstr "Wähle zuerst mindestens eine Frage für den Prüfungsbogen."
 
-#: src/Admin/ExamsScreen.php:800
+#: src/Admin/ExamsScreen.php:814
 msgid "The exam form contains a question that is not published. Publish it or remove it from the form."
 msgstr "Der Prüfungsbogen enthält eine Frage, die nicht veröffentlicht ist. Veröffentliche sie oder nimm sie aus dem Bogen."
 
-#: src/Admin/ExamsScreen.php:822
+#: src/Admin/ExamsScreen.php:836
 msgid "How questions are chosen"
 msgstr "Fragenauswahl"
 
-#: src/Admin/ExamsScreen.php:823
+#: src/Admin/ExamsScreen.php:837
 msgid "Random draw: every attempt draws new questions per module"
 msgstr "Zufallsziehung: Jeder Versuch zieht neue Fragen je Modul"
 
-#: src/Admin/ExamsScreen.php:824
+#: src/Admin/ExamsScreen.php:838
 msgid "Fixed exam forms: learners choose one of the frozen exam forms of the course"
 msgstr "Feste Prüfungsbögen: Lernende wählen einen der festgeschriebenen Prüfungsbögen des Kurses"
 
-#: src/Admin/ExamsScreen.php:825
+#: src/Admin/ExamsScreen.php:839
 msgid "Fixed exam forms are managed below the exam, in the section \"Fixed exam forms\"."
 msgstr "Feste Prüfungsbögen verwaltest du unter der Prüfung im Abschnitt „Feste Prüfungsbögen“."
 
-#: src/Admin/ExamsScreen.php:839
+#: src/Admin/ExamsScreen.php:853
 msgid "Fixed exam forms"
 msgstr "Feste Prüfungsbögen"
 
-#: src/Admin/ExamsScreen.php:840
+#: src/Admin/ExamsScreen.php:854
 msgid "A fixed exam form is a list of questions in a fixed order. It belongs to the course and is used by exams set to \"fixed exam forms\". A frozen form never changes; retire it to stop new attempts. Attempts keep the questions they started with."
 msgstr "Ein fester Prüfungsbogen ist eine Liste von Fragen in fester Reihenfolge. Er gehört zum Kurs und wird von Prüfungen mit der Einstellung „feste Prüfungsbögen“ genutzt. Ein festgeschriebener Bogen ändert sich nie; stelle ihn außer Dienst, um neue Versuche zu beenden. Versuche behalten die Fragen, mit denen sie begonnen haben."
 
-#: src/Admin/ExamsScreen.php:842
+#: src/Admin/ExamsScreen.php:856
 msgid "This exam draws questions at random; fixed exam forms are not offered to learners."
 msgstr "Diese Prüfung zieht die Fragen zufällig; feste Prüfungsbögen werden Lernenden nicht angeboten."
 
-#: src/Admin/ExamsScreen.php:845
+#: src/Admin/ExamsScreen.php:859
 msgid "No exam forms yet."
 msgstr "Noch keine Prüfungsbögen."
 
 #. translators: 1: exam form number, 2: status
-#: src/Admin/ExamsScreen.php:851
+#: src/Admin/ExamsScreen.php:865
 #, php-format
 msgid "Exam form %1$d (%2$s)"
 msgstr "Prüfungsbogen %1$d (%2$s)"
 
 #. translators: %d: number of questions
-#: src/Admin/ExamsScreen.php:852
+#: src/Admin/ExamsScreen.php:866
 #, php-format
 msgid "%d question"
 msgid_plural "%d questions"
 msgstr[0] "%d Frage"
 msgstr[1] "%d Fragen"
 
-#: src/Admin/ExamsScreen.php:856
+#: src/Admin/ExamsScreen.php:870
 msgid "Confirm: retire this exam form (no new attempts; results stay)"
 msgstr "Bestätigen: diesen Prüfungsbogen außer Dienst stellen (keine neuen Versuche; Ergebnisse bleiben)"
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:856
+#: src/Admin/ExamsScreen.php:870
 #, php-format
 msgid "Retire exam form %d"
 msgstr "Prüfungsbogen %d außer Dienst stellen"
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:863
+#: src/Admin/ExamsScreen.php:877
 #, php-format
 msgid "Questions of exam form %d"
 msgstr "Fragen von Prüfungsbogen %d"
 
 #. translators: %d: number of questions
-#: src/Admin/ExamsScreen.php:864
-#: src/Admin/QuestionsScreen.php:576
+#: src/Admin/ExamsScreen.php:878
+#: src/Admin/LessonQuestions.php:304
+#: src/Admin/QuestionsScreen.php:737
 #: src/Learner/TrainerView.php:316
 msgid "Question"
 msgstr "Frage"
 
-#: src/Admin/ExamsScreen.php:864
+#: src/Admin/ExamsScreen.php:878
 msgid "Position in the form"
 msgstr "Position im Bogen"
 
-#: src/Admin/ExamsScreen.php:866
+#: src/Admin/ExamsScreen.php:880
 msgid "The modules of the course have no published questions yet."
 msgstr "Die Module des Kurses haben noch keine veröffentlichten Fragen."
 
 #. translators: %s: question text
-#: src/Admin/ExamsScreen.php:871
+#: src/Admin/ExamsScreen.php:885
 #, php-format
 msgid "Position of: %s"
 msgstr "Position von: %s"
 
-#: src/Admin/ExamsScreen.php:873
+#: src/Admin/ExamsScreen.php:887
 msgid "Enter 1 for the first question, 2 for the second and so on. Leave the field empty to leave a question out."
 msgstr "Gib 1 für die erste Frage ein, 2 für die zweite und so weiter. Lass das Feld leer, um eine Frage wegzulassen."
 
-#: src/Admin/ExamsScreen.php:873
+#: src/Admin/ExamsScreen.php:887
 msgid "Flashcards are not listed: they never count in exams."
 msgstr "Karteikarten werden nicht aufgeführt: Sie zählen nie in Prüfungen."
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:874
+#: src/Admin/ExamsScreen.php:888
 #, php-format
 msgid "Save exam form %d"
 msgstr "Prüfungsbogen %d speichern"
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:875
+#: src/Admin/ExamsScreen.php:889
 msgid "Freezing makes the exam form available to learners. It cannot be changed afterwards."
 msgstr "Durch das Festschreiben steht der Prüfungsbogen Lernenden zur Verfügung. Danach lässt er sich nicht mehr ändern."
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:875
+#: src/Admin/ExamsScreen.php:889
 #, php-format
 msgid "Freeze exam form %d"
 msgstr "Prüfungsbogen %d festschreiben"
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:876
+#: src/Admin/ExamsScreen.php:890
 msgid "Confirm: discard this draft exam form"
 msgstr "Bestätigen: diesen Entwurf des Prüfungsbogens verwerfen"
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:876
+#: src/Admin/ExamsScreen.php:890
 #, php-format
 msgid "Discard exam form %d"
 msgstr "Prüfungsbogen %d verwerfen"
 
-#: src/Admin/ExamsScreen.php:878
+#: src/Admin/ExamsScreen.php:892
 msgid "Create exam form"
 msgstr "Prüfungsbogen anlegen"
 
 #. translators: %d: question number
-#: src/Admin/ExamsScreen.php:892
-#: src/Admin/PreviewScreen.php:304
+#: src/Admin/ExamsScreen.php:906
+#: src/Admin/PreviewScreen.php:349
 #: src/Admin/RightsArea.php:323
 #, php-format
 msgid "Question %d"
 msgstr "Frage %d"
 
-#: src/Admin/ExamsScreen.php:904
+#: src/Admin/ExamsScreen.php:918
 msgid "frozen"
 msgstr "festgeschrieben"
 
-#: src/Admin/ExamsScreen.php:905
-#: src/Admin/ExamsScreen.php:920
+#: src/Admin/ExamsScreen.php:919
+#: src/Admin/ExamsScreen.php:934
 msgid "retired"
 msgstr "außer Dienst"
 
@@ -2067,7 +2283,8 @@ msgid "Answer"
 msgstr "Antwort"
 
 #: src/Admin/GradingArea.php:233
-#: src/Admin/QuestionsScreen.php:584
+#: src/Admin/LessonQuestions.php:533
+#: src/Admin/QuestionsScreen.php:745
 msgid "(no text)"
 msgstr "(kein Text)"
 
@@ -2714,9 +2931,10 @@ msgstr "neu"
 
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
-#: src/Ops/AuditView.php:399
-#: src/Ops/AuditView.php:423
-#: src/Ops/AuditView.php:439
+#: src/Admin/QuestionsScreen.php:1170
+#: src/Ops/AuditView.php:405
+#: src/Ops/AuditView.php:429
+#: src/Ops/AuditView.php:445
 msgid "changed"
 msgstr "geändert"
 
@@ -2726,7 +2944,7 @@ msgid "unchanged"
 msgstr "unverändert"
 
 #: src/Admin/ImportScreen.php:429
-#: src/Admin/QuestionsScreen.php:979
+#: src/Admin/QuestionsScreen.php:1279
 msgid "archived"
 msgstr "archiviert"
 
@@ -2849,13 +3067,13 @@ msgstr "Kein weiterer Schritt möglich."
 
 #: src/Admin/ImportScreen.php:517
 #: src/Course/PostTypes.php:80
-#: src/Learner/LessonView.php:665
+#: src/Learner/LessonView.php:674
 msgid "Lessons"
 msgstr "Lektionen"
 
 #. translators: %d: number of questions
 #: src/Admin/ImportScreen.php:518
-#: src/Admin/QuestionsScreen.php:576
+#: src/Admin/QuestionsScreen.php:737
 #: src/Learner/ExamRoom.php:131
 msgid "Questions"
 msgstr "Fragen"
@@ -3153,6 +3371,7 @@ msgid "%1$d %% done (%2$s), last activity %3$s (UTC)"
 msgstr "%1$d %% erledigt (%2$s), letzte Aktivität %3$s (UTC)"
 
 #: src/Admin/LearnersScreen.php:625
+#: src/Admin/ModuleLessons.php:68
 #: src/Course/PostTypes.php:80
 msgid "Lesson"
 msgstr "Lektion"
@@ -3167,14 +3386,14 @@ msgstr "nicht geöffnet"
 
 #: src/Admin/LearnersScreen.php:628
 #: src/Admin/LearnersScreen.php:810
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:877
 #: src/Progress/ProgressDimensions.php:324
 msgid "completed"
 msgstr "abgeschlossen"
 
 #: src/Admin/LearnersScreen.php:628
 #: src/Admin/LearnersScreen.php:809
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:877
 #: src/Progress/ProgressDimensions.php:323
 msgid "in progress"
 msgstr "in Bearbeitung"
@@ -3330,7 +3549,7 @@ msgid "group"
 msgstr "Gruppe"
 
 #: src/Admin/LearnersScreen.php:808
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:877
 #: src/Progress/ProgressDimensions.php:322
 msgid "not started"
 msgstr "nicht begonnen"
@@ -3355,6 +3574,137 @@ msgstr "Transkripttext"
 msgid "Link to the transcript (https)"
 msgstr "Link zum Transkript (https)"
 
+#: src/Admin/LessonQuestions.php:250
+#: src/Admin/LessonQuestions.php:387
+#: src/Admin/QuestionForm.php:98
+#: src/Question/TypeChange.php:104
+#: src/Question/TypeChange.php:324
+msgid "True"
+msgstr "Wahr"
+
+#: src/Admin/LessonQuestions.php:256
+#: src/Admin/LessonQuestions.php:387
+#: src/Admin/QuestionForm.php:104
+#: src/Question/TypeChange.php:110
+#: src/Question/TypeChange.php:325
+msgid "False"
+msgstr "Falsch"
+
+#: src/Admin/LessonQuestions.php:299
+msgid "Fixed questions of a quiz or flashcard lesson, in this order. A quiz that draws its questions from the module pool does not use this list."
+msgstr "Feste Fragen einer Quiz- oder Karteikarten-Lektion, in dieser Reihenfolge. Ein Quiz, das seine Fragen aus dem Fragenpool des Moduls zieht, verwendet diese Liste nicht."
+
+#: src/Admin/LessonQuestions.php:301
+msgid "This lesson is not a quiz or flashcard lesson: learners do not see these questions until you change the activity type."
+msgstr "Diese Lektion ist keine Quiz- oder Karteikarten-Lektion: Lernende sehen diese Fragen erst, wenn du die Aktivitätsart änderst."
+
+#. translators: %d: number of questions
+#: src/Admin/LessonQuestions.php:304
+#: src/Admin/LessonQuestions.php:380
+#: src/Admin/QuestionsScreen.php:723
+#: src/Admin/QuestionsScreen.php:737
+#: src/Admin/QuestionsScreen.php:1196
+msgid "Question type"
+msgstr "Fragetyp"
+
+#: src/Admin/LessonQuestions.php:306
+msgid "No questions yet. Create one below or add one from the question bank."
+msgstr "Noch keine Fragen. Lege unten eine an oder füge eine aus der Fragenbank hinzu."
+
+#: src/Admin/LessonQuestions.php:320
+msgid "learners do not see it yet"
+msgstr "Lernende sehen sie noch nicht"
+
+#. translators: %s: title of the question or lesson
+#: src/Admin/LessonQuestions.php:323
+#: src/Admin/ModuleLessons.php:79
+#, php-format
+msgid "Position of %s"
+msgstr "Position von „%s“"
+
+#. translators: %s: title of the question or lesson
+#: src/Admin/LessonQuestions.php:324
+msgid "Remove from lesson"
+msgstr "Aus der Lektion entfernen"
+
+#: src/Admin/LessonQuestions.php:358
+msgid "in this module"
+msgstr "in diesem Modul"
+
+#: src/Admin/LessonQuestions.php:366
+msgid "Add an existing question"
+msgstr "Vorhandene Frage hinzufügen"
+
+#: src/Admin/LessonQuestions.php:378
+msgid "Create a new question for this lesson"
+msgstr "Neue Frage für diese Lektion anlegen"
+
+#: src/Admin/LessonQuestions.php:379
+msgid "The question is created when you save the lesson and is added at the end of the list. Leave the question text empty to create nothing."
+msgstr "Die Frage wird beim Speichern der Lektion angelegt und am Ende der Liste eingefügt. Lass den Fragetext leer, wenn du nichts anlegen willst."
+
+#: src/Admin/LessonQuestions.php:385
+#: src/Admin/QuestionsScreen.php:989
+#: src/Admin/QuestionsScreen.php:1200
+msgid "Question text"
+msgstr "Fragetext"
+
+#: src/Admin/LessonQuestions.php:386
+msgid "Answers (for one or several correct answers)"
+msgstr "Antworten (bei einer oder mehreren richtigen Antworten)"
+
+#: src/Admin/LessonQuestions.php:386
+msgid "One answer per line. Start each correct answer with an asterisk (*)."
+msgstr "Eine Antwort pro Zeile. Beginne jede richtige Antwort mit einem Sternchen (*)."
+
+#: src/Admin/LessonQuestions.php:387
+msgid "Correct answer (for true or false)"
+msgstr "Richtige Antwort (bei Wahr oder falsch)"
+
+#: src/Admin/LessonQuestions.php:387
+#: src/Admin/PreviewScreen.php:369
+#: src/Learner/QuestionForm.php:115
+msgid "— choose —"
+msgstr "— auswählen —"
+
+#: src/Admin/LessonQuestions.php:388
+msgid "Model answer (free text) or back side (flashcard)"
+msgstr "Musterantwort (Freitext) oder Rückseite (Karteikarte)"
+
+#: src/Admin/LessonQuestions.php:389
+msgid "Publish the question right away if it is complete"
+msgstr "Frage sofort veröffentlichen, wenn sie vollständig ist"
+
+#: src/Admin/LessonQuestions.php:390
+msgid "Also add it to the question pool of the module (practice and exams)"
+msgstr "Auch in den Fragenpool des Moduls aufnehmen (Üben und Prüfungen)"
+
+#: src/Admin/LessonQuestions.php:401
+msgid "Other question types, image or feedback: open the full question editor"
+msgstr "Andere Fragetypen, Bild oder Rückmeldung: vollständigen Frageneditor öffnen"
+
+#: src/Admin/LessonQuestions.php:434
+msgid "Positions must be whole numbers. The order of the questions was not changed."
+msgstr "Positionen müssen ganze Zahlen sein. Die Reihenfolge der Fragen wurde nicht geändert."
+
+#: src/Admin/LessonQuestions.php:442
+msgid "The question list of this lesson was changed by an earlier save. Order and removals were not saved; reload the page to change them."
+msgstr "Die Fragenliste dieser Lektion wurde durch ein früheres Speichern geändert. Reihenfolge und Entfernen wurden nicht gespeichert; lade die Seite neu, um sie zu ändern."
+
+#: src/Admin/LessonQuestions.php:455
+msgid "The new question was saved as a draft and added to the lesson, but it is not complete yet:"
+msgstr "Die neue Frage wurde als Entwurf gespeichert und der Lektion hinzugefügt, ist aber noch nicht vollständig:"
+
+#: src/Admin/LessonQuestions.php:455
+msgid "Open the question from the list \"Questions of this lesson\" to complete and publish it; in the quick form, start each correct answer with an asterisk (*)."
+msgstr "Öffne die Frage in der Liste „Fragen dieser Lektion“, um sie zu vervollständigen und zu veröffentlichen; in der Schnellanlage beginnst du jede richtige Antwort mit einem Sternchen (*)."
+
+#. translators: %s: error details
+#: src/Admin/LessonQuestions.php:460
+#, php-format
+msgid "Questions of the lesson not saved: %s"
+msgstr "Fragen der Lektion nicht gespeichert: %s"
+
 #: src/Admin/MailTextsScreen.php:56
 #: src/Admin/MailTextsScreen.php:252
 #: src/Admin/MailTextsScreen.php:257
@@ -3372,17 +3722,17 @@ msgid "Back to the email settings"
 msgstr "Zurück zu den E-Mail-Einstellungen"
 
 #: src/Admin/MailTextsScreen.php:276
-#: src/Learner/LearningArea.php:337
+#: src/Learner/LearningArea.php:348
 msgid "Group invitation"
 msgstr "Gruppeneinladung"
 
 #: src/Admin/MailTextsScreen.php:277
-#: src/Ops/AuditView.php:135
+#: src/Ops/AuditView.php:141
 msgid "Certificate corrected"
 msgstr "Zertifikat korrigiert"
 
 #: src/Admin/MailTextsScreen.php:278
-#: src/Ops/AuditView.php:136
+#: src/Ops/AuditView.php:142
 msgid "Certificate revoked"
 msgstr "Zertifikat widerrufen"
 
@@ -3556,7 +3906,9 @@ msgstr "Neue und geänderte Texte ersetzen den aktuellen Text dieser Sprache; al
 msgid "Language"
 msgstr "Sprache"
 
+#. translators: %d: version number
 #: src/Admin/MailTextsScreen.php:442
+#: src/Admin/QuestionsScreen.php:1165
 #: src/Ops/OpsScreen.php:287
 msgid "Result"
 msgstr "Ergebnis"
@@ -3733,6 +4085,47 @@ msgstr "Das Datenbankschema ist neuer als das Plugin. Installiere die passende P
 msgid "The database update failed (step %s). Course Captain keeps the data unchanged and retries later. Details are in Tools > Site Health or with \"wp course-captain migrate --status\"."
 msgstr "Das Datenbank-Update ist fehlgeschlagen (Schritt %s). Course Captain lässt die Daten unverändert und versucht es später erneut. Details findest du unter Werkzeuge > Website-Zustand oder mit „wp course-captain migrate --status“."
 
+#: src/Admin/ModuleLessons.php:70
+msgid "This module has no lessons yet."
+msgstr "Dieses Modul hat noch keine Lektionen."
+
+#: src/Admin/ModuleLessons.php:78
+#: src/Admin/PreviewScreen.php:144
+msgid "not published"
+msgstr "nicht veröffentlicht"
+
+#: src/Admin/ModuleLessons.php:86
+msgid "Add a lesson to this module"
+msgstr "Lektion zu diesem Modul hinzufügen"
+
+#: src/Admin/ModuleLessons.php:89
+msgid "Questions of this module (question bank)"
+msgstr "Fragen dieses Moduls (Fragenbank)"
+
+#: src/Admin/ModuleLessons.php:90
+msgid "Add a question to this module"
+msgstr "Frage zu diesem Modul hinzufügen"
+
+#: src/Admin/ModuleLessons.php:93
+msgid "The new order is saved with the module. Learners keep their published course revision until the course is published again."
+msgstr "Die neue Reihenfolge wird mit dem Modul gespeichert. Lernende behalten ihre veröffentlichte Kursrevision, bis der Kurs erneut veröffentlicht wird."
+
+#: src/Admin/ModuleLessons.php:110
+msgid "You may not change the lessons of this module."
+msgstr "Du darfst die Lektionen dieses Moduls nicht ändern."
+
+#: src/Admin/ModuleLessons.php:114
+msgid "The lessons of this module were changed by an earlier save. The order was not saved; reload the page to change it."
+msgstr "Die Lektionen dieses Moduls wurden durch ein früheres Speichern geändert. Die Reihenfolge wurde nicht gespeichert; lade die Seite neu, um sie zu ändern."
+
+#: src/Admin/ModuleLessons.php:129
+msgid "Positions must be whole numbers. The order of the lessons was not changed."
+msgstr "Positionen müssen ganze Zahlen sein. Die Reihenfolge der Lektionen wurde nicht geändert."
+
+#: src/Admin/ModuleLessons.php:133
+msgid "You may not change all lessons of this module. The order was not changed."
+msgstr "Du darfst nicht alle Lektionen dieses Moduls ändern. Die Reihenfolge wurde nicht geändert."
+
 #: src/Admin/Notices.php:123
 msgid "Remind me tomorrow"
 msgstr "Morgen erinnern"
@@ -3743,7 +4136,7 @@ msgstr "Ausblenden"
 
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:152
-#: src/Rest/RestContract.php:232
+#: src/Rest/RestContract.php:234
 msgid "Error"
 msgstr "Fehler"
 
@@ -3769,7 +4162,7 @@ msgid "Back to the course editor"
 msgstr "Zurück zum Kurseditor"
 
 #: src/Admin/PreviewScreen.php:128
-#: src/Learner/LearningArea.php:659
+#: src/Learner/LearningArea.php:670
 msgid "Course contents"
 msgstr "Kursinhalt"
 
@@ -3787,10 +4180,6 @@ msgstr "optional"
 #: src/Admin/PreviewScreen.php:140
 msgid "This module has no lessons."
 msgstr "Dieses Modul hat keine Lektionen."
-
-#: src/Admin/PreviewScreen.php:144
-msgid "not published"
-msgstr "nicht veröffentlicht"
 
 #. translators: %d: number of questions
 #: src/Admin/PreviewScreen.php:151
@@ -3810,6 +4199,7 @@ msgstr[1] "%d importierte Fragen werden Lernenden wegen ihrer Rechte nicht gezei
 
 #. translators: 1: question number, 2: reason why the question is not shown to learners
 #: src/Admin/PreviewScreen.php:163
+#: src/Admin/PreviewScreen.php:216
 #, php-format
 msgid "Question %1$d: %2$s"
 msgstr "Frage %1$d: %2$s"
@@ -3820,74 +4210,89 @@ msgstr "Frage %1$d: %2$s"
 msgid "Only the first %d questions are shown."
 msgstr "Nur die ersten %d Fragen werden gezeigt."
 
+#. translators: %d: number of questions
+#: src/Admin/PreviewScreen.php:199
+#, php-format
+msgid "Each attempt draws %d question from the question pool of the module."
+msgid_plural "Each attempt draws %d questions from the question pool of the module."
+msgstr[0] "Jeder Durchgang zieht %d Frage aus dem Fragenpool des Moduls."
+msgstr[1] "Jeder Durchgang zieht %d Fragen aus dem Fragenpool des Moduls."
+
+#: src/Admin/PreviewScreen.php:203
+msgid "This lesson has no published questions yet."
+msgstr "Diese Lektion hat noch keine veröffentlichten Fragen."
+
+#. translators: %d: number of questions
+#: src/Admin/PreviewScreen.php:212
+#, php-format
+msgid "%d question in this lesson"
+msgid_plural "%d questions in this lesson"
+msgstr[0] "%d Frage in dieser Lektion"
+msgstr[1] "%d Fragen in dieser Lektion"
+
 #. translators: 1: placeholder text such as "Media not available", 2: reason why the medium is not shown to learners
-#: src/Admin/PreviewScreen.php:210
+#: src/Admin/PreviewScreen.php:255
 #, php-format
 msgid "Learners see \"%1$s\" in place of a medium of this lesson. %2$s"
 msgstr "Lernende sehen anstelle eines Mediums dieser Lektion „%1$s“. %2$s"
 
-#: src/Admin/PreviewScreen.php:235
+#: src/Admin/PreviewScreen.php:280
 msgid "draft, not visible to learners yet"
 msgstr "Entwurf, für Lernende noch nicht sichtbar"
 
-#: src/Admin/PreviewScreen.php:276
-#: src/Admin/PreviewScreen.php:277
+#: src/Admin/PreviewScreen.php:321
+#: src/Admin/PreviewScreen.php:322
 msgid "text lesson"
 msgstr "Textlektion"
 
-#: src/Admin/PreviewScreen.php:278
+#: src/Admin/PreviewScreen.php:323
 msgid "video"
 msgstr "Video"
 
-#: src/Admin/PreviewScreen.php:279
+#: src/Admin/PreviewScreen.php:324
 msgid "file download"
 msgstr "Datei zum Herunterladen"
 
-#: src/Admin/PreviewScreen.php:280
+#: src/Admin/PreviewScreen.php:325
 msgid "practice"
 msgstr "Übung"
 
-#: src/Admin/PreviewScreen.php:281
+#: src/Admin/PreviewScreen.php:326
 msgid "flashcards"
 msgstr "Karteikarten"
 
-#: src/Admin/PreviewScreen.php:282
+#: src/Admin/PreviewScreen.php:327
 #: src/Admin/SettingLocksScreen.php:350
 msgid "exam"
 msgstr "Prüfung"
 
-#: src/Admin/PreviewScreen.php:283
+#: src/Admin/PreviewScreen.php:328
 msgid "assignment"
 msgstr "Aufgabe"
 
-#: src/Admin/PreviewScreen.php:300
-#: src/Admin/PreviewScreen.php:301
+#: src/Admin/PreviewScreen.php:345
+#: src/Admin/PreviewScreen.php:346
 msgid "one answer"
 msgstr "eine Antwort"
 
-#: src/Admin/PreviewScreen.php:302
+#: src/Admin/PreviewScreen.php:347
 msgid "several answers"
 msgstr "mehrere Antworten"
 
-#: src/Admin/PreviewScreen.php:318
-#: src/Admin/PreviewScreen.php:345
+#: src/Admin/PreviewScreen.php:363
+#: src/Admin/PreviewScreen.php:390
 #: src/Learner/AssignmentView.php:346
 #: src/Learner/QuestionForm.php:103
 msgid "Your answer"
 msgstr "Deine Antwort"
 
-#: src/Admin/PreviewScreen.php:324
-#: src/Learner/QuestionForm.php:115
-msgid "— choose —"
-msgstr "— auswählen —"
-
 #. translators: %s: blank label
-#: src/Admin/PreviewScreen.php:341
+#: src/Admin/PreviewScreen.php:386
 #, php-format
 msgid "Blank %s"
 msgstr "Lücke %s"
 
-#: src/Admin/PreviewScreen.php:348
+#: src/Admin/PreviewScreen.php:393
 msgid "Learners turn the card and rate themselves."
 msgstr "Lernende drehen die Karte um und schätzen sich selbst ein."
 
@@ -3926,18 +4331,6 @@ msgstr "Reihenfolge"
 #: src/Admin/QuestionForm.php:50
 msgid "Fill in the blanks"
 msgstr "Lückentext"
-
-#: src/Admin/QuestionForm.php:98
-#: src/Question/TypeChange.php:104
-#: src/Question/TypeChange.php:324
-msgid "True"
-msgstr "Wahr"
-
-#: src/Admin/QuestionForm.php:104
-#: src/Question/TypeChange.php:110
-#: src/Question/TypeChange.php:325
-msgid "False"
-msgstr "Falsch"
 
 #: src/Admin/QuestionForm.php:201
 #: src/Admin/QuestionForm.php:244
@@ -4179,8 +4572,8 @@ msgid "Partial points (wrong choices are deducted)"
 msgstr "Teilpunkte (falsche Wahl wird abgezogen)"
 
 #: src/Admin/QuestionsScreen.php:57
-#: src/Admin/QuestionsScreen.php:440
-#: src/Admin/QuestionsScreen.php:558
+#: src/Admin/QuestionsScreen.php:592
+#: src/Admin/QuestionsScreen.php:719
 msgid "Question bank"
 msgstr "Fragenbank"
 
@@ -4189,183 +4582,187 @@ msgctxt "admin menu"
 msgid "Question bank"
 msgstr "Fragenbank"
 
-#: src/Admin/QuestionsScreen.php:363
+#: src/Admin/QuestionsScreen.php:504
+msgid "Back to the editor you came from"
+msgstr "Zurück zum Editor, aus dem du gekommen bist"
+
+#: src/Admin/QuestionsScreen.php:515
 msgid "question text"
 msgstr "Fragetext"
 
-#: src/Admin/QuestionsScreen.php:364
+#: src/Admin/QuestionsScreen.php:516
 msgid "feedback texts"
 msgstr "Rückmeldetexte"
 
-#: src/Admin/QuestionsScreen.php:365
+#: src/Admin/QuestionsScreen.php:517
 msgid "tags"
 msgstr "Schlagwörter"
 
-#: src/Admin/QuestionsScreen.php:366
+#: src/Admin/QuestionsScreen.php:518
 msgid "answer options"
 msgstr "Antwortoptionen"
 
-#: src/Admin/QuestionsScreen.php:367
+#: src/Admin/QuestionsScreen.php:519
 msgid "marking of the correct answers"
 msgstr "Markierung der richtigen Antworten"
 
-#: src/Admin/QuestionsScreen.php:368
+#: src/Admin/QuestionsScreen.php:520
 msgid "solution (model answer or card back)"
 msgstr "Lösung (Musterantwort oder Kartenrückseite)"
 
-#: src/Admin/QuestionsScreen.php:369
+#: src/Admin/QuestionsScreen.php:521
 msgid "correct order"
 msgstr "richtige Reihenfolge"
 
-#: src/Admin/QuestionsScreen.php:370
+#: src/Admin/QuestionsScreen.php:522
 msgid "number check with tolerance"
 msgstr "Zahlenprüfung mit Toleranz"
 
-#: src/Admin/QuestionsScreen.php:371
+#: src/Admin/QuestionsScreen.php:523
 msgid "matching pairs"
 msgstr "Zuordnungspaare"
 
-#: src/Admin/QuestionsScreen.php:372
+#: src/Admin/QuestionsScreen.php:524
 msgid "gaps and accepted answers"
 msgstr "Lücken und akzeptierte Antworten"
 
-#: src/Admin/QuestionsScreen.php:373
+#: src/Admin/QuestionsScreen.php:525
 msgid "partial scoring"
 msgstr "Teilpunktewertung"
 
-#: src/Admin/QuestionsScreen.php:374
+#: src/Admin/QuestionsScreen.php:526
 msgid "shuffle setting of the answers"
 msgstr "Mischen der Antworten"
 
-#: src/Admin/QuestionsScreen.php:390
+#: src/Admin/QuestionsScreen.php:542
 msgid "Change question type"
 msgstr "Fragetyp ändern"
 
-#: src/Admin/QuestionsScreen.php:391
+#: src/Admin/QuestionsScreen.php:543
 msgid "A type change creates a new draft version. The published version, running and finished exam attempts are not changed."
 msgstr "Ein Typwechsel legt eine neue Entwurfsversion an. Die veröffentlichte Version sowie laufende und beendete Prüfungsversuche ändern sich nicht."
 
-#: src/Admin/QuestionsScreen.php:393
+#: src/Admin/QuestionsScreen.php:545
 msgid "New question type"
 msgstr "Neuer Fragetyp"
 
-#: src/Admin/QuestionsScreen.php:399
+#: src/Admin/QuestionsScreen.php:551
 msgid "Check the change"
 msgstr "Änderung prüfen"
 
 #. translators: 1: old type, 2: new type
-#: src/Admin/QuestionsScreen.php:406
+#: src/Admin/QuestionsScreen.php:558
 #, php-format
 msgid "Change from \"%1$s\" to \"%2$s\":"
 msgstr "Wechsel von „%1$s“ zu „%2$s“:"
 
 #. translators: %s: list of parts
-#: src/Admin/QuestionsScreen.php:407
+#: src/Admin/QuestionsScreen.php:559
 #, php-format
 msgid "Taken over: %s."
 msgstr "Übernommen: %s."
 
-#: src/Admin/QuestionsScreen.php:409
+#: src/Admin/QuestionsScreen.php:561
 msgid "The new version is not complete yet: add the missing answers in the editor before publishing."
 msgstr "Die neue Version ist noch nicht vollständig: Ergänze vor dem Veröffentlichen die fehlenden Antworten im Editor."
 
 #. translators: %s: list of parts
-#: src/Admin/QuestionsScreen.php:414
+#: src/Admin/QuestionsScreen.php:566
 #, php-format
 msgid "Lost in the new version: %s."
 msgstr "Geht in der neuen Version verloren: %s."
 
 #. translators: %s: list of parts
-#: src/Admin/QuestionsScreen.php:415
+#: src/Admin/QuestionsScreen.php:567
 msgid "Confirm: create the new version without these parts (older versions keep them)"
 msgstr "Bestätigen: neue Version ohne diese Teile anlegen (ältere Versionen behalten sie)"
 
 #. translators: %s: question type
-#: src/Admin/QuestionsScreen.php:417
+#: src/Admin/QuestionsScreen.php:569
 #, php-format
 msgid "Change type to \"%s\""
 msgstr "Typ zu „%s“ ändern"
 
-#: src/Admin/QuestionsScreen.php:440
+#: src/Admin/QuestionsScreen.php:592
 msgid "You are not allowed to edit questions."
 msgstr "Du darfst keine Fragen bearbeiten."
 
-#: src/Admin/QuestionsScreen.php:481
+#: src/Admin/QuestionsScreen.php:633
 msgid "Type changed. A new draft version was created; publish it to use it in new attempts."
 msgstr "Typ geändert. Eine neue Entwurfsversion wurde angelegt; veröffentliche sie, damit neue Versuche sie nutzen."
 
-#: src/Admin/QuestionsScreen.php:484
+#: src/Admin/QuestionsScreen.php:636
 msgid "Saved and published. New exam attempts use this version; running attempts keep theirs."
 msgstr "Gespeichert und veröffentlicht. Neue Prüfungsversuche nutzen diese Version; laufende Versuche behalten ihre."
 
-#: src/Admin/QuestionsScreen.php:489
+#: src/Admin/QuestionsScreen.php:639
+msgid "Copy created as a draft in the same modules. Change it and publish it when it is ready."
+msgstr "Kopie als Entwurf in denselben Modulen angelegt. Ändere sie und veröffentliche sie, wenn sie fertig ist."
+
+#: src/Admin/QuestionsScreen.php:642
+msgid "The older version is now the draft. Check it and publish it to use it; the published version stays until then."
+msgstr "Die ältere Version ist jetzt der Entwurf. Prüfe sie und veröffentliche sie, um sie zu verwenden; bis dahin bleibt die veröffentlichte Version gültig."
+
+#: src/Admin/QuestionsScreen.php:645
+msgid "This version is already the newest one. Nothing was changed."
+msgstr "Diese Version ist bereits die neueste. Es wurde nichts geändert."
+
+#: src/Admin/QuestionsScreen.php:650
 msgid "Saved as draft, not published: the image needs an alternative text."
 msgstr "Als Entwurf gespeichert, nicht veröffentlicht: Das Bild braucht einen Alternativtext."
 
-#: src/Admin/QuestionsScreen.php:490
+#: src/Admin/QuestionsScreen.php:651
 msgid "Saved as draft, not published: the question is not complete yet."
 msgstr "Als Entwurf gespeichert, nicht veröffentlicht: Die Frage ist noch nicht vollständig."
 
-#: src/Admin/QuestionsScreen.php:492
+#: src/Admin/QuestionsScreen.php:653
 msgid "Type changed. The new draft version still needs answers before it can be published."
 msgstr "Typ geändert. Die neue Entwurfsversion braucht noch Antworten, bevor sie veröffentlicht werden kann."
 
-#: src/Admin/QuestionsScreen.php:493
+#: src/Admin/QuestionsScreen.php:654
 msgid "This version is published and can no longer take new media. Save again to create a new version."
 msgstr "Diese Version ist veröffentlicht und nimmt keine neuen Medien mehr an. Speichere erneut, um eine neue Version anzulegen."
 
-#: src/Admin/QuestionsScreen.php:494
+#: src/Admin/QuestionsScreen.php:655
 msgid "This file type cannot be used."
 msgstr "Dieser Dateityp kann nicht verwendet werden."
 
-#: src/Admin/QuestionsScreen.php:495
+#: src/Admin/QuestionsScreen.php:656
 msgid "Nothing changed: select at least one question."
 msgstr "Nichts geändert: Wähle mindestens eine Frage aus."
 
 #. translators: %d: maximum number of questions
-#: src/Admin/QuestionsScreen.php:497
+#: src/Admin/QuestionsScreen.php:658
 #, php-format
 msgid "Nothing changed: select at most %d questions at once."
 msgstr "Nichts geändert: Wähle höchstens %d Fragen auf einmal aus."
 
-#: src/Admin/QuestionsScreen.php:558
-#: src/Admin/QuestionsScreen.php:767
-#: src/Admin/QuestionsScreen.php:815
-msgid "Add question"
-msgstr "Frage hinzufügen"
-
-#: src/Admin/QuestionsScreen.php:561
+#: src/Admin/QuestionsScreen.php:722
 msgid "All modules"
 msgstr "Alle Module"
 
-#. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:562
-#: src/Admin/QuestionsScreen.php:576
-msgid "Question type"
-msgstr "Fragetyp"
-
-#: src/Admin/QuestionsScreen.php:562
+#: src/Admin/QuestionsScreen.php:723
 msgid "All types"
 msgstr "Alle Typen"
 
-#: src/Admin/QuestionsScreen.php:566
+#: src/Admin/QuestionsScreen.php:727
 msgid "Draft and published"
 msgstr "Entwurf und veröffentlicht"
 
-#: src/Admin/QuestionsScreen.php:570
+#: src/Admin/QuestionsScreen.php:731
 msgid "Tag"
 msgstr "Schlagwort"
 
-#: src/Admin/QuestionsScreen.php:570
+#: src/Admin/QuestionsScreen.php:731
 msgid "All tags"
 msgstr "Alle Schlagwörter"
 
-#: src/Admin/QuestionsScreen.php:574
+#: src/Admin/QuestionsScreen.php:735
 msgid "Text contains"
 msgstr "Text enthält"
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:575
+#: src/Admin/QuestionsScreen.php:736
 #, php-format
 msgid "%d question found."
 msgid_plural "%d questions found."
@@ -4373,84 +4770,85 @@ msgstr[0] "%d Frage gefunden."
 msgstr[1] "%d Fragen gefunden."
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:576
+#: src/Admin/QuestionsScreen.php:737
+#: src/Admin/QuestionsScreen.php:1220
 msgid "Tags"
 msgstr "Schlagwörter"
 
-#: src/Admin/QuestionsScreen.php:578
+#: src/Admin/QuestionsScreen.php:739
 msgid "No questions yet. Add a question or import a package."
 msgstr "Noch keine Fragen. Füge eine Frage hinzu oder importiere ein Paket."
 
 #. translators: %s: question text
-#: src/Admin/QuestionsScreen.php:597
+#: src/Admin/QuestionsScreen.php:758
 #, php-format
 msgid "Select: %s"
 msgstr "Auswählen: %s"
 
 #. translators: %s: question text
-#: src/Admin/QuestionsScreen.php:597
+#: src/Admin/QuestionsScreen.php:758
 msgid "unpublished changes"
 msgstr "unveröffentlichte Änderungen"
 
-#: src/Admin/QuestionsScreen.php:602
+#: src/Admin/QuestionsScreen.php:763
 msgid "Question pages"
 msgstr "Seiten der Fragen"
 
-#: src/Admin/QuestionsScreen.php:621
+#: src/Admin/QuestionsScreen.php:782
 msgid "Add tag"
 msgstr "Schlagwort hinzufügen"
 
-#: src/Admin/QuestionsScreen.php:622
+#: src/Admin/QuestionsScreen.php:783
 msgid "Remove tag"
 msgstr "Schlagwort entfernen"
 
-#: src/Admin/QuestionsScreen.php:623
-#: src/Admin/QuestionsScreen.php:901
+#: src/Admin/QuestionsScreen.php:784
+#: src/Admin/QuestionsScreen.php:1072
 msgid "Add to module"
 msgstr "Zu Modul hinzufügen"
 
-#: src/Admin/QuestionsScreen.php:624
+#: src/Admin/QuestionsScreen.php:785
 msgid "Move to module (remove from the other modules)"
 msgstr "In Modul verschieben (aus den anderen Modulen entfernen)"
 
-#: src/Admin/QuestionsScreen.php:625
+#: src/Admin/QuestionsScreen.php:786
 msgid "Take out of use (archive)"
 msgstr "Außer Gebrauch nehmen (archivieren)"
 
-#: src/Admin/QuestionsScreen.php:627
+#: src/Admin/QuestionsScreen.php:788
 msgid "Change the selected questions"
 msgstr "Ausgewählte Fragen ändern"
 
-#: src/Admin/QuestionsScreen.php:628
+#: src/Admin/QuestionsScreen.php:789
 msgid "Action"
 msgstr "Aktion"
 
-#: src/Admin/QuestionsScreen.php:633
+#: src/Admin/QuestionsScreen.php:794
 msgid "Tag (for adding or removing)"
 msgstr "Schlagwort (zum Hinzufügen oder Entfernen)"
 
-#: src/Admin/QuestionsScreen.php:634
+#: src/Admin/QuestionsScreen.php:795
 msgid "Module (for adding or moving)"
 msgstr "Modul (zum Hinzufügen oder Verschieben)"
 
-#: src/Admin/QuestionsScreen.php:634
+#: src/Admin/QuestionsScreen.php:795
 msgid "— choose a module —"
 msgstr "— Modul wählen —"
 
-#: src/Admin/QuestionsScreen.php:635
+#: src/Admin/QuestionsScreen.php:796
 msgid "Publish tag changes of published questions right away (questions with unpublished changes stay drafts)"
 msgstr "Schlagwortänderungen veröffentlichter Fragen sofort veröffentlichen (Fragen mit unveröffentlichten Änderungen bleiben Entwürfe)"
 
-#: src/Admin/QuestionsScreen.php:636
+#: src/Admin/QuestionsScreen.php:797
 msgid "Confirm: take the selected questions out of use (they are archived, results stay)"
 msgstr "Bestätigen: ausgewählte Fragen außer Gebrauch nehmen (sie werden archiviert, Ergebnisse bleiben)"
 
-#: src/Admin/QuestionsScreen.php:640
+#: src/Admin/QuestionsScreen.php:801
 msgid "Apply to selected questions"
 msgstr "Auf ausgewählte Fragen anwenden"
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:665
+#: src/Admin/QuestionsScreen.php:826
 #, php-format
 msgid "%d question changed."
 msgid_plural "%d questions changed."
@@ -4458,7 +4856,7 @@ msgstr[0] "%d Frage geändert."
 msgstr[1] "%d Fragen geändert."
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:669
+#: src/Admin/QuestionsScreen.php:830
 #, php-format
 msgid "%d changed question was published right away as a new version."
 msgid_plural "%d changed questions were published right away as new versions."
@@ -4466,7 +4864,7 @@ msgstr[0] "%d geänderte Frage wurde sofort als neue Version veröffentlicht."
 msgstr[1] "%d geänderte Fragen wurden sofort als neue Versionen veröffentlicht."
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:673
+#: src/Admin/QuestionsScreen.php:834
 #, php-format
 msgid "%d changed question is a draft: publish it in the editor."
 msgid_plural "%d changed questions are drafts: publish them in the editor."
@@ -4474,7 +4872,7 @@ msgstr[0] "%d geänderte Frage ist ein Entwurf: veröffentliche sie im Editor."
 msgstr[1] "%d geänderte Fragen sind Entwürfe: veröffentliche sie im Editor."
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:677
+#: src/Admin/QuestionsScreen.php:838
 #, php-format
 msgid "%d question was already in this state."
 msgid_plural "%d questions were already in this state."
@@ -4482,226 +4880,311 @@ msgstr[0] "%d Frage war schon in diesem Zustand."
 msgstr[1] "%d Fragen waren schon in diesem Zustand."
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:681
+#: src/Admin/QuestionsScreen.php:842
 #, php-format
 msgid "%d question could not be changed (not allowed or no longer there)."
 msgid_plural "%d questions could not be changed (not allowed or no longer there)."
 msgstr[0] "%d Frage konnte nicht geändert werden (nicht erlaubt oder nicht mehr vorhanden)."
 msgstr[1] "%d Fragen konnten nicht geändert werden (nicht erlaubt oder nicht mehr vorhanden)."
 
-#: src/Admin/QuestionsScreen.php:739
+#: src/Admin/QuestionsScreen.php:900
 msgid "Subtopic"
 msgstr "Unterthema"
 
-#: src/Admin/QuestionsScreen.php:740
+#: src/Admin/QuestionsScreen.php:901
 msgid "Competency"
 msgstr "Kompetenz"
 
-#: src/Admin/QuestionsScreen.php:741
+#: src/Admin/QuestionsScreen.php:902
 msgid "Practice category"
 msgstr "Übungskategorie"
 
-#: src/Admin/QuestionsScreen.php:742
+#: src/Admin/QuestionsScreen.php:903
 msgid "Scope"
 msgstr "Geltungsbereich"
 
 #. translators: 1: kind of tag, 2: tag
 #. translators: 1: role name, 2: permission
 #. translators: 1: name of a legal text, e.g. "Imprint", 2: its address
-#: src/Admin/QuestionsScreen.php:747
+#: src/Admin/QuestionsScreen.php:908
 #: src/Admin/RoleSettings.php:316
 #: src/Notification/MailTemplates.php:671
 #, php-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
-#: src/Admin/QuestionsScreen.php:756
+#: src/Admin/QuestionsScreen.php:917
 msgid "A tag is a topic, for example \"Knots\". Other kinds start with their name and a colon: subtopic, competency, smart_category (practice category) or scope, for example \"competency: Navigation\"."
 msgstr "Ein Schlagwort ist ein Thema, zum Beispiel „Knoten“. Andere Arten beginnen mit ihrem Namen und einem Doppelpunkt: subtopic (Unterthema), competency (Kompetenz), smart_category (Übungskategorie) oder scope (Geltungsbereich), zum Beispiel „competency: Navigation“."
 
-#: src/Admin/QuestionsScreen.php:769
+#: src/Admin/QuestionsScreen.php:930
 msgid "Step 1 of 2: What kind of question?"
 msgstr "Schritt 1 von 2: Welche Art von Frage?"
 
-#: src/Admin/QuestionsScreen.php:775
-#: src/Admin/QuestionsScreen.php:833
+#: src/Admin/QuestionsScreen.php:936
+#: src/Admin/QuestionsScreen.php:1000
 msgid "Add to module (optional)"
 msgstr "Zu Modul hinzufügen (optional)"
 
-#: src/Admin/QuestionsScreen.php:775
-#: src/Admin/QuestionsScreen.php:833
+#: src/Admin/QuestionsScreen.php:936
+#: src/Admin/QuestionsScreen.php:1000
 msgid "— no module —"
 msgstr "— kein Modul —"
 
-#: src/Admin/QuestionsScreen.php:776
+#: src/Admin/QuestionsScreen.php:942
 msgid "Next: enter the question"
 msgstr "Weiter: Frage eingeben"
 
-#: src/Admin/QuestionsScreen.php:795
-#: src/Admin/QuestionsScreen.php:815
+#: src/Admin/QuestionsScreen.php:961
+#: src/Admin/QuestionsScreen.php:981
 msgid "Edit question"
 msgstr "Frage bearbeiten"
 
-#: src/Admin/QuestionsScreen.php:795
+#: src/Admin/QuestionsScreen.php:961
 msgid "This question does not exist or you may not edit it."
 msgstr "Diese Frage gibt es nicht oder du darfst sie nicht bearbeiten."
 
-#: src/Admin/QuestionsScreen.php:816
+#: src/Admin/QuestionsScreen.php:983
 msgid "Back to the question bank"
 msgstr "Zurück zur Fragenbank"
 
 #. translators: %s: question type
-#: src/Admin/QuestionsScreen.php:817
+#: src/Admin/QuestionsScreen.php:984
 #, php-format
 msgid "Question type: %s"
 msgstr "Fragetyp: %s"
 
-#: src/Admin/QuestionsScreen.php:819
+#: src/Admin/QuestionsScreen.php:986
 msgid "This question is published."
 msgstr "Diese Frage ist veröffentlicht."
 
-#: src/Admin/QuestionsScreen.php:819
+#: src/Admin/QuestionsScreen.php:986
 msgid "Saving creates a new version. Running exam attempts keep the version they started with; new attempts use the new version once you publish it."
 msgstr "Beim Speichern entsteht eine neue Version. Laufende Prüfungsversuche behalten die Version, mit der sie begonnen haben; neue Versuche nutzen die neue Version, sobald du sie veröffentlichst."
 
-#: src/Admin/QuestionsScreen.php:822
-msgid "Question text"
-msgstr "Fragetext"
-
-#: src/Admin/QuestionsScreen.php:824
+#: src/Admin/QuestionsScreen.php:991
 msgid "Example: The capital of France is [1]."
 msgstr "Beispiel: Die Hauptstadt von Frankreich ist [1]."
 
-#: src/Admin/QuestionsScreen.php:828
+#: src/Admin/QuestionsScreen.php:995
 msgid "Tags (optional, one per line)"
 msgstr "Schlagwörter (optional, eines pro Zeile)"
 
-#: src/Admin/QuestionsScreen.php:829
+#: src/Admin/QuestionsScreen.php:996
 msgid "Feedback (optional)"
 msgstr "Rückmeldung (optional)"
 
-#: src/Admin/QuestionsScreen.php:830
+#: src/Admin/QuestionsScreen.php:997
+#: src/Admin/QuestionsScreen.php:1212
 msgid "Text after a correct answer"
 msgstr "Text nach einer richtigen Antwort"
 
-#: src/Admin/QuestionsScreen.php:831
+#: src/Admin/QuestionsScreen.php:998
+#: src/Admin/QuestionsScreen.php:1216
 msgid "Text after a wrong answer"
 msgstr "Text nach einer falschen Antwort"
 
-#: src/Admin/QuestionsScreen.php:836
+#: src/Admin/QuestionsScreen.php:1004
 msgid "Correction (typing error, wording; the meaning stays the same)"
 msgstr "Korrektur (Tippfehler, Formulierung; die Bedeutung bleibt gleich)"
 
-#: src/Admin/QuestionsScreen.php:836
+#: src/Admin/QuestionsScreen.php:1004
 msgid "Change of content (other correct answer or other meaning)"
 msgstr "Inhaltliche Änderung (andere richtige Antwort oder andere Bedeutung)"
 
-#: src/Admin/QuestionsScreen.php:838
+#: src/Admin/QuestionsScreen.php:1006
 #: src/Learner/AssignmentView.php:331
 #: src/Learner/AssignmentView.php:365
 msgid "Save draft"
 msgstr "Entwurf speichern"
 
-#: src/Admin/QuestionsScreen.php:838
+#: src/Admin/QuestionsScreen.php:1006
 msgid "Save and publish"
 msgstr "Speichern und veröffentlichen"
 
-#: src/Admin/QuestionsScreen.php:848
+#: src/Admin/QuestionsScreen.php:1016
+msgid "Creates a new draft question with the same content, in the same modules. Use it for similar questions."
+msgstr "Legt eine neue Frage als Entwurf mit demselben Inhalt in denselben Modulen an. Nutze das für ähnliche Fragen."
+
+#: src/Admin/QuestionsScreen.php:1016
+msgid "Duplicate question"
+msgstr "Frage duplizieren"
+
+#: src/Admin/QuestionsScreen.php:1018
 msgid "Archive"
 msgstr "Archivieren"
 
-#: src/Admin/QuestionsScreen.php:848
+#: src/Admin/QuestionsScreen.php:1018
 msgid "Confirm: archive the question (it is no longer delivered; results stay)"
 msgstr "Bestätigen: Frage archivieren (sie wird nicht mehr ausgeliefert; Ergebnisse bleiben)"
 
-#: src/Admin/QuestionsScreen.php:848
+#: src/Admin/QuestionsScreen.php:1018
 msgid "Archive question"
 msgstr "Frage archivieren"
 
-#: src/Admin/QuestionsScreen.php:872
+#: src/Admin/QuestionsScreen.php:1042
 msgid "Image (optional)"
 msgstr "Bild (optional)"
 
-#: src/Admin/QuestionsScreen.php:873
+#: src/Admin/QuestionsScreen.php:1043
 msgid "Image from the media library"
 msgstr "Bild aus der Mediathek"
 
-#: src/Admin/QuestionsScreen.php:873
+#: src/Admin/QuestionsScreen.php:1043
 msgid "— no image —"
 msgstr "— kein Bild —"
 
-#: src/Admin/QuestionsScreen.php:879
+#: src/Admin/QuestionsScreen.php:1049
 msgid "Upload new images under Media › Add New first."
 msgstr "Lade neue Bilder zuerst unter „Medien › Neu hinzufügen“ hoch."
 
-#: src/Admin/QuestionsScreen.php:880
+#: src/Admin/QuestionsScreen.php:1050
 msgid "Alternative text (what the image shows, for screen readers)"
 msgstr "Alternativtext (was das Bild zeigt, für Screenreader)"
 
-#: src/Admin/QuestionsScreen.php:880
+#: src/Admin/QuestionsScreen.php:1050
 msgid "Required unless the image is only decoration. Without it the course cannot be published."
 msgstr "Pflicht, außer das Bild ist nur Dekoration. Ohne ihn kann der Kurs nicht veröffentlicht werden."
 
-#: src/Admin/QuestionsScreen.php:881
+#: src/Admin/QuestionsScreen.php:1051
 msgid "The image is only decoration (no alternative text needed)"
 msgstr "Das Bild ist nur Dekoration (kein Alternativtext nötig)"
 
-#: src/Admin/QuestionsScreen.php:882
+#: src/Admin/QuestionsScreen.php:1053
 msgid "The question can only be solved with the image"
 msgstr "Die Frage ist nur mit dem Bild lösbar"
 
-#: src/Admin/QuestionsScreen.php:895
+#: src/Admin/QuestionsScreen.php:1066
 msgid "Modules using this question"
 msgstr "Module mit dieser Frage"
 
-#: src/Admin/QuestionsScreen.php:896
+#: src/Admin/QuestionsScreen.php:1067
 msgid "The question is not in any module yet. Exams and practice only use questions of the course modules."
 msgstr "Die Frage ist noch in keinem Modul. Prüfungen und Übungen nutzen nur Fragen aus den Modulen des Kurses."
 
 #. translators: %s: module title
-#: src/Admin/QuestionsScreen.php:898
+#: src/Admin/QuestionsScreen.php:1069
 #, php-format
 msgid "Remove from module %s"
 msgstr "Aus Modul %s entfernen"
 
-#: src/Admin/QuestionsScreen.php:901
+#: src/Admin/QuestionsScreen.php:1072
 msgid "Position (optional)"
 msgstr "Position (optional)"
 
-#: src/Admin/QuestionsScreen.php:913
-#: src/Admin/QuestionsScreen.php:916
+#: src/Admin/QuestionsScreen.php:1084
+#: src/Admin/QuestionsScreen.php:1087
 msgid "Preview for learners"
 msgstr "Vorschau für Lernende"
 
-#: src/Admin/QuestionsScreen.php:913
+#: src/Admin/QuestionsScreen.php:1084
 msgid "The preview is shown once the question is complete."
 msgstr "Die Vorschau erscheint, sobald die Frage vollständig ist."
 
-#: src/Admin/QuestionsScreen.php:928
+#: src/Admin/QuestionsScreen.php:1102
 msgid "Versions"
 msgstr "Versionen"
 
-#: src/Admin/QuestionsScreen.php:928
+#: src/Admin/QuestionsScreen.php:1102
+msgid "Versions of this question"
+msgstr "Versionen dieser Frage"
+
+#: src/Admin/QuestionsScreen.php:1102
 msgid "Created (UTC)"
 msgstr "Angelegt (UTC)"
 
-#: src/Admin/QuestionsScreen.php:928
-msgid "Published (UTC)"
-msgstr "Veröffentlicht (UTC)"
+#. translators: %d: version number
+#: src/Admin/QuestionsScreen.php:1117
+#, php-format
+msgid "Confirm: replace the current draft with version %d"
+msgstr "Bestätigen: aktuellen Entwurf durch Version %d ersetzen"
 
-#: src/Admin/QuestionsScreen.php:932
-msgid "replaced"
-msgstr "ersetzt"
+#. translators: %d: version number
+#: src/Admin/QuestionsScreen.php:1118
+#, php-format
+msgid "Compare version %d with the newest version"
+msgstr "Version %d mit der neuesten Version vergleichen"
 
-#: src/Admin/QuestionsScreen.php:935
+#. translators: %d: version number
+#: src/Admin/QuestionsScreen.php:1119
+#, php-format
+msgid "Restore version %d as draft"
+msgstr "Version %d als Entwurf wiederherstellen"
+
+#: src/Admin/QuestionsScreen.php:1121
 msgid "change of content"
 msgstr "inhaltliche Änderung"
 
-#: src/Admin/QuestionsScreen.php:935
+#: src/Admin/QuestionsScreen.php:1121
 msgid "correction"
 msgstr "Korrektur"
 
-#: src/Admin/QuestionsScreen.php:992
+#: src/Admin/QuestionsScreen.php:1136
+msgid "replaced"
+msgstr "ersetzt"
+
+#: src/Admin/QuestionsScreen.php:1160
+msgid "Compare versions"
+msgstr "Versionen vergleichen"
+
+#: src/Admin/QuestionsScreen.php:1160
+msgid "This version does not exist."
+msgstr "Diese Version gibt es nicht."
+
+#. translators: 1: older version number, 2: newest version number
+#: src/Admin/QuestionsScreen.php:1164
+#, php-format
+msgid "Compare version %1$d with version %2$d (newest)"
+msgstr "Version %1$d mit Version %2$d (neueste) vergleichen"
+
+#. translators: 1: older version number, 2: newest version number
+#: src/Admin/QuestionsScreen.php:1165
+msgid "Differences between the two versions"
+msgstr "Unterschiede zwischen den beiden Versionen"
+
+#. translators: 1: older version number, 2: newest version number
+#: src/Admin/QuestionsScreen.php:1165
+msgid "Part"
+msgstr "Teil"
+
+#. translators: %d: version number
+#: src/Admin/QuestionsScreen.php:1165
+#, php-format
+msgid "Version %d"
+msgstr "Version %d"
+
+#: src/Admin/QuestionsScreen.php:1170
+msgid "same"
+msgstr "gleich"
+
+#. translators: %d: number of changed parts
+#: src/Admin/QuestionsScreen.php:1173
+#, php-format
+msgid "%d part changed."
+msgid_plural "%d parts changed."
+msgstr[0] "%d Teil geändert."
+msgstr[1] "%d Teile geändert."
+
+#: src/Admin/QuestionsScreen.php:1186
+#: src/Learner/ExamRoom.php:398
+msgid "correct"
+msgstr "richtig"
+
+#: src/Admin/QuestionsScreen.php:1204
+msgid "Answers"
+msgstr "Antworten"
+
+#: src/Admin/QuestionsScreen.php:1208
+msgid "Other settings"
+msgstr "Weitere Einstellungen"
+
+#. translators: %s: lesson title
+#: src/Admin/QuestionsScreen.php:1237
+#, php-format
+msgid "The new question is added to the lesson \"%s\"."
+msgstr "Die neue Frage wird der Lektion „%s“ hinzugefügt."
+
+#: src/Admin/QuestionsScreen.php:1292
 msgid "Unsaved entries from your last visit were restored. Check them and save."
 msgstr "Nicht gespeicherte Eingaben von deinem letzten Besuch wurden wiederhergestellt. Prüfe sie und speichere."
 
@@ -5774,7 +6257,7 @@ msgstr "kann nicht gesperrt werden"
 
 #. translators: %s: reason given for the lock
 #: src/Admin/SettingLocksScreen.php:186
-#: src/Learner/LearningArea.php:856
+#: src/Learner/LearningArea.php:867
 msgid "Locked"
 msgstr "Gesperrt"
 
@@ -6752,6 +7235,7 @@ msgid "Cover image"
 msgstr "Titelbild"
 
 #: src/Admin/SettingsFields.php:517
+#: src/Course/CourseTemplates.php:172
 msgid "Summary"
 msgstr "Zusammenfassung"
 
@@ -6776,7 +7260,7 @@ msgid "The course check always reports videos without a transcript. With this bo
 msgstr "Die Kursprüfung meldet Videos ohne Transkript immer. Mit gesetztem Haken können solche Kurse nicht mehr veröffentlicht werden. Gib das Transkript als Text oder Link in der Videolektion ein."
 
 #: src/Admin/SettingsFields.php:533
-#: src/Learner/LearningArea.php:473
+#: src/Learner/LearningArea.php:484
 msgid "Accessibility statement"
 msgstr "Erklärung zur Barrierefreiheit"
 
@@ -7067,8 +7551,9 @@ msgid "Strict"
 msgstr "Streng"
 
 #: src/Admin/SettingsFields.php:710
-#: src/Learner/LearningArea.php:639
-#: src/Learner/LessonView.php:330
+#: src/Course/CourseTemplates.php:222
+#: src/Learner/LearningArea.php:650
+#: src/Learner/LessonView.php:339
 #: src/Learner/TrainerView.php:439
 msgid "Practice"
 msgstr "Übung"
@@ -8052,6 +8537,7 @@ msgid "Changed in the meantime to: %s"
 msgstr "Inzwischen geändert auf: %s"
 
 #: src/Admin/SettingsScreen.php:703
+#: src/Learner/NotesView.php:118
 msgid "Save changes"
 msgstr "Änderungen speichern"
 
@@ -8520,6 +9006,89 @@ msgstr "Erneut prüfen"
 msgid "Finish setup"
 msgstr "Einrichtung abschließen"
 
+#: src/Admin/TemplatesScreen.php:39
+#: src/Admin/TemplatesScreen.php:118
+#: src/Admin/TemplatesScreen.php:123
+msgid "Course templates"
+msgstr "Kursvorlagen"
+
+#: src/Admin/TemplatesScreen.php:118
+msgid "You are not allowed to create courses from templates."
+msgstr "Du darfst keine Kurse aus Vorlagen anlegen."
+
+#: src/Admin/TemplatesScreen.php:124
+msgid "Create a new draft course with neutral placeholder texts. The template runs through the normal import check; nothing is published, and you replace the placeholders before you publish the course."
+msgstr "Lege einen neuen Kursentwurf mit neutralen Platzhaltertexten an. Die Vorlage durchläuft die normale Importprüfung; nichts wird veröffentlicht, und du ersetzt die Platzhalter, bevor du den Kurs veröffentlichst."
+
+#: src/Admin/TemplatesScreen.php:126
+msgid "Check passed: the template can be imported without errors. Nothing was created."
+msgstr "Prüfung bestanden: Die Vorlage lässt sich ohne Fehler importieren. Es wurde nichts angelegt."
+
+#: src/Admin/TemplatesScreen.php:127
+msgid "You are not allowed to create courses from templates. This needs the rights to import content and to publish courses."
+msgstr "Du darfst keine Kurse aus Vorlagen anlegen. Dafür brauchst du die Rechte, Inhalte zu importieren und Kurse zu veröffentlichen."
+
+#: src/Admin/TemplatesScreen.php:128
+msgid "The course could not be created from the template. Please try again or contact support."
+msgstr "Der Kurs konnte nicht aus der Vorlage angelegt werden. Bitte versuche es erneut oder wende dich an den Support."
+
+#: src/Admin/TemplatesScreen.php:129
+msgid "The form has expired. Please try again."
+msgstr "Das Formular ist abgelaufen. Bitte versuche es erneut."
+
+#. translators: %s: number of modules
+#: src/Admin/TemplatesScreen.php:139
+#, php-format
+msgid "%s module"
+msgid_plural "%s modules"
+msgstr[0] "%s Modul"
+msgstr[1] "%s Module"
+
+#. translators: %s: number of lessons
+#: src/Admin/TemplatesScreen.php:141
+#: src/Learner/LearningArea.php:757
+#, php-format
+msgid "%s lesson"
+msgid_plural "%s lessons"
+msgstr[0] "%s Lektion"
+msgstr[1] "%s Lektionen"
+
+#. translators: %s: number of placeholder questions
+#: src/Admin/TemplatesScreen.php:145
+#, php-format
+msgid "%s placeholder question"
+msgid_plural "%s placeholder questions"
+msgstr[0] "%s Platzhalterfrage"
+msgstr[1] "%s Platzhalterfragen"
+
+#. translators: %s: number of placeholder flashcards
+#: src/Admin/TemplatesScreen.php:149
+#, php-format
+msgid "%s placeholder flashcard"
+msgid_plural "%s placeholder flashcards"
+msgstr[0] "%s Platzhalter-Karteikarte"
+msgstr[1] "%s Platzhalter-Karteikarten"
+
+#: src/Admin/TemplatesScreen.php:152
+msgid "draft exam"
+msgstr "Prüfung als Entwurf"
+
+#. translators: %s: number of course FAQ entries
+#: src/Admin/TemplatesScreen.php:155
+#, php-format
+msgid "%s course FAQ entry"
+msgid_plural "%s course FAQ entries"
+msgstr[0] "%s Eintrag in der Kurs-FAQ"
+msgstr[1] "%s Einträge in der Kurs-FAQ"
+
+#: src/Admin/TemplatesScreen.php:164
+msgid "Create course"
+msgstr "Kurs anlegen"
+
+#: src/Admin/TemplatesScreen.php:165
+msgid "Check only"
+msgstr "Nur prüfen"
+
 #: src/Admin/TestMail.php:101
 msgid "The test mail goes to the address of your profile."
 msgstr "Die Testmail geht an die Adresse deines Profils."
@@ -8694,6 +9263,236 @@ msgstr "hat die Prüfung des Kurses bestanden"
 #: src/Certificate/CertificateService.php:1140
 msgid "has successfully completed the course"
 msgstr "hat den Kurs erfolgreich abgeschlossen"
+
+#: src/Course/CourseTemplates.php:74
+msgid "Structured course"
+msgstr "Strukturierter Kurs"
+
+#: src/Course/CourseTemplates.php:75
+msgid "Three modules for introduction, main part and summary with placeholder lessons. A good start for any topic."
+msgstr "Drei Module für Einführung, Hauptteil und Zusammenfassung mit Platzhalterlektionen. Ein guter Start für jedes Thema."
+
+#: src/Course/CourseTemplates.php:78
+msgid "Course with final exam"
+msgstr "Kurs mit Abschlussprüfung"
+
+#: src/Course/CourseTemplates.php:79
+msgid "Two content modules and a final exam module with placeholder questions and a draft exam you complete and publish yourself."
+msgstr "Zwei Inhaltsmodule und ein Modul für die Abschlussprüfung mit Platzhalterfragen und einer Prüfung als Entwurf, die du selbst fertigstellst und veröffentlichst."
+
+#: src/Course/CourseTemplates.php:82
+msgid "Self-paced course with flashcards"
+msgstr "Selbstlernkurs mit Karteikarten"
+
+#: src/Course/CourseTemplates.php:83
+msgid "Lessons that learners work through at their own pace; each module ends with placeholder flashcards for repetition."
+msgstr "Lektionen, die Lernende in ihrem eigenen Tempo durcharbeiten; jedes Modul endet mit Platzhalter-Karteikarten zur Wiederholung."
+
+#: src/Course/CourseTemplates.php:154
+msgid "Replace this text with the content of the lesson. Short paragraphs, headings and lists make it easier to read."
+msgstr "Ersetze diesen Text durch den Inhalt der Lektion. Kurze Absätze, Überschriften und Listen machen ihn leichter lesbar."
+
+#: src/Course/CourseTemplates.php:161
+#: src/Course/CourseTemplates.php:213
+msgid "Welcome and course overview"
+msgstr "Willkommen und Kursüberblick"
+
+#: src/Course/CourseTemplates.php:161
+#: src/Course/CourseTemplates.php:213
+msgid "Welcome learners and describe what they will be able to do after the course."
+msgstr "Begrüße die Lernenden und beschreibe, was sie nach dem Kurs können."
+
+#: src/Course/CourseTemplates.php:161
+msgid "Give an overview of the modules and how long the course takes."
+msgstr "Gib einen Überblick über die Module und darüber, wie lange der Kurs dauert."
+
+#: src/Course/CourseTemplates.php:162
+msgid "How this course works"
+msgstr "So funktioniert dieser Kurs"
+
+#: src/Course/CourseTemplates.php:162
+msgid "Explain how learners move through the course, which lessons are required and where they can ask questions."
+msgstr "Erkläre, wie Lernende durch den Kurs gehen, welche Lektionen Pflicht sind und wo sie Fragen stellen können."
+
+#. translators: %d: lesson number
+#: src/Course/CourseTemplates.php:164
+#: src/Course/CourseTemplates.php:166
+#: src/Course/CourseTemplates.php:215
+#: src/Course/CourseTemplates.php:217
+#: src/Course/CourseTemplates.php:280
+#: src/Course/CourseTemplates.php:283
+#, php-format
+msgid "Lesson %d"
+msgstr "Lektion %d"
+
+#: src/Course/CourseTemplates.php:167
+msgid "Summary and next steps"
+msgstr "Zusammenfassung und nächste Schritte"
+
+#: src/Course/CourseTemplates.php:167
+msgid "Summarise the most important points and suggest what learners can do next."
+msgstr "Fasse die wichtigsten Punkte zusammen und schlage vor, was die Lernenden als Nächstes tun können."
+
+#: src/Course/CourseTemplates.php:170
+msgid "Introduction"
+msgstr "Einführung"
+
+#: src/Course/CourseTemplates.php:171
+msgid "Main part"
+msgstr "Hauptteil"
+
+#: src/Course/CourseTemplates.php:174
+msgid "New structured course"
+msgstr "Neuer strukturierter Kurs"
+
+#: src/Course/CourseTemplates.php:174
+msgid "Describe here what learners achieve in this course, who it is for and how much time it takes."
+msgstr "Beschreibe hier, was Lernende in diesem Kurs erreichen, für wen er gedacht ist und wie viel Zeit er braucht."
+
+#. translators: %d: question number
+#: src/Course/CourseTemplates.php:186
+#, php-format
+msgid "Placeholder question %d: replace this text with your question."
+msgstr "Platzhalterfrage %d: Ersetze diesen Text durch deine Frage."
+
+#: src/Course/CourseTemplates.php:192
+msgid "Correct answer (replace)"
+msgstr "Richtige Antwort (ersetzen)"
+
+#: src/Course/CourseTemplates.php:197
+msgid "Wrong answer (replace)"
+msgstr "Falsche Antwort (ersetzen)"
+
+#: src/Course/CourseTemplates.php:202
+msgid "Another wrong answer (replace)"
+msgstr "Weitere falsche Antwort (ersetzen)"
+
+#: src/Course/CourseTemplates.php:213
+msgid "Explain that the course ends with a final exam and what is needed to pass it."
+msgstr "Erkläre, dass der Kurs mit einer Abschlussprüfung endet und was zum Bestehen nötig ist."
+
+#: src/Course/CourseTemplates.php:218
+msgid "About the final exam"
+msgstr "Zur Abschlussprüfung"
+
+#: src/Course/CourseTemplates.php:218
+msgid "Describe how the final exam works: number of questions, time limit, pass mark and how often it can be repeated."
+msgstr "Beschreibe, wie die Abschlussprüfung abläuft: Anzahl der Fragen, Zeitlimit, Bestehensgrenze und wie oft sie wiederholt werden kann."
+
+#: src/Course/CourseTemplates.php:218
+msgid "The exam of this template is a draft. Replace the placeholder questions, check the pass mark and publish the exam before you publish the course."
+msgstr "Die Prüfung dieser Vorlage ist ein Entwurf. Ersetze die Platzhalterfragen, prüfe die Bestehensgrenze und veröffentliche die Prüfung, bevor du den Kurs veröffentlichst."
+
+#: src/Course/CourseTemplates.php:221
+msgid "Basics"
+msgstr "Grundlagen"
+
+#: src/Course/CourseTemplates.php:225
+msgid "New course with final exam"
+msgstr "Neuer Kurs mit Abschlussprüfung"
+
+#: src/Course/CourseTemplates.php:225
+msgid "Describe here what learners achieve in this course and how the final exam is passed."
+msgstr "Beschreibe hier, was Lernende in diesem Kurs erreichen und wie die Abschlussprüfung bestanden wird."
+
+#. translators: %d: card number
+#: src/Course/CourseTemplates.php:259
+#, php-format
+msgid "Term %d (replace)"
+msgstr "Begriff %d (ersetzen)"
+
+#. translators: %d: card number
+#: src/Course/CourseTemplates.php:261
+#, php-format
+msgid "Explanation of term %d (replace)"
+msgstr "Erklärung zu Begriff %d (ersetzen)"
+
+#: src/Course/CourseTemplates.php:278
+msgid "Start here"
+msgstr "Hier beginnen"
+
+#: src/Course/CourseTemplates.php:278
+msgid "Explain that learners can work through this course at their own pace and in their own order."
+msgstr "Erkläre, dass Lernende diesen Kurs in ihrem eigenen Tempo und in ihrer eigenen Reihenfolge durcharbeiten können."
+
+#: src/Course/CourseTemplates.php:278
+msgid "Recommend repeating the flashcards at the end of each module until all cards are known."
+msgstr "Empfiehl, die Karteikarten am Ende jedes Moduls zu wiederholen, bis alle Karten sitzen."
+
+#: src/Course/CourseTemplates.php:281
+msgid "Flashcards: key terms"
+msgstr "Karteikarten: wichtige Begriffe"
+
+#: src/Course/CourseTemplates.php:281
+#: src/Course/CourseTemplates.php:284
+msgid "Go through the cards and mark which ones you already know."
+msgstr "Geh die Karten durch und markiere, welche du schon kennst."
+
+#: src/Course/CourseTemplates.php:284
+msgid "Flashcards: review"
+msgstr "Karteikarten: Wiederholung"
+
+#: src/Course/CourseTemplates.php:287
+msgid "First steps"
+msgstr "Erste Schritte"
+
+#: src/Course/CourseTemplates.php:288
+msgid "Deepen and repeat"
+msgstr "Vertiefen und wiederholen"
+
+#: src/Course/CourseTemplates.php:290
+msgid "New self-paced course"
+msgstr "Neuer Selbstlernkurs"
+
+#: src/Course/CourseTemplates.php:290
+msgid "Describe here what learners achieve in this course. Learners decide themselves when and in which order they work through it."
+msgstr "Beschreibe hier, was Lernende in diesem Kurs erreichen. Lernende entscheiden selbst, wann und in welcher Reihenfolge sie ihn durcharbeiten."
+
+#: src/Course/CourseTemplates.php:326
+msgid "Where do I continue after a break?"
+msgstr "Wo mache ich nach einer Pause weiter?"
+
+#: src/Course/CourseTemplates.php:327
+msgid "Open the course again. Your progress is saved, so you can go on with the next open lesson."
+msgstr "Öffne den Kurs wieder. Dein Fortschritt ist gespeichert, du kannst also mit der nächsten offenen Lektion weitermachen."
+
+#: src/Course/CourseTemplates.php:330
+msgid "When does a lesson count as completed?"
+msgstr "Wann gilt eine Lektion als abgeschlossen?"
+
+#: src/Course/CourseTemplates.php:331
+msgid "Each lesson has a completion rule, for example opening it or working through its questions. The course overview shows which lessons are still open."
+msgstr "Jede Lektion hat eine Abschlussregel, zum Beispiel das Öffnen der Lektion oder das Bearbeiten ihrer Fragen. Die Kursübersicht zeigt, welche Lektionen noch offen sind."
+
+#: src/Course/CourseTemplates.php:334
+msgid "Can I open completed lessons again?"
+msgstr "Kann ich abgeschlossene Lektionen erneut öffnen?"
+
+#: src/Course/CourseTemplates.php:335
+msgid "Yes. As long as you have access to the course, you can open completed lessons again."
+msgstr "Ja. Solange du Zugang zum Kurs hast, kannst du abgeschlossene Lektionen erneut öffnen."
+
+#: src/Course/CourseTemplates.php:338
+msgid "How long do I have access to the course?"
+msgstr "Wie lange habe ich Zugang zum Kurs?"
+
+#: src/Course/CourseTemplates.php:339
+msgid "Replace this answer with the access period of this course."
+msgstr "Ersetze diese Antwort durch die Zugangsdauer dieses Kurses."
+
+#: src/Course/CourseTemplates.php:342
+msgid "Whom can I ask about the content?"
+msgstr "Wen kann ich zu den Inhalten fragen?"
+
+#: src/Course/CourseTemplates.php:343
+msgid "Replace this answer with the contact for questions about this course, for example the trainer or a support address."
+msgstr "Ersetze diese Antwort durch den Kontakt für Fragen zu diesem Kurs, zum Beispiel die Trainerin oder den Trainer oder eine Support-Adresse."
+
+#. translators: %s: template title
+#: src/Course/CourseTemplates.php:379
+#, php-format
+msgid "Template: %s"
+msgstr "Vorlage: %s"
 
 #: src/Course/PostTypes.php:57
 msgid "Add course"
@@ -8882,7 +9681,7 @@ msgid "Resume the import; if it stops again, contact support with the report."
 msgstr "Setze den Import fort; wenn er erneut anhält, wende dich mit dem Bericht an den Support."
 
 #. translators: %s: package ID
-#: src/Import/ImportRunner.php:1044
+#: src/Import/ImportRunner.php:1065
 #, php-format
 msgid "Import %s"
 msgstr "Import %s"
@@ -8936,7 +9735,7 @@ msgstr "%s %%"
 msgid "Course Captain cannot be network activated. Activate it on each site individually instead. Nothing has been changed."
 msgstr "Course Captain kann nicht netzwerkweit aktiviert werden. Aktiviere es stattdessen auf jeder Website einzeln. Es wurde nichts geändert."
 
-#: src/Kernel/Plugin.php:408
+#: src/Kernel/Plugin.php:410
 msgid "Course Captain is inactive because the site does not meet its requirements:"
 msgstr "Course Captain ist inaktiv, weil die Website die Voraussetzungen nicht erfüllt:"
 
@@ -9034,7 +9833,7 @@ msgid "Your text is too long. Please check the maximum number of characters."
 msgstr "Dein Text ist zu lang. Bitte beachte die Höchstzahl an Zeichen."
 
 #: src/Learner/AssignmentView.php:156
-#: src/Rest/RestContract.php:268
+#: src/Rest/RestContract.php:270
 msgid "Please add the required text or file before submitting."
 msgstr "Bitte füge vor dem Einreichen den erforderlichen Text oder die Datei hinzu."
 
@@ -9380,7 +10179,7 @@ msgid "The time is up. Your answers have been submitted."
 msgstr "Die Zeit ist abgelaufen. Deine Antworten wurden abgegeben."
 
 #: src/Learner/ExamRoom.php:340
-#: src/Rest/RestContract.php:263
+#: src/Rest/RestContract.php:265
 msgid "This attempt was cancelled."
 msgstr "Dieser Versuch wurde abgebrochen."
 
@@ -9425,10 +10224,6 @@ msgstr "nicht bestanden"
 #, php-format
 msgid "Question %1$s: %2$s"
 msgstr "Frage %1$s: %2$s"
-
-#: src/Learner/ExamRoom.php:398
-msgid "correct"
-msgstr "richtig"
 
 #: src/Learner/ExamRoom.php:398
 msgid "incorrect"
@@ -9505,7 +10300,7 @@ msgid "Courses: %s"
 msgstr "Kurse: %s"
 
 #: src/Learner/GroupsView.php:98
-#: src/Learner/LearningArea.php:388
+#: src/Learner/LearningArea.php:399
 msgid "My groups"
 msgstr "Meine Gruppen"
 
@@ -9814,410 +10609,563 @@ msgstr "Einladung annehmen"
 msgid "Open the course %s"
 msgstr "Kurs %s öffnen"
 
-#: src/Learner/LearningArea.php:311
-#: src/Learner/LearningArea.php:351
-#: src/Learner/LearningArea.php:388
-#: src/Learner/LessonView.php:248
+#: src/Learner/LearningArea.php:319
+#: src/Learner/LearningArea.php:362
+#: src/Learner/LearningArea.php:399
+#: src/Learner/LessonView.php:257
 msgid "My learning"
 msgstr "Mein Lernbereich"
 
-#: src/Learner/LearningArea.php:343
+#: src/Learner/LearningArea.php:354
 msgid "This lesson is not available."
 msgstr "Diese Lektion ist nicht verfügbar."
 
-#: src/Learner/LearningArea.php:343
+#: src/Learner/LearningArea.php:354
 msgid "This course is not available."
 msgstr "Dieser Kurs ist nicht verfügbar."
 
-#: src/Learner/LearningArea.php:345
+#: src/Learner/LearningArea.php:356
 msgid "This group is not available."
 msgstr "Diese Gruppe ist nicht verfügbar."
 
-#: src/Learner/LearningArea.php:388
+#: src/Learner/LearningArea.php:399
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
-#: src/Learner/LearningArea.php:478
+#: src/Learner/LearningArea.php:399
+#: src/Learner/NotesView.php:88
+#: src/Learner/NotesView.php:410
+msgid "My notes"
+msgstr "Meine Notizen"
+
+#: src/Learner/LearningArea.php:489
 msgid "Legal information"
 msgstr "Rechtliche Hinweise"
 
-#: src/Learner/LearningArea.php:491
+#: src/Learner/LearningArea.php:502
 msgid "Find courses in the catalogue"
 msgstr "Kurse im Katalog finden"
 
-#: src/Learner/LearningArea.php:493
+#: src/Learner/LearningArea.php:504
 msgid "You are not enrolled in any course yet."
 msgstr "Du bist noch in keinem Kurs eingeschrieben."
 
-#: src/Learner/LearningArea.php:499
+#: src/Learner/LearningArea.php:510
 msgid "Progress:"
 msgstr "Fortschritt:"
 
-#: src/Learner/LearningArea.php:499
+#: src/Learner/LearningArea.php:510
 msgid "Course progress"
 msgstr "Kursfortschritt"
 
 #. translators: %s: percentage, e.g. "75 %"
-#: src/Learner/LearningArea.php:499
-#: src/Learner/LearningArea.php:749
+#: src/Learner/LearningArea.php:510
+#: src/Learner/LearningArea.php:760
 #, php-format
 msgid "%s completed"
 msgstr "%s abgeschlossen"
 
 #. translators: %s: lesson title
-#: src/Learner/LearningArea.php:501
+#: src/Learner/LearningArea.php:512
 #, php-format
 msgid "Continue: %s"
 msgstr "Weiter: %s"
 
-#: src/Learner/LearningArea.php:533
+#: src/Learner/LearningArea.php:544
 msgid "You have joined the group. The group courses are listed below."
 msgstr "Du bist der Gruppe beigetreten. Die Kurse der Gruppe stehen unten."
 
-#: src/Learner/LearningArea.php:547
+#: src/Learner/LearningArea.php:558
 msgid "You are enrolled. You can start learning now."
 msgstr "Du bist eingeschrieben. Du kannst jetzt mit dem Lernen beginnen."
 
-#: src/Learner/LearningArea.php:570
+#: src/Learner/LearningArea.php:581
 msgid "Access to this course"
 msgstr "Zugang zu diesem Kurs"
 
-#: src/Learner/LearningArea.php:573
+#: src/Learner/LearningArea.php:584
 msgid "Enrollment for this course is closed. New learners cannot enroll at the moment; people who are already enrolled keep their access."
 msgstr "Die Einschreibung für diesen Kurs ist geschlossen. Neue Lernende können sich derzeit nicht einschreiben; bereits Eingeschriebene behalten ihren Zugang."
 
-#: src/Learner/LearningArea.php:576
+#: src/Learner/LearningArea.php:587
 msgid "Access to this course is granted by the course administration. Please contact them if you want to take part."
 msgstr "Den Zugang zu diesem Kurs vergibt die Kursverwaltung. Wende dich bitte an sie, wenn du teilnehmen möchtest."
 
 #. translators: %s: number of days
-#: src/Learner/LearningArea.php:583
+#: src/Learner/LearningArea.php:594
 #, php-format
 msgid "You can enroll yourself for free and get access at once. The access is valid for %s day."
 msgid_plural "You can enroll yourself for free and get access at once. The access is valid for %s days."
 msgstr[0] "Du kannst dich kostenlos selbst einschreiben und erhältst sofort Zugang. Der Zugang gilt %s Tag."
 msgstr[1] "Du kannst dich kostenlos selbst einschreiben und erhältst sofort Zugang. Der Zugang gilt %s Tage."
 
-#: src/Learner/LearningArea.php:586
+#: src/Learner/LearningArea.php:597
 msgid "You can enroll yourself for free and get access at once."
 msgstr "Du kannst dich kostenlos selbst einschreiben und erhältst sofort Zugang."
 
-#: src/Learner/LearningArea.php:589
+#: src/Learner/LearningArea.php:600
 msgid "Enroll for free"
 msgstr "Kostenlos einschreiben"
 
-#: src/Learner/LearningArea.php:640
+#: src/Learner/LearningArea.php:651
 msgid "Practice overview and learning stages"
 msgstr "Übungsübersicht und Lernstufen"
 
-#: src/Learner/LearningArea.php:641
+#: src/Learner/LearningArea.php:652
 #: src/Learner/TrainerView.php:130
 #: src/Learner/TrainerView.php:434
 msgid "Smart practice"
 msgstr "Smart lernen"
 
-#: src/Learner/LearningArea.php:642
+#: src/Learner/LearningArea.php:653
 #: src/Learner/TrainerView.php:132
 #: src/Learner/TrainerView.php:435
 msgid "Practise mistakes"
 msgstr "Fehler üben"
 
-#: src/Learner/LearningArea.php:643
+#: src/Learner/LearningArea.php:654
 #: src/Learner/TrainerView.php:136
 #: src/Learner/TrainerView.php:436
 #: src/Progress/CourseReport.php:126
 msgid "Due reviews"
 msgstr "Fällige Wiederholungen"
 
-#: src/Learner/LearningArea.php:644
+#: src/Learner/LearningArea.php:655
 #: src/Learner/TrainerView.php:133
 #: src/Learner/TrainerView.php:437
 msgid "Practise exam mistakes"
 msgstr "Prüfungsfehler üben"
 
-#. translators: %s: number of lessons
-#: src/Learner/LearningArea.php:746
-#, php-format
-msgid "%s lesson"
-msgid_plural "%s lessons"
-msgstr[0] "%s Lektion"
-msgstr[1] "%s Lektionen"
-
 #. translators: %s: course
-#: src/Learner/LearningArea.php:755
+#: src/Learner/LearningArea.php:766
 #, php-format
 msgid "Enroll in %s for free"
 msgstr "Kostenlos in %s einschreiben"
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:758
+#: src/Learner/LearningArea.php:769
 #, php-format
 msgid "Open %s in the learning area"
 msgstr "%s im Lernbereich öffnen"
 
-#: src/Learner/LearningArea.php:774
+#: src/Learner/LearningArea.php:785
 msgid "Go to the learning area"
 msgstr "Zum Lernbereich"
 
-#: src/Learner/LearningArea.php:827
+#: src/Learner/LearningArea.php:838
 msgid "Access active"
 msgstr "Zugang aktiv"
 
-#: src/Learner/LearningArea.php:828
+#: src/Learner/LearningArea.php:839
 msgid "Partial access"
 msgstr "Teilzugang"
 
-#: src/Learner/LearningArea.php:829
+#: src/Learner/LearningArea.php:840
 msgid "Access pending"
 msgstr "Zugang ausstehend"
 
-#: src/Learner/LearningArea.php:830
+#: src/Learner/LearningArea.php:841
 msgid "Access suspended"
 msgstr "Zugang ausgesetzt"
 
-#: src/Learner/LearningArea.php:831
+#: src/Learner/LearningArea.php:842
 msgid "Access expired"
 msgstr "Zugang abgelaufen"
 
-#: src/Learner/LearningArea.php:832
+#: src/Learner/LearningArea.php:843
 msgid "No access"
 msgstr "Kein Zugang"
 
 #. translators: %s: date
-#: src/Learner/LearningArea.php:847
+#: src/Learner/LearningArea.php:858
 #, php-format
 msgid "Available from %s"
 msgstr "Verfügbar ab %s"
 
-#: src/Learner/LearningArea.php:850
+#: src/Learner/LearningArea.php:861
 msgid "Locked: no access"
 msgstr "Gesperrt: kein Zugang"
 
-#: src/Learner/LearningArea.php:851
+#: src/Learner/LearningArea.php:862
 msgid "Locked: not part of the preview"
 msgstr "Gesperrt: nicht Teil der Vorschau"
 
-#: src/Learner/LearningArea.php:852
+#: src/Learner/LearningArea.php:863
 msgid "Locked: not yet released"
 msgstr "Gesperrt: noch nicht freigegeben"
 
-#: src/Learner/LearningArea.php:853
+#: src/Learner/LearningArea.php:864
 msgid "Locked: complete the previous steps first"
 msgstr "Gesperrt: schließe zuerst die vorherigen Schritte ab"
 
-#: src/Learner/LearningArea.php:854
+#: src/Learner/LearningArea.php:865
 msgid "Locked during your running exam"
 msgstr "Während deiner laufenden Prüfung gesperrt"
 
 #. translators: %s: course title
-#: src/Learner/LessonView.php:68
+#: src/Learner/LessonView.php:70
 #: src/Learner/TrainerView.php:452
 #, php-format
 msgid "Back to the course: %s"
 msgstr "Zurück zum Kurs: %s"
 
-#: src/Learner/LessonView.php:96
+#: src/Learner/LessonView.php:98
 msgid "This content is not available at the moment."
 msgstr "Dieser Inhalt ist gerade nicht verfügbar."
 
-#: src/Learner/LessonView.php:119
+#: src/Learner/LessonView.php:121
 msgid "This activity is not available on this website at the moment. Your previous work is kept."
 msgstr "Diese Aktivität ist auf dieser Website derzeit nicht verfügbar. Deine bisherige Arbeit bleibt erhalten."
 
-#: src/Learner/LessonView.php:122
-#: src/Learner/LessonView.php:380
+#: src/Learner/LessonView.php:124
+#: src/Learner/LessonView.php:389
 msgid "Video"
 msgstr "Video"
 
-#: src/Learner/LessonView.php:247
+#: src/Learner/LessonView.php:256
 msgid "Breadcrumb"
 msgstr "Navigationspfad"
 
-#: src/Learner/LessonView.php:328
+#: src/Learner/LessonView.php:337
 msgid "Start the exam on the course page."
 msgstr "Starte die Prüfung auf der Kursseite."
 
-#: src/Learner/LessonView.php:330
+#: src/Learner/LessonView.php:339
 msgid "This practice activity cannot be used on this page yet."
 msgstr "Diese Übung kann auf dieser Seite noch nicht genutzt werden."
 
-#: src/Learner/LessonView.php:365
+#: src/Learner/LessonView.php:374
 msgid "Transcript"
 msgstr "Transkript"
 
-#: src/Learner/LessonView.php:368
+#: src/Learner/LessonView.php:377
 msgid "Open the transcript"
 msgstr "Transkript öffnen"
 
-#: src/Learner/LessonView.php:403
+#: src/Learner/LessonView.php:412
 msgid "The video is not available yet."
 msgstr "Das Video ist noch nicht verfügbar."
 
-#: src/Learner/LessonView.php:410
-#: src/Learner/LessonView.php:497
+#: src/Learner/LessonView.php:419
+#: src/Learner/LessonView.php:506
 msgid "Subtitles"
 msgstr "Untertitel"
 
-#: src/Learner/LessonView.php:412
-#: src/Learner/LessonView.php:494
+#: src/Learner/LessonView.php:421
+#: src/Learner/LessonView.php:503
 msgid "Download the video"
 msgstr "Video herunterladen"
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:426
+#: src/Learner/LessonView.php:435
 #, php-format
 msgid "Watch the video on %s (opens in a new tab)"
 msgstr "Video auf %s ansehen (öffnet in einem neuen Tab)"
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:441
+#: src/Learner/LessonView.php:450
 #, php-format
 msgid "Video on %s"
 msgstr "Video auf %s"
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:479
+#: src/Learner/LessonView.php:488
 #, php-format
 msgid "The video from %s has been loaded."
 msgstr "Das Video von %s wurde geladen."
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:484
+#: src/Learner/LessonView.php:493
 #, php-format
 msgid "Stop loading external media from %s automatically"
 msgstr "Externe Medien von %s nicht mehr automatisch laden"
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:489
+#: src/Learner/LessonView.php:498
 #, php-format
 msgid "Saved choice removed. Media from %s will only load after a click again."
 msgstr "Gespeicherte Freigabe entfernt. Medien von %s werden wieder erst nach einem Klick geladen."
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:507
+#: src/Learner/LessonView.php:516
 #, php-format
 msgid "This video is hosted by %s and is only loaded after your consent."
 msgstr "Dieses Video wird von %s bereitgestellt und erst nach deiner Zustimmung geladen."
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:513
+#: src/Learner/LessonView.php:522
 #, php-format
 msgid "When the video is loaded, data such as your IP address is transferred to %s."
 msgstr "Beim Laden des Videos werden Daten wie deine IP-Adresse an %s übertragen."
 
 #. translators: %s: name of the video service
-#: src/Learner/LessonView.php:521
+#: src/Learner/LessonView.php:530
 #, php-format
 msgid "Privacy policy of %s (opens in a new tab)"
 msgstr "Datenschutzerklärung von %s (öffnet in einem neuen Tab)"
 
 #. translators: %s: duration as minutes:seconds, e.g. 4:05
-#: src/Learner/LessonView.php:531
+#: src/Learner/LessonView.php:540
 #, php-format
 msgid "Length: %s"
 msgstr "Länge: %s"
 
-#: src/Learner/LessonView.php:537
+#: src/Learner/LessonView.php:546
 msgid "Load video"
 msgstr "Video laden"
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:543
+#: src/Learner/LessonView.php:552
 #, php-format
 msgid "Always load external media from %s"
 msgstr "Externe Medien von %s immer laden"
 
-#: src/Learner/LessonView.php:569
+#: src/Learner/LessonView.php:578
 msgid "Your progress"
 msgstr "Dein Fortschritt"
 
-#: src/Learner/LessonView.php:570
+#: src/Learner/LessonView.php:579
 msgid "Status: completed"
 msgstr "Status: abgeschlossen"
 
-#: src/Learner/LessonView.php:570
+#: src/Learner/LessonView.php:579
 msgid "Status: not completed yet"
 msgstr "Status: noch nicht abgeschlossen"
 
-#: src/Learner/LessonView.php:576
+#: src/Learner/LessonView.php:585
 msgid "Download the file"
 msgstr "Datei herunterladen"
 
-#: src/Learner/LessonView.php:583
+#: src/Learner/LessonView.php:592
 msgid "Mark as completed"
 msgstr "Als abgeschlossen markieren"
 
 #. translators: %s: number of minutes
-#: src/Learner/LessonView.php:593
+#: src/Learner/LessonView.php:602
 #, php-format
 msgid "You can mark this lesson as read after %s minute."
 msgid_plural "You can mark this lesson as read after %s minutes."
 msgstr[0] "Du kannst diese Lektion nach %s Minute als gelesen markieren."
 msgstr[1] "Du kannst diese Lektion nach %s Minuten als gelesen markieren."
 
-#: src/Learner/LessonView.php:598
+#: src/Learner/LessonView.php:607
 msgid "Mark as read"
 msgstr "Als gelesen markieren"
 
-#: src/Learner/LessonView.php:601
+#: src/Learner/LessonView.php:610
 msgid "This step is completed when you download the file."
 msgstr "Dieser Schritt ist abgeschlossen, sobald du die Datei herunterlädst."
 
-#: src/Learner/LessonView.php:604
+#: src/Learner/LessonView.php:613
 msgid "This step is completed when you have watched the video."
 msgstr "Dieser Schritt ist abgeschlossen, sobald du das Video angesehen hast."
 
-#: src/Learner/LessonView.php:607
+#: src/Learner/LessonView.php:616
 msgid "This step is completed when you have answered every question of the quiz."
 msgstr "Dieser Schritt ist abgeschlossen, wenn du jede Frage des Quiz beantwortet hast."
 
-#: src/Learner/LessonView.php:610
+#: src/Learner/LessonView.php:619
 msgid "This step is completed when you have answered every question of the quiz correctly once."
 msgstr "Dieser Schritt ist abgeschlossen, wenn du jede Frage des Quiz einmal richtig beantwortet hast."
 
-#: src/Learner/LessonView.php:615
+#: src/Learner/LessonView.php:624
 msgid "This step is completed when you pass the quiz."
 msgstr "Dieser Schritt ist abgeschlossen, wenn du das Quiz bestehst."
 
-#: src/Learner/LessonView.php:618
+#: src/Learner/LessonView.php:627
 msgid "This step is completed with the exam."
 msgstr "Dieser Schritt wird mit der Prüfung abgeschlossen."
 
-#: src/Learner/LessonView.php:618
+#: src/Learner/LessonView.php:627
 msgid "This step is completed when your assignment has been graded."
 msgstr "Dieser Schritt ist abgeschlossen, sobald deine Aufgabe bewertet wurde."
 
-#: src/Learner/LessonView.php:621
+#: src/Learner/LessonView.php:630
 msgid "This step is completed automatically."
 msgstr "Dieser Schritt wird automatisch abgeschlossen."
 
 #. translators: %s: lesson title
-#: src/Learner/LessonView.php:653
+#: src/Learner/LessonView.php:662
 #, php-format
 msgid "Previous: %s"
 msgstr "Zurück: %s"
 
 #. translators: %s: lesson title
-#: src/Learner/LessonView.php:655
+#: src/Learner/LessonView.php:664
 #, php-format
 msgid "Next: %s"
 msgstr "Weiter: %s"
 
-#: src/Learner/LessonView.php:676
+#: src/Learner/LessonView.php:685
 msgid "Lesson completed."
 msgstr "Lektion abgeschlossen."
 
-#: src/Learner/LessonView.php:677
+#: src/Learner/LessonView.php:686
 msgid "Your progress has been saved."
 msgstr "Dein Fortschritt wurde gespeichert."
 
-#: src/Learner/LessonView.php:678
+#: src/Learner/LessonView.php:687
 msgid "The download has been recorded."
 msgstr "Der Download wurde erfasst."
 
-#: src/Learner/LessonView.php:695
+#: src/Learner/LessonView.php:708
 msgid "Please take a little more time with this lesson before you mark it as read."
 msgstr "Bitte nimm dir etwas mehr Zeit für diese Lektion, bevor du sie als gelesen markierst."
+
+#: src/Learner/NotesView.php:95
+#: src/Learner/NotesView.php:242
+msgid "Notes are not available at the moment. Please try again later."
+msgstr "Notizen sind gerade nicht verfügbar. Bitte versuche es später noch einmal."
+
+#: src/Learner/NotesView.php:99
+#: src/Learner/NotesView.php:226
+msgid "Only you can see your notes. Trainers and administrators cannot read them."
+msgstr "Nur du siehst deine Notizen. Trainer/innen und Administratoren können sie nicht lesen."
+
+#: src/Learner/NotesView.php:102
+msgid "You have no notes on this lesson yet."
+msgstr "Du hast zu dieser Lektion noch keine Notizen."
+
+#. translators: %s: number of the note on this lesson
+#: src/Learner/NotesView.php:109
+#, php-format
+msgid "Edit or delete note %s"
+msgstr "Notiz %s bearbeiten oder löschen"
+
+#: src/Learner/NotesView.php:117
+msgid "Note text"
+msgstr "Text der Notiz"
+
+#: src/Learner/NotesView.php:119
+#: src/Learner/NotesView.php:334
+msgid "Delete note"
+msgstr "Notiz löschen"
+
+#: src/Learner/NotesView.php:120
+#: src/Learner/NotesView.php:333
+msgid "Deleting a note cannot be undone."
+msgstr "Das Löschen einer Notiz kann nicht rückgängig gemacht werden."
+
+#: src/Learner/NotesView.php:126
+msgid "New note"
+msgstr "Neue Notiz"
+
+#: src/Learner/NotesView.php:127
+msgid "Add note"
+msgstr "Notiz hinzufügen"
+
+#: src/Learner/NotesView.php:128
+msgid "All my notes and search"
+msgstr "Alle meine Notizen und Suche"
+
+#: src/Learner/NotesView.php:176
+msgid "Your note has been saved."
+msgstr "Deine Notiz wurde gespeichert."
+
+#: src/Learner/NotesView.php:177
+msgid "Your changes to the note have been saved."
+msgstr "Deine Änderungen an der Notiz wurden gespeichert."
+
+#: src/Learner/NotesView.php:178
+msgid "The note has been deleted."
+msgstr "Die Notiz wurde gelöscht."
+
+#: src/Learner/NotesView.php:187
+msgid "The note is empty. Please write some text."
+msgstr "Die Notiz ist leer. Bitte schreib einen Text."
+
+#: src/Learner/NotesView.php:189
+msgid "You have reached the maximum number of notes. Please delete notes you no longer need."
+msgstr "Du hast die höchste Anzahl an Notizen erreicht. Bitte lösche Notizen, die du nicht mehr brauchst."
+
+#: src/Learner/NotesView.php:192
+msgid "The note is too long."
+msgstr "Die Notiz ist zu lang."
+
+#. translators: 1: minimum, 2: maximum number of characters
+#: src/Learner/NotesView.php:234
+#, php-format
+msgid "Please enter between %1$s and %2$s characters to search."
+msgstr "Bitte gib für die Suche %1$s bis %2$s Zeichen ein."
+
+#. translators: 1: number of notes, 2: search text
+#: src/Learner/NotesView.php:248
+#, php-format
+msgid "%1$s note found for “%2$s”."
+msgid_plural "%1$s notes found for “%2$s”."
+msgstr[0] "%1$s Notiz für „%2$s“ gefunden."
+msgstr[1] "%1$s Notizen für „%2$s“ gefunden."
+
+#. translators: %s: number of notes
+#: src/Learner/NotesView.php:255
+#, php-format
+msgid "You have %s note."
+msgid_plural "You have %s notes."
+msgstr[0] "Du hast %s Notiz."
+msgstr[1] "Du hast %s Notizen."
+
+#: src/Learner/NotesView.php:261
+msgid "You can write notes on every lesson you have access to."
+msgstr "Du kannst zu jeder Lektion, auf die du Zugriff hast, Notizen schreiben."
+
+#: src/Learner/NotesView.php:261
+msgid "No notes match your search."
+msgstr "Keine Notiz passt zu deiner Suche."
+
+#: src/Learner/NotesView.php:320
+msgid "Lesson no longer available"
+msgstr "Lektion nicht mehr verfügbar"
+
+#. translators: %s: course title
+#: src/Learner/NotesView.php:327
+#, php-format
+msgid "Course: %s"
+msgstr "Kurs: %s"
+
+#: src/Learner/NotesView.php:333
+msgid "Delete this note"
+msgstr "Diese Notiz löschen"
+
+#: src/Learner/NotesView.php:346
+#: src/Learner/NotesView.php:347
+msgid "Search your notes"
+msgstr "Deine Notizen durchsuchen"
+
+#: src/Learner/NotesView.php:348
+msgid "Search"
+msgstr "Suchen"
+
+#. translators: %s: minimum number of characters
+#: src/Learner/NotesView.php:351
+#, php-format
+msgid "At least %s characters. Leave the field empty to see all notes."
+msgstr "Mindestens %s Zeichen. Lass das Feld leer, um alle Notizen zu sehen."
+
+#: src/Learner/NotesView.php:378
+msgid "Previous page"
+msgstr "Vorherige Seite"
+
+#. translators: 1: current page, 2: number of pages
+#: src/Learner/NotesView.php:383
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr "Seite %1$s von %2$s"
+
+#: src/Learner/NotesView.php:398
+msgid "Pages of your notes"
+msgstr "Seiten deiner Notizen"
+
+#. translators: %s: date and time
+#: src/Learner/NotesView.php:436
+#, php-format
+msgid "Last changed on %s"
+msgstr "Zuletzt geändert am %s"
+
+#. translators: %s: maximum number of characters
+#: src/Learner/NotesView.php:449
+#, php-format
+msgid "Each note can have up to %s characters."
+msgstr "Jede Notiz darf bis zu %s Zeichen haben."
 
 #: src/Learner/ProgressPanel.php:33
 msgid "Progress overview"
@@ -10692,10 +11640,6 @@ msgstr "Beispielgruppe"
 #: src/Notification/MailTemplates.php:591
 msgid "Sam Example"
 msgstr "Sam Beispiel"
-
-#: src/Notification/MailTemplates.php:596
-msgid "Correction"
-msgstr "Korrektur"
 
 #: src/Notification/MailTemplates.php:677
 msgid "You no longer want these messages? Unsubscribe: {{unsubscribe_url}}"
@@ -11205,163 +12149,187 @@ msgid "Enrollment of a course reopened"
 msgstr "Einschreibung eines Kurses wieder geöffnet"
 
 #: src/Ops/AuditView.php:114
+msgid "Course duplicated as a draft"
+msgstr "Kurs als Entwurf dupliziert"
+
+#: src/Ops/AuditView.php:115
+msgid "Course created from a template"
+msgstr "Kurs aus einer Vorlage angelegt"
+
+#: src/Ops/AuditView.php:116
 msgid "Progress report exported as CSV"
 msgstr "Fortschrittsbericht als CSV exportiert"
 
-#: src/Ops/AuditView.php:115
+#: src/Ops/AuditView.php:117
 msgid "Question saved"
 msgstr "Frage gespeichert"
 
-#: src/Ops/AuditView.php:116
+#: src/Ops/AuditView.php:118
 msgid "Question published"
 msgstr "Frage veröffentlicht"
 
-#: src/Ops/AuditView.php:117
+#: src/Ops/AuditView.php:119
 msgid "Question archived"
 msgstr "Frage archiviert"
 
-#: src/Ops/AuditView.php:118
+#: src/Ops/AuditView.php:120
 msgid "Questions of a module changed"
 msgstr "Fragen eines Moduls geändert"
 
-#: src/Ops/AuditView.php:119
+#: src/Ops/AuditView.php:121
 msgid "Exam saved"
 msgstr "Prüfung gespeichert"
 
-#: src/Ops/AuditView.php:120
+#: src/Ops/AuditView.php:122
 msgid "Exam published"
 msgstr "Prüfung veröffentlicht"
 
-#: src/Ops/AuditView.php:121
+#: src/Ops/AuditView.php:123
 msgid "Fixed exam form saved"
 msgstr "Fester Prüfungsbogen gespeichert"
 
-#: src/Ops/AuditView.php:122
+#: src/Ops/AuditView.php:124
 msgid "Fixed exam form frozen"
 msgstr "Fester Prüfungsbogen festgeschrieben"
 
-#: src/Ops/AuditView.php:123
+#: src/Ops/AuditView.php:125
 msgid "Fixed exam form retired"
 msgstr "Fester Prüfungsbogen außer Dienst gestellt"
 
-#: src/Ops/AuditView.php:124
+#: src/Ops/AuditView.php:126
 msgid "Question type changed (new version)"
 msgstr "Fragetyp geändert (neue Version)"
 
-#: src/Ops/AuditView.php:125
+#: src/Ops/AuditView.php:127
 msgid "Course exported as a package"
 msgstr "Kurs als Paket exportiert"
 
-#: src/Ops/AuditView.php:126
+#: src/Ops/AuditView.php:128
 msgid "Course exported with foreign content"
 msgstr "Kurs mit fremden Inhalten exportiert"
 
-#: src/Ops/AuditView.php:127
+#: src/Ops/AuditView.php:129
 msgid "Rights information of a course changed"
 msgstr "Rechteangaben eines Kurses geändert"
 
-#: src/Ops/AuditView.php:128
+#: src/Ops/AuditView.php:130
 msgid "Unclear rights of a course released"
 msgstr "Ungeklärte Rechte eines Kurses freigegeben"
 
-#: src/Ops/AuditView.php:129
+#: src/Ops/AuditView.php:131
 msgid "Access ended manually"
 msgstr "Zugang manuell beendet"
 
-#: src/Ops/AuditView.php:130
+#: src/Ops/AuditView.php:132
 msgid "Access suspended manually"
 msgstr "Zugang manuell ausgesetzt"
 
-#: src/Ops/AuditView.php:131
+#: src/Ops/AuditView.php:133
 msgid "Access resumed manually"
 msgstr "Zugang manuell fortgesetzt"
 
-#: src/Ops/AuditView.php:132
+#: src/Ops/AuditView.php:134
 msgid "Access rule of a course changed"
 msgstr "Zugangsregel eines Kurses geändert"
 
-#: src/Ops/AuditView.php:133
+#: src/Ops/AuditView.php:135
 msgid "Question tags changed"
 msgstr "Schlagwörter einer Frage geändert"
 
-#: src/Ops/AuditView.php:134
+#: src/Ops/AuditView.php:136
+msgid "Question duplicated"
+msgstr "Frage dupliziert"
+
+#: src/Ops/AuditView.php:137
+msgid "Older question version restored as draft"
+msgstr "Ältere Fragenversion als Entwurf wiederhergestellt"
+
+#: src/Ops/AuditView.php:138
+msgid "Questions of a lesson changed"
+msgstr "Fragen einer Lektion geändert"
+
+#: src/Ops/AuditView.php:139
+msgid "Order of the lessons of a module changed"
+msgstr "Reihenfolge der Lektionen eines Moduls geändert"
+
+#: src/Ops/AuditView.php:140
 msgid "Certificate issued manually"
 msgstr "Zertifikat manuell ausgestellt"
 
-#: src/Ops/AuditView.php:137
+#: src/Ops/AuditView.php:143
 msgid "Certificate list exported"
 msgstr "Zertifikatsliste exportiert"
 
-#: src/Ops/AuditView.php:138
+#: src/Ops/AuditView.php:144
 msgid "Certificate needs review after re-evaluation"
 msgstr "Zertifikat muss nach Neubewertung geprüft werden"
 
-#: src/Ops/AuditView.php:139
+#: src/Ops/AuditView.php:145
 msgid "Job retried"
 msgstr "Aufgabe erneut versucht"
 
-#: src/Ops/AuditView.php:140
+#: src/Ops/AuditView.php:146
 msgid "Dead letters discarded"
 msgstr "Unzustellbare Ereignisse verworfen"
 
-#: src/Ops/AuditView.php:141
+#: src/Ops/AuditView.php:147
 msgid "Cache emptied"
 msgstr "Cache geleert"
 
-#: src/Ops/AuditView.php:142
+#: src/Ops/AuditView.php:148
 msgid "Diagnostics package exported"
 msgstr "Diagnosepaket exportiert"
 
-#: src/Ops/AuditView.php:143
+#: src/Ops/AuditView.php:149
 msgid "Site identity confirmed after restore, move or copy"
 msgstr "Website-Identität nach Wiederherstellung, Umzug oder Kopie bestätigt"
 
-#: src/Ops/AuditView.php:144
+#: src/Ops/AuditView.php:150
 msgid "Protected folders moved"
 msgstr "Geschützte Ordner verschoben"
 
-#: src/Ops/AuditView.php:145
+#: src/Ops/AuditView.php:151
 msgid "Moving the protected folders failed"
 msgstr "Verschieben der geschützten Ordner fehlgeschlagen"
 
-#: src/Ops/AuditView.php:204
-#: src/Ops/AuditView.php:380
+#: src/Ops/AuditView.php:210
+#: src/Ops/AuditView.php:386
 msgid "Deleted user"
 msgstr "Gelöschter Benutzer"
 
-#: src/Ops/AuditView.php:204
-#: src/Ops/AuditView.php:380
+#: src/Ops/AuditView.php:210
+#: src/Ops/AuditView.php:386
 msgid "System"
 msgstr "System"
 
-#: src/Ops/AuditView.php:399
-#: src/Ops/AuditView.php:407
-#: src/Ops/AuditView.php:439
+#: src/Ops/AuditView.php:405
+#: src/Ops/AuditView.php:413
+#: src/Ops/AuditView.php:445
 msgid "(not shown)"
 msgstr "(nicht angezeigt)"
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:409
-#: src/Ops/AuditView.php:412
+#: src/Ops/AuditView.php:415
+#: src/Ops/AuditView.php:418
 msgid "not locked"
 msgstr "nicht gesperrt"
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:409
+#: src/Ops/AuditView.php:415
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr "gesperrt auf %1$s (%2$s)"
 
-#: src/Ops/AuditView.php:412
+#: src/Ops/AuditView.php:418
 msgid "locked"
 msgstr "gesperrt"
 
-#: src/Ops/AuditView.php:415
-#: src/Ops/AuditView.php:423
+#: src/Ops/AuditView.php:421
+#: src/Ops/AuditView.php:429
 msgid "inherit"
 msgstr "erben"
 
-#: src/Ops/AuditView.php:423
+#: src/Ops/AuditView.php:429
 msgid "(own value of the course)"
 msgstr "(eigener Wert des Kurses)"
 
@@ -11741,12 +12709,12 @@ msgid "%1$s %2$s is active and compatible. A connector is needed for a data exch
 msgstr "%1$s %2$s ist aktiv und kompatibel. Für einen Datenaustausch wird ein Connector benötigt; es ist keiner installiert."
 
 #: src/Ops/Monitor.php:162
-#: src/Rest/RestContract.php:243
+#: src/Rest/RestContract.php:245
 msgid "You are not allowed to do this."
 msgstr "Du darfst das nicht tun."
 
 #: src/Ops/Monitor.php:209
-#: src/Rest/RestContract.php:255
+#: src/Rest/RestContract.php:257
 msgid "Too many requests. Please wait a moment."
 msgstr "Zu viele Anfragen. Bitte warte einen Moment."
 
@@ -12470,15 +13438,25 @@ msgstr "Geschützte Kursdateien liegen außerhalb des Webroots (privat)."
 msgid "Direct access to the protected folders is blocked."
 msgstr "Der Direktzugriff auf die geschützten Ordner ist gesperrt."
 
-#: src/Privacy/PrivacyService.php:292
+#: src/Privacy/PrivacyService.php:299
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr "Course Captain behält das Protokoll (Manipulationsschutz) und die Kursinhalte."
 
 #. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:543
+#: src/Privacy/PrivacyService.php:605
 #, php-format
 msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
 msgstr "Course Captain speichert Lernfortschritt, Antworten, Prüfungsversuche, Zertifikate, Kurszugänge und Gruppenmitgliedschaften angemeldeter Lernender. Lernantworten werden %1$d Jahre nach Kursende aufbewahrt, Prüfungsversuche und Zertifikate %2$d Jahre, beendete Zugänge %2$d Jahre, das Protokoll %3$d Jahre und das Benachrichtigungsprotokoll %4$d Tage. Personenbezogene Daten lassen sich mit den Datenschutz-Werkzeugen von WordPress exportieren und löschen; angemeldete Lernende können einen Export oder eine Löschung selbst beantragen."
+
+#: src/Privacy/PrivacyService.php:612
+msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
+msgstr "Lernende können private Notizen zu Lektionen schreiben. Nur die Person, die eine Notiz geschrieben hat, kann sie lesen; Administratoren und Trainer/innen sehen Notizen in Course Captain nicht. Notizen bleiben gespeichert, bis die lernende Person sie löscht oder das Konto gelöscht wird, und sind Teil des Exports personenbezogener Daten."
+
+#. translators: %d: years assignment submissions are kept after the end of a course
+#: src/Privacy/PrivacyService.php:616
+#, php-format
+msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
+msgstr "Lernende können Aufgaben als Text oder Datei abgeben. Eine Abgabe, ihre Dateien, Rückmeldung und Bewertung sehen die lernende Person sowie die Trainer/innen, Autor/innen und Kursmanager/innen des Kurses, die sie bewerten. Abgaben und ihre Dateien werden %d Jahre nach dem Ende eines Kurses aufbewahrt und sind Teil von Export und Löschung personenbezogener Daten."
 
 #: src/Privacy/SelfService.php:184
 #: src/Privacy/SelfService.php:228
@@ -12509,35 +13487,35 @@ msgstr "Danke. Deine Anfrage wurde bestätigt."
 msgid "Data request"
 msgstr "Datenanfrage"
 
-#: src/Privacy/SelfService.php:261
+#: src/Privacy/SelfService.php:284
 msgid "Please log in to request an export or erasure of your data."
 msgstr "Bitte melde dich an, um einen Export oder die Löschung deiner Daten zu beantragen."
 
-#: src/Privacy/SelfService.php:265
+#: src/Privacy/SelfService.php:288
 msgid "Please check your mailbox and confirm the request."
 msgstr "Bitte sieh in dein Postfach und bestätige die Anfrage."
 
-#: src/Privacy/SelfService.php:266
+#: src/Privacy/SelfService.php:289
 msgid "The request is already open; the confirmation mail was sent again."
 msgstr "Die Anfrage ist bereits offen; die Bestätigungsmail wurde erneut gesendet."
 
-#: src/Privacy/SelfService.php:267
+#: src/Privacy/SelfService.php:290
 msgid "The request is confirmed and being processed."
 msgstr "Die Anfrage ist bestätigt und wird bearbeitet."
 
-#: src/Privacy/SelfService.php:268
+#: src/Privacy/SelfService.php:291
 msgid "Too many requests today. Please try again tomorrow."
 msgstr "Zu viele Anfragen heute. Bitte versuche es morgen erneut."
 
-#: src/Privacy/SelfService.php:269
+#: src/Privacy/SelfService.php:292
 msgid "The request could not be sent."
 msgstr "Die Anfrage konnte nicht gesendet werden."
 
-#: src/Privacy/SelfService.php:273
+#: src/Privacy/SelfService.php:296
 msgid "Request a copy of my data"
 msgstr "Kopie meiner Daten anfordern"
 
-#: src/Privacy/SelfService.php:274
+#: src/Privacy/SelfService.php:297
 msgid "Request erasure of my data"
 msgstr "Löschung meiner Daten beantragen"
 
@@ -13103,162 +14081,174 @@ msgid "Enrollment closed"
 msgstr "Einschreibung geschlossen"
 
 #: src/Rest/RestContract.php:224
+msgid "Cannot be duplicated"
+msgstr "Nicht duplizierbar"
+
+#: src/Rest/RestContract.php:225
+msgid "Template not importable"
+msgstr "Vorlage nicht importierbar"
+
+#: src/Rest/RestContract.php:226
 msgid "Function switched off"
 msgstr "Funktion ausgeschaltet"
 
-#: src/Rest/RestContract.php:225
+#: src/Rest/RestContract.php:227
 msgid "Group not active"
 msgstr "Gruppe nicht aktiv"
 
-#: src/Rest/RestContract.php:226
+#: src/Rest/RestContract.php:228
 msgid "Group busy"
 msgstr "Gruppe ausgelastet"
 
-#: src/Rest/RestContract.php:227
-#: src/Rest/RestContract.php:228
 #: src/Rest/RestContract.php:229
+#: src/Rest/RestContract.php:230
+#: src/Rest/RestContract.php:231
 msgid "Invitation no longer valid"
 msgstr "Einladung nicht mehr gültig"
 
-#: src/Rest/RestContract.php:230
+#: src/Rest/RestContract.php:232
 msgid "Invitation for another address"
 msgstr "Einladung für eine andere Adresse"
 
-#: src/Rest/RestContract.php:244
+#: src/Rest/RestContract.php:246
 msgid "Your learning access on this site is locked."
 msgstr "Dein Lernzugang auf dieser Website ist gesperrt."
 
-#: src/Rest/RestContract.php:245
+#: src/Rest/RestContract.php:247
 msgid "This content is not available to you right now."
 msgstr "Dieser Inhalt steht dir gerade nicht zur Verfügung."
 
-#: src/Rest/RestContract.php:246
+#: src/Rest/RestContract.php:248
 msgid "The requested item was not found."
 msgstr "Das angeforderte Element wurde nicht gefunden."
 
-#: src/Rest/RestContract.php:247
+#: src/Rest/RestContract.php:249
 msgid "Some data is not valid. Please check it."
 msgstr "Einige Daten sind ungültig. Bitte prüfe sie."
 
-#: src/Rest/RestContract.php:248
+#: src/Rest/RestContract.php:250
 msgid "Please confirm the warnings first."
 msgstr "Bitte bestätige zuerst die Warnungen."
 
-#: src/Rest/RestContract.php:249
+#: src/Rest/RestContract.php:251
 msgid "A parameter is missing or invalid."
 msgstr "Ein Parameter fehlt oder ist ungültig."
 
-#: src/Rest/RestContract.php:250
+#: src/Rest/RestContract.php:252
 msgid "This link or token is not valid."
 msgstr "Dieser Link oder Token ist ungültig."
 
-#: src/Rest/RestContract.php:251
+#: src/Rest/RestContract.php:253
 msgid "The request key is missing or invalid. Please reload the page and try again."
 msgstr "Der Anfrageschlüssel fehlt oder ist ungültig. Bitte lade die Seite neu und versuche es noch einmal."
 
-#: src/Rest/RestContract.php:252
+#: src/Rest/RestContract.php:254
 msgid "This request key was already used for a different request."
 msgstr "Dieser Anfrageschlüssel wurde bereits für eine andere Anfrage verwendet."
 
-#: src/Rest/RestContract.php:253
+#: src/Rest/RestContract.php:255
 msgid "The same request is still being processed. Please try again shortly."
 msgstr "Dieselbe Anfrage wird noch bearbeitet. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:254
+#: src/Rest/RestContract.php:256
 msgid "Someone changed this in the meantime. Please reload."
 msgstr "Jemand hat das inzwischen geändert. Bitte lade neu."
 
-#: src/Rest/RestContract.php:256
+#: src/Rest/RestContract.php:258
 msgid "Maintenance is running. Please try again shortly."
 msgstr "Es läuft eine Wartung. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:257
+#: src/Rest/RestContract.php:259
 msgid "This is temporarily unavailable. Please try again later."
 msgstr "Das ist vorübergehend nicht verfügbar. Bitte versuche es später noch einmal."
 
-#: src/Rest/RestContract.php:258
+#: src/Rest/RestContract.php:260
 msgid "This exam cannot be started right now."
 msgstr "Diese Prüfung kann gerade nicht gestartet werden."
 
-#: src/Rest/RestContract.php:259
+#: src/Rest/RestContract.php:261
 msgid "The exam is already starting. Please wait a moment."
 msgstr "Die Prüfung wird bereits gestartet. Bitte warte einen Moment."
 
-#: src/Rest/RestContract.php:260
+#: src/Rest/RestContract.php:262
 msgid "You have no attempts left for this exam right now."
 msgstr "Du hast für diese Prüfung gerade keine Versuche mehr."
 
-#: src/Rest/RestContract.php:261
+#: src/Rest/RestContract.php:263
 msgid "The time for this exam is over."
 msgstr "Die Zeit für diese Prüfung ist abgelaufen."
 
-#: src/Rest/RestContract.php:262
+#: src/Rest/RestContract.php:264
 msgid "This attempt has already been submitted."
 msgstr "Dieser Versuch wurde bereits abgegeben."
 
-#: src/Rest/RestContract.php:264
+#: src/Rest/RestContract.php:266
 msgid "This answer can no longer be changed."
 msgstr "Diese Antwort kann nicht mehr geändert werden."
 
-#: src/Rest/RestContract.php:265
+#: src/Rest/RestContract.php:267
 msgid "Please choose a valid answer."
 msgstr "Bitte wähle eine gültige Antwort."
 
-#: src/Rest/RestContract.php:266
+#: src/Rest/RestContract.php:268
 msgid "The attempt changed in the meantime. Please try again."
 msgstr "Der Versuch wurde inzwischen geändert. Bitte versuche es noch einmal."
 
-#: src/Rest/RestContract.php:267
+#: src/Rest/RestContract.php:269
 msgid "This submission can no longer be changed."
 msgstr "Diese Einreichung kann nicht mehr geändert werden."
 
-#: src/Rest/RestContract.php:269
+#: src/Rest/RestContract.php:271
 msgid "This file was not accepted. Please check its type and size."
 msgstr "Diese Datei wurde nicht akzeptiert. Bitte prüfe Typ und Größe."
 
-#: src/Rest/RestContract.php:270
+#: src/Rest/RestContract.php:272
 msgid "Please check the points and add the required comment or reason."
 msgstr "Bitte prüfe die Punkte und füge den erforderlichen Kommentar oder Grund hinzu."
 
-#: src/Rest/RestContract.php:271
+#: src/Rest/RestContract.php:273
 msgid "Your export is still being created. Please try again shortly."
 msgstr "Dein Export wird noch erstellt. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:272
+#: src/Rest/RestContract.php:274
 msgid "This download has expired. Please request a new export."
 msgstr "Dieser Download ist abgelaufen. Bitte fordere einen neuen Export an."
 
-#: src/Rest/RestContract.php:273
+#: src/Rest/RestContract.php:275
 msgid "The export could not be created. Please request a new export."
 msgstr "Der Export konnte nicht erstellt werden. Bitte fordere einen neuen Export an."
 
-#: src/Rest/RestContract.php:274
+#: src/Rest/RestContract.php:276
 msgid "There is no free place in this group right now. Please ask the person who manages the group."
 msgstr "In dieser Gruppe ist gerade kein Platz frei. Bitte wende dich an die Person, die die Gruppe verwaltet."
 
-#: src/Rest/RestContract.php:275
+#: src/Rest/RestContract.php:277
 msgid "Enrollment for this course is closed. People who are already enrolled keep their access."
 msgstr "Die Einschreibung für diesen Kurs ist geschlossen. Bereits Eingeschriebene behalten ihren Zugang."
 
-#: src/Rest/RestContract.php:276
+#: src/Rest/RestContract.php:279
+msgid "The template did not pass the import check. Nothing was created."
+msgstr "Die Vorlage hat die Importprüfung nicht bestanden. Es wurde nichts angelegt."
+
+#: src/Rest/RestContract.php:280
 msgid "This function is switched off on this website."
 msgstr "Diese Funktion ist auf dieser Website ausgeschaltet."
 
-#: src/Rest/RestContract.php:277
+#: src/Rest/RestContract.php:281
 msgid "This group is not active at the moment. Please contact the person who manages the group."
 msgstr "Diese Gruppe ist derzeit nicht aktiv. Bitte wende dich an die Person, die die Gruppe verwaltet."
 
-#: src/Rest/RestContract.php:278
+#: src/Rest/RestContract.php:282
 msgid "Many people are joining at the same time. Please try again in a moment."
 msgstr "Gerade treten viele Personen gleichzeitig bei. Bitte versuche es gleich noch einmal."
 
-#: src/Rest/RestContract.php:279
-#: src/Rest/RestContract.php:280
-#: src/Rest/RestContract.php:281
+#: src/Rest/RestContract.php:283
+#: src/Rest/RestContract.php:284
+#: src/Rest/RestContract.php:285
 msgid "This invitation is no longer valid. Please ask the person who manages the group for a new invitation."
 msgstr "Diese Einladung ist nicht mehr gültig. Bitte die Person, die die Gruppe verwaltet, um eine neue Einladung."
 
-#: src/Rest/RestContract.php:282
+#: src/Rest/RestContract.php:286
 msgid "This invitation is for a different email address. Log in with the invited account or ask the person who manages the group for a new invitation."
 msgstr "Diese Einladung gilt für eine andere E-Mail-Adresse. Melde dich mit dem eingeladenen Konto an oder bitte die Person, die die Gruppe verwaltet, um eine neue Einladung."
 

@@ -26,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
  * deleted, verification then `ccap_not_found`), manual/group grants, staff
  * assignments, locks, accommodations, notifications and assignment
  * submissions; seats are released (address and token emptied); owned
- * groups lose their owner (GM-102). Grants of purchase sources
+ * groups lose their owner (GM-102); private learning notes are deleted
+ * (R2-01, E-397). Grants of purchase sources
  * ({@see \CourseCaptain\Access\PurchaseSources::all()}) are pseudonymised instead of deleted
  * (R0-09 §7, R0-31 RT-13): running ones end as `revoked`
  * (`account_deleted`, grant event and outbox), then `user_id = NULL` and
@@ -115,6 +116,7 @@ final class PrivacyService {
 		'ccap_accommodation'         => 'personal',
 		'ccap_notification'          => 'personal',
 		'ccap_reset_journal'         => 'personal',
+		'ccap_note'                  => 'personal',
 	);
 
 	/**
@@ -159,6 +161,7 @@ final class PrivacyService {
 		'ccap_notification.recipient_user_id' => array( 'delete', 'cc-notifications' ),
 		'ccap_reset_journal.user_id'          => array( 'delete', '' ),
 		'ccap_reset_journal.actor_user_id'    => array( 'null', '' ),
+		'ccap_note.user_id'                   => array( 'delete', 'cc-notes' ),
 	);
 
 	/**
@@ -177,6 +180,8 @@ final class PrivacyService {
 		'cc-grants'        => array( 'Course access', 'ccap_grant', 'user_id', array( 'course_id', 'module_id', 'status', 'source_type', 'valid_from', 'valid_until', 'created_at' ) ),
 		'cc-seats'         => array( 'Group seats', 'ccap_seat', 'user_id', array( 'group_id', 'status', 'invited_at', 'claimed_at', 'removed_at' ) ),
 		'cc-notifications' => array( 'Notifications', 'ccap_notification', 'recipient_user_id', array( 'type', 'status', 'created_at', 'sent_at' ) ),
+		// R2-01 (E-397): private learning notes with their full text; only in the export of the author.
+		'cc-notes'         => array( 'Learning notes', 'ccap_note', 'user_id', array( 'uid', 'course_id', 'lesson_id', 'body', 'created_at', 'updated_at' ) ),
 	);
 
 	/**
@@ -209,6 +214,8 @@ final class PrivacyService {
 		// Second pass after the account row is gone (CON-014): rows a parallel request wrote
 		// between the first pass and the deletion are erased too.
 		add_action( 'deleted_user', array( self::class, 'on_deleted_user' ) );
+		// MS-018 (R0-25 MS-R-14): a network-wide account deletion erases on every site with own tables.
+		add_action( 'wpmu_delete_user', array( self::class, 'on_network_delete_user' ) );
 		add_action( 'admin_init', array( self::class, 'policy_text' ) );
 	}
 
@@ -322,6 +329,61 @@ final class PrivacyService {
 	}
 
 	/**
+	 * Network-wide account deletion (MS-018, R0-25 MS-R-14 and MS-R-07):
+	 * `wpmu_delete_user` fires neither `delete_user` nor `deleted_user` per
+	 * site (only `deleted_user` once on the current site), so the eraser and
+	 * the invitation cleanup run here on every site that has Course Captain
+	 * tables (schema version stored), also where the plugin is deactivated.
+	 * Removing a user from one site alone erases nothing.
+	 *
+	 * @param mixed $user_id User.
+	 * @return void
+	 */
+	public static function on_network_delete_user( $user_id ): void {
+		$user_id = (int) $user_id;
+		if ( $user_id <= 0 || ! is_multisite() ) {
+			return;
+		}
+		$user    = get_userdata( $user_id );
+		$email   = $user instanceof \WP_User ? (string) $user->user_email : '';
+		$current = get_current_blog_id();
+		foreach ( get_sites(
+			array(
+				'fields' => 'ids',
+				'number' => 0,
+			)
+		) as $site_id ) {
+			$site_id = (int) $site_id;
+			if ( false === get_blog_option( $site_id, \CourseCaptain\Storage\Migrator::DB_VERSION, false ) ) {
+				continue;
+			}
+			if ( $site_id === $current ) {
+				// The current site also gets `deleted_user` afterwards (second pass, CON-014).
+				self::erase_invitations( $email );
+				self::erase_user( $user_id );
+				continue;
+			}
+			switch_to_blog( $site_id );
+			try {
+				self::erase_invitations( $email );
+				self::erase_user( $user_id );
+			} catch ( \Throwable $e ) {
+				// Another site's failure never blocks the account deletion; it is logged without personal data.
+				\CourseCaptain\Ops\Log::write(
+					'error',
+					'privacy.network_erase_failed',
+					array(
+						'site'  => $site_id,
+						'error' => get_class( $e ),
+					)
+				);
+			} finally {
+				restore_current_blog();
+			}
+		}
+	}
+
+	/**
 	 * Remove all personal rows of a user.
 	 *
 	 * @param int $user_id User.
@@ -346,7 +408,7 @@ final class PrivacyService {
 				$n += $db->execute( $db->prepare( 'DELETE a FROM `' . $db->table( 'ccap_attempt_answer' ) . '` a JOIN `' . $db->table( 'ccap_attempt' ) . '` t ON t.id = a.attempt_id WHERE t.user_id = %d', $user_id ) );
 				$n += $db->execute( $db->prepare( 'DELETE q FROM `' . $db->table( 'ccap_exam_session_question' ) . '` q JOIN `' . $db->table( 'ccap_exam_session' ) . '` s ON s.id = q.session_id WHERE s.user_id = %d', $user_id ) );
 				$n += $db->execute( $db->prepare( 'DELETE e FROM `' . $db->table( 'ccap_grant_event' ) . '` e JOIN `' . $db->table( 'ccap_grant' ) . '` g ON g.id = e.grant_id WHERE g.user_id = %d', $user_id ) );
-				foreach ( array( 'ccap_course_progress', 'ccap_activity_progress', 'ccap_question_progress', 'ccap_attempt', 'ccap_favorite', 'ccap_collection', 'ccap_exam_session', 'ccap_grant', 'ccap_course_staff', 'ccap_learner_lock', 'ccap_accommodation', 'ccap_request_idempotency', 'ccap_reset_journal' ) as $table ) {
+				foreach ( array( 'ccap_course_progress', 'ccap_activity_progress', 'ccap_question_progress', 'ccap_attempt', 'ccap_favorite', 'ccap_collection', 'ccap_exam_session', 'ccap_grant', 'ccap_course_staff', 'ccap_learner_lock', 'ccap_accommodation', 'ccap_request_idempotency', 'ccap_reset_journal', 'ccap_note' ) as $table ) {
 					$del( $table, 'user_id' );
 				}
 				$del( 'ccap_notification', 'recipient_user_id' );
@@ -546,6 +608,14 @@ final class PrivacyService {
 			(int) $p['audit_log_years'],
 			(int) $p['notification_log_days']
 		);
-		return '<p>' . esc_html( $text ) . '</p>';
+		// R2-01 (E-397): notes are private to their author.
+		$notes = __( 'Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export.', 'course-captain' );
+		// R1-46 / R2-06 (RT-45, E-289): assignment submissions with their files.
+		$assignments = sprintf(
+			/* translators: %d: years assignment submissions are kept after the end of a course */
+			__( 'Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure.', 'course-captain' ),
+			(int) $p['raw_answers_years_after_course_end']
+		);
+		return '<p>' . esc_html( $text ) . '</p><p>' . esc_html( $assignments ) . '</p><p>' . esc_html( $notes ) . '</p>';
 	}
 }

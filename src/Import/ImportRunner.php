@@ -35,7 +35,9 @@ defined( 'ABSPATH' ) || exit;
  *   by bytes with at least one file per chunk) → status `activating` →
  *   `questions` (switch revisions) → `archive` → `courses` (validator,
  *   one transaction per course, blockers hold the course, E-179; the
- *   course's imported exam rules are published with it) → `blueprints`
+ *   course's imported exam rules are published with it; a course record
+ *   with `editorial_status` draft/review/approved stays a draft without a
+ *   revision, E-411) → `blueprints`
  *   (rules of courses outside the package) → `finalize` (`published`,
  *   supersede, audit).
  * - A chunk is one transaction: lease heartbeat (fencing), objects (each
@@ -787,6 +789,10 @@ final class ImportRunner {
 										)
 									)
 								);
+								if ( 'courses' === $entity && $result['draft'] ) {
+									// A course record with `editorial_status` draft/review/approved is written but stays a draft (R0-10 §1.3, E-411).
+									$message = (string) wp_json_encode( array( 'draft' => true ) );
+								}
 								if ( null !== $result['payload'] ) {
 									// Exam rule written as draft; published with its course in the activation.
 									$message = (string) wp_json_encode( $result['payload'] );
@@ -977,7 +983,7 @@ final class ImportRunner {
 	 */
 	private function course_chunk( Actor $actor, int $batch, array $row, Lease $lease ): string {
 		$log  = $this->db->table( 'ccap_import_item_log' );
-		$next = $this->db->row( $this->db->prepare( "SELECT id, source_id, object_id FROM `{$log}` WHERE batch_id = %d AND entity = 'courses' AND action NOT IN ('archive', 'error') AND outcome IN ('ok', 'conflict_kept') AND object_id IS NOT NULL AND id > %d ORDER BY id LIMIT 1", $batch, (int) ( self::run_state( $row )['after'] ?? 0 ) ) );
+		$next = $this->db->row( $this->db->prepare( "SELECT id, source_id, object_id, message FROM `{$log}` WHERE batch_id = %d AND entity = 'courses' AND action NOT IN ('archive', 'error') AND outcome IN ('ok', 'conflict_kept') AND object_id IS NOT NULL AND id > %d ORDER BY id LIMIT 1", $batch, (int) ( self::run_state( $row )['after'] ?? 0 ) ) );
 		if ( null === $next ) {
 			return $this->db->transaction(
 				function () use ( $batch, $lease ): string {
@@ -989,7 +995,22 @@ final class ImportRunner {
 			);
 		}
 		$course = (int) $next['object_id'];
-		$lock   = NamedLock::for_key( $this->db, 'course-publish:' . $course );
+		if ( ! empty( ( (array) json_decode( (string) ( $next['message'] ?? '' ), true ) )['draft'] ) ) {
+			// Draft course record (E-411): no validator run and no revision; its exam rules stay drafts.
+			return $this->db->transaction(
+				function () use ( $batch, $lease, $next, $course ): string {
+					$stats         = $this->lock_stats( $batch, $lease );
+					$run           = (array) $stats['run'];
+					$run['drafts'] = array_values( array_unique( array_merge( (array) ( $run['drafts'] ?? array() ), array( $course ) ) ) );
+					$run['after']  = (int) $next['id'];
+					$run['done']   = (int) ( $run['done'] ?? 0 ) + 1;
+					$stats['run']  = $run;
+					$this->save( $batch, $stats );
+					return 'course_kept_draft';
+				}
+			);
+		}
+		$lock = NamedLock::for_key( $this->db, 'course-publish:' . $course );
 		if ( NamedLock::ACQUIRED !== $lock->acquire( 2 ) ) {
 			throw new StorageException( 'Course is locked.', 1205 );
 		}
@@ -1091,7 +1112,7 @@ final class ImportRunner {
 			function () use ( $actor, $batch, $lease ): string {
 				$stats = $this->lock_stats( $batch, $lease );
 				$run   = (array) $stats['run'];
-				$this->service->activate_blueprints( $actor, $batch, null, array_values( array_map( 'intval', (array) ( $run['held'] ?? array() ) ) ) );
+				$this->service->activate_blueprints( $actor, $batch, null, array_values( array_map( 'intval', array_merge( (array) ( $run['held'] ?? array() ), (array) ( $run['drafts'] ?? array() ) ) ) ) );
 				$stats['run']['phase'] = 'finalize';
 				$this->save( $batch, $stats );
 				return 'blueprints_activated';
@@ -1119,6 +1140,7 @@ final class ImportRunner {
 				$stats['run']            = $run;
 				$stats['failed_objects'] = (int) $this->db->scalar( $this->db->prepare( 'SELECT COUNT(*) FROM `' . $this->db->table( 'ccap_import_item_log' ) . "` WHERE batch_id = %d AND outcome IN ('failed', 'skipped_dependency', 'error')", $batch ) );
 				$stats['held_courses']   = array_values( (array) ( $run['held'] ?? array() ) );
+				$stats['draft_courses']  = array_values( (array) ( $run['drafts'] ?? array() ) );
 				$this->db->execute( $this->db->prepare( 'UPDATE `' . $this->db->table( 'ccap_import_batch' ) . "` SET status = 'published', published_at = %s, heartbeat_at = %s, stats = %s WHERE id = %d AND status = 'activating'", $this->db->now(), $this->db->now(), (string) wp_json_encode( $stats ), $batch ) );
 				return $stats;
 			}

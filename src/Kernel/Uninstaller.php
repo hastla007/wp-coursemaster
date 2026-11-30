@@ -97,6 +97,8 @@ final class Uninstaller {
 		 */
 		do_action( 'course_captain_uninstall', $manifest );
 
+		self::delete_personal_files();
+
 		global $wpdb;
 		foreach ( UninstallManifest::user_options() as $user_option ) {
 			delete_metadata( 'user', 0, $wpdb->get_blog_prefix() . $user_option, '', true );
@@ -120,6 +122,31 @@ final class Uninstaller {
 		SiteIdentity::delete_journal();
 
 		return true;
+	}
+
+	/**
+	 * Personal files outside the tables (R2-06): uploaded assignment files
+	 * (RT-45) and self-service export files (RT-36) are deleted before the
+	 * tables that reference them are dropped. Other folders stay until the
+	 * folder step of R0-16 §2.5 Nr. 7 (R1-23 O-5). A failure never stops the
+	 * uninstall.
+	 *
+	 * @return void
+	 */
+	private static function delete_personal_files(): void {
+		$db = Database::current();
+		if ( array_key_exists( 'ccap_assignment_submission', ( new SchemaInspector( $db ) )->tables() ) ) {
+			try {
+				\CourseCaptain\Assignment\AssignmentService::purge_all( $db );
+			} catch ( \Throwable $e ) {
+				unset( $e );
+			}
+		}
+		try {
+			\CourseCaptain\Privacy\DataExport::purge_files( PHP_INT_MAX );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
 	}
 
 	/**

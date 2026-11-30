@@ -379,15 +379,26 @@ final class Migrator implements MigrationRunner {
 					$result['status'] = 'skipped_locked';
 					return $result;
 				}
+				// Double check under the lock: a runner that finished meanwhile created the tables (MIG-003).
+				$bootstrap_missing = array() !== array_diff( Schema::BOOTSTRAP_TABLES, array_keys( $this->inspector->tables() ) );
 			}
 			if ( $bootstrap_missing ) {
 				$result['dbdelta'] = $this->db_delta( Schema::BOOTSTRAP_TABLES );
+			} elseif ( NamedLock::UNAVAILABLE === $lock_mode && $this->bootstrap_lock_held() ) {
+				// Another runner is still bootstrapping; it takes the lease next (MIG-003: no DDL outside the winner).
+				$result['status'] = 'skipped_locked';
+				return $result;
 			}
 
 			$lease = Lease::acquire( $this->db, self::LEASE_NAME, self::LEASE_TTL_DDL, NamedLock::ACQUIRED === $lock_mode );
 			if ( null === $lease ) {
 				$result['status'] = 'skipped_locked';
 				return $result;
+			}
+			if ( $bootstrap_lock ) {
+				// From here the lease (with crash takeover) protects the run; a held bootstrap lock only covers the bootstrap.
+				delete_option( self::BOOTSTRAP_LOCK );
+				$bootstrap_lock = false;
 			}
 			if ( ! $bootstrap_missing ) {
 				// Drift repair of existing bootstrap tables only by the lease holder (MIG-003: no DDL outside the winner).
@@ -950,6 +961,17 @@ final class Migrator implements MigrationRunner {
 		if ( NamedLock::ACQUIRED === $lock->acquire_state() && ! $lock->still_held() ) {
 			throw new MigrationFencedException( 'Named lock lost.' );
 		}
+	}
+
+	/**
+	 * Whether another runner holds an unexpired bootstrap option lock.
+	 *
+	 * @return bool
+	 */
+	private function bootstrap_lock_held(): bool {
+		$options = $this->db->wpdb()->options;
+		$until   = $this->db->scalar( $this->db->prepare( "SELECT option_value FROM `{$options}` WHERE option_name = %s", self::BOOTSTRAP_LOCK ) );
+		return null !== $until && (int) $until >= $this->db->time();
 	}
 
 	/**
