@@ -1,0 +1,48 @@
+{
+	"id": "FX-05",
+	"title": "Partial refund: one of three lines fully refunded revokes only its grant; amount-only refund changes nothing; a manual whole-course grant keeps access",
+	"fin": [ "FIN-020", "FIN-022", "FIN-025" ],
+	"sources": [ "R0-40 §4.3", "R0-40 §5 FR-03/FR-05", "CORE-05", "E-466" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "learner" ],
+	"courses": [ "a", "b", "c" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "learner", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ] }, { "line": "2", "targets": [ "b" ] }, { "line": "3", "targets": [ "c" ] } ] },
+			"expect": { "code": "updated", "rows": { "shop:o1": 3 }, "access": { "learner:a": true, "learner:b": true, "learner:c": true } }
+		},
+		{
+			"do": "manual_grant", "user": "learner", "course": "c",
+			"note": "FIN-025: an operator grant for course c from another source"
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "lines": [ { "line": "1", "targets": [ "a" ] }, { "line": "2", "targets": [ "b" ], "refund": "full" }, { "line": "3", "targets": [ "c" ], "refund": "full" } ] },
+			"note": "FIN-020: lines 2 and 3 fully refunded",
+			"expect": {
+				"code": "updated",
+				"grants": [
+					{ "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active", "reason": "order_paid" },
+					{ "partner": "shop", "ref": "o1", "line": "2", "course": "b", "status": "revoked", "reason": "item_refunded" },
+					{ "partner": "shop", "ref": "o1", "line": "3", "course": "c", "status": "revoked", "reason": "item_refunded" }
+				],
+				"access": { "learner:a": true, "learner:b": false, "learner:c": true },
+				"outbox": { "grant.revoked": 2 }
+			}
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "lines": [ { "line": "1", "targets": [ "a" ], "refund": "amount" }, { "line": "2", "targets": [ "b" ], "refund": "full" }, { "line": "3", "targets": [ "c" ], "refund": "full" } ] },
+			"note": "FIN-022: a refund as an amount without a line changes no grant",
+			"expect": {
+				"code": "unchanged",
+				"grants": [ { "partner": "shop", "ref": "o1", "line": "1", "course": "a", "status": "active" } ],
+				"access": { "learner:a": true },
+				"outbox": { "grant.revoked": 2 }
+			}
+		}
+	]
+}

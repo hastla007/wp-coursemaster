@@ -1,0 +1,51 @@
+{
+	"id": "FX-03",
+	"title": "Voucher deadline: partner unavailable → failed, retry after return → active (G-13); timeout → failed stays failed",
+	"fin": [ "FIN-040", "FIN-076", "FIN-016" ],
+	"sources": [ "R0-40 §3.4", "E-503", "E-294", "R0-09 G-06/G-13", "E-506" ],
+	"partners": {
+		"voucher": { "profile": "voucher" }
+	},
+	"users": [ "learner", "other" ],
+	"courses": [ "a" ],
+	"steps": [
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "user": "learner", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "partner_unavailable" },
+			"note": "FIN-040: 24 h passed while the partner was down – no release possible",
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "failed", "reason": "partner_unavailable" } ], "access": { "learner:a": false } }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk1",
+			"set": { "status": "committed" },
+			"note": "after the partner's return the audited retry reads committed → active (G-13)",
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk1", "line": "0", "course": "a", "status": "active", "reason": "voucher_committed", "revision": 1 } ], "access": { "learner:a": true } }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "user": "other", "status": "reserved", "lines": [ { "line": "0", "targets": [ "a" ] } ] },
+			"expect": { "code": "updated" }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "status": "timed_out" },
+			"note": "FIN-076: partner reachable, deadline passed → release, grant failed (pending_timeout)",
+			"expect": { "code": "updated", "grants": [ { "partner": "voucher", "ref": "rk2", "line": "0", "course": "a", "status": "failed", "reason": "pending_timeout" } ] }
+		},
+		{
+			"do": "change", "partner": "voucher", "ref": "rk2",
+			"set": { "status": "released" },
+			"note": "E-503: revoked on a failed grant changes nothing and logs nothing",
+			"expect": { "code": "unchanged", "grants": [ { "partner": "voucher", "ref": "rk2", "line": "0", "course": "a", "status": "failed", "reason": "pending_timeout" } ], "grant_events": { "ignored": 0 }, "access": { "other:a": false } }
+		},
+		{
+			"do": "check",
+			"expect": { "outbox": { "grant.created": 2, "grant.failed": 2, "grant.activated": 1 } }
+		}
+	]
+}

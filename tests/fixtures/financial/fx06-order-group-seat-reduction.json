@@ -1,0 +1,58 @@
+{
+	"id": "FX-06",
+	"title": "Group line: 10 seats, 3 refunded → 7 seats, the last joined lose their seat; a single-line refund next to it only touches that line",
+	"fin": [ "FIN-021", "FIN-020" ],
+	"sources": [ "R0-40 §2.2 Menge", "R0-40 §5 FR-04", "R0-09 §4.4", "R0-09 RF-04", "E-462" ],
+	"partners": {
+		"shop": { "profile": "order" }
+	},
+	"users": [ "buyer" ],
+	"courses": [ "a", "b" ],
+	"steps": [
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "user": "buyer", "status": "paid", "lines": [ { "line": "1", "targets": [ "a" ], "seats_per_item": 1, "qty": 10 }, { "line": "2", "targets": [ "b" ] } ] },
+			"expect": {
+				"code": "updated",
+				"group": { "partner": "shop", "ref": "o1", "line": "1", "seats": 10, "status": "active", "occupied": 0 },
+				"grants": [ { "partner": "shop", "ref": "o1", "line": "2", "course": "b", "status": "active" } ],
+				"access": { "buyer:b": true }
+			}
+		},
+		{
+			"do": "fill_group", "partner": "shop", "ref": "o1", "line": "1", "members": 9,
+			"expect": { "group": { "partner": "shop", "ref": "o1", "line": "1", "occupied": 9 }, "access": { "seat1:a": true, "seat9:a": true } }
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "lines": [ { "line": "1", "targets": [ "a" ], "seats_per_item": 1, "qty": 10, "refunded_qty": 3 }, { "line": "2", "targets": [ "b" ] } ] },
+			"note": "FIN-021: 3 of 10 seats refunded → 7 seats; the two last joined members lose access",
+			"expect": {
+				"code": "updated",
+				"group": { "partner": "shop", "ref": "o1", "line": "1", "seats": 7, "status": "active", "occupied": 7 },
+				"access": { "seat1:a": true, "seat7:a": true, "seat8:a": false, "seat9:a": false, "buyer:b": true }
+			}
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "lines": [ { "line": "1", "targets": [ "a" ], "seats_per_item": 1, "qty": 10, "refunded_qty": 3 }, { "line": "2", "targets": [ "b" ], "refund": "full" } ] },
+			"note": "FIN-020 next to a group line: only line 2 is revoked",
+			"expect": {
+				"code": "updated",
+				"grants": [ { "partner": "shop", "ref": "o1", "line": "2", "course": "b", "status": "revoked", "reason": "item_refunded" } ],
+				"group": { "partner": "shop", "ref": "o1", "line": "1", "seats": 7, "status": "active", "occupied": 7 },
+				"access": { "buyer:b": false, "seat1:a": true }
+			}
+		},
+		{
+			"do": "change", "partner": "shop", "ref": "o1",
+			"set": { "lines": [ { "line": "1", "targets": [ "a" ], "seats_per_item": 1, "qty": 10, "refunded_qty": 10 }, { "line": "2", "targets": [ "b" ], "refund": "full" } ] },
+			"note": "all seats refunded → the group ends",
+			"expect": {
+				"code": "updated",
+				"group": { "partner": "shop", "ref": "o1", "line": "1", "status": "revoked" },
+				"access": { "seat1:a": false, "seat7:a": false }
+			}
+		}
+	]
+}
