@@ -26,7 +26,8 @@ defined( 'ABSPATH' ) || exit;
  * deleted, verification then `ccap_not_found`), manual/group grants, staff
  * assignments, locks, accommodations, notifications and assignment
  * submissions; seats are released (address and token emptied); owned
- * groups lose their owner (GM-102). Grants of purchase sources
+ * groups lose their owner (GM-102); private learning notes are deleted
+ * (R2-01, E-397). Grants of purchase sources
  * ({@see \CourseCaptain\Access\PurchaseSources::all()}) are pseudonymised instead of deleted
  * (R0-09 §7, R0-31 RT-13): running ones end as `revoked`
  * (`account_deleted`, grant event and outbox), then `user_id = NULL` and
@@ -115,6 +116,7 @@ final class PrivacyService {
 		'ccap_accommodation'         => 'personal',
 		'ccap_notification'          => 'personal',
 		'ccap_reset_journal'         => 'personal',
+		'ccap_note'                  => 'personal',
 	);
 
 	/**
@@ -159,6 +161,7 @@ final class PrivacyService {
 		'ccap_notification.recipient_user_id' => array( 'delete', 'cc-notifications' ),
 		'ccap_reset_journal.user_id'          => array( 'delete', '' ),
 		'ccap_reset_journal.actor_user_id'    => array( 'null', '' ),
+		'ccap_note.user_id'                   => array( 'delete', 'cc-notes' ),
 	);
 
 	/**
@@ -177,6 +180,8 @@ final class PrivacyService {
 		'cc-grants'        => array( 'Course access', 'ccap_grant', 'user_id', array( 'course_id', 'module_id', 'status', 'source_type', 'valid_from', 'valid_until', 'created_at' ) ),
 		'cc-seats'         => array( 'Group seats', 'ccap_seat', 'user_id', array( 'group_id', 'status', 'invited_at', 'claimed_at', 'removed_at' ) ),
 		'cc-notifications' => array( 'Notifications', 'ccap_notification', 'recipient_user_id', array( 'type', 'status', 'created_at', 'sent_at' ) ),
+		// R2-01 (E-397): private learning notes with their full text; only in the export of the author.
+		'cc-notes'         => array( 'Learning notes', 'ccap_note', 'user_id', array( 'uid', 'course_id', 'lesson_id', 'body', 'created_at', 'updated_at' ) ),
 	);
 
 	/**
@@ -346,7 +351,7 @@ final class PrivacyService {
 				$n += $db->execute( $db->prepare( 'DELETE a FROM `' . $db->table( 'ccap_attempt_answer' ) . '` a JOIN `' . $db->table( 'ccap_attempt' ) . '` t ON t.id = a.attempt_id WHERE t.user_id = %d', $user_id ) );
 				$n += $db->execute( $db->prepare( 'DELETE q FROM `' . $db->table( 'ccap_exam_session_question' ) . '` q JOIN `' . $db->table( 'ccap_exam_session' ) . '` s ON s.id = q.session_id WHERE s.user_id = %d', $user_id ) );
 				$n += $db->execute( $db->prepare( 'DELETE e FROM `' . $db->table( 'ccap_grant_event' ) . '` e JOIN `' . $db->table( 'ccap_grant' ) . '` g ON g.id = e.grant_id WHERE g.user_id = %d', $user_id ) );
-				foreach ( array( 'ccap_course_progress', 'ccap_activity_progress', 'ccap_question_progress', 'ccap_attempt', 'ccap_favorite', 'ccap_collection', 'ccap_exam_session', 'ccap_grant', 'ccap_course_staff', 'ccap_learner_lock', 'ccap_accommodation', 'ccap_request_idempotency', 'ccap_reset_journal' ) as $table ) {
+				foreach ( array( 'ccap_course_progress', 'ccap_activity_progress', 'ccap_question_progress', 'ccap_attempt', 'ccap_favorite', 'ccap_collection', 'ccap_exam_session', 'ccap_grant', 'ccap_course_staff', 'ccap_learner_lock', 'ccap_accommodation', 'ccap_request_idempotency', 'ccap_reset_journal', 'ccap_note' ) as $table ) {
 					$del( $table, 'user_id' );
 				}
 				$del( 'ccap_notification', 'recipient_user_id' );
@@ -546,6 +551,8 @@ final class PrivacyService {
 			(int) $p['audit_log_years'],
 			(int) $p['notification_log_days']
 		);
-		return '<p>' . esc_html( $text ) . '</p>';
+		// R2-01 (E-397): notes are private to their author.
+		$notes = __( 'Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export.', 'course-captain' );
+		return '<p>' . esc_html( $text ) . '</p><p>' . esc_html( $notes ) . '</p>';
 	}
 }

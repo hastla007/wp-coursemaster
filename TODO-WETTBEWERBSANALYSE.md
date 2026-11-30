@@ -448,7 +448,7 @@
 
 ### R2 – Zusätzliche universelle P0-Funktionen
 
-- [ ] **R2-01 · Private Lernnotizen**
+- [x] **R2-01 · Private Lernnotizen** — erledigt 30.11.2026: Nachweis `docs/r2/R2-01-nachweis.md`; `Notes` (Notizen je Lektion, Suche, Grenzen 10 000 Zeichen/50 je Lektion/2 000 je Person, Rate-Limit `note_write`), `NoteRoutes` (`/me/notes`, `/me/notes/{uid}`, `/courses/{course}/lessons/{lesson}/notes`), `NotesView` (Notizbereich je Lektion, Seite „Meine Notizen“ mit Suche, ohne JS), privat per Voreinstellung (E-397: nur die verfassende Person, Verwaltung/Trainer 404), Export `cc-notes`/Eraser/Kontolöschung, Retention RT-46 wie RT-03, Löschschutz der Lektion, Schema 1.0.0 → 1.1.0 (`ccap_note`) mit Migrationstests; `tests/integration/NotesTest.php` NOTE-001…NOTE-012 (positiv, negativ, Rechte/IDOR, E2E ohne JS, Export/Eraser, Migration, MIG-016); de_DE/de_DE_formal übersetzt. Offen: Lernkarten aus Notizen (optional), Modulschalter, Browser-E2E-Lauf.
   - **Voraussetzung:** R1-GATE.
   - **Ergebnis/Definition of Done:** Notizen pro Lektion, Suche, Export/Löschung, Rechte- und E2E-Tests.
   - **Nachweis:** konkreter Commit/Dateipfad, Test- oder Review-Protokoll und Referenz zu betroffenen Konzept-/FLOW-/CORE-/LB-Anforderungen; erst danach abhaken.
@@ -654,7 +654,7 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 
 - [ ] **LearnBoating-Paritätsmatrix abschließen:** alle fachneutralen Funktionen, Quellkomponenten, Übernahmestrategien, Regressionstests und Abnahmekriterien inventarisieren. Fachmodule ausdrücklich ausschließen. — *Stand 24.11.2026: Inventar und Matrix liegen vor (R0-02 A…E mit Quellpfad und Klasse, R0-04 §6 INV → Baustein, R0-05 §1/§6 GM-001…GM-210 mit Rechte-, Performance- und Migrationstests und R1-Akzeptanz); Abweichungen A-01…A-06/B-01…B-19 freigegeben (R0-GATE-Nachtrag); GM-Rückverfolgung `tools/qa/gm-coverage.php`. Offen: Referenzlauf des Originals für die Rechenlogik-Fälle (E-328/E-56, `docs/r1/gate/E-328-referenzlauf-protokoll.md`) – erst damit sind die Erwartungswerte abgeschlossen; Abnahme mit R1-18.*
 - [ ] **Kurs-/Quiz-Builder im Admin prüfen und vervollständigen:** Fragen direkt in Lektionen erstellen, Vorschau, Duplizieren, Revisionen, barrierearme Bedienung. — *Stand 24.11.2026: R1-Paritätsteil umgesetzt: Inline-Fragen in Lektionen (R1-07), Vorschau als Lernende und Fragenbank (`docs/r1/R1-05-ui-nachtrag-h10.md`), Duplizieren von Modulen und Lektionen (`docs/r1/R1-05-nachweis.md`), Revisionen (R1-06, `docs/r1/SET-CC-autor-ui-2.md`), A11y-Prüfungen (R1-19). Offen: Kurs duplizieren (R2-03, E-16/E-102) und zusätzliche Builder-UX (R2-04, Gate D-2); R2 erst nach R1-GATE (E-368).*
-- [ ] **Persönliche Lernnotizen evaluieren:** private Notizen je Lektion, Suche, Export und optionales Umwandeln in Lernkarten; Datenschutz und Speicherlast prüfen.
+- [x] **Persönliche Lernnotizen evaluieren:** private Notizen je Lektion, Suche, Export und optionales Umwandeln in Lernkarten; Datenschutz und Speicherlast prüfen. — **Erledigt (30.11.2026):** umgesetzt mit R2-01, Nachweis `docs/r2/R2-01-nachweis.md`, `tests/integration/NotesTest.php`; Datenschutz E-397 (privat, RT-46), Speicherlast über Mengen- und Längengrenzen und Rate-Limit; optionales Umwandeln in Lernkarten nicht umgesetzt (Folgeaufgabe bei Bedarf). Zusammen mit Z. 749 abgehakt (R0-24 RT-3)
 - [x] **Aufgabenabgaben als universelle Aktivität spezifizieren:** Text- und Datei-Einreichungen, sichere Uploads, Status und Feedback; Abgrenzung zur vorhandenen Praxisaufgabenlogik prüfen. — **Erledigt (24.11.2026):** Nachweis `docs/r1/R1-46-nachweis.md`, `tests/integration/AssignmentTest.php` (GM-195 Zustandsautomat, GM-196 Dateien/Rechte/Datenschutz, MED-033/034, Abschlussregeln, REV-047/048, NTF-035…037, REST R-46/R-54…R-58, RT-45); Spezifikation R0-08 §2.4/§2.5 (E-168, aus R2-02 vorgezogen); Abgrenzung Praxisaufgaben: INV-A-059 `exclude` (E-22). Zusammen mit Z. 712 und Z. 750 abgehakt (R0-24 RT-3). Review durch zweite Person ausstehend (AG-05)
 - [ ] **Kursvorlagen und Demokurse:** Duplizieren, neutrale Vorlagen (Onboarding, Sprachen, IT, Weiterbildung), sicherer Import/Export und keine Fach-Altinhalte.
 
@@ -746,7 +746,7 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 
 ### R2 – Zusätzliche P0-Wettbewerbsfunktionen (erst nach R1)
 
-- [ ] Persönliche Lernnotizen, Suche/Export und optional Lernkarten aus Notizen.
+- [x] Persönliche Lernnotizen, Suche/Export und optional Lernkarten aus Notizen. — **Erledigt (30.11.2026):** Duplikat von Z. 657 (R0-24), gemeinsam abgehakt; Nachweis `docs/r2/R2-01-nachweis.md`, `tests/integration/NotesTest.php` (Lernkarten aus Notizen optional, nicht umgesetzt)
 - [x] Text-/Datei-Aufgabenabgaben mit sicherem Upload und Basisfeedback. — **Erledigt (24.11.2026):** Basisumfang aus R2-02 nach R1-46 vorgezogen (E-168); Duplikat von Z. 658 (R0-24), gemeinsam abgehakt; Nachweis `docs/r1/R1-46-nachweis.md`, `tests/integration/AssignmentTest.php`
 - [ ] Neutrale Kursvorlagen, Demokurse und Duplizierungs-Komfortfunktionen.
 - [ ] Zusätzliche Kurs-/Quiz-Builder-UX, soweit **nicht** bereits für R1-Parität erforderlich.

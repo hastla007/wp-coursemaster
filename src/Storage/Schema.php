@@ -30,8 +30,10 @@ final class Schema {
 
 	/**
 	 * Core schema version (semver). Raise with every structural change.
+	 *
+	 * 1.0.0 = R1 release (E-396); 1.1.0 = R2-01 learning notes (`ccap_note`, additive).
 	 */
-	public const VERSION = '1.0.0';
+	public const VERSION = '1.1.0';
 
 	/**
 	 * Lowest code version that can work with this schema (E-90, R0-37 §6.2).
@@ -1282,6 +1284,27 @@ final class Schema {
 					'KEY created_at (created_at)',
 				),
 			),
+
+			// R2-01 private learning notes (schema 1.1.0, E-397): one row per note; only the author reads it.
+			'ccap_note'                  => array(
+				'columns' => array(
+					'id'          => self::ID,
+					'uid'         => self::UID,
+					'user_id'     => self::REF,
+					'course_id'   => self::REF,
+					'lesson_id'   => self::REF,
+					'body'        => 'text NOT NULL',
+					'row_version' => self::CAS,
+				) + self::ts(),
+				'keys'    => array(
+					'PRIMARY KEY  (id)',
+					'UNIQUE KEY uid (uid)',
+					'KEY user_lesson (user_id,lesson_id)',
+					'KEY user_updated (user_id,updated_at)',
+					'KEY user_course (user_id,course_id)',
+					'KEY lesson_id (lesson_id)',
+				),
+			),
 		);
 	}
 
@@ -1400,6 +1423,7 @@ final class Schema {
 			'ccap_outbox_event',
 			'ccap_outbox_delivery',
 			'ccap_reset_journal',
+			'ccap_note',
 		);
 	}
 

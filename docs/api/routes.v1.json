@@ -154,6 +154,27 @@
         "public": false
     },
     {
+        "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\\d+)/notes",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\\d+)/notes",
+        "methods": [
+            "POST"
+        ],
+        "args": {
+            "body": {
+                "type": "string",
+                "required": true
+            }
+        },
+        "public": false
+    },
+    {
         "route": "/course-captain/v1/courses/(?P<course>[0-9a-f-]+)/lessons/(?P<lesson>\\d+)/progress",
         "methods": [
             "PUT"
@@ -506,6 +527,60 @@
             "POST"
         ],
         "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes",
+        "methods": [
+            "GET"
+        ],
+        "args": {
+            "course": {
+                "type": "string",
+                "required": false
+            },
+            "page": {
+                "type": "integer",
+                "required": false
+            },
+            "per_page": {
+                "type": "integer",
+                "required": false
+            },
+            "q": {
+                "type": "string",
+                "required": false
+            }
+        },
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        "methods": [
+            "DELETE"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
+        "route": "/course-captain/v1/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
+        "methods": [
+            "PUT"
+        ],
+        "args": {
+            "body": {
+                "type": "string",
+                "required": true
+            }
+        },
         "public": false
     },
     {

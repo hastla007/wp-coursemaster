@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T08:50:40+00:00\n"
+"POT-Creation-Date: 2026-11-30T09:07:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -24,9 +24,9 @@ msgstr ""
 #: src/Ops/Compatibility.php:571
 #: src/Ops/HealthChecks.php:256
 #: src/Ops/StorageSelfTest.php:200
-#: src/Privacy/PrivacyService.php:192
-#: src/Privacy/PrivacyService.php:202
-#: src/Privacy/PrivacyService.php:531
+#: src/Privacy/PrivacyService.php:197
+#: src/Privacy/PrivacyService.php:207
+#: src/Privacy/PrivacyService.php:536
 msgid "Course Captain"
 msgstr ""
 
@@ -502,6 +502,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: src/Admin/CertificatesScreen.php:260
+#: src/Learner/NotesView.php:392
 msgid "Next page"
 msgstr ""
 
@@ -1113,7 +1114,7 @@ msgid "Publish revision"
 msgstr ""
 
 #: src/Admin/EditorScreens.php:87
-#: src/Learner/LessonView.php:119
+#: src/Learner/LessonView.php:121
 msgid "Activity"
 msgstr ""
 
@@ -1332,7 +1333,7 @@ msgstr ""
 #: src/Admin/SettingLocksScreen.php:254
 #: src/Admin/SettingLocksScreen.php:292
 #: src/Learner/ExamRoom.php:168
-#: src/Learner/LessonView.php:328
+#: src/Learner/LessonView.php:337
 msgid "Exam"
 msgstr ""
 
@@ -2849,7 +2850,7 @@ msgstr ""
 
 #: src/Admin/ImportScreen.php:517
 #: src/Course/PostTypes.php:80
-#: src/Learner/LessonView.php:665
+#: src/Learner/LessonView.php:674
 msgid "Lessons"
 msgstr ""
 
@@ -3167,14 +3168,14 @@ msgstr ""
 
 #: src/Admin/LearnersScreen.php:628
 #: src/Admin/LearnersScreen.php:810
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:877
 #: src/Progress/ProgressDimensions.php:324
 msgid "completed"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:628
 #: src/Admin/LearnersScreen.php:809
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:877
 #: src/Progress/ProgressDimensions.php:323
 msgid "in progress"
 msgstr ""
@@ -3330,7 +3331,7 @@ msgid "group"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:808
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:877
 #: src/Progress/ProgressDimensions.php:322
 msgid "not started"
 msgstr ""
@@ -3372,7 +3373,7 @@ msgid "Back to the email settings"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:276
-#: src/Learner/LearningArea.php:337
+#: src/Learner/LearningArea.php:348
 msgid "Group invitation"
 msgstr ""
 
@@ -3769,7 +3770,7 @@ msgid "Back to the course editor"
 msgstr ""
 
 #: src/Admin/PreviewScreen.php:128
-#: src/Learner/LearningArea.php:659
+#: src/Learner/LearningArea.php:670
 msgid "Course contents"
 msgstr ""
 
@@ -5774,7 +5775,7 @@ msgstr ""
 
 #. translators: %s: reason given for the lock
 #: src/Admin/SettingLocksScreen.php:186
-#: src/Learner/LearningArea.php:856
+#: src/Learner/LearningArea.php:867
 msgid "Locked"
 msgstr ""
 
@@ -6776,7 +6777,7 @@ msgid "The course check always reports videos without a transcript. With this bo
 msgstr ""
 
 #: src/Admin/SettingsFields.php:533
-#: src/Learner/LearningArea.php:473
+#: src/Learner/LearningArea.php:484
 msgid "Accessibility statement"
 msgstr ""
 
@@ -7067,8 +7068,8 @@ msgid "Strict"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:710
-#: src/Learner/LearningArea.php:639
-#: src/Learner/LessonView.php:330
+#: src/Learner/LearningArea.php:650
+#: src/Learner/LessonView.php:339
 #: src/Learner/TrainerView.php:439
 msgid "Practice"
 msgstr ""
@@ -8052,6 +8053,7 @@ msgid "Changed in the meantime to: %s"
 msgstr ""
 
 #: src/Admin/SettingsScreen.php:703
+#: src/Learner/NotesView.php:116
 msgid "Save changes"
 msgstr ""
 
@@ -8936,7 +8938,7 @@ msgstr ""
 msgid "Course Captain cannot be network activated. Activate it on each site individually instead. Nothing has been changed."
 msgstr ""
 
-#: src/Kernel/Plugin.php:408
+#: src/Kernel/Plugin.php:409
 msgid "Course Captain is inactive because the site does not meet its requirements:"
 msgstr ""
 
@@ -9505,7 +9507,7 @@ msgid "Courses: %s"
 msgstr ""
 
 #: src/Learner/GroupsView.php:98
-#: src/Learner/LearningArea.php:388
+#: src/Learner/LearningArea.php:399
 msgid "My groups"
 msgstr ""
 
@@ -9814,129 +9816,135 @@ msgstr ""
 msgid "Open the course %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:311
-#: src/Learner/LearningArea.php:351
-#: src/Learner/LearningArea.php:388
-#: src/Learner/LessonView.php:248
+#: src/Learner/LearningArea.php:319
+#: src/Learner/LearningArea.php:362
+#: src/Learner/LearningArea.php:399
+#: src/Learner/LessonView.php:257
 msgid "My learning"
 msgstr ""
 
-#: src/Learner/LearningArea.php:343
+#: src/Learner/LearningArea.php:354
 msgid "This lesson is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:343
+#: src/Learner/LearningArea.php:354
 msgid "This course is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:345
+#: src/Learner/LearningArea.php:356
 msgid "This group is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:388
+#: src/Learner/LearningArea.php:399
 msgid "Skip to content"
 msgstr ""
 
-#: src/Learner/LearningArea.php:478
+#: src/Learner/LearningArea.php:399
+#: src/Learner/NotesView.php:86
+#: src/Learner/NotesView.php:406
+msgid "My notes"
+msgstr ""
+
+#: src/Learner/LearningArea.php:489
 msgid "Legal information"
 msgstr ""
 
-#: src/Learner/LearningArea.php:491
+#: src/Learner/LearningArea.php:502
 msgid "Find courses in the catalogue"
 msgstr ""
 
-#: src/Learner/LearningArea.php:493
+#: src/Learner/LearningArea.php:504
 msgid "You are not enrolled in any course yet."
 msgstr ""
 
-#: src/Learner/LearningArea.php:499
+#: src/Learner/LearningArea.php:510
 msgid "Progress:"
 msgstr ""
 
-#: src/Learner/LearningArea.php:499
+#: src/Learner/LearningArea.php:510
 msgid "Course progress"
 msgstr ""
 
 #. translators: %s: percentage, e.g. "75 %"
-#: src/Learner/LearningArea.php:499
-#: src/Learner/LearningArea.php:749
+#: src/Learner/LearningArea.php:510
+#: src/Learner/LearningArea.php:760
 #, php-format
 msgid "%s completed"
 msgstr ""
 
 #. translators: %s: lesson title
-#: src/Learner/LearningArea.php:501
+#: src/Learner/LearningArea.php:512
 #, php-format
 msgid "Continue: %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:533
+#: src/Learner/LearningArea.php:544
 msgid "You have joined the group. The group courses are listed below."
 msgstr ""
 
-#: src/Learner/LearningArea.php:547
+#: src/Learner/LearningArea.php:558
 msgid "You are enrolled. You can start learning now."
 msgstr ""
 
-#: src/Learner/LearningArea.php:570
+#: src/Learner/LearningArea.php:581
 msgid "Access to this course"
 msgstr ""
 
-#: src/Learner/LearningArea.php:573
+#: src/Learner/LearningArea.php:584
 msgid "Enrollment for this course is closed. New learners cannot enroll at the moment; people who are already enrolled keep their access."
 msgstr ""
 
-#: src/Learner/LearningArea.php:576
+#: src/Learner/LearningArea.php:587
 msgid "Access to this course is granted by the course administration. Please contact them if you want to take part."
 msgstr ""
 
 #. translators: %s: number of days
-#: src/Learner/LearningArea.php:583
+#: src/Learner/LearningArea.php:594
 #, php-format
 msgid "You can enroll yourself for free and get access at once. The access is valid for %s day."
 msgid_plural "You can enroll yourself for free and get access at once. The access is valid for %s days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/LearningArea.php:586
+#: src/Learner/LearningArea.php:597
 msgid "You can enroll yourself for free and get access at once."
 msgstr ""
 
-#: src/Learner/LearningArea.php:589
+#: src/Learner/LearningArea.php:600
 msgid "Enroll for free"
 msgstr ""
 
-#: src/Learner/LearningArea.php:640
+#: src/Learner/LearningArea.php:651
 msgid "Practice overview and learning stages"
 msgstr ""
 
-#: src/Learner/LearningArea.php:641
+#: src/Learner/LearningArea.php:652
 #: src/Learner/TrainerView.php:130
 #: src/Learner/TrainerView.php:434
 msgid "Smart practice"
 msgstr ""
 
-#: src/Learner/LearningArea.php:642
+#: src/Learner/LearningArea.php:653
 #: src/Learner/TrainerView.php:132
 #: src/Learner/TrainerView.php:435
 msgid "Practise mistakes"
 msgstr ""
 
-#: src/Learner/LearningArea.php:643
+#: src/Learner/LearningArea.php:654
 #: src/Learner/TrainerView.php:136
 #: src/Learner/TrainerView.php:436
 #: src/Progress/CourseReport.php:126
 msgid "Due reviews"
 msgstr ""
 
-#: src/Learner/LearningArea.php:644
+#: src/Learner/LearningArea.php:655
 #: src/Learner/TrainerView.php:133
 #: src/Learner/TrainerView.php:437
 msgid "Practise exam mistakes"
 msgstr ""
 
 #. translators: %s: number of lessons
-#: src/Learner/LearningArea.php:746
+#: src/Learner/LearningArea.php:757
 #, php-format
 msgid "%s lesson"
 msgid_plural "%s lessons"
@@ -9944,279 +9952,425 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:755
+#: src/Learner/LearningArea.php:766
 #, php-format
 msgid "Enroll in %s for free"
 msgstr ""
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:758
+#: src/Learner/LearningArea.php:769
 #, php-format
 msgid "Open %s in the learning area"
 msgstr ""
 
-#: src/Learner/LearningArea.php:774
+#: src/Learner/LearningArea.php:785
 msgid "Go to the learning area"
 msgstr ""
 
-#: src/Learner/LearningArea.php:827
+#: src/Learner/LearningArea.php:838
 msgid "Access active"
 msgstr ""
 
-#: src/Learner/LearningArea.php:828
+#: src/Learner/LearningArea.php:839
 msgid "Partial access"
 msgstr ""
 
-#: src/Learner/LearningArea.php:829
+#: src/Learner/LearningArea.php:840
 msgid "Access pending"
 msgstr ""
 
-#: src/Learner/LearningArea.php:830
+#: src/Learner/LearningArea.php:841
 msgid "Access suspended"
 msgstr ""
 
-#: src/Learner/LearningArea.php:831
+#: src/Learner/LearningArea.php:842
 msgid "Access expired"
 msgstr ""
 
-#: src/Learner/LearningArea.php:832
+#: src/Learner/LearningArea.php:843
 msgid "No access"
 msgstr ""
 
 #. translators: %s: date
-#: src/Learner/LearningArea.php:847
+#: src/Learner/LearningArea.php:858
 #, php-format
 msgid "Available from %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:850
+#: src/Learner/LearningArea.php:861
 msgid "Locked: no access"
 msgstr ""
 
-#: src/Learner/LearningArea.php:851
+#: src/Learner/LearningArea.php:862
 msgid "Locked: not part of the preview"
 msgstr ""
 
-#: src/Learner/LearningArea.php:852
+#: src/Learner/LearningArea.php:863
 msgid "Locked: not yet released"
 msgstr ""
 
-#: src/Learner/LearningArea.php:853
+#: src/Learner/LearningArea.php:864
 msgid "Locked: complete the previous steps first"
 msgstr ""
 
-#: src/Learner/LearningArea.php:854
+#: src/Learner/LearningArea.php:865
 msgid "Locked during your running exam"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Learner/LessonView.php:68
+#: src/Learner/LessonView.php:70
 #: src/Learner/TrainerView.php:452
 #, php-format
 msgid "Back to the course: %s"
 msgstr ""
 
-#: src/Learner/LessonView.php:96
+#: src/Learner/LessonView.php:98
 msgid "This content is not available at the moment."
 msgstr ""
 
-#: src/Learner/LessonView.php:119
+#: src/Learner/LessonView.php:121
 msgid "This activity is not available on this website at the moment. Your previous work is kept."
 msgstr ""
 
-#: src/Learner/LessonView.php:122
-#: src/Learner/LessonView.php:380
+#: src/Learner/LessonView.php:124
+#: src/Learner/LessonView.php:389
 msgid "Video"
 msgstr ""
 
-#: src/Learner/LessonView.php:247
+#: src/Learner/LessonView.php:256
 msgid "Breadcrumb"
 msgstr ""
 
-#: src/Learner/LessonView.php:328
+#: src/Learner/LessonView.php:337
 msgid "Start the exam on the course page."
 msgstr ""
 
-#: src/Learner/LessonView.php:330
+#: src/Learner/LessonView.php:339
 msgid "This practice activity cannot be used on this page yet."
 msgstr ""
 
-#: src/Learner/LessonView.php:365
+#: src/Learner/LessonView.php:374
 msgid "Transcript"
 msgstr ""
 
-#: src/Learner/LessonView.php:368
+#: src/Learner/LessonView.php:377
 msgid "Open the transcript"
 msgstr ""
 
-#: src/Learner/LessonView.php:403
+#: src/Learner/LessonView.php:412
 msgid "The video is not available yet."
 msgstr ""
 
-#: src/Learner/LessonView.php:410
-#: src/Learner/LessonView.php:497
+#: src/Learner/LessonView.php:419
+#: src/Learner/LessonView.php:506
 msgid "Subtitles"
 msgstr ""
 
-#: src/Learner/LessonView.php:412
-#: src/Learner/LessonView.php:494
+#: src/Learner/LessonView.php:421
+#: src/Learner/LessonView.php:503
 msgid "Download the video"
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:426
+#: src/Learner/LessonView.php:435
 #, php-format
 msgid "Watch the video on %s (opens in a new tab)"
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:441
+#: src/Learner/LessonView.php:450
 #, php-format
 msgid "Video on %s"
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:479
+#: src/Learner/LessonView.php:488
 #, php-format
 msgid "The video from %s has been loaded."
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:484
+#: src/Learner/LessonView.php:493
 #, php-format
 msgid "Stop loading external media from %s automatically"
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:489
+#: src/Learner/LessonView.php:498
 #, php-format
 msgid "Saved choice removed. Media from %s will only load after a click again."
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:507
+#: src/Learner/LessonView.php:516
 #, php-format
 msgid "This video is hosted by %s and is only loaded after your consent."
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:513
+#: src/Learner/LessonView.php:522
 #, php-format
 msgid "When the video is loaded, data such as your IP address is transferred to %s."
 msgstr ""
 
 #. translators: %s: name of the video service
-#: src/Learner/LessonView.php:521
+#: src/Learner/LessonView.php:530
 #, php-format
 msgid "Privacy policy of %s (opens in a new tab)"
 msgstr ""
 
 #. translators: %s: duration as minutes:seconds, e.g. 4:05
-#: src/Learner/LessonView.php:531
+#: src/Learner/LessonView.php:540
 #, php-format
 msgid "Length: %s"
 msgstr ""
 
-#: src/Learner/LessonView.php:537
+#: src/Learner/LessonView.php:546
 msgid "Load video"
 msgstr ""
 
 #. translators: %s: name of the video service or host name
-#: src/Learner/LessonView.php:543
+#: src/Learner/LessonView.php:552
 #, php-format
 msgid "Always load external media from %s"
 msgstr ""
 
-#: src/Learner/LessonView.php:569
+#: src/Learner/LessonView.php:578
 msgid "Your progress"
 msgstr ""
 
-#: src/Learner/LessonView.php:570
+#: src/Learner/LessonView.php:579
 msgid "Status: completed"
 msgstr ""
 
-#: src/Learner/LessonView.php:570
+#: src/Learner/LessonView.php:579
 msgid "Status: not completed yet"
 msgstr ""
 
-#: src/Learner/LessonView.php:576
+#: src/Learner/LessonView.php:585
 msgid "Download the file"
 msgstr ""
 
-#: src/Learner/LessonView.php:583
+#: src/Learner/LessonView.php:592
 msgid "Mark as completed"
 msgstr ""
 
 #. translators: %s: number of minutes
-#: src/Learner/LessonView.php:593
+#: src/Learner/LessonView.php:602
 #, php-format
 msgid "You can mark this lesson as read after %s minute."
 msgid_plural "You can mark this lesson as read after %s minutes."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/LessonView.php:598
+#: src/Learner/LessonView.php:607
 msgid "Mark as read"
 msgstr ""
 
-#: src/Learner/LessonView.php:601
+#: src/Learner/LessonView.php:610
 msgid "This step is completed when you download the file."
 msgstr ""
 
-#: src/Learner/LessonView.php:604
+#: src/Learner/LessonView.php:613
 msgid "This step is completed when you have watched the video."
 msgstr ""
 
-#: src/Learner/LessonView.php:607
+#: src/Learner/LessonView.php:616
 msgid "This step is completed when you have answered every question of the quiz."
 msgstr ""
 
-#: src/Learner/LessonView.php:610
+#: src/Learner/LessonView.php:619
 msgid "This step is completed when you have answered every question of the quiz correctly once."
 msgstr ""
 
-#: src/Learner/LessonView.php:615
+#: src/Learner/LessonView.php:624
 msgid "This step is completed when you pass the quiz."
 msgstr ""
 
-#: src/Learner/LessonView.php:618
+#: src/Learner/LessonView.php:627
 msgid "This step is completed with the exam."
 msgstr ""
 
-#: src/Learner/LessonView.php:618
+#: src/Learner/LessonView.php:627
 msgid "This step is completed when your assignment has been graded."
 msgstr ""
 
-#: src/Learner/LessonView.php:621
+#: src/Learner/LessonView.php:630
 msgid "This step is completed automatically."
 msgstr ""
 
 #. translators: %s: lesson title
-#: src/Learner/LessonView.php:653
+#: src/Learner/LessonView.php:662
 #, php-format
 msgid "Previous: %s"
 msgstr ""
 
 #. translators: %s: lesson title
-#: src/Learner/LessonView.php:655
+#: src/Learner/LessonView.php:664
 #, php-format
 msgid "Next: %s"
 msgstr ""
 
-#: src/Learner/LessonView.php:676
+#: src/Learner/LessonView.php:685
 msgid "Lesson completed."
 msgstr ""
 
-#: src/Learner/LessonView.php:677
+#: src/Learner/LessonView.php:686
 msgid "Your progress has been saved."
 msgstr ""
 
-#: src/Learner/LessonView.php:678
+#: src/Learner/LessonView.php:687
 msgid "The download has been recorded."
 msgstr ""
 
-#: src/Learner/LessonView.php:695
+#: src/Learner/LessonView.php:708
 msgid "Please take a little more time with this lesson before you mark it as read."
+msgstr ""
+
+#: src/Learner/NotesView.php:93
+#: src/Learner/NotesView.php:239
+msgid "Notes are not available at the moment. Please try again later."
+msgstr ""
+
+#: src/Learner/NotesView.php:97
+#: src/Learner/NotesView.php:223
+msgid "Only you can see your notes. Trainers and administrators cannot read them."
+msgstr ""
+
+#: src/Learner/NotesView.php:100
+msgid "You have no notes on this lesson yet."
+msgstr ""
+
+#. translators: %s: number of the note on this lesson
+#: src/Learner/NotesView.php:107
+#, php-format
+msgid "Edit or delete note %s"
+msgstr ""
+
+#: src/Learner/NotesView.php:115
+msgid "Note text"
+msgstr ""
+
+#: src/Learner/NotesView.php:117
+#: src/Learner/NotesView.php:330
+msgid "Delete note"
+msgstr ""
+
+#: src/Learner/NotesView.php:123
+msgid "New note"
+msgstr ""
+
+#: src/Learner/NotesView.php:124
+msgid "Add note"
+msgstr ""
+
+#: src/Learner/NotesView.php:125
+msgid "All my notes and search"
+msgstr ""
+
+#: src/Learner/NotesView.php:173
+msgid "Your note has been saved."
+msgstr ""
+
+#: src/Learner/NotesView.php:174
+msgid "Your changes to the note have been saved."
+msgstr ""
+
+#: src/Learner/NotesView.php:175
+msgid "The note has been deleted."
+msgstr ""
+
+#: src/Learner/NotesView.php:184
+msgid "The note is empty. Please write some text."
+msgstr ""
+
+#: src/Learner/NotesView.php:186
+msgid "You have reached the maximum number of notes. Please delete notes you no longer need."
+msgstr ""
+
+#: src/Learner/NotesView.php:189
+msgid "The note is too long."
+msgstr ""
+
+#. translators: 1: minimum, 2: maximum number of characters
+#: src/Learner/NotesView.php:231
+#, php-format
+msgid "Please enter between %1$s and %2$s characters to search."
+msgstr ""
+
+#. translators: 1: number of notes, 2: search text
+#: src/Learner/NotesView.php:245
+#, php-format
+msgid "%1$s note found for “%2$s”."
+msgid_plural "%1$s notes found for “%2$s”."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of notes
+#: src/Learner/NotesView.php:252
+#, php-format
+msgid "You have %s note."
+msgid_plural "You have %s notes."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Learner/NotesView.php:258
+msgid "You can write notes on every lesson you have access to."
+msgstr ""
+
+#: src/Learner/NotesView.php:258
+msgid "No notes match your search."
+msgstr ""
+
+#: src/Learner/NotesView.php:317
+msgid "Lesson no longer available"
+msgstr ""
+
+#. translators: %s: course title
+#: src/Learner/NotesView.php:324
+#, php-format
+msgid "Course: %s"
+msgstr ""
+
+#: src/Learner/NotesView.php:342
+#: src/Learner/NotesView.php:343
+msgid "Search your notes"
+msgstr ""
+
+#: src/Learner/NotesView.php:344
+msgid "Search"
+msgstr ""
+
+#. translators: %s: minimum number of characters
+#: src/Learner/NotesView.php:347
+#, php-format
+msgid "At least %s characters. Leave the field empty to see all notes."
+msgstr ""
+
+#: src/Learner/NotesView.php:374
+msgid "Previous page"
+msgstr ""
+
+#. translators: 1: current page, 2: number of pages
+#: src/Learner/NotesView.php:379
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr ""
+
+#: src/Learner/NotesView.php:394
+msgid "Pages of your notes"
+msgstr ""
+
+#. translators: %s: date and time
+#: src/Learner/NotesView.php:432
+#, php-format
+msgid "Last changed on %s"
+msgstr ""
+
+#. translators: %s: maximum number of characters
+#: src/Learner/NotesView.php:445
+#, php-format
+msgid "Each note can have up to %s characters."
 msgstr ""
 
 #: src/Learner/ProgressPanel.php:33
@@ -12470,14 +12624,18 @@ msgstr ""
 msgid "Direct access to the protected folders is blocked."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:292
+#: src/Privacy/PrivacyService.php:297
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr ""
 
 #. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:543
+#: src/Privacy/PrivacyService.php:548
 #, php-format
 msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
+msgstr ""
+
+#: src/Privacy/PrivacyService.php:555
+msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
 msgstr ""
 
 #: src/Privacy/SelfService.php:184
