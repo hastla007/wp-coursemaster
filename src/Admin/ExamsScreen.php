@@ -537,14 +537,7 @@ final class ExamsScreen {
 			if ( null === $rule ) {
 				continue;
 			}
-			$url   = add_query_arg(
-				array(
-					'page' => self::SLUG,
-					'area' => 'exams',
-					'rule' => (int) $rule['id'],
-				),
-				admin_url( 'admin.php' )
-			);
+			$url   = self::rule_url( (int) $rule['id'] );
 			$html .= '<tr><th scope="row"><a href="' . esc_url( $url ) . '">' . esc_html( self::summary( $rule ) ) . '</a></th><td>' . esc_html( (string) get_the_title( (int) $rule['course_id'] ) ) . '</td><td>' . esc_html( self::status_label( (string) $rule['status'] ) ) . '</td></tr>';
 		}
 		$html   .= '</tbody></table><h2>' . esc_html__( 'New exam', 'course-captain' ) . '</h2>';
@@ -554,6 +547,23 @@ final class ExamsScreen {
 		$proposal = (array) \CourseCaptain\Settings\Settings::get( 'exams.passing_ratio_proposal' );
 		$fields  .= '<p><label for="ccap-new-pass">' . esc_html__( 'Pass mark in percent', 'course-captain' ) . '</label><br><input id="ccap-new-pass" type="text" inputmode="decimal" name="pass_percent" size="6" value="' . esc_attr( AdminUi::percent( (int) ( $proposal['num'] ?? 7 ), max( 1, (int) ( $proposal['den'] ?? 10 ) ) ) ) . '" required aria-describedby="ccap-new-pass-help"> % <span id="ccap-new-pass-help" class="description">' . esc_html__( 'For example 60 for 60 % of the points.', 'course-captain' ) . '</span></p>';
 		return $html . AdminUi::form( self::ACTION, 'create', 0, $fields, __( 'Create exam draft', 'course-captain' ), '1' );
+	}
+
+	/**
+	 * Editor URL of an exam rule.
+	 *
+	 * @param int $rule_id Rule.
+	 * @return string
+	 */
+	public static function rule_url( int $rule_id ): string {
+		return add_query_arg(
+			array(
+				'page' => self::SLUG,
+				'area' => 'exams',
+				'rule' => $rule_id,
+			),
+			admin_url( 'admin.php' )
+		);
 	}
 
 	/**
@@ -580,6 +590,8 @@ final class ExamsScreen {
 		$html  = '<p><a href="' . esc_url( $back ) . '">' . esc_html__( 'Back to the exams', 'course-captain' ) . '</a></p>' . self::notice( $request, $user_id );
 		$html .= '<h2>' . esc_html( sprintf( /* translators: 1: exam name, 2: course */ __( '%1$s (course: %2$s)', 'course-captain' ), (string) $rule['version'], (string) get_the_title( (int) $rule['course_id'] ) ) ) . '</h2>';
 		$html .= '<p>' . esc_html( sprintf( /* translators: %s: status */ __( 'Status: %s', 'course-captain' ), self::status_label( (string) $rule['status'] ) ) ) . ' · ' . esc_html( self::summary( $rule ) ) . '</p>';
+		// R2-04: preview from every editor.
+		$html .= '<p><a href="' . esc_url( PreviewScreen::url( (int) $rule['course_id'] ) . '#ccap-pv-exams' ) . '">' . esc_html__( 'Preview the course as learner', 'course-captain' ) . '</a></p>';
 		$kept  = get_transient( 'ccap_exam_form_' . $user_id );
 		$input = array();
 		if ( is_array( $kept ) && absint( $kept['object'] ?? 0 ) === $rule_id && '' !== (string) ( $request['ccap_result'] ?? '' ) ) {
@@ -639,7 +651,9 @@ final class ExamsScreen {
 			$small = '' !== $count && (int) $count > $pool;
 			$html .= '<tr><th scope="row">' . esc_html( $title ) . '</th><td><label class="screen-reader-text" for="ccap-bp-' . $m . '">' . esc_html( sprintf( /* translators: %s: module */ __( 'Questions drawn from %s', 'course-captain' ), $title ) ) . '</label><input id="ccap-bp-' . $m . '" type="number" min="0" step="1" name="blueprint[' . $m . '][count]" value="' . esc_attr( $count ) . '"' . ( $small ? ' aria-describedby="ccap-bp-' . $m . '-small"' : '' ) . '></td>';
 			$html .= '<td><label class="screen-reader-text" for="ccap-bp-' . $m . '-pts">' . esc_html( sprintf( /* translators: %s: module */ __( 'Points per question from %s', 'course-captain' ), $title ) ) . '</label><input id="ccap-bp-' . $m . '-pts" type="number" min="1" max="100" step="1" name="blueprint[' . $m . '][points]" value="' . esc_attr( $pts ) . '"></td>';
-			$html .= '<td>' . (int) $pool . ( $small ? ' <strong id="ccap-bp-' . $m . '-small">' . esc_html( sprintf( /* translators: 1: pool, 2: drawn */ __( 'Pool too small (%1$d of %2$d)', 'course-captain' ), $pool, (int) $count ) ) . '</strong>' : '' ) . '</td></tr>';
+			$html .= '<td>' . (int) $pool . ( $small ? ' <strong id="ccap-bp-' . $m . '-small">' . esc_html( sprintf( /* translators: 1: pool, 2: drawn */ __( 'Pool too small (%1$d of %2$d)', 'course-captain' ), $pool, (int) $count ) ) . '</strong>' : '' );
+			// R2-04: create a question for this module directly from the exam editor (and come back).
+			$html .= ' <a href="' . esc_url( QuestionsScreen::new_url( $m, 0, self::rule_url( (int) $rule['id'] ) ) ) . '">' . esc_html__( 'Add question', 'course-captain' ) . '<span class="screen-reader-text">: ' . esc_html( $title ) . '</span></a></td></tr>';
 		}
 		$html .= '</tbody></table></fieldset>';
 		// Part pass marks over module groups (E-331).
