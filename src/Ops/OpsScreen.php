@@ -302,6 +302,7 @@ final class OpsScreen {
 			'ccap_integration_state_invalid' => __( 'This action is not possible in the current state of the connector (for example not enabled, or retried too often).', 'course-captain' ),
 			'ccap_resource_busy'             => __( 'Another run for this connector is still active. Try again in a moment.', 'course-captain' ),
 			'ccap_invalid_param'             => __( 'The entered value is not valid.', 'course-captain' ),
+			'ccap_rate_limited'              => __( 'Too many connection tests for this connector. Try again in an hour.', 'course-captain' ),
 		);
 		$infos    = array(
 			'connector_test_ok'   => __( 'The connection test was successful.', 'course-captain' ),
@@ -311,6 +312,10 @@ final class OpsScreen {
 		);
 		if ( isset( $infos[ $code ] ) ) {
 			$text = $infos[ $code ];
+			$type = 'success';
+		} elseif ( 'replay_done' === $code ) {
+			/* translators: %d: number of deliveries queued again */
+			$text = sprintf( __( 'Replay finished. Deliveries queued: %d.', 'course-captain' ), $count );
 			$type = 'success';
 		} elseif ( 'reconcile_done' === $code ) {
 			/* translators: %d: number of checked source references */
@@ -493,7 +498,49 @@ final class OpsScreen {
 			}
 		}
 		$html .= '</tbody></table>';
-		return $html . self::connectors( $actor, $connectors );
+		return $html . self::providers( $actor, ! $all ) . self::connectors( $actor, $connectors );
+	}
+
+	/**
+	 * Suite provider status (R3-16, E-587): state, contract versions, last
+	 * accepted event, last command received and last error with correlation
+	 * ID per provider – only data Course Captain stores itself.
+	 *
+	 * @param Actor $actor         Viewer (#22).
+	 * @param bool  $detected_only Only detected partners.
+	 * @return string
+	 */
+	private static function providers( Actor $actor, bool $detected_only ): string {
+		$records = ProviderStatus::all( $actor, $detected_only );
+		if ( array() === $records ) {
+			return '';
+		}
+		$none  = esc_html__( 'None', 'course-captain' );
+		$html  = '<h2>' . esc_html__( 'Suite provider status', 'course-captain' ) . '</h2><p class="description">' . esc_html__( 'Only what Course Captain records itself: no data is read from the partner plugins.', 'course-captain' ) . '</p>';
+		$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Suite provider status', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Provider', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'State', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Contract version', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Last accepted event', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Last command received', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Last error and correlation ID', 'course-captain' ) . '</th></tr></thead><tbody>';
+		foreach ( $records as $record ) {
+			$contract = $record['contract'];
+			/* translators: %s: contract version of Course Captain */
+			$lines = array( sprintf( __( 'Course Captain %s', 'course-captain' ), (string) $contract['course'] ) );
+			if ( null !== $contract['connector_range'] ) {
+				/* translators: %s: supported contract range of the connector */
+				$lines[] = sprintf( __( 'Connector supports %s', 'course-captain' ), (string) $contract['connector_range'] );
+			}
+			if ( null !== $contract['partner'] ) {
+				/* translators: %s: contract version published by the partner plugin */
+				$lines[] = sprintf( __( 'Partner contract %s', 'course-captain' ), (string) $contract['partner'] );
+			}
+			$event   = $record['last_accepted_event'];
+			$inbound = $record['last_inbound'];
+			$error   = $record['last_error'];
+			$html   .= '<tr><td>' . esc_html( (string) $record['label'] ) . ' <code>' . esc_html( (string) $record['provider_id'] ) . '</code></td>';
+			$html   .= '<td>' . esc_html( (string) $record['state_label'] ) . ' <code>' . esc_html( $record['state'] . '/' . $record['state_reason'] ) . '</code></td>';
+			$html   .= '<td>' . implode( '<br>', array_map( 'esc_html', $lines ) ) . '</td>';
+			$html   .= '<td>' . ( is_array( $event ) ? esc_html( (string) $event['at'] . ' · ' . $event['event_type'] . ' ' . $event['schema_version'] ) . '<br><code>' . esc_html( (string) ( $event['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td>';
+			$html   .= '<td>' . ( is_array( $inbound ) ? esc_html( (string) $inbound['at'] . ' · ' . $inbound['command'] . ( null === $inbound['result'] ? '' : ' · ' . $inbound['result'] ) ) . '<br><code>' . esc_html( (string) ( $inbound['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td>';
+			$html   .= '<td>' . ( is_array( $error ) ? esc_html( (string) $error['at'] . ' · ' . (string) $error['error_class'] . ' · ' . (string) $error['error_code'] . ' · ' . (string) $error['error_id'] ) . '<br><code>' . esc_html( (string) ( $error['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td></tr>';
+		}
+		return $html . '</tbody></table>';
 	}
 
 	/**

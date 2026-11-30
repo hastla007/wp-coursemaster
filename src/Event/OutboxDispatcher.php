@@ -108,7 +108,7 @@ final class OutboxDispatcher {
 		);
 		$events   = $this->db->table( 'ccap_outbox_event' );
 		$rows     = $this->db->rows(
-			$this->db->prepare( "SELECT d.id, d.subscriber_id, d.attempts, e.payload FROM `{$table}` d JOIN `{$events}` e ON e.event_uuid = d.event_uuid WHERE d.lock_owner = %s AND d.status = 'dispatching' ORDER BY e.object_type, e.object_id, e.object_version, d.id", $owner )
+			$this->db->prepare( "SELECT d.id, d.subscriber_id, d.attempts, d.manual_retries, d.event_uuid, e.payload FROM `{$table}` d JOIN `{$events}` e ON e.event_uuid = d.event_uuid WHERE d.lock_owner = %s AND d.status = 'dispatching' ORDER BY e.object_type, e.object_id, e.object_version, d.id", $owner )
 		);
 		$handlers = self::handlers();
 		$outbound = defined( 'COURSE_CAPTAIN_OUTBOUND' ) ? (string) constant( 'COURSE_CAPTAIN_OUTBOUND' ) : 'on';
@@ -127,7 +127,13 @@ final class OutboxDispatcher {
 			}
 			try {
 				$envelope = json_decode( (string) $row['payload'], true );
-				$handler( is_array( $envelope ) ? $envelope : array() );
+				$envelope = is_array( $envelope ) ? $envelope : array();
+				if ( str_starts_with( (string) $row['subscriber_id'], \CourseCaptain\Connector\ConnectorRegistry::SUBSCRIBER_PREFIX ) ) {
+					// R3-12 (E-583): connector subscribers also get the stable delivery context.
+					$handler( $envelope, new \CourseCaptain\Connector\DeliveryContext( $id, (string) $row['event_uuid'], (string) $row['subscriber_id'], (int) $row['attempts'] + 1, (int) $row['manual_retries'] ) );
+				} else {
+					$handler( $envelope );
+				}
 				$this->finish( $id, $owner, 'delivered', array( 'delivered_at' => $this->db->now() ) );
 				++$stats['delivered'];
 			} catch ( PermanentDeliveryError $e ) {

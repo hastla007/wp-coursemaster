@@ -1,0 +1,865 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "urn:course-captain:schema:event-envelope:v1",
+    "title": "Course Captain event envelope v1",
+    "description": "Consumers MUST ignore unknown payload keys (minor versions are additive) and deduplicate on event_id.",
+    "type": "object",
+    "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "contract_version",
+        "source_plugin",
+        "source_version",
+        "site_id",
+        "occurred_at",
+        "object_type",
+        "object_id",
+        "object_version",
+        "course_uid",
+        "user_ref",
+        "actor_type",
+        "actor_ref",
+        "correlation_id",
+        "causation_id",
+        "idempotency_key",
+        "privacy_tags",
+        "payload"
+    ],
+    "additionalProperties": false,
+    "properties": {
+        "event_id": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "event_type": {
+            "type": "string",
+            "enum": [
+                "access.changed",
+                "certificate.corrected",
+                "certificate.issued",
+                "certificate.revoked",
+                "course.completed",
+                "exam.failed",
+                "exam.passed",
+                "exam.reevaluated",
+                "grant.activated",
+                "grant.created",
+                "grant.expired",
+                "grant.extended",
+                "grant.failed",
+                "grant.rescheduled",
+                "grant.resumed",
+                "grant.retried",
+                "grant.revoked",
+                "grant.suspended",
+                "group.created",
+                "group.owner_changed",
+                "group.reinstated",
+                "group.seats_changed",
+                "group.status_changed",
+                "seat.claimed",
+                "seat.invited",
+                "seat.removed"
+            ]
+        },
+        "schema_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+$"
+        },
+        "contract_version": {
+            "type": "string"
+        },
+        "source_plugin": {
+            "type": "string"
+        },
+        "source_version": {
+            "type": "string"
+        },
+        "site_id": {
+            "type": "integer"
+        },
+        "occurred_at": {
+            "type": "string"
+        },
+        "object_type": {
+            "type": "string",
+            "enum": [
+                "grant",
+                "course",
+                "seat",
+                "exam_session",
+                "course_completion",
+                "certificate",
+                "assignment_submission"
+            ]
+        },
+        "object_id": {
+            "type": "string"
+        },
+        "object_version": {
+            "type": "integer"
+        },
+        "course_uid": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "user_ref": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "actor_type": {
+            "type": "string",
+            "enum": [
+                "user",
+                "system",
+                "connector"
+            ]
+        },
+        "actor_ref": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "correlation_id": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "causation_id": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "idempotency_key": {
+            "type": "string"
+        },
+        "privacy_tags": {
+            "type": "array",
+            "items": {
+                "enum": [
+                    "personal_ref",
+                    "access_state",
+                    "learning_progress",
+                    "assessment_result",
+                    "certificate"
+                ]
+            }
+        },
+        "payload": {
+            "type": "object"
+        }
+    },
+    "allOf": [
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "access.changed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "course"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "has_access"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "certificate.corrected"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "certificate"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "revision_no",
+                            "supersedes_revision_no"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "certificate.issued"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "certificate"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "certificate_uid",
+                            "revision_no",
+                            "evidence_type",
+                            "evidence_ref",
+                            "valid_until"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "certificate.revoked"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "certificate"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "reason"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "course.completed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "course_completion"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "completed_at",
+                            "course_revision_no",
+                            "rule_version",
+                            "reason_code",
+                            "evidence"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "exam.failed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "exam_session"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "session_uid",
+                            "mode",
+                            "points_milli",
+                            "max_points_milli",
+                            "evaluation_no",
+                            "evidence_eligible"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "exam.passed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "exam_session"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "session_uid",
+                            "mode",
+                            "points_milli",
+                            "max_points_milli",
+                            "evaluation_no",
+                            "evidence_eligible"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "exam.reevaluated"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "exam_session"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "session_uid",
+                            "mode",
+                            "points_milli",
+                            "max_points_milli",
+                            "evaluation_no",
+                            "evidence_eligible",
+                            "passed_old",
+                            "passed"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.activated"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.created"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.expired"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.extended"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.failed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.rescheduled"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.resumed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.retried"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.revoked"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "grant.suspended"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "grant"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "scopes",
+                            "module_id",
+                            "valid_until",
+                            "source_type",
+                            "source_revision"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "group.created"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "seats"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "group.owner_changed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "seats"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "group.reinstated"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "seats"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "group.seats_changed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "seats"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "group.status_changed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "status",
+                            "seats"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "seat.claimed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "seat_id"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "seat.invited"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "seat_id"
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            "if": {
+                "properties": {
+                    "event_type": {
+                        "const": "seat.removed"
+                    }
+                }
+            },
+            "then": {
+                "properties": {
+                    "object_type": {
+                        "const": "seat"
+                    },
+                    "schema_version": {
+                        "pattern": "^1\\."
+                    },
+                    "payload": {
+                        "required": [
+                            "seat_id"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}
