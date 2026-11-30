@@ -13,6 +13,7 @@ use CourseCaptain\Infrastructure\Migration\NullMigrationRunner;
 use CourseCaptain\Kernel\Capabilities;
 use CourseCaptain\Kernel\CronHooks;
 use CourseCaptain\Kernel\HoldMode;
+use CourseCaptain\Kernel\InstallationUuid;
 use CourseCaptain\Kernel\Plugin;
 use CourseCaptain\Kernel\Uninstaller;
 use CourseCaptain\Kernel\UninstallManifest;
@@ -88,6 +89,29 @@ final class MultisiteTest extends TestCase {
 				'options' => self::own_options(),
 			)
 		);
+	}
+
+	/**
+	 * Options an activation writes on its own site: the recorded capability
+	 * grants and the installation UUID of that site (E-392), sorted like
+	 * {@see self::own_options()}.
+	 *
+	 * @return list<string>
+	 */
+	private static function activation_options(): array {
+		$options = array( Capabilities::GRANTS_OPTION, InstallationUuid::OPTION );
+		sort( $options );
+		return $options;
+	}
+
+	/**
+	 * Installation UUID stored on a site.
+	 *
+	 * @param int $site Site ID.
+	 * @return mixed
+	 */
+	private function uuid_of( int $site ) {
+		return $this->on_site( $site, static fn() => get_option( InstallationUuid::OPTION ) );
 	}
 
 	/**
@@ -232,7 +256,8 @@ final class MultisiteTest extends TestCase {
 		$site2 = $this->footprint( $this->site2 );
 		self::assertSame( Capabilities::PRIMITIVE, $site2['caps'] );
 		self::assertSame( array( CronHooks::HOURLY ), $site2['cron'] );
-		self::assertSame( array( Capabilities::GRANTS_OPTION ), $site2['options'] );
+		self::assertSame( self::activation_options(), $site2['options'] );
+		self::assertMatchesRegularExpression( InstallationUuid::PATTERN, (string) $this->uuid_of( $this->site2 ) );
 		self::assertSame( self::nothing(), $this->footprint( get_main_site_id() ) );
 	}
 
@@ -259,17 +284,21 @@ final class MultisiteTest extends TestCase {
 	public function test_MS_014_deactivation_is_per_site(): void {
 		Plugin::activate( false );
 		$this->on_site( $this->site2, static fn() => Plugin::activate( false ) );
+		$uuid2 = $this->uuid_of( $this->site2 );
+		self::assertNotSame( $this->uuid_of( get_main_site_id() ), $uuid2, 'Each site has its own installation UUID (E-392).' );
 
 		$this->on_site( $this->site2, static fn() => Plugin::deactivate() );
 
 		$site2 = $this->footprint( $this->site2 );
 		self::assertSame( array(), $site2['cron'] );
 		self::assertSame( Capabilities::PRIMITIVE, $site2['caps'], 'Data stays.' );
-		self::assertSame( array( Capabilities::GRANTS_OPTION ), $site2['options'] );
+		self::assertSame( self::activation_options(), $site2['options'] );
+		self::assertSame( $uuid2, $this->uuid_of( $this->site2 ), 'Deactivation keeps the UUID.' );
 		self::assertSame( array( CronHooks::HOURLY ), $this->footprint( get_main_site_id() )['cron'] );
 
 		$this->on_site( $this->site2, static fn() => Plugin::activate( false ) );
 		self::assertSame( array( CronHooks::HOURLY ), $this->footprint( $this->site2 )['cron'] );
+		self::assertSame( $uuid2, $this->uuid_of( $this->site2 ), 'Reactivation keeps the UUID.' );
 	}
 
 	/**
@@ -282,6 +311,7 @@ final class MultisiteTest extends TestCase {
 		Plugin::activate( false );
 		update_option( UninstallManifest::GENERAL_SETTINGS_OPTION, array( 'values' => array( 'delete_data_on_uninstall' => true ) ) );
 		$this->on_site( $this->site2, static fn() => Plugin::activate( false ) );
+		$uuid2 = $this->uuid_of( $this->site2 );
 
 		$result = Uninstaller::run();
 
@@ -292,7 +322,8 @@ final class MultisiteTest extends TestCase {
 		$site2 = $this->footprint( $this->site2 );
 		self::assertSame( Capabilities::PRIMITIVE, $site2['caps'] );
 		self::assertSame( array(), $site2['cron'] );
-		self::assertSame( array( Capabilities::GRANTS_OPTION ), $site2['options'] );
+		self::assertSame( self::activation_options(), $site2['options'], 'Site 2 keeps its data, including its installation UUID.' );
+		self::assertSame( $uuid2, $this->uuid_of( $this->site2 ) );
 		self::assertSame( get_main_site_id(), get_current_blog_id() );
 	}
 }
