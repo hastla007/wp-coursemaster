@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-11-30T14:54:05+00:00\n"
+"PO-Revision-Date: 2026-11-30T15:34:42+00:00\n"
 "Language: de_DE_formal\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: course-captain.php:9
 #: src/Admin/EditorScreens.php:66
 #: src/Admin/Notices.php:120
-#: src/Notification/NotificationService.php:1192
+#: src/Notification/NotificationService.php:1201
 #: src/Ops/Compatibility.php:571
 #: src/Ops/HealthChecks.php:295
 #: src/Ops/StorageSelfTest.php:200
@@ -134,7 +134,7 @@ msgstr "Gültig (UTC)"
 #: src/Admin/GroupsScreen.php:434
 #: src/Admin/LearnersScreen.php:517
 #: src/Admin/QuestionsScreen.php:1102
-#: src/Learner/GroupsView.php:272
+#: src/Learner/GroupsView.php:280
 #: src/Ops/ConnectorScreen.php:206
 #: src/Ops/OpsScreen.php:514
 msgid "Actions"
@@ -483,7 +483,7 @@ msgstr "alle"
 #: src/Admin/QuestionsScreen.php:1102
 #: src/Admin/SettingLocksScreen.php:250
 #: src/Learner/AssignmentView.php:58
-#: src/Learner/GroupsView.php:272
+#: src/Learner/GroupsView.php:280
 #: src/Learner/ProgressPanel.php:63
 #: src/Ops/ConnectorScreen.php:206
 #: src/Ops/OpsScreen.php:261
@@ -2434,7 +2434,7 @@ msgid "New group link (shown only now, copy it):"
 msgstr "Neuer Gruppenlink (wird nur jetzt angezeigt, bitte kopieren):"
 
 #: src/Admin/GroupsScreen.php:434
-#: src/Learner/GroupsView.php:268
+#: src/Learner/GroupsView.php:276
 msgid "Members and invitations"
 msgstr "Mitglieder und Einladungen"
 
@@ -2443,7 +2443,7 @@ msgid "Address"
 msgstr "Adresse"
 
 #: src/Admin/GroupsScreen.php:434
-#: src/Learner/GroupsView.php:272
+#: src/Learner/GroupsView.php:280
 msgid "Since"
 msgstr "Seit"
 
@@ -2564,13 +2564,13 @@ msgstr "nur die eingeladene Adresse (deaktiviert den Gruppenlink)"
 
 #: src/Admin/GroupsScreen.php:465
 #: src/Admin/MailTextsScreen.php:481
-#: src/Learner/GroupsView.php:401
+#: src/Learner/GroupsView.php:409
 #: src/Notification/NotificationPrefs.php:225
 msgid "Save"
 msgstr "Speichern"
 
 #: src/Admin/GroupsScreen.php:466
-#: src/Learner/GroupsView.php:414
+#: src/Learner/GroupsView.php:422
 msgid "Rename"
 msgstr "Umbenennen"
 
@@ -3394,14 +3394,14 @@ msgstr "nicht geöffnet"
 
 #: src/Admin/LearnersScreen.php:628
 #: src/Admin/LearnersScreen.php:810
-#: src/Learner/LearningArea.php:877
+#: src/Learner/LearningArea.php:901
 #: src/Progress/ProgressDimensions.php:324
 msgid "completed"
 msgstr "abgeschlossen"
 
 #: src/Admin/LearnersScreen.php:628
 #: src/Admin/LearnersScreen.php:809
-#: src/Learner/LearningArea.php:877
+#: src/Learner/LearningArea.php:901
 #: src/Progress/ProgressDimensions.php:323
 msgid "in progress"
 msgstr "in Bearbeitung"
@@ -3557,7 +3557,7 @@ msgid "group"
 msgstr "Gruppe"
 
 #: src/Admin/LearnersScreen.php:808
-#: src/Learner/LearningArea.php:877
+#: src/Learner/LearningArea.php:901
 #: src/Progress/ProgressDimensions.php:322
 msgid "not started"
 msgstr "nicht begonnen"
@@ -3730,7 +3730,7 @@ msgid "Back to the email settings"
 msgstr "Zurück zu den E-Mail-Einstellungen"
 
 #: src/Admin/MailTextsScreen.php:276
-#: src/Learner/LearningArea.php:348
+#: src/Learner/LearningArea.php:356
 msgid "Group invitation"
 msgstr "Gruppeneinladung"
 
@@ -4170,7 +4170,7 @@ msgid "Back to the course editor"
 msgstr "Zurück zum Kurseditor"
 
 #: src/Admin/PreviewScreen.php:128
-#: src/Learner/LearningArea.php:670
+#: src/Learner/LearningArea.php:694
 msgid "Course contents"
 msgstr "Kursinhalt"
 
@@ -6265,7 +6265,7 @@ msgstr "kann nicht gesperrt werden"
 
 #. translators: %s: reason given for the lock
 #: src/Admin/SettingLocksScreen.php:186
-#: src/Learner/LearningArea.php:867
+#: src/Learner/LearningArea.php:891
 msgid "Locked"
 msgstr "Gesperrt"
 
@@ -7268,7 +7268,7 @@ msgid "The course check always reports videos without a transcript. With this bo
 msgstr "Die Kursprüfung meldet Videos ohne Transkript immer. Mit gesetztem Haken können solche Kurse nicht mehr veröffentlicht werden. Geben Sie das Transkript als Text oder Link in der Videolektion ein."
 
 #: src/Admin/SettingsFields.php:533
-#: src/Learner/LearningArea.php:484
+#: src/Learner/LearningArea.php:494
 msgid "Accessibility statement"
 msgstr "Erklärung zur Barrierefreiheit"
 
@@ -7560,7 +7560,7 @@ msgstr "Streng"
 
 #: src/Admin/SettingsFields.php:710
 #: src/Course/CourseTemplates.php:222
-#: src/Learner/LearningArea.php:650
+#: src/Learner/LearningArea.php:674
 #: src/Learner/LessonView.php:339
 #: src/Learner/TrainerView.php:439
 msgid "Practice"
@@ -9054,7 +9054,7 @@ msgstr[1] "%s Module"
 
 #. translators: %s: number of lessons
 #: src/Admin/TemplatesScreen.php:141
-#: src/Learner/LearningArea.php:757
+#: src/Learner/LearningArea.php:781
 #, php-format
 msgid "%s lesson"
 msgid_plural "%s lessons"
@@ -10012,6 +10012,68 @@ msgstr "Ich bin fertig. Mir ist klar, dass ich meine Abgabe danach nicht mehr ä
 msgid "Submit assignment"
 msgstr "Aufgabe abgeben"
 
+#: src/Learner/CodeRedeemView.php:99
+msgid "Enter the access code you received, for example on a voucher or in an order confirmation. Redeeming the code adds the course to your learning area."
+msgstr "Geben Sie den Zugangscode ein, den Sie erhalten haben, zum Beispiel auf einem Gutschein oder in einer Bestellbestätigung. Mit dem Einlösen kommt der Kurs in Ihren Lernbereich."
+
+#. translators: %s: course title
+#: src/Learner/CodeRedeemView.php:102
+#, php-format
+msgid "The code will be redeemed for the course “%s”."
+msgstr "Der Code wird für den Kurs „%s“ eingelöst."
+
+#: src/Learner/CodeRedeemView.php:116
+msgid "Access code"
+msgstr "Zugangscode"
+
+#: src/Learner/CodeRedeemView.php:118
+msgid "Spaces at the beginning and at the end are ignored. The code is checked by the connected plugin that issued it."
+msgstr "Leerzeichen am Anfang und am Ende werden ignoriert. Den Code prüft das angebundene Plugin, das ihn ausgegeben hat."
+
+#: src/Learner/CodeRedeemView.php:119
+#: src/Learner/CodeRedeemView.php:124
+#: src/Learner/LearningArea.php:409
+msgid "Redeem code"
+msgstr "Code einlösen"
+
+#. translators: %s: course title
+#: src/Learner/CodeRedeemView.php:196
+#, php-format
+msgid "Go to the course “%s”"
+msgstr "Zum Kurs „%s“"
+
+#: src/Learner/CodeRedeemView.php:208
+msgid "Your code has been redeemed. You now have access to the course."
+msgstr "Ihr Code wurde eingelöst. Sie haben jetzt Zugang zum Kurs."
+
+#: src/Learner/CodeRedeemView.php:209
+msgid "You have already redeemed this code. Your access stays as it is; nothing was redeemed twice."
+msgstr "Sie haben diesen Code bereits eingelöst. Ihr Zugang bleibt, wie er ist; nichts wurde doppelt eingelöst."
+
+#: src/Learner/CodeRedeemView.php:210
+msgid "Your code has been accepted and is being confirmed. You get access as soon as the confirmation arrives; you do not need to enter the code again. The status is shown on this page and in “My learning”."
+msgstr "Ihr Code wurde angenommen und wird gerade bestätigt. Sie erhalten Zugang, sobald die Bestätigung da ist; Sie müssen den Code nicht noch einmal eingeben. Den Stand sehen Sie auf dieser Seite und unter „Mein Lernbereich“."
+
+#: src/Learner/CodeRedeemView.php:211
+msgid "Your code is already being redeemed. Please reload this page in a moment to see the result."
+msgstr "Ihr Code wird bereits eingelöst. Bitte laden Sie diese Seite gleich neu, um das Ergebnis zu sehen."
+
+#: src/Learner/CodeRedeemView.php:212
+msgid "Checking your code …"
+msgstr "Ihr Code wird geprüft …"
+
+#: src/Learner/CodeRedeemView.php:213
+msgid "The code could not be redeemed. Please try again later."
+msgstr "Der Code konnte nicht eingelöst werden. Bitte versuchen Sie es später noch einmal."
+
+#: src/Learner/CodeRedeemView.php:214
+msgid "Go to the course"
+msgstr "Zum Kurs"
+
+#: src/Learner/CodeRedeemView.php:243
+msgid "Courses unlocked with a code"
+msgstr "Mit einem Code freigeschaltete Kurse"
+
 #: src/Learner/ExamRoom.php:82
 msgid "Exam result"
 msgstr "Prüfungsergebnis"
@@ -10295,100 +10357,192 @@ msgid_plural "Exam form %1$d (%2$d questions)"
 msgstr[0] "Prüfungsbogen %1$d (%2$d Frage)"
 msgstr[1] "Prüfungsbogen %1$d (%2$d Fragen)"
 
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:201
+#, php-format
+msgid "Your access to “%s” is being confirmed. You can start as soon as the confirmation arrives; you do not need to buy or redeem anything again."
+msgstr "Ihr Zugang zu „%s“ wird gerade bestätigt. Sie können beginnen, sobald die Bestätigung da ist; Sie müssen nichts noch einmal kaufen oder einlösen."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:204
+#, php-format
+msgid "Your access to “%s” has been confirmed. You can start learning now."
+msgstr "Ihr Zugang zu „%s“ wurde bestätigt. Sie können jetzt mit dem Lernen beginnen."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:207
+#, php-format
+msgid "Your access to “%s” is active again. You can continue where you left off."
+msgstr "Ihr Zugang zu „%s“ ist wieder aktiv. Sie können dort weitermachen, wo Sie aufgehört haben."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:210
+#, php-format
+msgid "Your access to “%s” has been restored. Your learning progress has been kept."
+msgstr "Ihr Zugang zu „%s“ wurde wiederhergestellt. Ihr Lernfortschritt ist erhalten geblieben."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:213
+#, php-format
+msgid "Your access to “%s” is paused because the payment is being checked. Your learning progress is kept. The access resumes automatically once the check is complete."
+msgstr "Ihr Zugang zu „%s“ ist pausiert, weil die Zahlung geprüft wird. Ihr Lernfortschritt bleibt erhalten. Der Zugang geht automatisch weiter, sobald die Prüfung abgeschlossen ist."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:216
+#, php-format
+msgid "Your access to “%s” through your group is paused. Your learning progress is kept. Please contact the person who manages your group."
+msgstr "Ihr Zugang zu „%s“ über Ihre Gruppe ist pausiert. Ihr Lernfortschritt bleibt erhalten. Bitte wenden Sie sich an die Person, die Ihre Gruppe verwaltet."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:219
+#, php-format
+msgid "Your access to “%s” is paused. Your learning progress is kept. Please contact the course provider if you have questions."
+msgstr "Ihr Zugang zu „%s“ ist pausiert. Ihr Lernfortschritt bleibt erhalten. Bei Fragen wenden Sie sich bitte an den Kursanbieter."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:222
+#, php-format
+msgid "Your access to “%s” has ended because the payment was reversed. Your learning progress is kept."
+msgstr "Ihr Zugang zu „%s“ ist beendet, weil die Zahlung zurückgebucht wurde. Ihr Lernfortschritt bleibt erhalten."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:225
+#, php-format
+msgid "Your access to “%s” has ended because the purchase was refunded. Your learning progress is kept."
+msgstr "Ihr Zugang zu „%s“ ist beendet, weil der Kauf erstattet wurde. Ihr Lernfortschritt bleibt erhalten."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:228
+#, php-format
+msgid "Your access to “%s” has ended because the order or the code was cancelled. Your learning progress is kept."
+msgstr "Ihr Zugang zu „%s“ ist beendet, weil die Bestellung oder der Code storniert wurde. Ihr Lernfortschritt bleibt erhalten."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:231
+#, php-format
+msgid "Your access to “%s” through your group has ended. Your learning progress is kept. Please contact the person who manages your group."
+msgstr "Ihr Zugang zu „%s“ über Ihre Gruppe ist beendet. Ihr Lernfortschritt bleibt erhalten. Bitte wenden Sie sich an die Person, die Ihre Gruppe verwaltet."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:234
+#, php-format
+msgid "Your access to “%s” could not be confirmed. Please try again or contact the course provider."
+msgstr "Ihr Zugang zu „%s“ konnte nicht bestätigt werden. Bitte versuchen Sie es noch einmal oder wenden Sie sich an den Kursanbieter."
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:237
+#, php-format
+msgid "Your access to “%s” has ended. Your learning progress is kept. Please contact the course provider if you think this is a mistake."
+msgstr "Ihr Zugang zu „%s“ ist beendet. Ihr Lernfortschritt bleibt erhalten. Wenn Sie das für einen Fehler halten, wenden Sie sich bitte an den Kursanbieter."
+
+#: src/Learner/GrantNotices.php:259
+msgid "Updates on your access"
+msgstr "Neuigkeiten zu Ihrem Zugang"
+
+#. translators: %s: course title
+#: src/Learner/GrantNotices.php:264
+#, php-format
+msgid "Open “%s”"
+msgstr "„%s“ öffnen"
+
 #: src/Learner/GroupsView.php:81
 msgid "You do not manage any group."
 msgstr "Sie verwalten keine Gruppe."
 
-#. translators: %s: list of course titles
 #: src/Learner/GroupsView.php:90
-#: src/Learner/GroupsView.php:133
+msgid "Places from a purchase: the number follows the purchase."
+msgstr "Plätze aus einem Kauf: Die Anzahl richtet sich nach dem Kauf."
+
+#. translators: %s: list of course titles
+#: src/Learner/GroupsView.php:94
+#: src/Learner/GroupsView.php:137
 #: src/Learner/Invitation.php:174
 #, php-format
 msgid "Courses: %s"
 msgstr "Kurse: %s"
 
-#: src/Learner/GroupsView.php:98
-#: src/Learner/LearningArea.php:399
+#: src/Learner/GroupsView.php:102
+#: src/Learner/LearningArea.php:409
 msgid "My groups"
 msgstr "Meine Gruppen"
 
-#: src/Learner/GroupsView.php:127
+#: src/Learner/GroupsView.php:131
 msgid "Back to my groups"
 msgstr "Zurück zu meinen Gruppen"
 
-#: src/Learner/GroupsView.php:129
+#: src/Learner/GroupsView.php:133
 msgid "Places"
 msgstr "Plätze"
 
 #. translators: %s: date
-#: src/Learner/GroupsView.php:137
+#: src/Learner/GroupsView.php:141
 #: src/Learner/Invitation.php:178
 #, php-format
 msgid "Valid until: %s"
 msgstr "Gültig bis: %s"
 
-#: src/Learner/GroupsView.php:141
+#: src/Learner/GroupsView.php:149
 msgid "This group is not active. You can view it, but you cannot invite anyone or change it."
 msgstr "Diese Gruppe ist nicht aktiv. Sie können sie ansehen, aber niemanden einladen und nichts ändern."
 
-#: src/Learner/GroupsView.php:270
+#: src/Learner/GroupsView.php:278
 msgid "Nobody has been invited yet."
 msgstr "Noch niemand eingeladen."
 
-#: src/Learner/GroupsView.php:272
+#: src/Learner/GroupsView.php:280
 msgid "Person"
 msgstr "Person"
 
 #. translators: %s: person
-#: src/Learner/GroupsView.php:279
+#: src/Learner/GroupsView.php:287
 #, php-format
 msgid "Free the place of %s"
 msgstr "Platz von %s freigeben"
 
 #. translators: %s: person
-#: src/Learner/GroupsView.php:282
+#: src/Learner/GroupsView.php:290
 #, php-format
 msgid "Send the invitation to %s again"
 msgstr "Einladung an %s erneut senden"
 
 #. translators: %s: person
-#: src/Learner/GroupsView.php:284
+#: src/Learner/GroupsView.php:292
 #, php-format
 msgid "Withdraw the invitation of %s"
 msgstr "Einladung an %s zurückziehen"
 
 #. translators: %s: person
-#: src/Learner/GroupsView.php:322
+#: src/Learner/GroupsView.php:330
 #, php-format
 msgid "Free the place of %s? The person loses access to the group courses at once. Their learning progress is kept, and the place is free for someone else."
 msgstr "Platz von %s freigeben? Die Person verliert sofort den Zugang zu den Gruppenkursen. Ihr Lernfortschritt bleibt erhalten, und der Platz ist für jemand anderen frei."
 
-#: src/Learner/GroupsView.php:324
+#: src/Learner/GroupsView.php:332
 msgid "Yes, free the place"
 msgstr "Ja, Platz freigeben"
 
-#: src/Learner/GroupsView.php:324
+#: src/Learner/GroupsView.php:332
 msgid "No, keep the member"
 msgstr "Nein, Mitglied behalten"
 
-#: src/Learner/GroupsView.php:338
+#: src/Learner/GroupsView.php:346
 msgid "Invite by email"
 msgstr "Per E-Mail einladen"
 
-#: src/Learner/GroupsView.php:341
+#: src/Learner/GroupsView.php:349
 msgid "Email addresses"
 msgstr "E-Mail-Adressen"
 
-#: src/Learner/GroupsView.php:341
+#: src/Learner/GroupsView.php:349
 msgid "One address per line or separated by commas, at most 200. Every invitation takes one place until it is accepted or expires. The address is only used for the invitation."
 msgstr "Eine Adresse je Zeile oder durch Kommas getrennt, höchstens 200. Jede Einladung belegt einen Platz, bis sie angenommen wird oder abläuft. Die Adresse wird nur für die Einladung verwendet."
 
-#: src/Learner/GroupsView.php:342
+#: src/Learner/GroupsView.php:350
 msgid "Send invitations"
 msgstr "Einladungen senden"
 
 #. translators: 1: invitations that can still be sent, 2: invitations allowed per 24 hours
-#: src/Learner/GroupsView.php:358
+#: src/Learner/GroupsView.php:366
 #, php-format
 msgid "You can send %1$s more invitation in the next 24 hours (at most %2$s per day)."
 msgid_plural "You can send %1$s more invitations in the next 24 hours (at most %2$s per day)."
@@ -10396,89 +10550,89 @@ msgstr[0] "Sie können in den nächsten 24 Stunden noch %1$s Einladung senden (h
 msgstr[1] "Sie können in den nächsten 24 Stunden noch %1$s Einladungen senden (höchstens %2$s pro Tag)."
 
 #. translators: 1: invitations allowed per 24 hours, 2: waiting time, e.g. "3 hours", 3: date and time
-#: src/Learner/GroupsView.php:368
+#: src/Learner/GroupsView.php:376
 #, php-format
 msgid "The invitations for today are used up (at most %1$s per day). You can send the next invitation in %2$s, on %3$s."
 msgstr "Die Einladungen für heute sind aufgebraucht (höchstens %1$s pro Tag). Die nächste Einladung können Sie in %2$s senden, am %3$s."
 
-#: src/Learner/GroupsView.php:388
+#: src/Learner/GroupsView.php:396
 msgid "Group link"
 msgstr "Gruppenlink"
 
-#: src/Learner/GroupsView.php:390
+#: src/Learner/GroupsView.php:398
 msgid "New group link (shown only now – copy it and keep it safe):"
 msgstr "Neuer Gruppenlink (wird nur jetzt angezeigt – kopieren Sie ihn und bewahren Sie ihn sicher auf):"
 
-#: src/Learner/GroupsView.php:393
+#: src/Learner/GroupsView.php:401
 msgid "The group link is switched off: only people you invite by email can join, and only with the invited address."
 msgstr "Der Gruppenlink ist ausgeschaltet: Beitreten können nur Personen, die Sie per E-Mail einladen, und nur mit der eingeladenen Adresse."
 
-#: src/Learner/GroupsView.php:395
+#: src/Learner/GroupsView.php:403
 msgid "A group link exists. Anyone with the link can take a free place. For security the link is only shown once, when it is created. If the link got into the wrong hands, create a new one: the old link stops working at once."
 msgstr "Es gibt einen Gruppenlink. Wer den Link hat, kann einen freien Platz belegen. Aus Sicherheitsgründen wird der Link nur einmal angezeigt, wenn er erstellt wird. Ist der Link in falsche Hände geraten, erstellen Sie einen neuen: Der alte Link funktioniert dann sofort nicht mehr."
 
-#: src/Learner/GroupsView.php:395
+#: src/Learner/GroupsView.php:403
 msgid "There is no group link yet. Anyone with the link can take a free place."
 msgstr "Es gibt noch keinen Gruppenlink. Wer den Link hat, kann einen freien Platz belegen."
 
-#: src/Learner/GroupsView.php:396
+#: src/Learner/GroupsView.php:404
 msgid "Create a new group link"
 msgstr "Neuen Gruppenlink erstellen"
 
-#: src/Learner/GroupsView.php:396
+#: src/Learner/GroupsView.php:404
 msgid "Create a group link"
 msgstr "Gruppenlink erstellen"
 
-#: src/Learner/GroupsView.php:398
+#: src/Learner/GroupsView.php:406
 msgid "Who may join?"
 msgstr "Wer darf beitreten?"
 
-#: src/Learner/GroupsView.php:399
+#: src/Learner/GroupsView.php:407
 msgid "Anyone with an invitation or the group link"
 msgstr "Alle mit einer Einladung oder dem Gruppenlink"
 
-#: src/Learner/GroupsView.php:400
+#: src/Learner/GroupsView.php:408
 msgid "Only the invited email address"
 msgstr "Nur die eingeladene E-Mail-Adresse"
 
-#: src/Learner/GroupsView.php:400
+#: src/Learner/GroupsView.php:408
 msgid "An invitation can then only be accepted with an account that uses the invited address. The group link is switched off."
 msgstr "Eine Einladung kann dann nur mit einem Konto angenommen werden, das die eingeladene Adresse verwendet. Der Gruppenlink ist ausgeschaltet."
 
-#: src/Learner/GroupsView.php:413
+#: src/Learner/GroupsView.php:421
 msgid "Rename the group"
 msgstr "Gruppe umbenennen"
 
-#: src/Learner/GroupsView.php:414
+#: src/Learner/GroupsView.php:422
 msgid "Group name"
 msgstr "Gruppenname"
 
-#: src/Learner/GroupsView.php:429
+#: src/Learner/GroupsView.php:437
 msgid "A new group link has been created. The old link no longer works."
 msgstr "Ein neuer Gruppenlink wurde erstellt. Der alte Link funktioniert nicht mehr."
 
-#: src/Learner/GroupsView.php:430
+#: src/Learner/GroupsView.php:438
 msgid "The setting has been saved."
 msgstr "Die Einstellung ist gespeichert."
 
-#: src/Learner/GroupsView.php:431
+#: src/Learner/GroupsView.php:439
 msgid "The group has been renamed."
 msgstr "Die Gruppe wurde umbenannt."
 
-#: src/Learner/GroupsView.php:432
+#: src/Learner/GroupsView.php:440
 msgid "The invitation will be sent again."
 msgstr "Die Einladung wird erneut gesendet."
 
-#: src/Learner/GroupsView.php:433
+#: src/Learner/GroupsView.php:441
 msgid "The invitation has been withdrawn. The place is free again."
 msgstr "Die Einladung wurde zurückgezogen. Der Platz ist wieder frei."
 
-#: src/Learner/GroupsView.php:434
+#: src/Learner/GroupsView.php:442
 msgid "The place has been freed. The person no longer has access through this group; their learning progress is kept."
 msgstr "Der Platz wurde freigegeben. Die Person hat über diese Gruppe keinen Zugang mehr; ihr Lernfortschritt bleibt erhalten."
 
 #. translators: %s: number of addresses
-#: src/Learner/GroupsView.php:448
+#: src/Learner/GroupsView.php:456
 #, php-format
 msgid "%s address is not valid."
 msgid_plural "%s addresses are not valid."
@@ -10486,7 +10640,7 @@ msgstr[0] "%s Adresse ist ungültig."
 msgstr[1] "%s Adressen sind ungültig."
 
 #. translators: %s: number of addresses
-#: src/Learner/GroupsView.php:455
+#: src/Learner/GroupsView.php:463
 #, php-format
 msgid "%s address is already in the group."
 msgid_plural "%s addresses are already in the group."
@@ -10494,7 +10648,7 @@ msgstr[0] "%s Adresse ist bereits in der Gruppe."
 msgstr[1] "%s Adressen sind bereits in der Gruppe."
 
 #. translators: %s: number of addresses
-#: src/Learner/GroupsView.php:462
+#: src/Learner/GroupsView.php:470
 #, php-format
 msgid "%s address was not invited because the invitations for today are used up."
 msgid_plural "%s addresses were not invited because the invitations for today are used up."
@@ -10502,50 +10656,72 @@ msgstr[0] "%s Adresse wurde nicht eingeladen, weil die Einladungen für heute au
 msgstr[1] "%s Adressen wurden nicht eingeladen, weil die Einladungen für heute aufgebraucht sind."
 
 #. translators: %s: number of addresses
-#: src/Learner/GroupsView.php:471
+#: src/Learner/GroupsView.php:479
 #, php-format
 msgid "%s address was not invited because no place is free."
 msgid_plural "%s addresses were not invited because no place is free."
 msgstr[0] "%s Adresse wurde nicht eingeladen, weil kein Platz frei ist."
 msgstr[1] "%s Adressen wurden nicht eingeladen, weil kein Platz frei ist."
 
-#: src/Learner/GroupsView.php:482
+#: src/Learner/GroupsView.php:490
 msgid "Please check your input: enter at least one and at most 200 email addresses or a valid name."
 msgstr "Bitte prüfen Sie Ihre Eingabe: Geben Sie mindestens eine und höchstens 200 E-Mail-Adressen oder einen gültigen Namen ein."
 
-#: src/Learner/GroupsView.php:483
+#: src/Learner/GroupsView.php:491
 msgid "This is no longer possible. Please reload the page."
 msgstr "Das ist nicht mehr möglich. Bitte laden Sie die Seite neu."
 
 #. translators: 1: free places, 2: all places, 3: open invitations
-#: src/Learner/GroupsView.php:498
+#: src/Learner/GroupsView.php:506
 #, php-format
 msgid "%1$s of %2$s places free (%3$s open invitation)."
 msgid_plural "%1$s of %2$s places free (%3$s open invitations)."
 msgstr[0] "%1$s von %2$s Plätzen frei (%3$s offene Einladung)."
 msgstr[1] "%1$s von %2$s Plätzen frei (%3$s offene Einladungen)."
 
-#: src/Learner/GroupsView.php:513
+#: src/Learner/GroupsView.php:556
+msgid "The places of this group come from a purchase. Their number follows the purchase and changes automatically, for example after an upgrade or a refund; it cannot be changed here."
+msgstr "Die Plätze dieser Gruppe stammen aus einem Kauf. Ihre Anzahl richtet sich nach dem Kauf und ändert sich automatisch, zum Beispiel nach einem Upgrade oder einer Erstattung; hier lässt sie sich nicht ändern."
+
+#. translators: 1: date, 2: previous number of places, 3: new number of places
+#: src/Learner/GroupsView.php:561
+#, php-format
+msgid "On %1$s the number of places changed from %2$s to %3$s."
+msgstr "Am %1$s hat sich die Anzahl der Plätze von %2$s auf %3$s geändert."
+
+#: src/Learner/GroupsView.php:566
+msgid "If fewer places are left than were taken, open invitations were withdrawn first, then the places of the members who joined last were freed."
+msgstr "Wenn weniger Plätze übrig sind, als belegt waren, wurden zuerst offene Einladungen zurückgezogen und danach die Plätze der zuletzt beigetretenen Mitglieder freigegeben."
+
+#: src/Learner/GroupsView.php:569
+msgid "The purchase of these places is paused, for example because a payment is being checked. Members keep their learning progress; their access resumes automatically."
+msgstr "Der Kauf dieser Plätze ist pausiert, zum Beispiel weil eine Zahlung geprüft wird. Mitglieder behalten ihren Lernfortschritt; ihr Zugang geht automatisch weiter."
+
+#: src/Learner/GroupsView.php:571
+msgid "The purchase of these places has ended, for example after a refund. Members keep their learning progress."
+msgstr "Der Kauf dieser Plätze ist beendet, zum Beispiel nach einer Erstattung. Mitglieder behalten ihren Lernfortschritt."
+
+#: src/Learner/GroupsView.php:584
 msgid "Group active"
 msgstr "Gruppe aktiv"
 
-#: src/Learner/GroupsView.php:514
+#: src/Learner/GroupsView.php:585
 msgid "Group suspended"
 msgstr "Gruppe ausgesetzt"
 
-#: src/Learner/GroupsView.php:515
+#: src/Learner/GroupsView.php:586
 msgid "Group ended"
 msgstr "Gruppe beendet"
 
-#: src/Learner/GroupsView.php:528
+#: src/Learner/GroupsView.php:599
 msgid "Member (active)"
 msgstr "Mitglied (aktiv)"
 
-#: src/Learner/GroupsView.php:529
+#: src/Learner/GroupsView.php:600
 msgid "Invited, not accepted yet"
 msgstr "Eingeladen, noch nicht angenommen"
 
-#: src/Learner/GroupsView.php:530
+#: src/Learner/GroupsView.php:601
 msgid "Invitation expired"
 msgstr "Einladung abgelaufen"
 
@@ -10617,196 +10793,200 @@ msgstr "Einladung annehmen"
 msgid "Open the course %s"
 msgstr "Kurs %s öffnen"
 
-#: src/Learner/LearningArea.php:319
-#: src/Learner/LearningArea.php:362
-#: src/Learner/LearningArea.php:399
+#: src/Learner/LearningArea.php:324
+#: src/Learner/LearningArea.php:372
+#: src/Learner/LearningArea.php:409
 #: src/Learner/LessonView.php:257
 msgid "My learning"
 msgstr "Mein Lernbereich"
 
-#: src/Learner/LearningArea.php:354
+#: src/Learner/LearningArea.php:362
 msgid "This lesson is not available."
 msgstr "Diese Lektion ist nicht verfügbar."
 
-#: src/Learner/LearningArea.php:354
+#: src/Learner/LearningArea.php:362
 msgid "This course is not available."
 msgstr "Dieser Kurs ist nicht verfügbar."
 
-#: src/Learner/LearningArea.php:356
+#: src/Learner/LearningArea.php:364
 msgid "This group is not available."
 msgstr "Diese Gruppe ist nicht verfügbar."
 
-#: src/Learner/LearningArea.php:399
+#: src/Learner/LearningArea.php:409
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
-#: src/Learner/LearningArea.php:399
+#: src/Learner/LearningArea.php:409
 #: src/Learner/NotesView.php:88
 #: src/Learner/NotesView.php:410
 msgid "My notes"
 msgstr "Meine Notizen"
 
-#: src/Learner/LearningArea.php:489
+#: src/Learner/LearningArea.php:499
 msgid "Legal information"
 msgstr "Rechtliche Hinweise"
 
-#: src/Learner/LearningArea.php:502
+#: src/Learner/LearningArea.php:512
 msgid "Find courses in the catalogue"
 msgstr "Kurse im Katalog finden"
 
-#: src/Learner/LearningArea.php:504
+#: src/Learner/LearningArea.php:514
 msgid "You are not enrolled in any course yet."
 msgstr "Sie sind noch in keinem Kurs eingeschrieben."
 
-#: src/Learner/LearningArea.php:510
+#: src/Learner/LearningArea.php:520
 msgid "Progress:"
 msgstr "Fortschritt:"
 
-#: src/Learner/LearningArea.php:510
+#: src/Learner/LearningArea.php:520
 msgid "Course progress"
 msgstr "Kursfortschritt"
 
 #. translators: %s: percentage, e.g. "75 %"
-#: src/Learner/LearningArea.php:510
-#: src/Learner/LearningArea.php:760
+#: src/Learner/LearningArea.php:520
+#: src/Learner/LearningArea.php:784
 #, php-format
 msgid "%s completed"
 msgstr "%s abgeschlossen"
 
 #. translators: %s: lesson title
-#: src/Learner/LearningArea.php:512
+#: src/Learner/LearningArea.php:522
 #, php-format
 msgid "Continue: %s"
 msgstr "Weiter: %s"
 
-#: src/Learner/LearningArea.php:544
+#: src/Learner/LearningArea.php:554
 msgid "You have joined the group. The group courses are listed below."
 msgstr "Sie sind der Gruppe beigetreten. Die Kurse der Gruppe stehen unten."
 
-#: src/Learner/LearningArea.php:558
+#: src/Learner/LearningArea.php:568
 msgid "You are enrolled. You can start learning now."
 msgstr "Sie sind eingeschrieben. Sie können jetzt mit dem Lernen beginnen."
 
-#: src/Learner/LearningArea.php:581
+#: src/Learner/LearningArea.php:591
 msgid "Access to this course"
 msgstr "Zugang zu diesem Kurs"
 
-#: src/Learner/LearningArea.php:584
+#: src/Learner/LearningArea.php:594
 msgid "Enrollment for this course is closed. New learners cannot enroll at the moment; people who are already enrolled keep their access."
 msgstr "Die Einschreibung für diesen Kurs ist geschlossen. Neue Lernende können sich derzeit nicht einschreiben; bereits Eingeschriebene behalten ihren Zugang."
 
-#: src/Learner/LearningArea.php:587
+#: src/Learner/LearningArea.php:597
 msgid "Access to this course is granted by the course administration. Please contact them if you want to take part."
 msgstr "Den Zugang zu diesem Kurs vergibt die Kursverwaltung. Wenden Sie sich bitte an sie, wenn Sie teilnehmen möchten."
 
 #. translators: %s: number of days
-#: src/Learner/LearningArea.php:594
+#: src/Learner/LearningArea.php:604
 #, php-format
 msgid "You can enroll yourself for free and get access at once. The access is valid for %s day."
 msgid_plural "You can enroll yourself for free and get access at once. The access is valid for %s days."
 msgstr[0] "Sie können sich kostenlos selbst einschreiben und erhalten sofort Zugang. Der Zugang gilt %s Tag."
 msgstr[1] "Sie können sich kostenlos selbst einschreiben und erhalten sofort Zugang. Der Zugang gilt %s Tage."
 
-#: src/Learner/LearningArea.php:597
+#: src/Learner/LearningArea.php:607
 msgid "You can enroll yourself for free and get access at once."
 msgstr "Sie können sich kostenlos selbst einschreiben und erhalten sofort Zugang."
 
-#: src/Learner/LearningArea.php:600
+#: src/Learner/LearningArea.php:610
 msgid "Enroll for free"
 msgstr "Kostenlos einschreiben"
 
-#: src/Learner/LearningArea.php:651
+#: src/Learner/LearningArea.php:645
+msgid "Do you have an access code for this course? Redeem it here."
+msgstr "Haben Sie einen Zugangscode für diesen Kurs? Hier können Sie ihn einlösen."
+
+#: src/Learner/LearningArea.php:675
 msgid "Practice overview and learning stages"
 msgstr "Übungsübersicht und Lernstufen"
 
-#: src/Learner/LearningArea.php:652
+#: src/Learner/LearningArea.php:676
 #: src/Learner/TrainerView.php:130
 #: src/Learner/TrainerView.php:434
 msgid "Smart practice"
 msgstr "Smart lernen"
 
-#: src/Learner/LearningArea.php:653
+#: src/Learner/LearningArea.php:677
 #: src/Learner/TrainerView.php:132
 #: src/Learner/TrainerView.php:435
 msgid "Practise mistakes"
 msgstr "Fehler üben"
 
-#: src/Learner/LearningArea.php:654
+#: src/Learner/LearningArea.php:678
 #: src/Learner/TrainerView.php:136
 #: src/Learner/TrainerView.php:436
 #: src/Progress/CourseReport.php:126
 msgid "Due reviews"
 msgstr "Fällige Wiederholungen"
 
-#: src/Learner/LearningArea.php:655
+#: src/Learner/LearningArea.php:679
 #: src/Learner/TrainerView.php:133
 #: src/Learner/TrainerView.php:437
 msgid "Practise exam mistakes"
 msgstr "Prüfungsfehler üben"
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:766
+#: src/Learner/LearningArea.php:790
 #, php-format
 msgid "Enroll in %s for free"
 msgstr "Kostenlos in %s einschreiben"
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:769
+#: src/Learner/LearningArea.php:793
 #, php-format
 msgid "Open %s in the learning area"
 msgstr "%s im Lernbereich öffnen"
 
-#: src/Learner/LearningArea.php:785
+#: src/Learner/LearningArea.php:809
 msgid "Go to the learning area"
 msgstr "Zum Lernbereich"
 
-#: src/Learner/LearningArea.php:838
+#: src/Learner/LearningArea.php:862
 msgid "Access active"
 msgstr "Zugang aktiv"
 
-#: src/Learner/LearningArea.php:839
+#: src/Learner/LearningArea.php:863
 msgid "Partial access"
 msgstr "Teilzugang"
 
-#: src/Learner/LearningArea.php:840
+#: src/Learner/LearningArea.php:864
 msgid "Access pending"
 msgstr "Zugang ausstehend"
 
-#: src/Learner/LearningArea.php:841
+#: src/Learner/LearningArea.php:865
 msgid "Access suspended"
 msgstr "Zugang ausgesetzt"
 
-#: src/Learner/LearningArea.php:842
+#: src/Learner/LearningArea.php:866
 msgid "Access expired"
 msgstr "Zugang abgelaufen"
 
-#: src/Learner/LearningArea.php:843
+#: src/Learner/LearningArea.php:867
 msgid "No access"
 msgstr "Kein Zugang"
 
 #. translators: %s: date
-#: src/Learner/LearningArea.php:858
+#: src/Learner/LearningArea.php:882
 #, php-format
 msgid "Available from %s"
 msgstr "Verfügbar ab %s"
 
-#: src/Learner/LearningArea.php:861
+#: src/Learner/LearningArea.php:885
 msgid "Locked: no access"
 msgstr "Gesperrt: kein Zugang"
 
-#: src/Learner/LearningArea.php:862
+#: src/Learner/LearningArea.php:886
 msgid "Locked: not part of the preview"
 msgstr "Gesperrt: nicht Teil der Vorschau"
 
-#: src/Learner/LearningArea.php:863
+#: src/Learner/LearningArea.php:887
 msgid "Locked: not yet released"
 msgstr "Gesperrt: noch nicht freigegeben"
 
-#: src/Learner/LearningArea.php:864
+#: src/Learner/LearningArea.php:888
 msgid "Locked: complete the previous steps first"
 msgstr "Gesperrt: schließen Sie zuerst die vorherigen Schritte ab"
 
-#: src/Learner/LearningArea.php:865
+#: src/Learner/LearningArea.php:889
 msgid "Locked during your running exam"
 msgstr "Während Ihrer laufenden Prüfung gesperrt"
 
@@ -11732,45 +11912,45 @@ msgid "Assignment graded"
 msgstr "Aufgabe bewertet"
 
 #. translators: %s: subject of the mail
-#: src/Notification/NotificationService.php:1062
+#: src/Notification/NotificationService.php:1071
 #, php-format
 msgid "[Test] %s"
 msgstr "[Test] %s"
 
-#: src/Notification/NotificationService.php:1156
+#: src/Notification/NotificationService.php:1165
 msgid "Course Captain mail delivery"
 msgstr "Course-Captain-Mailversand"
 
 #. translators: %s: outbound mode on, catch or off
-#: src/Notification/NotificationService.php:1175
+#: src/Notification/NotificationService.php:1184
 #, php-format
 msgid "Course Captain mails are delivered (mode: %s)."
 msgstr "Course-Captain-Mails werden zugestellt (Modus: %s)."
 
 #. translators: 1: failed mails, 2: waiting mails
-#: src/Notification/NotificationService.php:1179
+#: src/Notification/NotificationService.php:1188
 #, php-format
 msgid "Course Captain mail delivery has problems: %1$s failed in 24 hours, %2$s waiting longer than one hour."
 msgstr "Der Course-Captain-Mailversand hat Probleme: %1$s in 24 Stunden fehlgeschlagen, %2$s warten länger als eine Stunde."
 
-#: src/Notification/NotificationService.php:1182
+#: src/Notification/NotificationService.php:1191
 msgid "The catch address for Course Captain mails is invalid; outbound mails are switched off."
 msgstr "Die Auffangadresse für Course-Captain-Mails ist ungültig; ausgehende Mails sind ausgeschaltet."
 
 #. translators: %s: number of failed mails
-#: src/Notification/NotificationService.php:1184
+#: src/Notification/NotificationService.php:1193
 #, php-format
 msgid "%s Course Captain mail failed in the last 24 hours."
 msgid_plural "%s Course Captain mails failed in the last 24 hours."
 msgstr[0] "%s Course-Captain-Mail ist in den letzten 24 Stunden fehlgeschlagen."
 msgstr[1] "%s Course-Captain-Mails sind in den letzten 24 Stunden fehlgeschlagen."
 
-#: src/Notification/NotificationService.php:1195
+#: src/Notification/NotificationService.php:1204
 msgid "Mails are handed to WordPress (wp_mail); an SMTP plugin stays in charge of delivery."
 msgstr "Mails werden an WordPress (wp_mail) übergeben; ein SMTP-Plugin bleibt für die Zustellung zuständig."
 
 #. translators: %s: number of failed mails
-#: src/Notification/NotificationService.php:1218
+#: src/Notification/NotificationService.php:1227
 #, php-format
 msgid "%s Course Captain message could not be sent in the last 24 hours. Check the mail settings or your SMTP plugin."
 msgid_plural "%s Course Captain messages could not be sent in the last 24 hours. Check the mail settings or your SMTP plugin."
