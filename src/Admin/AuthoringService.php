@@ -220,6 +220,9 @@ final class AuthoringService {
 			if ( '' !== $definition['type'] ) {
 				ActivityService::current()->define( $actor, (int) $copy, $definition['type'], $definition['settings'], $definition['rule'] );
 			}
+			// R2-04: the copy uses the same fixed questions in the same order (links, not copies).
+			$aq = $this->db->table( 'ccap_activity_question' );
+			$this->db->execute( $this->db->prepare( "INSERT IGNORE INTO `{$aq}` (activity_id, question_id, sort_order) SELECT %d, question_id, sort_order FROM `{$aq}` WHERE activity_id = %d", (int) $copy, $post_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
 		}
 		return (int) $copy;
 	}

@@ -141,7 +141,7 @@ final class PreviewScreen {
 			}
 			foreach ( $lessons as $lesson ) {
 				$definition = ActivityService::definition( (int) $lesson->ID );
-				$body      .= '<article class="ccap-pv-lesson"><h3>' . esc_html( $lesson->post_title ) . ' <span class="description">(' . esc_html( self::activity_label( $definition['type'] ) ) . ( 'publish' === $lesson->post_status ? '' : ', ' . esc_html__( 'not published', 'course-captain' ) ) . ')</span></h3>' . self::withheld_lesson( $gate, (int) $lesson->ID, $definition['settings'] ) . '<div' . $lang . '>' . self::learner_text( self::content( $lesson ), array( $gate, 'medium_uid' ) ) . '</div></article>';
+				$body      .= '<article class="ccap-pv-lesson" id="ccap-pv-lesson-' . (int) $lesson->ID . '" tabindex="-1"><h3>' . esc_html( $lesson->post_title ) . ' <span class="description">(' . esc_html( self::activity_label( $definition['type'] ) ) . ( 'publish' === $lesson->post_status ? '' : ', ' . esc_html__( 'not published', 'course-captain' ) ) . ')</span></h3>' . self::withheld_lesson( $gate, (int) $lesson->ID, $definition['settings'] ) . '<div' . $lang . '>' . self::learner_text( self::content( $lesson ), array( $gate, 'medium_uid' ) ) . '</div>' . self::lesson_questions( $gate, (int) $lesson->ID, $definition, $lang ) . '</article>';
 			}
 			// The editorial side sees withheld questions as a notice (R0-10 §2.2); learners never get them.
 			$pool     = $repo->pool( (int) $module->ID, true );
@@ -177,6 +177,51 @@ final class PreviewScreen {
 		}
 		$html .= $nav . '</ol></nav>' . ( '' === $body ? '<p>' . esc_html__( 'The course has no modules yet.', 'course-captain' ) . '</p>' : $body );
 		return $html . self::exams( $course_id ) . '</div>';
+	}
+
+	/**
+	 * Fixed questions of a quiz or flashcard lesson (R2-04), as learners get
+	 * them: published only, without solution data, rights-withheld ones as
+	 * a notice. A pool quiz names its draw instead.
+	 *
+	 * @param RightsGate                                                                      $gate       Rights gate.
+	 * @param int                                                                             $lesson_id  Lesson.
+	 * @param array{type: string, settings: array<string, mixed>, rule: array<string, mixed>} $definition Activity definition.
+	 * @param string                                                                          $lang       Language attributes.
+	 * @return string
+	 */
+	private static function lesson_questions( RightsGate $gate, int $lesson_id, array $definition, string $lang ): string {
+		if ( ! in_array( $definition['type'], array( 'quiz', 'flashcard' ), true ) ) {
+			return '';
+		}
+		if ( 'module_pool' === ( $definition['settings']['source'] ?? '' ) ) {
+			$count = (int) ( $definition['settings']['count'] ?? 10 );
+			return '<p>' . esc_html( sprintf( /* translators: %d: number of questions */ _n( 'Each attempt draws %d question from the question pool of the module.', 'Each attempt draws %d questions from the question pool of the module.', $count, 'course-captain' ), $count ) ) . '</p>';
+		}
+		$ids = \CourseCaptain\Question\QuestionPresenter::current()->inline_questions( $lesson_id );
+		if ( array() === $ids ) {
+			return '<p>' . esc_html__( 'This lesson has no published questions yet.', 'course-captain' ) . '</p>';
+		}
+		$withheld = $gate->questions( $ids );
+		$db       = Database::current();
+		$current  = array();
+		foreach ( array_slice( $ids, 0, self::MAX_QUESTIONS ) as $question ) {
+			$current[ $question ] = (int) $db->scalar( $db->prepare( 'SELECT current_revision_id FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', $question ) );
+		}
+		$revisions = QuestionRepository::current()->revisions( array_values( $current ) );
+		$html      = '<details><summary>' . esc_html( sprintf( /* translators: %d: number of questions */ _n( '%d question in this lesson', '%d questions in this lesson', count( $ids ), 'course-captain' ), count( $ids ) ) ) . '</summary>';
+		$n         = 0;
+		foreach ( $current as $question => $revision ) {
+			if ( isset( $withheld[ $question ] ) ) {
+				$html .= '<p class="ccap-pv-withheld">' . esc_html( sprintf( /* translators: 1: question number, 2: reason why the question is not shown to learners */ __( 'Question %1$d: %2$s', 'course-captain' ), ++$n, RightsGate::notice( $withheld[ $question ] ) ) ) . '</p>';
+				continue;
+			}
+			if ( isset( $revisions[ $revision ] ) && array() === QuestionTypes::validate( $revisions[ $revision ] ) ) {
+				$payload = QuestionTypes::deliver( $revisions[ $revision ], new Randomizer( 'preview' ), 'preview:l' . $lesson_id . ':' . $question )['payload'];
+				$html   .= self::question_html( $payload, ++$n, 'ccap-pv-l' . $lesson_id . '-q' . $question, $lang );
+			}
+		}
+		return $html . '</details>';
 	}
 
 	/**
