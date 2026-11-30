@@ -24,7 +24,8 @@ use CourseCaptain\Storage\Database;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Exports courses with their modules, lessons, pool questions, the media
+ * Exports courses with their modules, lessons, pool questions, the fixed
+ * questions of each lesson (`quiz[]`, {@see self::lesson_quiz()}), the media
  * linked to lessons and questions (files in `media/…` with SHA-256, size,
  * MIME type, access class and rights) and the exam rules of the courses
  * as blueprints with their fixed variants (R0-10 §6.1, E-382). IDs are
@@ -166,6 +167,49 @@ final class PackageExporter {
 		$seen     = array();
 		$modules  = array();
 		$qsources = array();
+		// Question or flashcard record (once per package); its source ID, or null when it is left out.
+		$question = static function ( int $question_id ) use ( $db, $repo, $gate, $rights, $skip, $exclude, $links, &$seen, &$qsources, &$out ): ?string {
+			$uid     = (string) $db->scalar( $db->prepare( 'SELECT uid FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', $question_id ) );
+			$qsource = self::source_id( 'question', $question_id, $uid );
+			if ( $skip( 'questions', $qsource, self::excluded_reason( $rights, $gate->question( $question_id ), $question_id, array( 'question', 'flashcard' ) ) ) ) {
+				return null;
+			}
+			if ( isset( $seen[ 'q' . $question_id ] ) ) {
+				return $qsources[ $question_id ] ?? null;
+			}
+			$seen[ 'q' . $question_id ] = true;
+			$current                    = (int) $db->scalar( $db->prepare( 'SELECT current_revision_id FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', $question_id ) );
+			$revision                   = (array) $repo->revision( $current );
+			$required                   = '1' === (string) $db->scalar( $db->prepare( 'SELECT image_required FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $current ) );
+			$dropped                    = false;
+			$question_media             = $links( 'question_revision', $current, $dropped );
+			if ( $required && $dropped ) {
+				// The required image was left out: the question would not import (R0-38 §5.3).
+				$exclude( 'questions', $qsource, 'media_excluded' );
+				return null;
+			}
+			$qsources[ $question_id ] = $qsource;
+			$out['questions'][]       = self::sealed(
+				array(
+					'source_id' => $qsource,
+					'revision'  => array(
+						'question_type' => (string) $revision['question_type'],
+						'text_html'     => (string) $revision['question_text'],
+						'settings'      => (object) ( $revision['settings'] ?? array() ),
+					) + self::explanations( $revision ) + ( $required ? array( 'image_required' => true ) : array() ),
+					'answers'   => array_map(
+						static fn( array $a ): array => array(
+							'key'       => (string) $a['key'],
+							'text_html' => (string) $a['text'],
+							'correct'   => ! empty( $a['correct'] ),
+						),
+						array_values( (array) $revision['answers'] )
+					),
+					'tags'      => array_values( (array) $revision['tags'] ),
+				) + ( array() === $question_media ? array() : array( 'media' => $question_media ) )
+			);
+			return $qsource;
+		};
 		foreach ( $courses as $course_id ) {
 			CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::EDIT_COURSE, array( $course_id ) ), 'Not allowed to export this course.' );
 			$course = get_post( $course_id );
@@ -206,6 +250,7 @@ final class PackageExporter {
 					$definition       = ActivityService::definition( (int) $lesson->ID );
 					$dropped          = false;
 					$lesson_media     = $links( 'lesson', (int) $lesson->ID, $dropped );
+					$quiz             = self::lesson_quiz( (int) $lesson->ID, $question );
 					$out['lessons'][] = self::sealed(
 						array(
 							'source_id'     => $lesson_id,
@@ -213,60 +258,18 @@ final class PackageExporter {
 							'body_html'     => $lesson->post_content,
 							'activity_type' => '' === $definition['type'] ? 'lesson' : $definition['type'],
 							'settings'      => (object) $definition['settings'],
-						) + ( array() === $lesson_media ? array() : array( 'media' => $lesson_media ) ) + self::rights( (int) $lesson->ID )
+						) + ( null === $quiz ? array() : array( 'quiz' => $quiz ) ) + ( array() === $lesson_media ? array() : array( 'media' => $lesson_media ) ) + self::rights( (int) $lesson->ID )
 					);
 				}
 				$pool = array();
 				foreach ( $repo->pool( $link['module_id'], true ) as $question_id ) {
-					$uid     = (string) $db->scalar( $db->prepare( 'SELECT uid FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', $question_id ) );
-					$qsource = self::source_id( 'question', $question_id, $uid );
-					if ( $skip( 'questions', $qsource, self::excluded_reason( $rights, $gate->question( $question_id ), $question_id, array( 'question', 'flashcard' ) ) ) ) {
-						continue;
+					$qsource = $question( $question_id );
+					if ( null !== $qsource ) {
+						$pool[] = array(
+							'question' => $qsource,
+							'sort'     => count( $pool ) + 1,
+						);
 					}
-					if ( isset( $seen[ 'q' . $question_id ] ) ) {
-						if ( isset( $qsources[ $question_id ] ) ) {
-							$pool[] = array(
-								'question' => $qsource,
-								'sort'     => count( $pool ) + 1,
-							);
-						}
-						continue;
-					}
-					$seen[ 'q' . $question_id ] = true;
-					$current                    = (int) $db->scalar( $db->prepare( 'SELECT current_revision_id FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', $question_id ) );
-					$revision                   = (array) $repo->revision( $current );
-					$required                   = '1' === (string) $db->scalar( $db->prepare( 'SELECT image_required FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $current ) );
-					$dropped                    = false;
-					$question_media             = $links( 'question_revision', $current, $dropped );
-					if ( $required && $dropped ) {
-						// The required image was left out: the question would not import (R0-38 §5.3).
-						$exclude( 'questions', $qsource, 'media_excluded' );
-						continue;
-					}
-					$pool[]                   = array(
-						'question' => $qsource,
-						'sort'     => count( $pool ) + 1,
-					);
-					$qsources[ $question_id ] = $qsource;
-					$out['questions'][]       = self::sealed(
-						array(
-							'source_id' => $qsource,
-							'revision'  => array(
-								'question_type' => (string) $revision['question_type'],
-								'text_html'     => (string) $revision['question_text'],
-								'settings'      => (object) ( $revision['settings'] ?? array() ),
-							) + self::explanations( $revision ) + ( $required ? array( 'image_required' => true ) : array() ),
-							'answers'   => array_map(
-								static fn( array $a ): array => array(
-									'key'       => (string) $a['key'],
-									'text_html' => (string) $a['text'],
-									'correct'   => ! empty( $a['correct'] ),
-								),
-								array_values( (array) $revision['answers'] )
-							),
-							'tags'      => array_values( (array) $revision['tags'] ),
-						) + ( array() === $question_media ? array() : array( 'media' => $question_media ) )
-					);
 				}
 				$out['modules'][] = self::sealed(
 					array(
@@ -309,6 +312,43 @@ final class PackageExporter {
 			'media'    => $media['files'],
 			'warnings' => $warnings,
 		);
+	}
+
+	/**
+	 * `quiz[] {question, sort}` of a lesson (R0-10 §1.3, schema 1.0): its
+	 * fixed questions and flashcards (`ccap_activity_question`) in their
+	 * order, the same list learners get
+	 * ({@see \CourseCaptain\Question\QuestionPresenter::inline_questions()}:
+	 * published only). Each entry is added to the package as a `questions`
+	 * record (flashcards with the question type `flashcard`); entries left
+	 * out for rights are dropped like pool references. Null when the lesson
+	 * has no fixed list, so lessons without one keep their record hash.
+	 *
+	 * @param int      $lesson_id Lesson.
+	 * @param callable $question  Question export: ID → source ID or null when left out.
+	 * @return list<array{question: string, sort: int}>|null
+	 */
+	private static function lesson_quiz( int $lesson_id, callable $question ): ?array {
+		$db   = Database::current();
+		$aq   = $db->table( 'ccap_activity_question' );
+		$rows = $db->rows( $db->prepare( 'SELECT aq.question_id, q.status, q.current_revision_id FROM `' . $aq . '` aq LEFT JOIN `' . $db->table( 'ccap_question' ) . '` q ON q.id = aq.question_id WHERE aq.activity_id = %d ORDER BY aq.sort_order, aq.question_id', $lesson_id ) );
+		if ( array() === $rows ) {
+			return null;
+		}
+		$quiz = array();
+		foreach ( $rows as $row ) {
+			if ( 'published' !== (string) $row['status'] || (int) $row['current_revision_id'] <= 0 ) {
+				continue;
+			}
+			$source = $question( (int) $row['question_id'] );
+			if ( null !== $source ) {
+				$quiz[] = array(
+					'question' => $source,
+					'sort'     => count( $quiz ) + 1,
+				);
+			}
+		}
+		return $quiz;
 	}
 
 	/**
