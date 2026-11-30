@@ -44,7 +44,7 @@ final class ConnectorRegistry {
 
 	public const SCHEMA_VERSION    = '1.0';
 	public const ID_PATTERN        = '/^[a-z0-9][a-z0-9-]{0,47}$/';
-	public const CAPABILITIES      = array( 'grant_source', 'event_subscriber', 'code_redeemer' );
+	public const CAPABILITIES      = array( 'grant_source', 'event_subscriber', 'code_redeemer', 'flow_owner' );
 	public const BASE_PRIVACY_TAGS = array( 'personal_ref', 'access_state' );
 	public const GRANTABLE_TAGS    = array( 'learning_progress', 'assessment_result', 'certificate' );
 	public const SUBSCRIBER_PREFIX = 'connector:';
@@ -185,6 +185,10 @@ final class ConnectorRegistry {
 		}
 		if ( in_array( 'event_subscriber', $capabilities, true ) && ! $connector instanceof EventSubscriber ) {
 			return $this->reject( $id, 'invalid_capabilities', 'An event subscriber must implement EventSubscriber.' );
+		}
+		// R3-17 (E-640): a flow owner receives the triggering events, so it is always an event subscriber.
+		if ( in_array( 'flow_owner', $capabilities, true ) && ( ! $connector instanceof FlowOwnerConnector || ! in_array( 'event_subscriber', $capabilities, true ) ) ) {
+			return $this->reject( $id, 'invalid_capabilities', 'A flow owner must implement FlowOwnerConnector and be an event subscriber.' );
 		}
 		$this->connectors[ $id ] = $connector;
 		unset( $this->handshakes[ $id ] );
@@ -436,6 +440,8 @@ final class ConnectorRegistry {
 		$note = trim( $reason );
 		AuditLog::write( $db, $actor, 'integration.disabled', 'integration', $id, '' === $note ? null : $note );
 		$this->rows = array();
+		// R3-17 (E-644): the opt-out also ends every accepted flow takeover; a new opt-in needs a new acceptance.
+		FlowOwnership::withdraw( $actor, $id, '*', 'disabled' );
 		if ( isset( $this->connectors[ $id ] ) ) {
 			$this->status( $id );
 		}

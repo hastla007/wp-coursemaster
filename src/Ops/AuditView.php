@@ -149,6 +149,8 @@ final class AuditView {
 			'diagnostics_exported'           => array( 'ops', __( 'Diagnostics package exported', 'course-captain' ) ),
 			'integration.enabled'            => array( 'ops', __( 'Connector enabled', 'course-captain' ) ),
 			'integration.disabled'           => array( 'ops', __( 'Connector disabled', 'course-captain' ) ),
+			'integration.flow_accepted'      => array( 'ops', __( 'Connector took over a Course Captain flow', 'course-captain' ) ),
+			'integration.flow_withdrawn'     => array( 'ops', __( 'Flow takeover by a connector ended', 'course-captain' ) ),
 			'integration_status_changed'     => array( 'ops', __( 'Connector state changed', 'course-captain' ) ),
 			'integration_paused'             => array( 'ops', __( 'Connector delivery paused', 'course-captain' ) ),
 			'integration_resumed'            => array( 'ops', __( 'Connector delivery resumed', 'course-captain' ) ),

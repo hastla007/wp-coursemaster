@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Ops;
 
 use CourseCaptain\Connector\ConnectorRegistry;
+use CourseCaptain\Connector\FlowOwnership;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
 
@@ -34,13 +35,16 @@ final class ConnectorScreen {
 	 * @var array<string, array{0: string, 1: bool, 2: bool}>
 	 */
 	public const OPS = array(
-		'integration_retry'     => array( 'retry', false, false ),
-		'integration_discard'   => array( 'discard', true, true ),
-		'integration_pause'     => array( 'pause', true, true ),
-		'integration_resume'    => array( 'resume', false, false ),
-		'integration_reconcile' => array( 'reconcile', false, true ),
+		'integration_retry'         => array( 'retry', false, false ),
+		'integration_discard'       => array( 'discard', true, true ),
+		'integration_pause'         => array( 'pause', true, true ),
+		'integration_resume'        => array( 'resume', false, false ),
+		'integration_reconcile'     => array( 'reconcile', false, true ),
 		// R3-12 (IA-03, E-584): replay from a date and for some types, with reason and confirmation.
-		'integration_replay'    => array( 'replay', true, true ),
+		'integration_replay'        => array( 'replay', true, true ),
+		// R3-17 (E-259, E-644): accept or withdraw the takeover of one Course Captain flow.
+		'integration_flow_accept'   => array( 'flow_accept', false, true ),
+		'integration_flow_withdraw' => array( 'flow_withdraw', false, false ),
 	);
 
 	public const RECONCILE_TRANSIENT = 'ccap_reconcile_';
@@ -112,6 +116,12 @@ final class ConnectorScreen {
 					set_transient( self::RECONCILE_TRANSIENT . $user_id, array( 'connector' => $id ) + $result, 10 * MINUTE_IN_SECONDS );
 					$out['result'] = 'reconcile_done';
 					$out['count']  = $result['checked'];
+					break;
+				case 'flow_accept':
+				case 'flow_withdraw':
+					$flow          = isset( $post['flow'] ) ? sanitize_text_field( (string) $post['flow'] ) : '';
+					$code          = 'flow_accept' === self::OPS[ $op ][0] ? FlowOwnership::accept( $actor, $id, $flow )['code'] : FlowOwnership::withdraw( $actor, $id, $flow )['code'];
+					$out['result'] = 'updated' !== $code ? 'unchanged' : ( 'flow_accept' === self::OPS[ $op ][0] ? 'flow_accepted' : 'flow_withdrawn' );
 					break;
 				case 'replay':
 					$last   = get_transient( self::REPLAY_TRANSIENT . $user_id );
@@ -204,11 +214,52 @@ final class ConnectorScreen {
 		}
 		$html .= '</tbody></table>';
 
+		$html .= self::flows( $id, $manage );
 		$html .= self::failures_table( $id, $list, $manage, $maint );
 		if ( $manage ) {
 			$html .= self::actions( $id, $health, $maint, $list['total'] );
 		}
 		return $html;
+	}
+
+	/**
+	 * R3-17 (E-259): flows the connector can take over, with state and effect.
+	 *
+	 * @param string $id     Connector ID.
+	 * @param bool   $manage Viewer has #20.
+	 * @return string
+	 */
+	private static function flows( string $id, bool $manage ): string {
+		$claims = FlowOwnership::claims( ConnectorRegistry::instance(), $id );
+		if ( array() === $claims ) {
+			return '';
+		}
+		$states = array(
+			'proposed' => __( 'offered, not accepted', 'course-captain' ),
+			'accepted' => __( 'accepted', 'course-captain' ),
+			'rejected' => __( 'not possible', 'course-captain' ),
+		);
+		$html   = '<h3>' . esc_html__( 'Takeover of Course Captain flows', 'course-captain' ) . '</h3><p class="description">' . esc_html__( 'Course Captain performs these flows itself unless you accept the takeover. Even then Course Captain only stays silent for an occurrence the connector confirmed; while the connector is missing, disabled, incompatible, paused or failed, Course Captain performs the flow again.', 'course-captain' ) . '</p>';
+		$html  .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Takeover of Course Captain flows', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Flow', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'State', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Performed by', 'course-captain' ) . '</th>' . ( $manage ? '<th scope="col">' . esc_html__( 'Action', 'course-captain' ) . '</th>' : '' ) . '</tr></thead><tbody>';
+		foreach ( $claims as $claim ) {
+			$state = $states[ $claim['state'] ] ?? $claim['state'];
+			if ( null !== $claim['since'] ) {
+				/* translators: 1: state, 2: date and time, 3: role */
+				$state = sprintf( __( '%1$s since %2$s by %3$s', 'course-captain' ), $state, $claim['since'], (string) $claim['by_role'] );
+			}
+			$html .= '<tr><td>' . esc_html( FlowOwnership::label( $claim['flow'] ) ) . ' <code>' . esc_html( $claim['flow'] ) . '</code></td><td>' . esc_html( $state ) . '</td><td>' . esc_html( $claim['effective'] ? __( 'Connector', 'course-captain' ) : __( 'Course Captain', 'course-captain' ) ) . ' <code>' . esc_html( $claim['reason'] ) . '</code></td>';
+			if ( $manage ) {
+				$action = '';
+				if ( 'accepted' === $claim['state'] ) {
+					$action = self::form( 'integration_flow_withdraw', $id, __( 'Course Captain performs it again', 'course-captain' ), __( 'Course Captain sends this message itself again from the next check on. Occurrences the connector already confirmed are not sent twice.', 'course-captain' ), array( 'flow' => $claim['flow'] ) );
+				} elseif ( 'proposed' === $claim['state'] && 'not_accepted' === $claim['reason'] ) {
+					$action = self::form( 'integration_flow_accept', $id, __( 'Let the connector perform it', 'course-captain' ), __( 'Course Captain no longer sends this message for occurrences the connector confirms. If the connector is missing or fails, Course Captain sends it itself.', 'course-captain' ), array( 'flow' => $claim['flow'] ) );
+				}
+				$html .= '<td>' . $action . '</td>';
+			}
+			$html .= '</tr>';
+		}
+		return $html . '</tbody></table>';
 	}
 
 	/**
@@ -336,7 +387,7 @@ final class ConnectorScreen {
 	 * @return string
 	 */
 	private static function form( string $op, string $id, string $button, string $effect, array $hidden = array() ): string {
-		$dom  = 'ccap-' . str_replace( '_', '-', $op ) . '-' . $id . ( isset( $hidden['delivery'] ) ? '-' . $hidden['delivery'] : '' );
+		$dom  = 'ccap-' . str_replace( '_', '-', $op ) . '-' . $id . ( isset( $hidden['delivery'] ) ? '-' . $hidden['delivery'] : '' ) . ( isset( $hidden['flow'] ) ? '-' . str_replace( array( '.', '_' ), '-', $hidden['flow'] ) : '' );
 		$html = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ccap-ops-form"><input type="hidden" name="action" value="' . esc_attr( OpsScreen::ACTION ) . '"><input type="hidden" name="op" value="' . esc_attr( $op ) . '"><input type="hidden" name="connector" value="' . esc_attr( $id ) . '"><input type="hidden" name="request_key" value="' . esc_attr( wp_generate_uuid4() ) . '">' . wp_nonce_field( self::nonce_action( $op, $id ), '_wpnonce', true, false );
 		foreach ( $hidden as $name => $value ) {
 			$html .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';

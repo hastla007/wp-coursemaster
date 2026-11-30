@@ -36,7 +36,7 @@ final class OpsCommand {
 		if ( ! ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) ) {
 			return;
 		}
-		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations providers', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'integrations replay', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
+		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations providers', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'integrations replay', 'integrations flows', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
 			\WP_CLI::add_command(
 				'course-captain ' . $command,
 				static function ( array $args, array $assoc ) use ( $command ): void {
@@ -149,6 +149,26 @@ final class OpsCommand {
 					}
 					$test = $registry->test( $actor, $id );
 					return self::out( $test['ok'] ? 0 : 1, $json, $test, array( $test['ok'] ? 'Success: connection test passed.' : 'Error: connection test failed (' . (string) $test['error_class'] . ').' ) );
+				case 'integrations flows':
+					// R3-17 (E-259, E-644): list, accept or withdraw flow takeovers of a connector.
+					$id   = sanitize_key( (string) ( $args[0] ?? '' ) );
+					$note = '';
+					if ( isset( $assoc['accept'] ) ) {
+						$note = 'Success: ' . \CourseCaptain\Connector\FlowOwnership::accept( $actor, $id, (string) $assoc['accept'] )['code'] . '.';
+					} elseif ( isset( $assoc['withdraw'] ) ) {
+						$note = 'Success: ' . \CourseCaptain\Connector\FlowOwnership::withdraw( $actor, $id, (string) $assoc['withdraw'] )['code'] . '.';
+					} else {
+						\CourseCaptain\Connector\ConnectorRegistry::assert_cap( $actor, \CourseCaptain\Connector\ConnectorRegistry::VIEW_CAP );
+					}
+					$claims = \CourseCaptain\Connector\FlowOwnership::claims( \CourseCaptain\Connector\ConnectorRegistry::instance(), $id );
+					$lines  = '' === $note ? array() : array( $note );
+					foreach ( $claims as $claim ) {
+						$lines[] = sprintf( '%-24s %-9s %-10s %s%s', $claim['flow'], $claim['state'], $claim['effective'] ? 'connector' : 'course', $claim['reason'], null === $claim['since'] ? '' : ' since ' . $claim['since'] . ' by ' . $claim['by_role'] );
+					}
+					if ( array() === $claims ) {
+						$lines[] = 'No flow takeover declared or accepted for ' . $id . '.';
+					}
+					return self::out( 0, $json, $claims, $lines );
 				case 'integrations health':
 				case 'integrations failures':
 				case 'integrations retry':
