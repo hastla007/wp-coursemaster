@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T09:58:57+00:00\n"
+"POT-Creation-Date: 2026-11-30T10:25:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -26,7 +26,7 @@ msgstr ""
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:197
 #: src/Privacy/PrivacyService.php:207
-#: src/Privacy/PrivacyService.php:536
+#: src/Privacy/PrivacyService.php:593
 msgid "Course Captain"
 msgstr ""
 
@@ -13413,18 +13413,24 @@ msgstr ""
 msgid "Direct access to the protected folders is blocked."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:297
+#: src/Privacy/PrivacyService.php:299
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr ""
 
 #. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:548
+#: src/Privacy/PrivacyService.php:605
 #, php-format
 msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:555
+#: src/Privacy/PrivacyService.php:612
 msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
+msgstr ""
+
+#. translators: %d: years assignment submissions are kept after the end of a course
+#: src/Privacy/PrivacyService.php:616
+#, php-format
+msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
 msgstr ""
 
 #: src/Privacy/SelfService.php:184
