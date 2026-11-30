@@ -247,7 +247,9 @@ final class CompatibilityNamesTest extends SchemaTestCase {
 	 */
 	public function test_KOMP_130_runtime_prefix_inventory(): void {
 		global $wp, $wp_filter;
-		$core = ( new \WP() )->public_query_vars;
+		// WordPress adds these at runtime (rest_api_init(), WP_Sitemaps via add_rewrite_tag()); whether they are already
+		// in $wp depends on which test booted REST or sitemaps first, so they count as core here.
+		$core = array_merge( ( new \WP() )->public_query_vars, array( 'rest_route', 'sitemap', 'sitemap-subtype', 'sitemap-stylesheet' ) );
 		$skip = array();
 		foreach ( get_post_types( array(), 'objects' ) as $type ) {
 			if ( is_string( $type->query_var ) && ! in_array( $type->name, Relations::POST_TYPES, true ) ) {
