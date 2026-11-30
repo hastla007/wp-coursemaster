@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace CourseCaptain\Tests\Integration;
 
+use CourseCaptain\Kernel\InstallationUuid;
 use CourseCaptain\Kernel\Plugin;
 use CourseCaptain\Kernel\SiteIdentity;
 use CourseCaptain\Kernel\Uninstaller;
@@ -213,6 +214,7 @@ final class RecoveryMultisiteTest extends SchemaTestCase {
 		self::assertTrue( $result[ get_main_site_id() ] );
 		self::assertFalse( $result[ $this->site2 ] );
 		self::assertSame( 0, self::own_table_count() );
+		self::assertFalse( get_option( InstallationUuid::OPTION ), 'agreeing site: installation UUID removed (E-392)' );
 		self::assertFalse( get_user_option( 'course_captain_notification_prefs', $user ) );
 		self::assertSame( 'Name', get_user_meta( $user, 'ccap_certificate_name_public', true ), 'site 2 keeps data: network meta stays' );
 		$this->on_site2(
@@ -220,6 +222,7 @@ final class RecoveryMultisiteTest extends SchemaTestCase {
 				self::assertSame( count( Schema::table_names() ), self::own_table_count() );
 				self::assertNotFalse( get_user_option( 'course_captain_notification_prefs', $user ) );
 				self::assertNotFalse( get_option( 'course_captain_db_version' ) );
+				self::assertMatchesRegularExpression( InstallationUuid::PATTERN, (string) get_option( InstallationUuid::OPTION ), 'keeping site: installation UUID stays' );
 				update_option( UninstallManifest::GENERAL_SETTINGS_OPTION, array( 'values' => array( UninstallManifest::DELETE_DATA_KEY => true ) ) );
 			}
 		);
@@ -233,6 +236,7 @@ final class RecoveryMultisiteTest extends SchemaTestCase {
 		$this->on_site2(
 			static function () use ( $user ): void {
 				self::assertSame( 0, self::own_table_count() );
+				self::assertFalse( get_option( InstallationUuid::OPTION ) );
 				self::assertFalse( get_user_option( 'course_captain_notification_prefs', $user ) );
 			}
 		);
