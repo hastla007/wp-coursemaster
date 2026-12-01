@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T21:25:03+00:00\n"
+"POT-Creation-Date: 2026-12-01T10:32:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -81,6 +81,7 @@ msgid "Back to the learner list"
 msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:163
+#: src/Admin/CourseTeamScreen.php:201
 #: src/Admin/ExamsScreen.php:506
 #: src/Admin/ImportScreen.php:297
 #: src/Admin/LearnersScreen.php:426
@@ -132,6 +133,7 @@ msgid "Valid (UTC)"
 msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:187
+#: src/Admin/CourseTeamScreen.php:234
 #: src/Admin/GroupsScreen.php:434
 #: src/Admin/LearnersScreen.php:520
 #: src/Admin/QuestionsScreen.php:1102
@@ -340,7 +342,7 @@ msgstr ""
 msgid "The action failed (%s)."
 msgstr ""
 
-#: src/Admin/AuthoringRoutes.php:163
+#: src/Admin/AuthoringRoutes.php:173
 #: src/Learner/LearnerRoutes.php:212
 #: src/Ops/Monitor.php:162
 #: src/Rest/RestContract.php:253
@@ -1271,6 +1273,174 @@ msgstr ""
 msgid "Logo (media ID)"
 msgstr ""
 
+#: src/Admin/CourseTeamScreen.php:43
+#: src/Admin/CourseTeamScreen.php:73
+#: src/Admin/CourseTeamScreen.php:190
+#: src/Admin/CourseTeamScreen.php:234
+msgid "Course team"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:99
+msgid "Save the course first to set up its team."
+msgstr ""
+
+#. translators: %s: display name
+#: src/Admin/CourseTeamScreen.php:104
+#, php-format
+msgid "%s (owner)"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:111
+msgid "No further authors or trainers yet."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:113
+msgid "Manage course team"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:113
+msgid "Show course team"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:194
+msgid "This course does not exist."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:194
+msgid "You are not allowed to see the team of this course."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:202
+msgid "Please choose an account and a role."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:203
+msgid "This account cannot take this role: give it the role \"Course Author\" or \"Course Trainer\" first."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:204
+msgid "This account already has this role in the course."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:205
+msgid "The owner of the course may already edit it."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:206
+msgid "Authors always work on the whole course; only trainers can be limited to a group."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:207
+msgid "This group is not linked to the course."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:209
+msgid "Course team saved. The change applies at once."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:213
+msgid "Back to the course"
+msgstr ""
+
+#. translators: %s: course
+#: src/Admin/CourseTeamScreen.php:216
+#, php-format
+msgid "Team of %s"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:217
+msgid "Authors may edit the course content. Trainers see the learners, progress and results of the course and grade submissions; a trainer limited to a group sees only the learners of that group. Publishing needs the right to publish courses in addition."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:220
+msgid "You may view the team but not change it."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:234
+#: src/Admin/GroupsScreen.php:385
+#: src/Admin/GroupsScreen.php:434
+#: src/Admin/GroupsScreen.php:466
+#: src/Admin/GroupsScreen.php:517
+#: src/Certificate/CertificatePages.php:326
+#: src/Ops/OpsScreen.php:492
+#: src/Progress/CourseReport.php:116
+msgid "Name"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:234
+#: src/Admin/CourseTeamScreen.php:264
+msgid "Role in the course"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:234
+msgid "Assigned since (UTC)"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:236
+msgid "owner (may edit the course)"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:240
+msgid "(deleted account)"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:242
+msgid "Confirm: remove from the team"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:242
+#: src/Admin/EditorScreens.php:111
+#: src/Admin/GroupsScreen.php:442
+#: src/Admin/LessonQuestions.php:304
+msgid "Remove"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:259
+msgid "Account"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:259
+msgid "— choose an account —"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:264
+#: src/Admin/CourseTeamScreen.php:282
+msgid "trainer"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:264
+#: src/Admin/CourseTeamScreen.php:282
+msgid "author"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:265
+msgid "Learners (trainers only)"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:265
+msgid "all learners of the course"
+msgstr ""
+
+#. translators: %s: group name
+#: src/Admin/CourseTeamScreen.php:268
+#, php-format
+msgid "only group %s"
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:271
+msgid "Only accounts with the role \"Course Author\" (for authors) or \"Course Trainer\" (for trainers) can be added. The change is recorded in the audit log."
+msgstr ""
+
+#: src/Admin/CourseTeamScreen.php:272
+msgid "Add to the team"
+msgstr ""
+
+#. translators: 1: role in the course, 2: group name
+#: src/Admin/CourseTeamScreen.php:287
+#, php-format
+msgid "%1$s, group %2$s"
+msgstr ""
+
 #. translators: %d: number of questions
 #: src/Admin/EditorScreens.php:88
 #: src/Admin/ImportScreen.php:516
@@ -1318,12 +1488,6 @@ msgstr ""
 #: src/Admin/EditorScreens.php:111
 #: src/Admin/EditorScreens.php:119
 msgid "Required"
-msgstr ""
-
-#: src/Admin/EditorScreens.php:111
-#: src/Admin/GroupsScreen.php:442
-#: src/Admin/LessonQuestions.php:304
-msgid "Remove"
 msgstr ""
 
 #. translators: %d: lesson count
@@ -2372,16 +2536,6 @@ msgid "All groups"
 msgstr ""
 
 #: src/Admin/GroupsScreen.php:385
-#: src/Admin/GroupsScreen.php:434
-#: src/Admin/GroupsScreen.php:466
-#: src/Admin/GroupsScreen.php:517
-#: src/Certificate/CertificatePages.php:326
-#: src/Ops/OpsScreen.php:492
-#: src/Progress/CourseReport.php:116
-msgid "Name"
-msgstr ""
-
-#: src/Admin/GroupsScreen.php:385
 #: src/Admin/GroupsScreen.php:423
 msgid "Owner"
 msgstr ""
@@ -2946,9 +3100,9 @@ msgstr ""
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
 #: src/Admin/QuestionsScreen.php:1170
-#: src/Ops/AuditView.php:417
-#: src/Ops/AuditView.php:441
-#: src/Ops/AuditView.php:457
+#: src/Ops/AuditView.php:419
+#: src/Ops/AuditView.php:443
+#: src/Ops/AuditView.php:459
 msgid "changed"
 msgstr ""
 
@@ -3765,12 +3919,12 @@ msgid "Group invitation"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:277
-#: src/Ops/AuditView.php:142
+#: src/Ops/AuditView.php:144
 msgid "Certificate corrected"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:278
-#: src/Ops/AuditView.php:143
+#: src/Ops/AuditView.php:145
 msgid "Certificate revoked"
 msgstr ""
 
@@ -9818,7 +9972,7 @@ msgstr ""
 msgid "Course Captain cannot be network activated. Activate it on each site individually instead. Nothing has been changed."
 msgstr ""
 
-#: src/Kernel/Plugin.php:414
+#: src/Kernel/Plugin.php:415
 msgid "Course Captain is inactive because the site does not meet its requirements:"
 msgstr ""
 
@@ -12501,147 +12655,155 @@ msgid "Access rule of a course changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:136
-msgid "Question tags changed"
+msgid "Added to a course team"
 msgstr ""
 
 #: src/Ops/AuditView.php:137
-msgid "Question duplicated"
+msgid "Removed from a course team"
 msgstr ""
 
 #: src/Ops/AuditView.php:138
-msgid "Older question version restored as draft"
+msgid "Question tags changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:139
-msgid "Questions of a lesson changed"
+msgid "Question duplicated"
 msgstr ""
 
 #: src/Ops/AuditView.php:140
-msgid "Order of the lessons of a module changed"
+msgid "Older question version restored as draft"
 msgstr ""
 
 #: src/Ops/AuditView.php:141
+msgid "Questions of a lesson changed"
+msgstr ""
+
+#: src/Ops/AuditView.php:142
+msgid "Order of the lessons of a module changed"
+msgstr ""
+
+#: src/Ops/AuditView.php:143
 msgid "Certificate issued manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:144
+#: src/Ops/AuditView.php:146
 msgid "Certificate list exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:145
+#: src/Ops/AuditView.php:147
 msgid "Certificate needs review after re-evaluation"
 msgstr ""
 
-#: src/Ops/AuditView.php:146
+#: src/Ops/AuditView.php:148
 msgid "Job retried"
 msgstr ""
 
-#: src/Ops/AuditView.php:147
+#: src/Ops/AuditView.php:149
 msgid "Dead letters discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:148
+#: src/Ops/AuditView.php:150
 msgid "Cache emptied"
 msgstr ""
 
-#: src/Ops/AuditView.php:149
+#: src/Ops/AuditView.php:151
 msgid "Diagnostics package exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:150
+#: src/Ops/AuditView.php:152
 msgid "Connector enabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:151
+#: src/Ops/AuditView.php:153
 msgid "Connector disabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:152
+#: src/Ops/AuditView.php:154
 msgid "Connector took over a Course Captain flow"
 msgstr ""
 
-#: src/Ops/AuditView.php:153
+#: src/Ops/AuditView.php:155
 msgid "Flow takeover by a connector ended"
 msgstr ""
 
-#: src/Ops/AuditView.php:154
+#: src/Ops/AuditView.php:156
 msgid "Connector state changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:155
+#: src/Ops/AuditView.php:157
 msgid "Connector delivery paused"
 msgstr ""
 
-#: src/Ops/AuditView.php:156
+#: src/Ops/AuditView.php:158
 msgid "Connector delivery resumed"
 msgstr ""
 
-#: src/Ops/AuditView.php:157
+#: src/Ops/AuditView.php:159
 msgid "Connector events retried"
 msgstr ""
 
-#: src/Ops/AuditView.php:158
+#: src/Ops/AuditView.php:160
 msgid "Connector events discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:159
+#: src/Ops/AuditView.php:161
 msgid "Connector source reconciled"
 msgstr ""
 
-#: src/Ops/AuditView.php:160
+#: src/Ops/AuditView.php:162
 msgid "Connector events replayed"
 msgstr ""
 
-#: src/Ops/AuditView.php:161
+#: src/Ops/AuditView.php:163
 msgid "Site identity confirmed after restore, move or copy"
 msgstr ""
 
-#: src/Ops/AuditView.php:162
+#: src/Ops/AuditView.php:164
 msgid "Protected folders moved"
 msgstr ""
 
-#: src/Ops/AuditView.php:163
+#: src/Ops/AuditView.php:165
 msgid "Moving the protected folders failed"
 msgstr ""
 
-#: src/Ops/AuditView.php:222
-#: src/Ops/AuditView.php:398
+#: src/Ops/AuditView.php:224
+#: src/Ops/AuditView.php:400
 msgid "Deleted user"
 msgstr ""
 
-#: src/Ops/AuditView.php:222
-#: src/Ops/AuditView.php:398
+#: src/Ops/AuditView.php:224
+#: src/Ops/AuditView.php:400
 msgid "System"
 msgstr ""
 
-#: src/Ops/AuditView.php:417
-#: src/Ops/AuditView.php:425
-#: src/Ops/AuditView.php:457
+#: src/Ops/AuditView.php:419
+#: src/Ops/AuditView.php:427
+#: src/Ops/AuditView.php:459
 msgid "(not shown)"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:427
-#: src/Ops/AuditView.php:430
+#: src/Ops/AuditView.php:429
+#: src/Ops/AuditView.php:432
 msgid "not locked"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:427
+#: src/Ops/AuditView.php:429
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr ""
 
-#: src/Ops/AuditView.php:430
+#: src/Ops/AuditView.php:432
 msgid "locked"
 msgstr ""
 
-#: src/Ops/AuditView.php:433
-#: src/Ops/AuditView.php:441
+#: src/Ops/AuditView.php:435
+#: src/Ops/AuditView.php:443
 msgid "inherit"
 msgstr ""
 
-#: src/Ops/AuditView.php:441
+#: src/Ops/AuditView.php:443
 msgid "(own value of the course)"
 msgstr ""
 
