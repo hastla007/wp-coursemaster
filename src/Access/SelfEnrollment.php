@@ -135,12 +135,19 @@ final class SelfEnrollment {
 	/**
 	 * Enroll the learner.
 	 *
-	 * @param Actor $actor     Learner (self).
-	 * @param int   $course_id Course.
+	 * Confirmations (SET-CC-03 / E-383, SET-CC-17 / E-386): when
+	 * `enrollment.withdrawal_consent` is on or `enrollment.min_age` is set,
+	 * a new enrollment needs `confirm_withdrawal` / `confirm_min_age`; they
+	 * are stored in the grant (`meta.confirmations`) with time and text
+	 * version. A returned existing grant needs none.
+	 *
+	 * @param Actor                $actor         Learner (self).
+	 * @param int                  $course_id     Course.
+	 * @param array<string, mixed> $confirmations `confirm_withdrawal`, `confirm_min_age`.
 	 * @return array{grant_id: int, created: bool}
-	 * @throws CourseException `ccap_auth_required`, `ccap_account_locked`, `ccap_not_found`, `ccap_enrollment_closed`, `ccap_forbidden` (`reason: self_enrollment_off`).
+	 * @throws CourseException `ccap_auth_required`, `ccap_account_locked`, `ccap_not_found`, `ccap_enrollment_closed`, `ccap_forbidden` (`reason: self_enrollment_off`), `ccap_validation_failed` (`reason: confirmation_required`).
 	 */
-	public function enroll( Actor $actor, int $course_id ): array {
+	public function enroll( Actor $actor, int $course_id, array $confirmations = array() ): array {
 		if ( $actor->user_id <= 0 ) {
 			throw new CourseException( 'ccap_auth_required', 'Login required.', 401 );
 		}
@@ -187,9 +194,10 @@ final class SelfEnrollment {
 			if ( ! $this->open( $course_id ) ) {
 				throw new CourseException( 'ccap_forbidden', 'Self-enrollment is not available for this course.', 403, array( 'reason' => 'self_enrollment_off' ) );
 			}
-			$revision = 1 + (int) $this->db->scalar( $this->db->prepare( "SELECT MAX(source_revision) FROM `{$table}` WHERE source_type = %s AND source_id = %s AND course_id = %d AND module_id = 0", self::SOURCE, $source, $course_id ) );
-			$days     = EffectiveSettings::for_course( 'enrollment.default_access_days', $course_id );
-			$result   = $this->grants->create(
+			$confirmed = EnrollmentConfirmations::collect( $confirmations, $course_id, $this->db->now() );
+			$revision  = 1 + (int) $this->db->scalar( $this->db->prepare( "SELECT MAX(source_revision) FROM `{$table}` WHERE source_type = %s AND source_id = %s AND course_id = %d AND module_id = 0", self::SOURCE, $source, $course_id ) );
+			$days      = EffectiveSettings::for_course( 'enrollment.default_access_days', $course_id );
+			$result    = $this->grants->create(
 				array(
 					'user_id'         => $actor->user_id,
 					'course_id'       => $course_id,
@@ -201,12 +209,18 @@ final class SelfEnrollment {
 					'status'          => GrantTransitions::ACTIVE,
 					'duration_days'   => is_int( $days ) && $days > 0 ? $days : null,
 					'renewal_mode'    => 'parallel',
+					'meta'            => array() === $confirmed ? null : array( EnrollmentConfirmations::META_KEY => $confirmed ),
 				),
 				$actor,
 				'self_enrolled'
 			);
 			if ( $result['created'] ) {
-				AuditLog::write( $this->db, $actor, 'grant.self_enrolled', 'grant', (string) $result['grant_id'], null, array( 'course_id' => $course_id ), $actor->user_id );
+				$context = array( 'course_id' => $course_id );
+				if ( array() !== $confirmed ) {
+					// Kind => text version; the text itself stays in the grant (privacy export).
+					$context['confirmations'] = array_map( static fn( array $record ): string => (string) $record['version'], $confirmed );
+				}
+				AuditLog::write( $this->db, $actor, 'grant.self_enrolled', 'grant', (string) $result['grant_id'], null, $context, $actor->user_id );
 			}
 			PolicyService::flush();
 			return $result;

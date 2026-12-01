@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T11:41:52+00:00\n"
+"POT-Creation-Date: 2026-12-01T12:19:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -27,7 +27,7 @@ msgstr ""
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:202
 #: src/Privacy/PrivacyService.php:212
-#: src/Privacy/PrivacyService.php:638
+#: src/Privacy/PrivacyService.php:680
 msgid "Course Captain"
 msgstr ""
 
@@ -57,6 +57,18 @@ msgstr ""
 #: src/Access/ContentProtection.php:125
 msgid "This content is available to course participants."
 msgstr ""
+
+#: src/Access/EnrollmentConfirmations.php:66
+msgid "I want to start the course at once. I know that I lose my right of withdrawal once access begins."
+msgstr ""
+
+#. translators: %s: minimum age in years
+#: src/Access/EnrollmentConfirmations.php:77
+#, php-format
+msgid "I am at least %s year old or have the consent of a parent or guardian."
+msgid_plural "I am at least %s years old or have the consent of a parent or guardian."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Access/RightsGate.php:207
 msgid "Not shown to learners: imported content marked as \"must not be shown\". Check the rights on the \"Rights & release\" page."
@@ -301,7 +313,7 @@ msgstr ""
 
 #: src/Admin/AdminUi.php:132
 #: src/Admin/CertificatesScreen.php:395
-#: src/Admin/CountryProfilePanel.php:224
+#: src/Admin/CountryProfilePanel.php:231
 #: src/Admin/GroupsScreen.php:561
 #: src/Admin/MailTextsScreen.php:347
 #: src/Admin/RoleSettings.php:388
@@ -342,7 +354,7 @@ msgid "The action failed (%s)."
 msgstr ""
 
 #: src/Admin/AuthoringRoutes.php:163
-#: src/Learner/LearnerRoutes.php:212
+#: src/Learner/LearnerRoutes.php:224
 #: src/Ops/Monitor.php:162
 #: src/Rest/RestContract.php:253
 msgid "Please log in."
@@ -426,7 +438,7 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:191
 #: src/Admin/CertificatesScreen.php:194
 #: src/Admin/SettingsFields.php:51
-#: src/Admin/SettingsFields.php:1140
+#: src/Admin/SettingsFields.php:1174
 msgid "Certificates"
 msgstr ""
 
@@ -472,7 +484,7 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:231
 #: src/Admin/CertificatesScreen.php:239
 #: src/Admin/CertificatesScreen.php:292
-#: src/Admin/CountryProfilePanel.php:188
+#: src/Admin/CountryProfilePanel.php:195
 #: src/Admin/ExamsScreen.php:531
 #: src/Admin/GroupsScreen.php:385
 #: src/Admin/GroupsScreen.php:422
@@ -638,7 +650,7 @@ msgstr ""
 
 #: src/Admin/CertificatesScreen.php:296
 #: src/Admin/CourseSettingsPanel.php:283
-#: src/Admin/SettingsFields.php:909
+#: src/Admin/SettingsFields.php:943
 #: src/Certificate/CertificatePages.php:318
 msgid "Issuer"
 msgstr ""
@@ -743,7 +755,7 @@ msgstr ""
 
 #: src/Admin/CertificatesScreen.php:343
 #: src/Admin/CourseSettingsPanel.php:286
-#: src/Admin/SettingsFields.php:923
+#: src/Admin/SettingsFields.php:957
 msgid "Signature line"
 msgstr ""
 
@@ -822,7 +834,7 @@ msgid "Week starts on (WordPress)"
 msgstr ""
 
 #: src/Admin/CountryProfilePanel.php:63
-msgid "Age limit and parental consent"
+msgid "Age limit and parental consent (Enrollment › Minimum age for self-enrollment)"
 msgstr ""
 
 #. translators: 1: settings tab, 2: setting label
@@ -831,112 +843,119 @@ msgstr ""
 msgid "%1$s › %2$s"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:85
-msgid "No setting yet"
+#: src/Admin/CountryProfilePanel.php:86
+#: src/Admin/SettingsFields.php:863
+msgid "No limit"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:85
+#: src/Admin/CountryProfilePanel.php:89
 #: src/Admin/ExamsScreen.php:475
 #: src/Admin/ExamsScreen.php:617
 #: src/Admin/RoleSettings.php:290
-#: src/Admin/SettingsForm.php:526
-#: src/Admin/SettingsForm.php:552
+#: src/Admin/SettingsForm.php:528
+#: src/Admin/SettingsForm.php:554
 msgid "none"
 msgstr ""
 
 #. translators: 1: PHP date format, 2: example
-#: src/Admin/CountryProfilePanel.php:91
+#: src/Admin/CountryProfilePanel.php:95
 #, php-format
 msgid "%1$s (for example %2$s)"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:112
+#: src/Admin/CountryProfilePanel.php:116
 msgid "Changes the current value"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:114
+#: src/Admin/CountryProfilePanel.php:118
 msgid "Already set"
 msgstr ""
 
+#: src/Admin/CountryProfilePanel.php:121
+msgid "set by the operator; no suggestion, never applied"
+msgstr ""
+
 #. translators: %s: number of the owner decision, for example E4
-#: src/Admin/CountryProfilePanel.php:117
+#: src/Admin/CountryProfilePanel.php:124
 #, php-format
 msgid "open – decision by the owner (%s); never applied"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:120
+#: src/Admin/CountryProfilePanel.php:127
 msgid "Install this language under Settings › General first."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:121
+#: src/Admin/CountryProfilePanel.php:128
 msgid "Cannot be applied here."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:140
+#: src/Admin/CountryProfilePanel.php:147
 msgid "Country profile suggestions"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:141
+#: src/Admin/CountryProfilePanel.php:148
 msgid "A country profile suggests values for existing settings, for example date format, time zone and how external videos load. Nothing changes until you apply a value; you see the current value and the suggestion side by side."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:142
+#: src/Admin/CountryProfilePanel.php:149
 msgid "Values marked “unreviewed” have not been checked legally. Course Captain decides nothing legal for you: have them checked (legal review) before you rely on them."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:148
+#: src/Admin/CountryProfilePanel.php:155
 msgid "Show suggestions of"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:152
+#: src/Admin/CountryProfilePanel.php:159
 msgid "Show suggestions"
 msgstr ""
 
 #. translators: %s: country profile name
-#: src/Admin/CountryProfilePanel.php:154
+#: src/Admin/CountryProfilePanel.php:161
 msgid "No profile has been applied yet."
 msgstr ""
 
 #. translators: %s: country profile name
-#: src/Admin/CountryProfilePanel.php:154
+#: src/Admin/CountryProfilePanel.php:161
 #, php-format
 msgid "Chosen profile: %s"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:160
+#: src/Admin/CountryProfilePanel.php:167
 msgid "This profile has no suggestions."
 msgstr ""
 
 #. translators: %s: setting name
-#: src/Admin/CountryProfilePanel.php:172
+#: src/Admin/CountryProfilePanel.php:179
 msgid "Apply"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:176
+#: src/Admin/CountryProfilePanel.php:183
 msgid "Only administrators can change WordPress values."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:179
+#: src/Admin/CountryProfilePanel.php:186
+#: src/Admin/SettingsForm.php:471
 msgid "unreviewed"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:179
+#: src/Admin/CountryProfilePanel.php:186
+#: src/Admin/SettingsForm.php:471
 msgid "legal review needed"
 msgstr ""
 
 #. translators: %s: country profile name
-#: src/Admin/CountryProfilePanel.php:185
+#: src/Admin/CountryProfilePanel.php:192
 #, php-format
 msgid "Suggestions of the profile “%s” compared with your current values"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:188
+#: src/Admin/CountryProfilePanel.php:195
 #: src/Admin/SettingLocksScreen.php:250
 msgid "Select"
 msgstr ""
 
 #. translators: 1: exam version, 2: status
-#: src/Admin/CountryProfilePanel.php:188
+#: src/Admin/CountryProfilePanel.php:195
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/CourseSettingsPanel.php:239
 #: src/Admin/ExamsScreen.php:615
@@ -945,51 +964,51 @@ msgstr ""
 msgid "Setting"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:188
+#: src/Admin/CountryProfilePanel.php:195
 msgid "Current value (before)"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:188
+#: src/Admin/CountryProfilePanel.php:195
 msgid "Suggestion (after)"
 msgstr ""
 
 #. translators: %d: number of open values
-#: src/Admin/CountryProfilePanel.php:190
+#: src/Admin/CountryProfilePanel.php:197
 #, php-format
 msgid "%d value waits for a decision by the owner and stays unchanged."
 msgid_plural "%d values wait for a decision by the owner and stay unchanged."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/CountryProfilePanel.php:192
+#: src/Admin/CountryProfilePanel.php:199
 msgid "Apply selected values"
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:192
+#: src/Admin/CountryProfilePanel.php:199
 msgid "Apply all suggestions"
 msgstr ""
 
 #. translators: %d: number of applied values
-#: src/Admin/CountryProfilePanel.php:209
+#: src/Admin/CountryProfilePanel.php:216
 #, php-format
 msgid "%d value applied. The change is in the audit log."
 msgid_plural "%d values applied. The change is in the audit log."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/CountryProfilePanel.php:212
+#: src/Admin/CountryProfilePanel.php:219
 msgid "No value changed. Values that are already set, open or unavailable are never applied."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:216
+#: src/Admin/CountryProfilePanel.php:223
 msgid "Select at least one value or apply all suggestions."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:220
+#: src/Admin/CountryProfilePanel.php:227
 msgid "The current values changed in the meantime. Check the comparison again; nothing was applied."
 msgstr ""
 
-#: src/Admin/CountryProfilePanel.php:228
+#: src/Admin/CountryProfilePanel.php:235
 #: src/Admin/MailTextsScreen.php:351
 #: src/Admin/RoleSettings.php:384
 #: src/Admin/SettingsScreen.php:610
@@ -1158,7 +1177,7 @@ msgid "Yes"
 msgstr ""
 
 #: src/Admin/CourseSettingsPanel.php:207
-#: src/Admin/SettingsFields.php:740
+#: src/Admin/SettingsFields.php:746
 msgid "No"
 msgstr ""
 
@@ -1257,7 +1276,7 @@ msgid "Show feedback"
 msgstr ""
 
 #: src/Admin/CourseSettingsPanel.php:280
-#: src/Admin/SettingsFields.php:769
+#: src/Admin/SettingsFields.php:775
 msgid "Show correct answers"
 msgstr ""
 
@@ -1270,8 +1289,8 @@ msgid "Show correct answers when"
 msgstr ""
 
 #: src/Admin/CourseSettingsPanel.php:285
-#: src/Admin/SettingsFields.php:539
-#: src/Admin/SettingsFields.php:918
+#: src/Admin/SettingsFields.php:545
+#: src/Admin/SettingsFields.php:952
 msgid "Logo (media ID)"
 msgstr ""
 
@@ -1850,8 +1869,8 @@ msgid "Time limit"
 msgstr ""
 
 #: src/Admin/ExamsScreen.php:686
-#: src/Admin/SettingsFields.php:699
-#: src/Admin/SettingsFields.php:1087
+#: src/Admin/SettingsFields.php:705
+#: src/Admin/SettingsFields.php:1121
 msgid "minutes"
 msgstr ""
 
@@ -3305,8 +3324,8 @@ msgstr ""
 
 #: src/Admin/LearnersScreen.php:459
 #: src/Admin/SettingsFields.php:49
-#: src/Admin/SettingsFields.php:125
-#: src/Admin/SettingsFields.php:793
+#: src/Admin/SettingsFields.php:126
+#: src/Admin/SettingsFields.php:799
 msgid "Enrollment"
 msgstr ""
 
@@ -3381,7 +3400,7 @@ msgid "Valid until (UTC)"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:520
-#: src/Admin/SettingsFields.php:519
+#: src/Admin/SettingsFields.php:525
 msgid "Progress"
 msgstr ""
 
@@ -3491,14 +3510,14 @@ msgstr ""
 
 #: src/Admin/LearnersScreen.php:724
 #: src/Admin/LearnersScreen.php:908
-#: src/Learner/LearningArea.php:901
+#: src/Learner/LearningArea.php:932
 #: src/Progress/ProgressDimensions.php:324
 msgid "completed"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:724
 #: src/Admin/LearnersScreen.php:907
-#: src/Learner/LearningArea.php:901
+#: src/Learner/LearningArea.php:932
 #: src/Progress/ProgressDimensions.php:323
 msgid "in progress"
 msgstr ""
@@ -3654,7 +3673,7 @@ msgid "group"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:906
-#: src/Learner/LearningArea.php:901
+#: src/Learner/LearningArea.php:932
 #: src/Progress/ProgressDimensions.php:322
 msgid "not started"
 msgstr ""
@@ -3827,7 +3846,7 @@ msgid "Back to the email settings"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:276
-#: src/Learner/LearningArea.php:356
+#: src/Learner/LearningArea.php:357
 msgid "Group invitation"
 msgstr ""
 
@@ -4142,7 +4161,7 @@ msgstr ""
 
 #. translators: %s: field label
 #: src/Admin/MailTextsScreen.php:600
-#: src/Admin/SettingsFields.php:337
+#: src/Admin/SettingsFields.php:343
 #, php-format
 msgid "Error: %s: check the value."
 msgstr ""
@@ -4276,7 +4295,7 @@ msgid "Back to the course editor"
 msgstr ""
 
 #: src/Admin/PreviewScreen.php:129
-#: src/Learner/LearningArea.php:694
+#: src/Learner/LearningArea.php:725
 msgid "Course contents"
 msgstr ""
 
@@ -5464,7 +5483,7 @@ msgid "OK:"
 msgstr ""
 
 #: src/Admin/RetentionPreview.php:71
-#: src/Admin/SettingsFields.php:1160
+#: src/Admin/SettingsFields.php:1194
 msgid "until the account is deleted"
 msgstr ""
 
@@ -6384,7 +6403,7 @@ msgstr ""
 
 #. translators: %s: reason given for the lock
 #: src/Admin/SettingLocksScreen.php:186
-#: src/Learner/LearningArea.php:891
+#: src/Learner/LearningArea.php:922
 msgid "Locked"
 msgstr ""
 
@@ -6735,7 +6754,7 @@ msgid "Website hardening"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:55
-#: src/Admin/SettingsFields.php:153
+#: src/Admin/SettingsFields.php:157
 msgid "Advanced"
 msgstr ""
 
@@ -6796,12 +6815,12 @@ msgid "Learning area"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:96
-#: src/Admin/SettingsFields.php:430
+#: src/Admin/SettingsFields.php:436
 msgid "Country profile"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:97
-#: src/Admin/SettingsFields.php:444
+#: src/Admin/SettingsFields.php:450
 msgid "Legal texts"
 msgstr ""
 
@@ -6822,7 +6841,7 @@ msgid "Accessibility of the content"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:109
-#: src/Admin/SettingsFields.php:595
+#: src/Admin/SettingsFields.php:601
 msgid "Feedback while practising"
 msgstr ""
 
@@ -6843,1595 +6862,1650 @@ msgid "Passing and order"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:118
-#: src/Admin/SettingsFields.php:752
+#: src/Admin/SettingsFields.php:758
 msgid "Result feedback"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:128
+msgid "Confirmations at self-enrollment"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:132
 msgid "Issuing"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:129
+#: src/Admin/SettingsFields.php:133
 msgid "Defaults for new certificates"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:133
+#: src/Admin/SettingsFields.php:137
 msgid "Sender"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:134
+#: src/Admin/SettingsFields.php:138
 #: src/Ops/OpsScreen.php:458
 msgid "Messages"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:138
+#: src/Admin/SettingsFields.php:142
 msgid "Data requests"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:139
+#: src/Admin/SettingsFields.php:143
 #: src/Settings/EffectiveSettings.php:90
 msgid "External media"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:140
+#: src/Admin/SettingsFields.php:144
 msgid "Network and browser protection"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:142
+#: src/Admin/SettingsFields.php:146
 msgid "Retention periods"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:146
+#: src/Admin/SettingsFields.php:150
 msgid "Login"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:147
+#: src/Admin/SettingsFields.php:151
 msgid "Failed logins per 15 minutes"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:148
-#: src/Admin/SettingsFields.php:1071
+#: src/Admin/SettingsFields.php:152
+#: src/Admin/SettingsFields.php:1105
 msgid "XML-RPC"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:149
-#: src/Admin/SettingsFields.php:1080
+#: src/Admin/SettingsFields.php:153
+#: src/Admin/SettingsFields.php:1114
 msgid "Security headers"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:154
+#: src/Admin/SettingsFields.php:158
 msgid "Logging"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:155
+#: src/Admin/SettingsFields.php:159
 msgid "Reports"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:217
+#: src/Admin/SettingsFields.php:221
 msgid "for all, changeable per course"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:219
+#: src/Admin/SettingsFields.php:223
 msgid "default, changeable per exam"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:221
+#: src/Admin/SettingsFields.php:225
 msgid "whole website"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:223
+#: src/Admin/SettingsFields.php:227
 msgid "for all"
 msgstr ""
 
 #. translators: 1: field label, 2: suggested address
-#: src/Admin/SettingsFields.php:241
+#: src/Admin/SettingsFields.php:245
 #, php-format
 msgid "Error: %1$s: allowed are lower-case letters a–z, digits and hyphens, 2 to 50 characters, no hyphen at the start or end. Suggestion: “%2$s”."
 msgstr ""
 
 #. translators: 1: address, 2: suggested address
-#: src/Admin/SettingsFields.php:244
+#: src/Admin/SettingsFields.php:248
 #, php-format
 msgid "Error: “%1$s” is reserved in WordPress. Choose another address, for example “%2$s”."
 msgstr ""
 
 #. translators: 1: address, 2: suggested address
-#: src/Admin/SettingsFields.php:247
+#: src/Admin/SettingsFields.php:251
 #, php-format
 msgid "Error: “%1$s” is already used by a page or post. Choose another address, for example “%2$s”, or rename the page."
 msgstr ""
 
 #. translators: %s: address
-#: src/Admin/SettingsFields.php:250
+#: src/Admin/SettingsFields.php:254
 #, php-format
 msgid "Error: “%s” is already used by another plugin for its own content. Choose another address."
 msgstr ""
 
 #. translators: %s: suggested address
-#: src/Admin/SettingsFields.php:253
+#: src/Admin/SettingsFields.php:257
 #, php-format
 msgid "Error: this address is already used by another post type, taxonomy, base or rewrite rule. Choose another address, for example “%s”, or confirm the conflict."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:255
+#: src/Admin/SettingsFields.php:259
 msgid "Error: the learning area and single courses need different addresses."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:257
+#: src/Admin/SettingsFields.php:261
 msgid "Error: the selected page is not published. Publish it or choose another page."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:259
+#: src/Admin/SettingsFields.php:263
 msgid "Error: the selected page no longer exists. Choose another page or create a new one."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:261
+#: src/Admin/SettingsFields.php:265
 msgid "Error: you may not edit the selected page. Choose another page."
 msgstr ""
 
 #. translators: 1: field label, 2: maximum number of characters
-#: src/Admin/SettingsFields.php:264
+#: src/Admin/SettingsFields.php:268
 #, php-format
 msgid "Error: %1$s: at most %2$s characters, no line breaks."
 msgstr ""
 
 #. translators: 1: field label, 2: minimum
-#: src/Admin/SettingsFields.php:268
+#: src/Admin/SettingsFields.php:272
 #, php-format
 msgid "Error: %1$s: enter a whole number of at least %2$s."
 msgstr ""
 
 #. translators: 1: field label, 2: minimum, 3: maximum
-#: src/Admin/SettingsFields.php:271
+#: src/Admin/SettingsFields.php:275
 #, php-format
 msgid "Error: %1$s: enter a whole number from %2$s to %3$s."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Admin/SettingsFields.php:274
+#: src/Admin/SettingsFields.php:278
 #, php-format
 msgid "Error: %s: enter a whole number, for example 30."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:276
+#: src/Admin/SettingsFields.php:280
 msgid "Error: passing threshold: enter a value above 0 and at most 100 %."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:278
+#: src/Admin/SettingsFields.php:282
 msgid "Error: passing threshold: at most one decimal place, for example 66.7 %."
 msgstr ""
 
 #. translators: %s: entered value
-#: src/Admin/SettingsFields.php:281
+#: src/Admin/SettingsFields.php:285
 #, php-format
 msgid "Error: sender address: “%s” is not a valid email address."
 msgstr ""
 
 #. translators: 1: line number, 2: entered value
-#: src/Admin/SettingsFields.php:284
+#: src/Admin/SettingsFields.php:288
 #, php-format
 msgid "Error: line %1$d: “%2$s” is not a valid IP address and not a valid range (for example 10.0.0.0/8)."
 msgstr ""
 
 #. translators: 1: line number, 2: entered value
-#: src/Admin/SettingsFields.php:287
+#: src/Admin/SettingsFields.php:291
 #, php-format
 msgid "Error: line %1$d: “%2$s” would trust every address and is not allowed."
 msgstr ""
 
 #. translators: %d: number of entries
-#: src/Admin/SettingsFields.php:290
+#: src/Admin/SettingsFields.php:294
 #, php-format
 msgid "Error: at most 50 entries (now %d)."
 msgstr ""
 
 #. translators: 1: line number, 2: entered value
-#: src/Admin/SettingsFields.php:293
+#: src/Admin/SettingsFields.php:297
 #, php-format
 msgid "Error: line %1$d: “%2$s” is not a valid host name (for example media.example.org, without https:// and without a path)."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:295
+#: src/Admin/SettingsFields.php:299
 msgid "Error: review intervals: each stage must be at least as long as the one before."
 msgstr ""
 
 #. translators: 1: German confirmation word, 2: English confirmation word (both typed literally)
-#: src/Admin/SettingsFields.php:298
+#: src/Admin/SettingsFields.php:302
 #, php-format
 msgid "Error: to switch on the data deletion, type %1$s or %2$s into the confirmation field."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Admin/SettingsFields.php:301
+#: src/Admin/SettingsFields.php:305
 #, php-format
 msgid "Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at most 500 characters)."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Admin/SettingsFields.php:304
+#: src/Admin/SettingsFields.php:308
 #, php-format
 msgid "Error: %s: answers cannot be kept longer than the exam attempts they belong to. Shorten this period or extend “Exam attempts”."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:306
+#: src/Admin/SettingsFields.php:310
 msgid "Error: reason: required when evidence is kept despite an erasure request (at most 500 characters)."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:308
+#: src/Admin/SettingsFields.php:312
 msgid "Error: this is a required message and cannot be switched off."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:310
+#: src/Admin/SettingsFields.php:314
 msgid "Error: you cannot grant a permission you do not have yourself."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:312
+#: src/Admin/SettingsFields.php:316
 msgid "Error: only administrators may grant this permission."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:314
+#: src/Admin/SettingsFields.php:318
 msgid "Error: the administrator role always has all permissions and cannot be changed here."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:316
+#: src/Admin/SettingsFields.php:320
 msgid "Error: course title: required field."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:318
+#: src/Admin/SettingsFields.php:322
 msgid "Error: course title: at most 200 characters."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Admin/SettingsFields.php:321
+#: src/Admin/SettingsFields.php:325
 #, php-format
 msgid "Error: %s: enter a colour as #rrggbb, for example #1d4ed8, or leave the field empty."
 msgstr ""
 
 #. translators: 1: entered colour, 2: contrast ratio, 3: required ratio
-#: src/Admin/SettingsFields.php:324
+#: src/Admin/SettingsFields.php:328
 #, php-format
 msgid "Error: the colour %1$s is too light: white text on it has a contrast of %2$s:1, at least %3$s:1 is needed. Choose a darker colour, for example #1d4ed8."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Admin/SettingsFields.php:327
+#: src/Admin/SettingsFields.php:331
 #, php-format
 msgid "Error: %s: choose one of the offered options."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:329
+#: src/Admin/SettingsFields.php:333
 msgid "Error: logo: no image with this media ID exists. Enter the ID of an image from the media library or 0."
 msgstr ""
 
 #. translators: %s: field label
-#: src/Admin/SettingsFields.php:332
+#: src/Admin/SettingsFields.php:336
 #, php-format
 msgid "Error: %s: enter a complete address starting with https:// or http://, for example https://example.org/imprint, or leave the field empty."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:334
+#: src/Admin/SettingsFields.php:338
 msgid "Error: certificate language: choose one of the languages installed on this website."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:346
+#: src/Admin/SettingsFields.php:340
+msgid "Error: certificate number scheme: use {SEQ} exactly once; besides {YEAR} and {COURSE} only letters, digits, spaces and - _ / . # are allowed, at most 40 characters. Example: CERT-{YEAR}-{SEQ}."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:352
 msgid "– choose –"
 msgstr ""
 
 #. translators: %d: minutes
-#: src/Admin/SettingsFields.php:373
+#: src/Admin/SettingsFields.php:379
 #, php-format
 msgid "Attempts within %d minute before the lock applies. The time window is fixed."
 msgid_plural "Attempts within %d minutes before the lock applies. The time window is fixed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/SettingsFields.php:376
+#: src/Admin/SettingsFields.php:382
 msgid "Only when no attempts are left or the exam is passed"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:377
+#: src/Admin/SettingsFields.php:383
 msgid "Directly after every submission"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:386
+#: src/Admin/SettingsFields.php:392
 msgid "Address of the learning area"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:387
+#: src/Admin/SettingsFields.php:393
 msgid "Learners find their courses, exams and certificates here. Old addresses keep redirecting permanently. Allowed: lower-case letters, digits, hyphens."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:390
+#: src/Admin/SettingsFields.php:396
 msgid "Address of single courses"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:391
+#: src/Admin/SettingsFields.php:397
 msgid "Stands in front of the name of every course."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:394
+#: src/Admin/SettingsFields.php:400
 msgid "Course catalogue page"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:395
+#: src/Admin/SettingsFields.php:401
 msgid "Page with the “Course catalogue” block. Course Captain never overwrites its content."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:397
+#: src/Admin/SettingsFields.php:403
 msgid "No own page – show the catalogue in the learning area"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:400
+#: src/Admin/SettingsFields.php:406
 msgid "Start page for learners"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:401
+#: src/Admin/SettingsFields.php:407
 msgid "Learners land here via “My learning”. If the page disappears later, Course Captain uses the learning area and reports it in the system status."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:403
+#: src/Admin/SettingsFields.php:409
 msgid "My learning in the learning area"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:406
+#: src/Admin/SettingsFields.php:412
 msgid "Title of the learning area"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:407
+#: src/Admin/SettingsFields.php:413
 msgid "Leave empty to use the website title."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:410
+#: src/Admin/SettingsFields.php:416
 msgid "Language for learners"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:411
+#: src/Admin/SettingsFields.php:417
 msgid "Automatic: learners see the learning area in their profile language as soon as more than one language is installed."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:414
+#: src/Admin/SettingsFields.php:420
 msgid "Automatic"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:415
+#: src/Admin/SettingsFields.php:421
 msgid "Always profile language"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:416
+#: src/Admin/SettingsFields.php:422
 msgid "Never, always website language"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:420
+#: src/Admin/SettingsFields.php:426
 msgid "Search engines"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:421
+#: src/Admin/SettingsFields.php:427
 msgid "Public catalogue and course pages may appear in search engines. Learning area, lessons, certificates and invitations never appear."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:425
+#: src/Admin/SettingsFields.php:431
 msgid "Catalogue can be indexed"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:426
+#: src/Admin/SettingsFields.php:432
 msgid "Index nothing"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:431
+#: src/Admin/SettingsFields.php:437
 msgid "Records which country profile you work with. It is set when you apply suggestions of a profile and kept in the settings export. Choosing a profile here changes no other setting; compare and apply its suggestions below."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:435
+#: src/Admin/SettingsFields.php:441
 msgid "No profile"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:436
+#: src/Admin/SettingsFields.php:442
 msgid "Germany"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:437
+#: src/Admin/SettingsFields.php:443
 msgid "Austria"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:438
+#: src/Admin/SettingsFields.php:444
 msgid "Switzerland"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:439
+#: src/Admin/SettingsFields.php:445
 msgid "Other EU country"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:440
+#: src/Admin/SettingsFields.php:446
 msgid "Other country"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:445
+#: src/Admin/SettingsFields.php:451
 msgid "Links to your imprint, terms and conditions, right of withdrawal and privacy policy in the footer of the learning area and of all mails."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:448
+#: src/Admin/SettingsFields.php:454
 msgid "Imprint (address)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:449
+#: src/Admin/SettingsFields.php:455
 msgid "Address of your imprint page, for example https://example.org/imprint. Empty = no link."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:452
-#: src/Admin/SettingsFields.php:459
-#: src/Admin/SettingsFields.php:466
+#: src/Admin/SettingsFields.php:458
+#: src/Admin/SettingsFields.php:465
+#: src/Admin/SettingsFields.php:472
 msgid "no link"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:455
+#: src/Admin/SettingsFields.php:461
 msgid "Terms and conditions (address)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:456
+#: src/Admin/SettingsFields.php:462
 msgid "Address of your terms and conditions. Empty = no link."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:462
+#: src/Admin/SettingsFields.php:468
 msgid "Right of withdrawal (address)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:463
+#: src/Admin/SettingsFields.php:469
 msgid "Address of your information on the right of withdrawal. Empty = no link."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:469
+#: src/Admin/SettingsFields.php:475
 msgid "Privacy policy (address)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:470
+#: src/Admin/SettingsFields.php:476
 msgid "Empty = the privacy policy page of WordPress (Settings › Privacy), if one is published. Enter an address only if your privacy policy is somewhere else."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:473
+#: src/Admin/SettingsFields.php:479
 msgid "privacy page of WordPress"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:476
+#: src/Admin/SettingsFields.php:482
 msgid "Remove all data when the plugin is deleted"
 msgstr ""
 
 #. translators: 1: German confirmation word, 2: English confirmation word (both typed literally)
-#: src/Admin/SettingsFields.php:478
+#: src/Admin/SettingsFields.php:484
 #, php-format
 msgid "When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions and uploaded files, logs and settings. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:485
+#: src/Admin/SettingsFields.php:491
 msgid "Width of the learning area"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:486
+#: src/Admin/SettingsFields.php:492
 msgid "Theme uses the content width of your theme; the other options widen only the learning area."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:490
+#: src/Admin/SettingsFields.php:496
 msgid "Theme"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:491
+#: src/Admin/SettingsFields.php:497
 msgid "Wide"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:492
+#: src/Admin/SettingsFields.php:498
 msgid "Full width"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:496
+#: src/Admin/SettingsFields.php:502
 msgid "Show breadcrumb navigation"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:497
+#: src/Admin/SettingsFields.php:503
 msgid "Shows the path course › module › lesson above the content."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:502
+#: src/Admin/SettingsFields.php:508
 msgid "Order in the catalogue"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:503
+#: src/Admin/SettingsFields.php:509
 msgid "With equal position, courses are sorted by title."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:506
+#: src/Admin/SettingsFields.php:512
 msgid "Manual"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:507
+#: src/Admin/SettingsFields.php:513
 msgid "Title"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:508
+#: src/Admin/SettingsFields.php:514
 msgid "Newest"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:512
+#: src/Admin/SettingsFields.php:518
 msgid "Content of course cards"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:513
+#: src/Admin/SettingsFields.php:519
 msgid "Without a selection, the card shows only the title."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:516
+#: src/Admin/SettingsFields.php:522
 msgid "Cover image"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:517
+#: src/Admin/SettingsFields.php:523
 #: src/Course/CourseTemplates.php:172
 msgid "Summary"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:518
+#: src/Admin/SettingsFields.php:524
 msgid "Number of lessons"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:523
+#: src/Admin/SettingsFields.php:529
 msgid "Require captions for videos"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:524
+#: src/Admin/SettingsFields.php:530
 msgid "Courses with videos without captions can then not be published. Missing alternative texts always block."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:528
+#: src/Admin/SettingsFields.php:534
 msgid "Require transcripts for videos"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:529
+#: src/Admin/SettingsFields.php:535
 msgid "The course check always reports videos without a transcript. With this box ticked, such courses can no longer be published. Enter the transcript as text or link in the video lesson."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:533
-#: src/Learner/LearningArea.php:494
+#: src/Admin/SettingsFields.php:539
+#: src/Learner/LearningArea.php:495
 msgid "Accessibility statement"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:534
+#: src/Admin/SettingsFields.php:540
 msgid "Page with your accessibility statement. The learning area links to it at the bottom of every page."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:536
+#: src/Admin/SettingsFields.php:542
 msgid "No link"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:540
+#: src/Admin/SettingsFields.php:546
 msgid "ID of an image in the media library, shown at the top of the learning area with the website name as alternative text; 0 = no logo. Not taken over by a settings import."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:544
+#: src/Admin/SettingsFields.php:550
 msgid "Accent colour"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:545
+#: src/Admin/SettingsFields.php:551
 msgid "For buttons in the learning area, written as #rrggbb. Buttons get white text, so the colour needs a contrast of at least 4.5:1 to white; lighter colours are rejected. Leave empty for the neutral default."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:548
+#: src/Admin/SettingsFields.php:554
 msgid "Button “Enroll for free”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:549
-#: src/Admin/SettingsFields.php:553
-#: src/Admin/SettingsFields.php:557
-#: src/Admin/SettingsFields.php:561
+#: src/Admin/SettingsFields.php:555
+#: src/Admin/SettingsFields.php:559
+#: src/Admin/SettingsFields.php:563
+#: src/Admin/SettingsFields.php:567
 msgid "Own label in all languages; leave empty for the translated default text."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:552
+#: src/Admin/SettingsFields.php:558
 msgid "Button “Mark as completed”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:556
+#: src/Admin/SettingsFields.php:562
 msgid "Button “Start exam”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:560
+#: src/Admin/SettingsFields.php:566
 msgid "Button “Submit exam”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:566
+#: src/Admin/SettingsFields.php:572
 msgid "A course counts as completed when …"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:567
+#: src/Admin/SettingsFields.php:573
 msgid "Takes effect with the next publication of a course."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:571
+#: src/Admin/SettingsFields.php:577
 msgid "… all required modules are done"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:572
+#: src/Admin/SettingsFields.php:578
 msgid "… additionally an exam is passed"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:576
+#: src/Admin/SettingsFields.php:582
 msgid "Repetition strategy"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:577
+#: src/Admin/SettingsFields.php:583
 msgid "Decides which questions come back while practising. A change only affects new answers."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:580
+#: src/Admin/SettingsFields.php:586
 msgid "Smarttrainer v1 (only available strategy)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:583
+#: src/Admin/SettingsFields.php:589
 msgid "Allow favourites"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:584
+#: src/Admin/SettingsFields.php:590
 msgid "Favourites are private; trainers and reports never see them."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:589
+#: src/Admin/SettingsFields.php:595
 msgid "Offer mistake training"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:590
+#: src/Admin/SettingsFields.php:596
 msgid "Learners can practise the questions they answered wrongly."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:596
+#: src/Admin/SettingsFields.php:602
 msgid "Shows right or wrong and the correct answer."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:600
+#: src/Admin/SettingsFields.php:606
 msgid "Immediately after every answer"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:601
+#: src/Admin/SettingsFields.php:607
 msgid "After submitting the exercise"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:602
-#: src/Admin/SettingsFields.php:758
-#: src/Admin/SettingsFields.php:865
+#: src/Admin/SettingsFields.php:608
+#: src/Admin/SettingsFields.php:764
+#: src/Admin/SettingsFields.php:893
 msgid "Never"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:606
+#: src/Admin/SettingsFields.php:612
 msgid "Show the correct answer"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:607
+#: src/Admin/SettingsFields.php:613
 msgid "Only effective when feedback is shown."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:613
+#: src/Admin/SettingsFields.php:619
 msgid "Allowed file types for submissions"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:614
+#: src/Admin/SettingsFields.php:620
 msgid "Single assignments may only allow fewer types. Without a selection, learners cannot upload files, only text."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:617
+#: src/Admin/SettingsFields.php:623
 msgid "PDF"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:618
+#: src/Admin/SettingsFields.php:624
 msgid "Word (DOCX)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:619
+#: src/Admin/SettingsFields.php:625
 msgid "OpenDocument text (ODT)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:620
+#: src/Admin/SettingsFields.php:626
 msgid "Plain text (TXT)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:621
+#: src/Admin/SettingsFields.php:627
 msgid "JPEG image"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:622
+#: src/Admin/SettingsFields.php:628
 msgid "PNG image"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:626
+#: src/Admin/SettingsFields.php:632
 msgid "Maximum size per file"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:627
+#: src/Admin/SettingsFields.php:633
 msgid "Single assignments may only set a smaller limit. The upload limit of the server can be lower."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:629
+#: src/Admin/SettingsFields.php:635
 msgid "MB"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:632
+#: src/Admin/SettingsFields.php:638
 msgid "Maximum number of files per submission"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:633
+#: src/Admin/SettingsFields.php:639
 msgid "Single assignments may only set a smaller number."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:637
+#: src/Admin/SettingsFields.php:643
 msgid "Review after the first secure stage"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:638
+#: src/Admin/SettingsFields.php:644
 msgid "A securely known question comes back for review after this many days. Applies to new answers."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:640
 #: src/Admin/SettingsFields.php:646
 #: src/Admin/SettingsFields.php:652
-#: src/Admin/SettingsFields.php:724
-#: src/Admin/SettingsFields.php:788
-#: src/Admin/SettingsFields.php:806
-#: src/Admin/SettingsFields.php:820
-#: src/Admin/SettingsFields.php:873
-#: src/Admin/SettingsFields.php:880
-#: src/Admin/SettingsFields.php:975
-#: src/Admin/SettingsFields.php:1046
-#: src/Admin/SettingsFields.php:1125
+#: src/Admin/SettingsFields.php:658
+#: src/Admin/SettingsFields.php:730
+#: src/Admin/SettingsFields.php:794
+#: src/Admin/SettingsFields.php:812
+#: src/Admin/SettingsFields.php:826
+#: src/Admin/SettingsFields.php:901
+#: src/Admin/SettingsFields.php:908
+#: src/Admin/SettingsFields.php:1009
+#: src/Admin/SettingsFields.php:1080
+#: src/Admin/SettingsFields.php:1159
 msgid "days"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:643
+#: src/Admin/SettingsFields.php:649
 msgid "Review after the second secure stage"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:644
+#: src/Admin/SettingsFields.php:650
 msgid "Must be at least as long as the first interval."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:649
+#: src/Admin/SettingsFields.php:655
 msgid "Review after further secure answers"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:650
+#: src/Admin/SettingsFields.php:656
 msgid "Must be at least as long as the second interval."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:655
+#: src/Admin/SettingsFields.php:661
 msgid "Use flashcards"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:656
 #: src/Admin/SettingsFields.php:662
+#: src/Admin/SettingsFields.php:668
 msgid "Switching off hides it for learners and in the administration, stops its interfaces and background jobs and leaves it out of the course check. Nothing is deleted; switching on again restores everything."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:661
+#: src/Admin/SettingsFields.php:667
 msgid "Use assignments"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:669
+#: src/Admin/SettingsFields.php:675
 msgid "Exam starts per learner and hour"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:670
+#: src/Admin/SettingsFields.php:676
 msgid "Protects against automated starts. Further starts within the hour are refused with a waiting time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:675
+#: src/Admin/SettingsFields.php:681
 msgid "Attempts per exam"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:676
+#: src/Admin/SettingsFields.php:682
 msgid "Counted per learner and exam; frozen when an attempt starts."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:679
-#: src/Admin/SettingsFields.php:808
-#: src/Admin/SettingsFields.php:874
+#: src/Admin/SettingsFields.php:685
+#: src/Admin/SettingsFields.php:814
+#: src/Admin/SettingsFields.php:902
 msgid "Unlimited"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:682
+#: src/Admin/SettingsFields.php:688
 msgid "Waiting time between attempts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:683
+#: src/Admin/SettingsFields.php:689
 msgid "Interrupted attempts can be continued at any time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:685
-#: src/Admin/SettingsFields.php:717
+#: src/Admin/SettingsFields.php:691
+#: src/Admin/SettingsFields.php:723
 msgid "seconds"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:689
+#: src/Admin/SettingsFields.php:695
 #: src/Settings/EffectiveSettings.php:75
 msgid "Cancelled attempts count"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:690
+#: src/Admin/SettingsFields.php:696
 msgid "Only effective with an attempt limit. Attempts voided by support or ended by a course withdrawal never count."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:696
+#: src/Admin/SettingsFields.php:702
 msgid "Time limit (suggestion)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:697
+#: src/Admin/SettingsFields.php:703
 msgid "The server time is decisive."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:701
+#: src/Admin/SettingsFields.php:707
 msgid "No time limit"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:704
+#: src/Admin/SettingsFields.php:710
 #: src/Settings/EffectiveSettings.php:77
 msgid "Timer mode"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:705
+#: src/Admin/SettingsFields.php:711
 msgid "Practice: learners may hide and extend the timer; the result does not count as evidence."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:709
+#: src/Admin/SettingsFields.php:715
 msgid "Strict"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:710
+#: src/Admin/SettingsFields.php:716
 #: src/Course/CourseTemplates.php:222
-#: src/Learner/LearningArea.php:674
+#: src/Learner/LearningArea.php:705
 #: src/Learner/LessonView.php:339
 #: src/Learner/TrainerView.php:441
 msgid "Practice"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:714
+#: src/Admin/SettingsFields.php:720
 msgid "Tolerance for connection loss"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:715
+#: src/Admin/SettingsFields.php:721
 msgid "Answers arriving up to this time after the end are still counted."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:721
+#: src/Admin/SettingsFields.php:727
 msgid "Submit automatically when inactive"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:722
+#: src/Admin/SettingsFields.php:728
 msgid "Only for attempts without time limit. Learners are warned beforehand."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:726
+#: src/Admin/SettingsFields.php:732
 msgid "Off"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:729
+#: src/Admin/SettingsFields.php:735
 msgid "Passing threshold (suggestion)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:730
+#: src/Admin/SettingsFields.php:736
 msgid "Suggestion for new exams. There is no official default; every exam stores its own threshold."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:735
+#: src/Admin/SettingsFields.php:741
 msgid "Shuffle questions (pool exams)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:736
+#: src/Admin/SettingsFields.php:742
 msgid "Fixed question sheets always keep their order."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:741
+#: src/Admin/SettingsFields.php:747
 msgid "Within sections"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:742
+#: src/Admin/SettingsFields.php:748
 #: src/Ops/AuditScreen.php:118
 msgid "All"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:746
+#: src/Admin/SettingsFields.php:752
 #: src/Settings/EffectiveSettings.php:80
 msgid "Shuffle answers"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:747
+#: src/Admin/SettingsFields.php:753
 msgid "Answers marked as fixed (for example “All of the above”) keep their place."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:753
+#: src/Admin/SettingsFields.php:759
 msgid "Whether learners see a result after submitting."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:757
+#: src/Admin/SettingsFields.php:763
 msgid "After submission"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:762
+#: src/Admin/SettingsFields.php:768
 msgid "Show points"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:763
-#: src/Admin/SettingsFields.php:770
+#: src/Admin/SettingsFields.php:769
+#: src/Admin/SettingsFields.php:776
 msgid "Only effective when result feedback is shown."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:776
+#: src/Admin/SettingsFields.php:782
 msgid "When correct answers appear"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:777
+#: src/Admin/SettingsFields.php:783
 msgid "After every submission learners always see which questions were right or wrong. Showing solutions directly makes question pools exploitable across repeated attempts."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:785
+#: src/Admin/SettingsFields.php:791
 msgid "Drip plan: release modules one after another"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:786
+#: src/Admin/SettingsFields.php:792
 msgid "Each further module opens this many days after the previous one, counted from the start of the access. A drip rule of a single module wins. Existing progress stays open."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:790
+#: src/Admin/SettingsFields.php:796
 msgid "All modules at once"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:794
+#: src/Admin/SettingsFields.php:800
 msgid "Applies to all courses without an own setting. Selling via a shop is set up later under Integrations."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:798
+#: src/Admin/SettingsFields.php:804
 msgid "I enroll learners"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:799
+#: src/Admin/SettingsFields.php:805
 msgid "Logged-in people enroll themselves (free)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:803
+#: src/Admin/SettingsFields.php:809
 msgid "Duration of a new access"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:804
+#: src/Admin/SettingsFields.php:810
 msgid "Applies to new enrollments. Existing access stays unchanged. Duration of the access, not of the data."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:811
+#: src/Admin/SettingsFields.php:817
 msgid "Use groups with seats"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:812
+#: src/Admin/SettingsFields.php:818
 msgid "For companies, clubs or classes. Switching off only prevents new groups; existing groups, seats and access stay."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:817
+#: src/Admin/SettingsFields.php:823
 msgid "Validity of invitations"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:818
+#: src/Admin/SettingsFields.php:824
 msgid "Applies to new invitations; single groups can be shorter."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:823
+#: src/Admin/SettingsFields.php:829
 msgid "Who may accept an invitation?"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:824
+#: src/Admin/SettingsFields.php:830
 msgid "An email address does not prove who someone is."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:827
+#: src/Admin/SettingsFields.php:833
 msgid "Everyone with the link"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:828
+#: src/Admin/SettingsFields.php:834
 msgid "Only the invited address"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:832
+#: src/Admin/SettingsFields.php:838
 msgid "Waiting enrollments count as failed after"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:833
+#: src/Admin/SettingsFields.php:839
 msgid "Applies to enrollments from external sources that were not confirmed in time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:835
+#: src/Admin/SettingsFields.php:841
 msgid "hours"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:838
-msgid "When an access source disappears"
+#: src/Admin/SettingsFields.php:844
+msgid "Ask for consent to start at once (right of withdrawal)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:839
-msgid "Access is never withdrawn automatically."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:842
-msgid "Keep access"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:843
-msgid "Keep and mark for review"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:849
-msgid "Use certificates"
+#: src/Admin/SettingsFields.php:845
+msgid "When switched on, people who enroll themselves must tick a box that they want to start at once and know that they lose their right of withdrawal. Course Captain stores the time and the text version with the enrollment; it appears in the personal data export. Whether you need this, and for which offers, is your decision. A shop add-on can show its own checkout text."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:850
-msgid "Switching off hides it for learners and in the administration, stops its interfaces and background jobs and leaves it out of the course check. Nothing is deleted; switching on again restores everything. Issued certificates stay verifiable on the public verification page."
+msgid "Text of the consent box"
+msgstr ""
+
+#. translators: %s: standard text of the consent box
+#: src/Admin/SettingsFields.php:852
+#, php-format
+msgid "Leave empty to use the standard text: “%s” Every change of the text is stored as a new text version."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:855
+msgid "standard text"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:858
+msgid "Minimum age for self-enrollment"
+msgstr ""
+
+#. translators: %s: example of the confirmation text with 16 years
+#: src/Admin/SettingsFields.php:860
+#, php-format
+msgid "Empty = no limit. When set, people who enroll themselves must confirm: “%s” Course Captain does not check the age; it stores the confirmation with the enrollment. Which age applies is your decision."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:862
+#: src/Admin/SettingsFields.php:1158
+msgid "years"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:866
+msgid "When an access source disappears"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:867
+msgid "Access is never withdrawn automatically."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:870
+msgid "Keep access"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:871
+msgid "Keep and mark for review"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:877
+msgid "Use certificates"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:878
+msgid "Switching off hides it for learners and in the administration, stops its interfaces and background jobs and leaves it out of the course check. Nothing is deleted; switching on again restores everything. Issued certificates stay verifiable on the public verification page."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:883
 #: src/Settings/EffectiveSettings.php:86
 msgid "Issue certificates automatically"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:856
+#: src/Admin/SettingsFields.php:884
 msgid "Applies to courses without an own setting that have a completion rule. Issued certificates do not change."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:861
+#: src/Admin/SettingsFields.php:889
 msgid "Name on the public verification page"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:862
+#: src/Admin/SettingsFields.php:890
 msgid "Email addresses never appear there."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:866
+#: src/Admin/SettingsFields.php:894
 msgid "When the person allows it for their certificate"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:870
+#: src/Admin/SettingsFields.php:898
 msgid "Validity of new certificates"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:871
+#: src/Admin/SettingsFields.php:899
 msgid "Applies to certificates of course completions and of exams without their own validity. An exam rule with its own validity wins. Issued certificates keep their date."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:877
+#: src/Admin/SettingsFields.php:905
 msgid "Renewal notice before the end of validity"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:878
+#: src/Admin/SettingsFields.php:906
 msgid "From this many days before the end of validity, learners see a notice at the certificate in their list."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:883
+#: src/Admin/SettingsFields.php:911
 msgid "Paper format"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:884
+#: src/Admin/SettingsFields.php:912
 msgid "Page size when printing or saving as PDF. Issued certificates keep their format."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:887
+#: src/Admin/SettingsFields.php:915
 msgid "A4"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:888
+#: src/Admin/SettingsFields.php:916
 msgid "US Letter"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:892
+#: src/Admin/SettingsFields.php:920
 msgid "Language of new certificates"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:893
+#: src/Admin/SettingsFields.php:921
 msgid "Language of the fixed texts on the certificate, such as the heading and “Valid until”. Course title and names stay as they are. Issued certificates keep their language."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:896
+#: src/Admin/SettingsFields.php:924
 #: src/Admin/SetupWizard.php:838
 msgid "Website language"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:897
+#: src/Admin/SettingsFields.php:925
 msgid "Profile language of the learner"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:898
+#: src/Admin/SettingsFields.php:926
 msgid "Always this language:"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:902
+#: src/Admin/SettingsFields.php:930
 msgid "Fixed certificate language"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:903
+#: src/Admin/SettingsFields.php:931
 msgid "Only used with “Always this language”. Offered are the languages installed on this website."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:910
-msgid "Leave empty to use the website title. Changes create a new template version; issued certificates keep theirs."
+#: src/Admin/SettingsFields.php:937
+msgid "Certificate number scheme"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:913
-msgid "Footer"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:914
-msgid "Text at the bottom of every certificate."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:919
-msgid "ID of an image in the media library; 0 = no logo."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:924
-msgid "Text below the signature area, for example a role."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:929
-msgid "Sender name (optional)"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:930
-msgid "Leave empty to use the WordPress default."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:933
-msgid "Sender address (optional)"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:934
-msgid "Leave empty to use the WordPress default. An address of your own domain lands in spam less often."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:938
-msgid "Footer of all Course Captain mails"
-msgstr ""
-
+#. translators: %s: example certificate number
 #: src/Admin/SettingsFields.php:939
-msgid "Allowed: simple formatting and links."
+#, php-format
+msgid "Empty = a number derived from the certificate, for example %s. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:943
-msgid "Format"
+#: src/Admin/SettingsFields.php:940
+msgid "number from the certificate"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:944
-msgid "Text only is read best by some mail programs and screen readers."
+msgid "Leave empty to use the website title. Changes create a new template version; issued certificates keep theirs."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:947
-msgid "HTML with text version"
+msgid "Footer"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:948
-msgid "Text only"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:952
-msgid "Which messages are sent"
+msgid "Text at the bottom of every certificate."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:953
-msgid "Learners can unsubscribe from informational messages themselves. Required messages (important for access or rights) cannot be switched off and are not listed."
+msgid "ID of an image in the media library; 0 = no logo."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:960
-msgid "Provide data export automatically after a confirmed request"
+#: src/Admin/SettingsFields.php:958
+msgid "Text below the signature area, for example a role."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:961
-msgid "The person receives the download link at their confirmed address."
+#: src/Admin/SettingsFields.php:963
+msgid "Sender name (optional)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:966
-msgid "Delete the account automatically after a confirmed erasure request"
+#: src/Admin/SettingsFields.php:964
+msgid "Leave empty to use the WordPress default."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:967
-msgid "Accounts with administrative permissions are excluded."
+msgid "Sender address (optional)"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:968
+msgid "Leave empty to use the WordPress default. An address of your own domain lands in spam less often."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:972
-msgid "Maximum age of your backups"
+msgid "Footer of all Course Captain mails"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:973
-msgid "So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days."
+msgid "Allowed: simple formatting and links."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:979
-msgid "External videos (for example YouTube, Vimeo)"
+#: src/Admin/SettingsFields.php:977
+msgid "Format"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:980
-msgid "By default the learning area loads external videos immediately. The browser of your learners then transfers at least the IP address to the video service without prior consent. Check with your privacy advisor whether you want this. With “Load after click” the connection is only made after a click or a consent in your consent tool."
+#: src/Admin/SettingsFields.php:978
+msgid "Text only is read best by some mail programs and screen readers."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:983
-msgid "Always load"
+#: src/Admin/SettingsFields.php:981
+msgid "HTML with text version"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:984
-msgid "Load after click"
+#: src/Admin/SettingsFields.php:982
+msgid "Text only"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:985
-msgid "Show as link only"
+#: src/Admin/SettingsFields.php:986
+msgid "Which messages are sent"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:989
-msgid "Learners may choose “Always load”"
+#: src/Admin/SettingsFields.php:987
+msgid "Learners can unsubscribe from informational messages themselves. Required messages (important for access or rights) cannot be switched off and are not listed."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:990
-msgid "Only effective with “Load after click”. The box is never pre-ticked for learners."
+#: src/Admin/SettingsFields.php:994
+msgid "Provide data export automatically after a confirmed request"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:995
-msgid "Category in the consent tool"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:996
-msgid "Only effective with “Load after click”: Course Captain asks for consent in this category via the WP Consent API."
+msgid "The person receives the download link at their confirmed address."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1000
-msgid "Marketing"
+msgid "Delete the account automatically after a confirmed erasure request"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1001
-msgid "Statistics"
+msgid "Accounts with administrative permissions are excluded."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1002
-msgid "Preferences"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:1003
-msgid "Functional"
+#: src/Admin/SettingsFields.php:1006
+msgid "Maximum age of your backups"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1007
-msgid "Own media hosts"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:1008
-msgid "One host name per line, for example media.example.org. Videos and files from these hosts count as your own and load without the external media notice. Only enter hosts you operate or have a processing agreement for."
+msgid "So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1013
-msgid "Show profile pictures (Gravatar)"
+msgid "External videos (for example YouTube, Vimeo)"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1014
-msgid "Hashed email addresses are transferred to Gravatar."
+msgid "By default the learning area loads external videos immediately. The browser of your learners then transfers at least the IP address to the video service without prior consent. Check with your privacy advisor whether you want this. With “Load after click” the connection is only made after a click or a consent in your consent tool."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1017
+msgid "Always load"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1018
-msgid "Trusted proxies"
+msgid "Load after click"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1019
-msgid "One address or range per line. Only enter addresses if your website runs behind your own proxy or load balancer."
+msgid "Show as link only"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1023
+msgid "Learners may choose “Always load”"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1024
-msgid "Content Security Policy for Course Captain pages"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:1025
-msgid "Applies to the learning area including lessons and the exam room. Only scripts that WordPress loads in the regular way may run; frames only from this website and the known video services. Report only should be used only briefly, to find conflicts with the theme or other plugins in the browser console."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:1028
-msgid "Enforce"
+msgid "Only effective with “Load after click”. The box is never pre-ticked for learners."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1029
-msgid "Report only (for troubleshooting)"
+msgid "Category in the consent tool"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1030
+msgid "Only effective with “Load after click”: Course Captain asks for consent in this category via the WP Consent API."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1034
-msgid "Login limit"
+msgid "Marketing"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1034
-msgid "Blocks further login attempts after too many failures. Pauses automatically while a security plugin has its own login lockout."
+#: src/Admin/SettingsFields.php:1035
+msgid "Statistics"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1036
-msgid "Exempt known devices from address lockouts"
+msgid "Preferences"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1037
+msgid "Functional"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1041
+msgid "Own media hosts"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1042
+msgid "One host name per line, for example media.example.org. Videos and files from these hosts count as your own and load without the external media notice. Only enter hosts you operate or have a processing agreement for."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1047
+msgid "Show profile pictures (Gravatar)"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1048
+msgid "Hashed email addresses are transferred to Gravatar."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1052
+msgid "Trusted proxies"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1053
+msgid "One address or range per line. Only enter addresses if your website runs behind your own proxy or load balancer."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1058
+msgid "Content Security Policy for Course Captain pages"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1059
+msgid "Applies to the learning area including lessons and the exam room. Only scripts that WordPress loads in the regular way may run; frames only from this website and the known video services. Report only should be used only briefly, to find conflicts with the theme or other plugins in the browser console."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1062
+msgid "Enforce"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1063
+msgid "Report only (for troubleshooting)"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1068
+msgid "Login limit"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1068
+msgid "Blocks further login attempts after too many failures. Pauses automatically while a security plugin has its own login lockout."
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1070
+msgid "Exempt known devices from address lockouts"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1071
 msgid "A signed, technically necessary cookie recognises devices on which the person already logged in successfully."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1043
+#: src/Admin/SettingsFields.php:1077
 msgid "Remember known devices for"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1044
+#: src/Admin/SettingsFields.php:1078
 msgid "Lifetime of the device cookie. Applies to new logins; existing cookies keep their expiry."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1051
+#: src/Admin/SettingsFields.php:1085
 #: src/Admin/SettingsScreen.php:1012
 msgid "Failed logins per address"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1057
+#: src/Admin/SettingsFields.php:1091
 #: src/Admin/SettingsScreen.php:1013
 msgid "Failed logins per account and address"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1063
+#: src/Admin/SettingsFields.php:1097
 #: src/Admin/SettingsScreen.php:1014
 msgid "Failed logins per account"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1068
+#: src/Admin/SettingsFields.php:1102
 msgid "Limit for “Lost password”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1068
+#: src/Admin/SettingsFields.php:1102
 msgid "Limits requests per address and account. The answer is the same for known and unknown accounts."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1069
+#: src/Admin/SettingsFields.php:1103
 msgid "Limit for registrations"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1069
+#: src/Admin/SettingsFields.php:1103
 msgid "Limits new accounts per address and hour. Only effective while anyone can register."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1072
+#: src/Admin/SettingsFields.php:1106
 msgid "Old interface for external editors and pingbacks; often used for attacks."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1076
+#: src/Admin/SettingsFields.php:1110
 msgid "WordPress default"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1077
+#: src/Admin/SettingsFields.php:1111
 msgid "Switch off"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1080
+#: src/Admin/SettingsFields.php:1114
 msgid "nosniff, Referrer-Policy, embedding only on this website and a Permissions-Policy for Course Captain responses. Headers the server already sends are not sent twice."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1084
+#: src/Admin/SettingsFields.php:1118
 msgid "Warn when background jobs did not run for longer than"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1085
+#: src/Admin/SettingsFields.php:1119
 msgid "The system status and Site Health warn after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1091
+#: src/Admin/SettingsFields.php:1125
 msgid "Log level"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1092
+#: src/Admin/SettingsFields.php:1126
 msgid "Course Captain writes log files to the protected folder, never into the web root. “Info” and “Debug” write much more and fall back to “Warnings and errors” automatically after 7 days. Logs never contain answers, passwords or tokens."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1096
+#: src/Admin/SettingsFields.php:1130
 msgid "Errors only"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1097
+#: src/Admin/SettingsFields.php:1131
 msgid "Warnings and errors"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1098
+#: src/Admin/SettingsFields.php:1132
 msgid "Info (for troubleshooting, 7 days)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1099
+#: src/Admin/SettingsFields.php:1133
 msgid "Debug (for troubleshooting, 7 days)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1103
+#: src/Admin/SettingsFields.php:1137
 msgid "Columns of the progress report CSV"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1104
+#: src/Admin/SettingsFields.php:1138
 msgid "Preselected columns of the CSV download in Learners. The download form can change them for one export."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1109
+#: src/Admin/SettingsFields.php:1143
 msgid "Pseudonymise exports"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1110
+#: src/Admin/SettingsFields.php:1144
 msgid "Report and certificate CSV files then contain a stable pseudonym per person instead of name and user ID; email addresses are never exported. The pseudonym stays the same across exports of this website."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1124
-msgid "years"
-msgstr ""
-
-#: src/Admin/SettingsFields.php:1127
+#: src/Admin/SettingsFields.php:1161
 #: src/Ops/AuditScreen.php:41
 #: src/Ops/AuditScreen.php:102
 msgid "Audit log"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1127
+#: src/Admin/SettingsFields.php:1161
 msgid "Entries of the change log (who changed what and when). Deleted after this time, at most 5,000 per hourly run; the remaining entries stay verifiable."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1128
+#: src/Admin/SettingsFields.php:1162
 msgid "Access history of deleted accounts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1128
+#: src/Admin/SettingsFields.php:1162
 msgid "Pseudonymised access records of deleted accounts from purchases (for example for tax audits). Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1129
+#: src/Admin/SettingsFields.php:1163
 msgid "Import log"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1129
+#: src/Admin/SettingsFields.php:1163
 msgid "Import log entries and findings. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1130
+#: src/Admin/SettingsFields.php:1164
 msgid "Import log entries “unchanged”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1130
+#: src/Admin/SettingsFields.php:1164
 msgid "Log entries of objects an import left unchanged. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1131
+#: src/Admin/SettingsFields.php:1165
 msgid "Package copies kept per source"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1131
+#: src/Admin/SettingsFields.php:1165
 msgid "Copies of published imports are needed for a rollback and contain solutions. The active package counts; older copies are deleted."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1131
+#: src/Admin/SettingsFields.php:1165
 msgid "copies"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1132
+#: src/Admin/SettingsFields.php:1166
 msgid "Package copies of unfinished imports"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1132
+#: src/Admin/SettingsFields.php:1166
 msgid "Imports that were uploaded but not published (uploaded, checked, approved or aborted) lose their package copy after this time without activity. Running imports are never touched."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1133
+#: src/Admin/SettingsFields.php:1167
 msgid "Processed and delivered events"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1133
+#: src/Admin/SettingsFields.php:1167
 msgid "Processed events of connected systems and delivered entries of the internal outbox. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1134
+#: src/Admin/SettingsFields.php:1168
 msgid "Undelivered internal events"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1134
+#: src/Admin/SettingsFields.php:1168
 msgid "Entries of the internal outbox that could not be delivered are given up after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1135
+#: src/Admin/SettingsFields.php:1169
 msgid "Message log"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1135
+#: src/Admin/SettingsFields.php:1169
 msgid "Metadata of sent messages (type, status, time). Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1136
+#: src/Admin/SettingsFields.php:1170
 msgid "Error log files"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1136
+#: src/Admin/SettingsFields.php:1170
 msgid "Log files with errors and warnings are deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1137
+#: src/Admin/SettingsFields.php:1171
 msgid "Debug log files"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1137
+#: src/Admin/SettingsFields.php:1171
 msgid "Log files with info and debug entries are deleted after this time (at most 30 days)."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1138
+#: src/Admin/SettingsFields.php:1172
 msgid "Exam attempts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1138
+#: src/Admin/SettingsFields.php:1172
 msgid "Core data of finished exam attempts (course, date, points, passed), counted from the submission. Attempts with a certificate stay as long as the certificate."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1139
+#: src/Admin/SettingsFields.php:1173
 msgid "Learning answers, exam answers and assignment submissions"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1139
+#: src/Admin/SettingsFields.php:1173
 msgid "Answers given while practising, the raw answers of exams (answers, flags, free text; the result of the attempt stays) and assignment submissions with their files. Counted from the course end: the later of the end of the last access and the last activity in the course. Deleted after this time; 0 deletes them as soon as the course has ended. Submissions waiting for grading stay."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1140
+#: src/Admin/SettingsFields.php:1174
 msgid "Certificates with all revisions, counted from the newest revision. The verification page then reports them as not available."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1141
+#: src/Admin/SettingsFields.php:1175
 msgid "Learning progress of inactive people"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1141
+#: src/Admin/SettingsFields.php:1175
 msgid "Off by default. With a value, the learning progress of people without active course access and without learning activity for this time is deleted. Check the preview before you save."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1142
+#: src/Admin/SettingsFields.php:1176
 msgid "Invited email addresses"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1142
+#: src/Admin/SettingsFields.php:1176
 msgid "Addresses of expired or withdrawn group invitations are cleared after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1143
+#: src/Admin/SettingsFields.php:1177
 msgid "Held messages"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1143
+#: src/Admin/SettingsFields.php:1177
 msgid "Messages held back while sending was paused are discarded after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1144
+#: src/Admin/SettingsFields.php:1178
 msgid "Learning progress"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1144
+#: src/Admin/SettingsFields.php:1178
 msgid "Kept until the account is deleted or erased; not changeable."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1145
+#: src/Admin/SettingsFields.php:1179
 msgid "Ended course access"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1145
+#: src/Admin/SettingsFields.php:1179
 msgid "Expired, revoked and failed access records of existing accounts with their history, counted from the end. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1146
+#: src/Admin/SettingsFields.php:1180
 msgid "Removed group places"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1146
+#: src/Admin/SettingsFields.php:1180
 msgid "Places removed from a group. Deleted after this time; the access history follows its own period."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1147
+#: src/Admin/SettingsFields.php:1181
 msgid "Ended groups"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1147
+#: src/Admin/SettingsFields.php:1181
 msgid "Revoked or expired groups without active access, with their places. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1148
+#: src/Admin/SettingsFields.php:1182
 msgid "Lifted learning locks"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1148
+#: src/Admin/SettingsFields.php:1182
 msgid "Lifted locks are deleted after this time; the audit log keeps their history."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1159
+#: src/Admin/SettingsFields.php:1193
 msgid "Off (keep)"
 msgstr ""
 
@@ -8444,48 +8518,48 @@ msgid "Whether this is required for your website and what it must contain is you
 msgstr ""
 
 #. translators: 1: default value, 2: scope
-#: src/Admin/SettingsForm.php:508
+#: src/Admin/SettingsForm.php:510
 #: src/Admin/SettingsScreen.php:943
 #, php-format
 msgid "Default: %1$s · Applies: %2$s"
 msgstr ""
 
 #. translators: %s: label of the field this one depends on
-#: src/Admin/SettingsForm.php:511
+#: src/Admin/SettingsForm.php:513
 #, php-format
 msgid "Depends on: %s"
 msgstr ""
 
-#: src/Admin/SettingsForm.php:529
+#: src/Admin/SettingsForm.php:531
 msgid "off until saved once, then on"
 msgstr ""
 
-#: src/Admin/SettingsForm.php:529
-#: src/Admin/SettingsForm.php:533
+#: src/Admin/SettingsForm.php:531
+#: src/Admin/SettingsForm.php:535
 msgid "on"
 msgstr ""
 
-#: src/Admin/SettingsForm.php:533
+#: src/Admin/SettingsForm.php:535
 msgid "off"
 msgstr ""
 
-#: src/Admin/SettingsForm.php:540
-#: src/Admin/SettingsForm.php:558
+#: src/Admin/SettingsForm.php:542
+#: src/Admin/SettingsForm.php:561
 msgid "empty"
 msgstr ""
 
-#: src/Admin/SettingsForm.php:624
+#: src/Admin/SettingsForm.php:627
 msgid "Value:"
 msgstr ""
 
 #. translators: %d: page ID
-#: src/Admin/SettingsForm.php:657
+#: src/Admin/SettingsForm.php:660
 #, php-format
 msgid "Page %d (not published)"
 msgstr ""
 
 #. translators: %s: message name
-#: src/Admin/SettingsForm.php:673
+#: src/Admin/SettingsForm.php:676
 #, php-format
 msgid "Send “%s”"
 msgstr ""
@@ -9177,7 +9251,7 @@ msgstr[1] ""
 
 #. translators: %s: number of lessons
 #: src/Admin/TemplatesScreen.php:141
-#: src/Learner/LearningArea.php:781
+#: src/Learner/LearningArea.php:812
 #, php-format
 msgid "%s lesson"
 msgid_plural "%s lessons"
@@ -9379,19 +9453,19 @@ msgstr ""
 msgid "This certificate is not available."
 msgstr ""
 
-#: src/Certificate/CertificateService.php:1139
+#: src/Certificate/CertificateService.php:1145
 msgid "Certificate of achievement"
 msgstr ""
 
-#: src/Certificate/CertificateService.php:1139
+#: src/Certificate/CertificateService.php:1145
 msgid "Certificate of completion"
 msgstr ""
 
-#: src/Certificate/CertificateService.php:1140
+#: src/Certificate/CertificateService.php:1146
 msgid "has passed the assessment of the course"
 msgstr ""
 
-#: src/Certificate/CertificateService.php:1140
+#: src/Certificate/CertificateService.php:1146
 msgid "has successfully completed the course"
 msgstr ""
 
@@ -10273,7 +10347,7 @@ msgstr ""
 
 #: src/Learner/CodeRedeemView.php:119
 #: src/Learner/CodeRedeemView.php:124
-#: src/Learner/LearningArea.php:409
+#: src/Learner/LearningArea.php:410
 msgid "Redeem code"
 msgstr ""
 
@@ -10703,7 +10777,7 @@ msgid "Courses: %s"
 msgstr ""
 
 #: src/Learner/GroupsView.php:102
-#: src/Learner/LearningArea.php:409
+#: src/Learner/LearningArea.php:410
 msgid "My groups"
 msgstr ""
 
@@ -11034,200 +11108,208 @@ msgstr ""
 msgid "Open the course %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:324
-#: src/Learner/LearningArea.php:372
-#: src/Learner/LearningArea.php:409
+#: src/Learner/LearningArea.php:325
+#: src/Learner/LearningArea.php:373
+#: src/Learner/LearningArea.php:410
 #: src/Learner/LessonView.php:257
 msgid "My learning"
 msgstr ""
 
-#: src/Learner/LearningArea.php:362
+#: src/Learner/LearningArea.php:363
 msgid "This lesson is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:362
+#: src/Learner/LearningArea.php:363
 msgid "This course is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:364
+#: src/Learner/LearningArea.php:365
 msgid "This group is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:409
+#: src/Learner/LearningArea.php:410
 msgid "Skip to content"
 msgstr ""
 
-#: src/Learner/LearningArea.php:409
+#: src/Learner/LearningArea.php:410
 #: src/Learner/NotesView.php:88
 #: src/Learner/NotesView.php:410
 msgid "My notes"
 msgstr ""
 
-#: src/Learner/LearningArea.php:499
+#: src/Learner/LearningArea.php:500
 msgid "Legal information"
 msgstr ""
 
-#: src/Learner/LearningArea.php:512
+#: src/Learner/LearningArea.php:513
 msgid "Find courses in the catalogue"
 msgstr ""
 
-#: src/Learner/LearningArea.php:514
+#: src/Learner/LearningArea.php:515
 msgid "You are not enrolled in any course yet."
 msgstr ""
 
-#: src/Learner/LearningArea.php:520
+#: src/Learner/LearningArea.php:521
 msgid "Progress:"
 msgstr ""
 
-#: src/Learner/LearningArea.php:520
+#: src/Learner/LearningArea.php:521
 msgid "Course progress"
 msgstr ""
 
 #. translators: %s: percentage, e.g. "75 %"
-#: src/Learner/LearningArea.php:520
-#: src/Learner/LearningArea.php:784
+#: src/Learner/LearningArea.php:521
+#: src/Learner/LearningArea.php:815
 #, php-format
 msgid "%s completed"
 msgstr ""
 
 #. translators: %s: lesson title
-#: src/Learner/LearningArea.php:522
+#: src/Learner/LearningArea.php:523
 #, php-format
 msgid "Continue: %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:554
+#: src/Learner/LearningArea.php:555
 msgid "You have joined the group. The group courses are listed below."
 msgstr ""
 
-#: src/Learner/LearningArea.php:568
+#: src/Learner/LearningArea.php:569
 msgid "You are enrolled. You can start learning now."
 msgstr ""
 
-#: src/Learner/LearningArea.php:591
+#: src/Learner/LearningArea.php:573
+msgid "Please tick the required confirmations to enroll."
+msgstr ""
+
+#: src/Learner/LearningArea.php:600
 msgid "Access to this course"
 msgstr ""
 
-#: src/Learner/LearningArea.php:594
+#: src/Learner/LearningArea.php:603
 msgid "Enrollment for this course is closed. New learners cannot enroll at the moment; people who are already enrolled keep their access."
 msgstr ""
 
-#: src/Learner/LearningArea.php:597
+#: src/Learner/LearningArea.php:606
 msgid "Access to this course is granted by the course administration. Please contact them if you want to take part."
 msgstr ""
 
 #. translators: %s: number of days
-#: src/Learner/LearningArea.php:604
+#: src/Learner/LearningArea.php:613
 #, php-format
 msgid "You can enroll yourself for free and get access at once. The access is valid for %s day."
 msgid_plural "You can enroll yourself for free and get access at once. The access is valid for %s days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/LearningArea.php:607
+#: src/Learner/LearningArea.php:616
 msgid "You can enroll yourself for free and get access at once."
 msgstr ""
 
-#: src/Learner/LearningArea.php:610
+#: src/Learner/LearningArea.php:620
 msgid "Enroll for free"
 msgstr ""
 
-#: src/Learner/LearningArea.php:645
-msgid "Do you have an access code for this course? Redeem it here."
-msgstr ""
-
-#: src/Learner/LearningArea.php:675
-msgid "Practice overview and learning stages"
+#: src/Learner/LearningArea.php:636
+msgid "Required confirmations"
 msgstr ""
 
 #: src/Learner/LearningArea.php:676
+msgid "Do you have an access code for this course? Redeem it here."
+msgstr ""
+
+#: src/Learner/LearningArea.php:706
+msgid "Practice overview and learning stages"
+msgstr ""
+
+#: src/Learner/LearningArea.php:707
 #: src/Learner/TrainerView.php:130
 #: src/Learner/TrainerView.php:436
 msgid "Smart practice"
 msgstr ""
 
-#: src/Learner/LearningArea.php:677
+#: src/Learner/LearningArea.php:708
 #: src/Learner/TrainerView.php:132
 #: src/Learner/TrainerView.php:437
 msgid "Practise mistakes"
 msgstr ""
 
-#: src/Learner/LearningArea.php:678
+#: src/Learner/LearningArea.php:709
 #: src/Learner/TrainerView.php:136
 #: src/Learner/TrainerView.php:438
 #: src/Progress/CourseReport.php:126
 msgid "Due reviews"
 msgstr ""
 
-#: src/Learner/LearningArea.php:679
+#: src/Learner/LearningArea.php:710
 #: src/Learner/TrainerView.php:133
 #: src/Learner/TrainerView.php:439
 msgid "Practise exam mistakes"
 msgstr ""
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:790
+#: src/Learner/LearningArea.php:821
 #, php-format
 msgid "Enroll in %s for free"
 msgstr ""
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:793
+#: src/Learner/LearningArea.php:824
 #, php-format
 msgid "Open %s in the learning area"
 msgstr ""
 
-#: src/Learner/LearningArea.php:809
+#: src/Learner/LearningArea.php:840
 msgid "Go to the learning area"
 msgstr ""
 
-#: src/Learner/LearningArea.php:862
+#: src/Learner/LearningArea.php:893
 msgid "Access active"
 msgstr ""
 
-#: src/Learner/LearningArea.php:863
+#: src/Learner/LearningArea.php:894
 msgid "Partial access"
 msgstr ""
 
-#: src/Learner/LearningArea.php:864
+#: src/Learner/LearningArea.php:895
 msgid "Access pending"
 msgstr ""
 
-#: src/Learner/LearningArea.php:865
+#: src/Learner/LearningArea.php:896
 msgid "Access suspended"
 msgstr ""
 
-#: src/Learner/LearningArea.php:866
+#: src/Learner/LearningArea.php:897
 msgid "Access expired"
 msgstr ""
 
-#: src/Learner/LearningArea.php:867
+#: src/Learner/LearningArea.php:898
 msgid "No access"
 msgstr ""
 
 #. translators: %s: date
-#: src/Learner/LearningArea.php:882
+#: src/Learner/LearningArea.php:913
 #, php-format
 msgid "Available from %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:885
+#: src/Learner/LearningArea.php:916
 msgid "Locked: no access"
 msgstr ""
 
-#: src/Learner/LearningArea.php:886
+#: src/Learner/LearningArea.php:917
 msgid "Locked: not part of the preview"
 msgstr ""
 
-#: src/Learner/LearningArea.php:887
+#: src/Learner/LearningArea.php:918
 msgid "Locked: not yet released"
 msgstr ""
 
-#: src/Learner/LearningArea.php:888
+#: src/Learner/LearningArea.php:919
 msgid "Locked: complete the previous steps first"
 msgstr ""
 
-#: src/Learner/LearningArea.php:889
+#: src/Learner/LearningArea.php:920
 msgid "Locked during your running exam"
 msgstr ""
 
@@ -14628,22 +14710,22 @@ msgstr ""
 msgid "Direct access to the protected folders is blocked."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:305
+#: src/Privacy/PrivacyService.php:347
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr ""
 
 #. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:650
+#: src/Privacy/PrivacyService.php:692
 #, php-format
 msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:657
+#: src/Privacy/PrivacyService.php:699
 msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
 msgstr ""
 
 #. translators: %d: years assignment submissions are kept after the end of a course
-#: src/Privacy/PrivacyService.php:661
+#: src/Privacy/PrivacyService.php:703
 #, php-format
 msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
 msgstr ""

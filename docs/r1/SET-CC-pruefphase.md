@@ -19,9 +19,9 @@ Die erste Runde (23.11.2026) steht in `docs/r1/SET-CC-pro-grenze-pruefung.md` (P
 | P3-02 | gering | Datumsangaben auf Zertifikat und Prüfseite in ISO-Form (`2027-01-01`), unabhängig von Länderprofil und Zertifikatssprache | **wartet auf Inhaber** (E-705) |
 | P3-03 | gering | `de_AT`/`de_CH` nutzen die `de_DE`-Texte (Schweiz: „ß“ statt „ss“) | **wartet auf Inhaber** (E-705) |
 | P3-04 | – | Rechtliche Werte der Länderprofile (Video, Gravatar, Sicherungsalter, Pseudonymisierung, Namensfreigabe) sind „ungeprüft“; AT/CH = DE | **Rechtsprüfung** (NR1-02) |
-| P3-05 | – | EU-Wert externe Videos offen | **wartet auf Inhaber** (E4) |
-| P3-06 | – | Altersgrenze/Einwilligung der Eltern ohne Einstellung | **wartet auf Inhaber** (E7, SET-CC-17) + Rechtsprüfung |
-| P3-07 | – | Zustimmung sofortiger Beginn/Widerruf ohne Einstellung | **wartet auf Inhaber** (E1, SET-CC-03) + Rechtsprüfung |
+| P3-05 | – | EU-Wert externe Videos offen | ~~wartet auf Inhaber (E4)~~ **erledigt** (E-385: `click_to_load` als Vorschlag, `docs/r1/SET-CC-set-cc-e1-e7.md`); Wert bleibt **Rechtsprüfung** (NR1-02) |
+| P3-06 | – | Altersgrenze/Einwilligung der Eltern ohne Einstellung | ~~wartet auf Inhaber (E7)~~ **erledigt** (E-386: `enrollment.min_age`, `docs/r1/SET-CC-set-cc-e1-e7.md`); Text bleibt **Rechtsprüfung** (NR1-02) |
+| P3-07 | – | Zustimmung sofortiger Beginn/Widerruf ohne Einstellung | ~~wartet auf Inhaber (E1)~~ **erledigt** (E-383: `enrollment.withdrawal_consent`, `docs/r1/SET-CC-set-cc-e1-e7.md`); Text bleibt **Rechtsprüfung** (NR1-02) |
 | P3-08 | – | USt auf E-Learning: keine Steuerlogik im Kern | **Rechtsprüfung**, Umsetzung im Add-on (SET-CC-19) |
 | P3-09 | – | Aufbewahrungsfristen sind Vorschläge ohne Länderbezug | **Rechtsprüfung** (NR1-01) |
 | P4-01 | mittel | Import-Vorschau: Risikotext ohne Werte – RC-23 nannte nicht, was gelöscht wird („löscht der nächste Lauf: .“) | behoben, `test_P4_01_import_preview_names_what_a_shorter_period_deletes` |
@@ -99,9 +99,9 @@ Diese Rolle legt nichts Rechtliches fest; sie kennzeichnet, was eine Rechtsprüf
 | ID | Thema | Stand im Kern | Kennzeichnung |
 |---|---|---|---|
 | P3-04 | rechtlich gewichtige Profilwerte (`external_media_mode`, `show_avatars`, `backup_max_age_days`, `report_pseudonymize`, `holder_name_policy`); AT/CH übernehmen die DE-Werte | `legal: true`, `reviewed: false`, Oberfläche „ungeprüft – Rechtsprüfung nötig“, nur ausdrücklich übernommen | Rechtsprüfung (NR1-02); nach Prüfung `reviewed: true` in der Datei |
-| P3-05 | EU-Wert externe Videos | `null` mit `open: E4`, nie übernommen | wartet auf Inhaber (E4) |
-| P3-06 | Altersgrenze / Einwilligung der Eltern | keine Einstellung; Platzhalter `open.age_limit` | wartet auf Inhaber (E7, SET-CC-17) + Rechtsprüfung |
-| P3-07 | Zustimmung zum sofortigen Beginn / Widerrufsbelehrung | keine Einstellung; nur Verweis `withdrawal_url` | wartet auf Inhaber (E1, SET-CC-03) + Rechtsprüfung |
+| P3-05 | EU-Wert externe Videos | seit E-385: `click_to_load` mit `legal: true`, nur ausdrücklich übernommen | Rechtsprüfung (NR1-02) |
+| P3-06 | Altersgrenze / Einwilligung der Eltern | seit E-386: `enrollment.min_age` (leer = keine Grenze), Bestätigung bei der Selbsteinschreibung; `open.age_limit` bleibt `null` mit `open: operator` | Rechtsprüfung (NR1-02) |
+| P3-07 | Zustimmung zum sofortigen Beginn / Widerrufsbelehrung | seit E-383: `enrollment.withdrawal_consent` (Standard aus) mit eigenem Text, gespeichert im Zugang, Datenschutz-Export; Kassentext im Add-on | Rechtsprüfung (NR1-02) |
 | P3-08 | Umsatzsteuer auf E-Learning (Leistungsort, OSS, Kleinunternehmer) | keine Preis- oder Steuerlogik im Kern (geprüft per Codesuche) | Rechtsprüfung; gehört zu `pro.commerce.*` (SET-CC-19, Add-on) |
 | P3-09 | Aufbewahrungsfristen | Vorschläge ohne Länderbezug, Markierung „Rechtsprüfung“ in Oberfläche/CLI | Rechtsprüfung (NR1-01) |
 

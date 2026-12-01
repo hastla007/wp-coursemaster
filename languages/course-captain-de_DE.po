@@ -15784,3 +15784,66 @@ msgstr "Die Connector-Einstellungen wurden gespeichert."
 
 msgid "The connector declared settings that Course Captain cannot show: %s. Update the connector."
 msgstr "Der Connector hat Einstellungen gemeldet, die Course Captain nicht anzeigen kann: %s. Aktualisiere den Connector."
+
+msgid "I want to start the course at once. I know that I lose my right of withdrawal once access begins."
+msgstr "Ich möchte sofort mit dem Kurs beginnen. Mir ist bekannt, dass ich mein Widerrufsrecht verliere, sobald der Zugang beginnt."
+
+#, php-format
+msgid "I am at least %s year old or have the consent of a parent or guardian."
+msgid_plural "I am at least %s years old or have the consent of a parent or guardian."
+msgstr[0] "Ich bin mindestens %s Jahr alt oder habe die Einwilligung eines Elternteils oder einer sorgeberechtigten Person."
+msgstr[1] "Ich bin mindestens %s Jahre alt oder habe die Einwilligung eines Elternteils oder einer sorgeberechtigten Person."
+
+msgid "Please tick the required confirmations to enroll."
+msgstr "Bitte setze die nötigen Häkchen, um dich einzuschreiben."
+
+msgid "Required confirmations"
+msgstr "Nötige Bestätigungen"
+
+msgid "Confirmations at self-enrollment"
+msgstr "Bestätigungen bei der Selbsteinschreibung"
+
+msgid "Ask for consent to start at once (right of withdrawal)"
+msgstr "Zustimmung zum sofortigen Beginn abfragen (Widerrufsrecht)"
+
+msgid "When switched on, people who enroll themselves must tick a box that they want to start at once and know that they lose their right of withdrawal. Course Captain stores the time and the text version with the enrollment; it appears in the personal data export. Whether you need this, and for which offers, is your decision. A shop add-on can show its own checkout text."
+msgstr "Wenn eingeschaltet, müssen Personen, die sich selbst einschreiben, ein Kästchen ankreuzen: dass sie sofort beginnen wollen und wissen, dass sie ihr Widerrufsrecht verlieren. Course Captain speichert Zeitpunkt und Textversion mit der Einschreibung; beides erscheint im Export personenbezogener Daten. Ob du das brauchst und für welche Angebote, entscheidest du. Ein Shop-Add-on kann einen eigenen Kassentext zeigen."
+
+msgid "Text of the consent box"
+msgstr "Text des Zustimmungskästchens"
+
+#, php-format
+msgid "Leave empty to use the standard text: “%s” Every change of the text is stored as a new text version."
+msgstr "Leer lassen für den Standardtext: „%s“ Jede Änderung des Texts wird als neue Textversion gespeichert."
+
+msgid "standard text"
+msgstr "Standardtext"
+
+msgid "Minimum age for self-enrollment"
+msgstr "Mindestalter für die Selbsteinschreibung"
+
+#, php-format
+msgid "Empty = no limit. When set, people who enroll themselves must confirm: “%s” Course Captain does not check the age; it stores the confirmation with the enrollment. Which age applies is your decision."
+msgstr "Leer = keine Grenze. Ist ein Wert gesetzt, müssen Personen, die sich selbst einschreiben, bestätigen: „%s“ Course Captain prüft das Alter nicht; es speichert die Bestätigung mit der Einschreibung. Welches Alter gilt, entscheidest du."
+
+msgid "No limit"
+msgstr "Keine Grenze"
+
+msgid "Certificate number scheme"
+msgstr "Schema der Zertifikatsnummer"
+
+#, php-format
+msgid "Empty = a number derived from the certificate, for example %s. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number."
+msgstr "Leer = eine aus dem Zertifikat abgeleitete Nummer, zum Beispiel %s. Ein eigenes Schema braucht {SEQ} (laufende Nummer, mindestens vier Stellen) und darf {YEAR} (Ausstellungsjahr; die Nummer beginnt jedes Jahr wieder bei 1) und {COURSE} (Kurs-ID) enthalten, zum Beispiel CERT-{YEAR}-{SEQ}. Erlaubt sind Buchstaben, Ziffern, Leerzeichen und - _ / . #. Ausgestellte Zertifikate behalten ihre Nummer."
+
+msgid "number from the certificate"
+msgstr "Nummer aus dem Zertifikat"
+
+msgid "Error: certificate number scheme: use {SEQ} exactly once; besides {YEAR} and {COURSE} only letters, digits, spaces and - _ / . # are allowed, at most 40 characters. Example: CERT-{YEAR}-{SEQ}."
+msgstr "Fehler: Schema der Zertifikatsnummer: Verwende {SEQ} genau einmal; außer {YEAR} und {COURSE} sind nur Buchstaben, Ziffern, Leerzeichen und - _ / . # erlaubt, höchstens 40 Zeichen. Beispiel: CERT-{YEAR}-{SEQ}."
+
+msgid "Age limit and parental consent (Enrollment › Minimum age for self-enrollment)"
+msgstr "Altersgrenze und Einwilligung der Eltern (Einschreibung › Mindestalter für die Selbsteinschreibung)"
+
+msgid "set by the operator; no suggestion, never applied"
+msgstr "legt der Betreiber fest; kein Vorschlag, wird nie übernommen"
