@@ -18,6 +18,7 @@ use CourseCaptain\Policy\Relations;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\NamedLock;
 use CourseCaptain\Storage\StorageException;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,9 +66,7 @@ final class GrantService {
 	 */
 	public function grant_manual( Actor $actor, int $user_id, int $course_id, string $request_key, string $reason, array $options = array() ): int {
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::CREATE_GRANT, array( $course_id ) ), 'Not allowed to grant access.' );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( 1 !== preg_match( '/^[0-9a-f-]{36}$/', $request_key ) || false === get_userdata( $user_id ) ) {
 			throw new CourseException( 'ccap_invalid_param', 'Invalid request key or user.', 400 );
 		}
@@ -499,11 +498,26 @@ final class GrantService {
 		if ( GrantTransitions::ACTIVE !== $row['status'] ) {
 			throw new CourseException( 'ccap_conflict', 'Only active grants can be extended; reactivate instead.', 409 );
 		}
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( $valid_until <= $this->db->now() ) {
-			return $this->transition( $actor, $grant_id, GrantTransitions::EXPIRED, 'validity_ended', true );
+			// Manual end (G-10): the reason goes to the audit like an extension (E-372).
+			$status = $this->transition( $actor, $grant_id, GrantTransitions::EXPIRED, 'validity_ended', true );
+			if ( GrantTransitions::EXPIRED === $status ) {
+				AuditLog::write(
+					$this->db,
+					$actor,
+					'grant.extended',
+					'grant',
+					(string) $grant_id,
+					$reason,
+					array(
+						'valid_until' => $valid_until,
+						'ended'       => true,
+					),
+					(int) $row['user_id']
+				);
+			}
+			return $status;
 		}
 		$this->db->transaction(
 			function ( Database $db ) use ( $row, $grant_id, $valid_until, $actor ): void {
@@ -673,7 +687,7 @@ final class GrantService {
 		$table = $this->db->table( 'ccap_grant' );
 		return $this->db->scalar(
 			$this->db->prepare(
-				"SELECT MAX(valid_until) FROM `{$table}` WHERE user_id = %d AND course_id = %d AND module_id = %d AND scopes = %s AND status = 'active' AND valid_until IS NOT NULL AND valid_until > %s",
+				"SELECT MAX(valid_until) FROM `{$table}` WHERE user_id = %d AND course_id = %d AND module_id = %d AND scopes = %s AND status = 'active' AND valid_until IS NOT NULL AND valid_until >= %s",
 				$user,
 				$course,
 				$module,

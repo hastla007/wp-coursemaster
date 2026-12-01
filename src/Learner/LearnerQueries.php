@@ -167,7 +167,7 @@ final class LearnerQueries {
 		$permanent = false;
 		foreach ( $rows as $row ) {
 			$status = (string) $row['status'];
-			if ( 'active' === $status && null !== $row['valid_until'] && (string) $row['valid_until'] <= $now ) {
+			if ( 'active' === $status && null !== $row['valid_until'] && (string) $row['valid_until'] < $now ) {
 				$status = 'expired';
 			} elseif ( 'active' === $status && null !== $row['valid_from'] && (string) $row['valid_from'] > $now ) {
 				$status = 'pending';

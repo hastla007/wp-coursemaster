@@ -562,8 +562,8 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		$batches = static fn(): int => (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_batch' ) . '`' );
 		$count   = $batches();
 
-		$this->assertRejected( fn() => $service->rollback( $admin, $first, '' ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => $service->rollback( $admin, $first, " \n\t " ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $first, '' ), 'ccap_reason_required' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $first, " \n\t " ), 'ccap_reason_required' );
 
 		$second = $this->approved( $this->package( self::records( 2, array( 'text' => ' v2' ) ), 'rb-v2' ) );
 		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_state' );

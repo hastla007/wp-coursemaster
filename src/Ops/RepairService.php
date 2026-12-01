@@ -21,6 +21,7 @@ use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\MigrationTrigger;
 use CourseCaptain\Storage\Migrator;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +37,7 @@ defined( 'ABSPATH' ) || exit;
 final class RepairService {
 
 	public const CAP              = 'ccap_run_maintenance';
-	public const REASON_MIN       = 10;
+	public const REASON_MIN       = Reason::MIN;
 	public const IDEMPOTENCY_DAYS = 1;
 	public const MAX_AUDIT_IDS    = 50;
 
@@ -372,11 +373,7 @@ final class RepairService {
 	 * @throws CourseException Shorter than 10 characters.
 	 */
 	private static function reason( string $reason ): string {
-		$reason = trim( $reason );
-		if ( mb_strlen( $reason ) < self::REASON_MIN ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason of at least 10 characters is required.', 422 );
-		}
-		return mb_substr( $reason, 0, 500 );
+		return mb_substr( Reason::require( $reason ), 0, 500 );
 	}
 
 	/**

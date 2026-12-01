@@ -742,7 +742,7 @@ final class RightsDeliveryTest extends SchemaTestCase {
 		$batch   = $service->upload( $admin, $file );
 		$service->validate( $admin, $batch );
 		$rules = array_column( array_filter( $service->preview( $admin, $batch )['items'], static fn( array $i ): bool => null !== $i['rule'] ), 'rule', 'source_id' );
-		$service->discard( $admin, $batch );
+		$service->discard( $admin, $batch, 'Test cleanup: discard batch' );
 		return $rules;
 	}
 

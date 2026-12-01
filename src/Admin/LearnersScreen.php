@@ -18,6 +18,7 @@ use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\LearnerLock;
 use CourseCaptain\Policy\PolicyService;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -192,11 +193,8 @@ final class LearnersScreen {
 				if ( empty( $post['confirm'] ) ) {
 					throw new CourseException( 'ccap_confirmation_required', 'confirm', 422 );
 				}
-				$reason = trim( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
-				if ( '' === $reason ) {
-					throw new CourseException( 'ccap_reason_required', 'reason', 422 );
-				}
 				CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::MANAGE_GRANT, array( $grant ), array( 'operation' => 'change' ) ), 'Not allowed to change access.' );
+				$reason = Reason::require( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
 				if ( GrantTransitions::REVOKED !== GrantService::current()->transition( $actor, $grant, GrantTransitions::REVOKED, 'manual_revoked', true ) ) {
 					throw new CourseException( 'ccap_conflict', 'state', 409 );
 				}
@@ -273,11 +271,8 @@ final class LearnersScreen {
 		if ( null === $row || (int) $row['course_id'] !== $course ) {
 			throw new CourseException( 'ccap_not_found', 'grant', 404 );
 		}
-		$reason = trim( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
-		if ( '' === $reason ) {
-			throw new CourseException( 'ccap_reason_required', 'reason', 422 );
-		}
 		CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::MANAGE_GRANT, array( $grant ), array( 'operation' => 'change' ) ), 'Not allowed to change access.' );
+		$reason  = Reason::require( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
 		$service = GrantService::current();
 		if ( 'extend' === $op ) {
 			$until = trim( (string) ( $post['valid_until'] ?? '' ) );
@@ -314,11 +309,8 @@ final class LearnersScreen {
 	 * @throws CourseException `ccap_reason_required`, `ccap_confirm_word`, rights and lookup errors.
 	 */
 	private static function reset( Actor $actor, int $course, int $learner, array $post ): int {
-		$reason = trim( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
-		if ( '' === $reason ) {
-			throw new CourseException( 'ccap_reason_required', 'reason', 422 );
-		}
-		$word = mb_strtoupper( trim( sanitize_text_field( (string) ( $post['confirm_word'] ?? '' ) ) ) );
+		$reason = Reason::require( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
+		$word   = mb_strtoupper( trim( sanitize_text_field( (string) ( $post['confirm_word'] ?? '' ) ) ) );
 		if ( ! in_array( $word, self::RESET_WORDS, true ) ) {
 			throw new CourseException( 'ccap_confirm_word', 'confirm_word', 422 );
 		}
@@ -418,7 +410,7 @@ final class LearnersScreen {
 			sanitize_key( (string) ( $request['ccap_result'] ?? '' ) ),
 			array(
 				'ccap_learner_unknown'       => __( 'No account was found for this name, address or number.', 'course-captain' ),
-				'ccap_reason_required'       => __( 'Please enter a reason.', 'course-captain' ),
+				'ccap_reason_required'       => Reason::message(),
 				'ccap_modules_required'      => __( 'Choose at least one module or "whole course".', 'course-captain' ),
 				'ccap_confirmation_required' => __( 'Please confirm the action (tick the confirmation box).', 'course-captain' ),
 				'ccap_access_exists'         => __( 'This learner already has this access.', 'course-captain' ),
@@ -669,7 +661,7 @@ final class LearnersScreen {
 			$options .= '<option value="' . esc_attr( $code ) . '">' . esc_html( self::lock_reason_label( $code ) ) . '</option>';
 		}
 		$fields .= '<p><label for="' . esc_attr( $id ) . '-code">' . esc_html__( 'Reason', 'course-captain' ) . '</label> <select id="' . esc_attr( $id ) . '-code" name="reason_code" aria-describedby="' . esc_attr( $id ) . '-what" required>' . $options . '</select></p>';
-		$fields .= '<p><label for="' . esc_attr( $id ) . '-reason">' . esc_html__( 'Details (required for "other", recorded)', 'course-captain' ) . '</label><br><input id="' . esc_attr( $id ) . '-reason" type="text" name="reason" class="large-text"></p>';
+		$fields .= '<p><label for="' . esc_attr( $id ) . '-reason">' . esc_html__( 'Reason (required, recorded)', 'course-captain' ) . '</label><br><input id="' . esc_attr( $id ) . '-reason" type="text" name="reason" class="large-text" required></p>';
 		$fields .= '<p><label for="' . esc_attr( $id ) . '-until">' . esc_html__( 'Locked until (optional, empty = until lifted)', 'course-captain' ) . '</label> <input id="' . esc_attr( $id ) . '-until" type="date" name="valid_until"></p>';
 		$fields .= '<p><label><input type="checkbox" name="end_sessions" value="1"> ' . esc_html__( 'Also log the account out everywhere', 'course-captain' ) . '</label></p>';
 		return $html . AdminUi::form( self::ACTION, 'lock', $learner, $fields, __( 'Lock learning access', 'course-captain' ) );

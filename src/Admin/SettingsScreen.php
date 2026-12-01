@@ -413,7 +413,7 @@ final class SettingsScreen {
 			$out['result'] = Settings::undo( Actor::user( $user_id ), $tab, $post ) ? 'undone' : 'undo_expired';
 		} catch ( CourseException $e ) {
 			// E-245: the undo restores longer retention periods and needs a reason.
-			$out['result'] = 'ccap_validation_failed' === $e->error_code && 'retention_reason' === ( $e->data['fields']['retention'] ?? '' ) ? 'undo_reason' : $e->error_code;
+			$out['result'] = 'ccap_reason_required' === $e->error_code && 'retention_reason' === ( $e->data['fields']['retention'] ?? '' ) ? 'undo_reason' : $e->error_code;
 		}
 		return $out;
 	}

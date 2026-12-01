@@ -112,7 +112,7 @@ final class GoldenMasterImportTest extends SchemaTestCase {
 			$service->rollback( $admin, $first, '' );
 			self::fail( 'rollback without reason' );
 		} catch ( CourseException $e ) {
-			self::assertSame( 'ccap_validation_failed', $e->error_code );
+			self::assertSame( 'ccap_reason_required', $e->error_code );
 		}
 		$rb = $service->rollback( $admin, $first, 'FC-A-08 wird wieder gebraucht' );
 		$service->validate( $admin, $rb );

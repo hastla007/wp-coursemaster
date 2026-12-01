@@ -23,6 +23,7 @@ use CourseCaptain\Settings\EffectiveSettings;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\NamedLock;
 use CourseCaptain\Storage\RateLimiter;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -777,13 +778,13 @@ final class ExamSessions {
 	 * @param string   $reason       Mandatory justification.
 	 * @param bool     $neutralize   Remove the question from the score (faulty question).
 	 * @return array{evaluation_no: int, result: array<string, mixed>}
-	 * @throws CourseException `ccap_forbidden`, `ccap_validation_failed`, `ccap_exam_conflict`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_reason_required`, `ccap_validation_failed`, `ccap_exam_conflict`.
 	 */
 	public function regrade( Actor $actor, int $session, int $position, ?int $points_milli, string $reason, bool $neutralize = false ): array {
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::GRADE_ATTEMPT, array( $session ) ), 'Not allowed to grade this attempt.' );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) || ( ! $neutralize && ( null === $points_milli || $points_milli < 0 ) ) ) {
-			throw new CourseException( 'ccap_validation_failed', 'Points and a reason are required.', 422 );
+		$reason = Reason::require( $reason );
+		if ( ! $neutralize && ( null === $points_milli || $points_milli < 0 ) ) {
+			throw new CourseException( 'ccap_validation_failed', 'Points are required.', 422 );
 		}
 		$out = $this->db->transaction(
 			function ( Database $db ) use ( $actor, $session, $position, $points_milli, $reason, $neutralize ): array {

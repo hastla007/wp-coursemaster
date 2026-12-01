@@ -15,6 +15,7 @@ use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\PolicyService;
 use CourseCaptain\Policy\Relations;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -63,18 +64,16 @@ final class ProgressReset {
 	 * @param bool        $questions Also reset the question learning states (smart trainer).
 	 *                               The course staff screen leaves them by default (R0-23 §3.3, E-106).
 	 * @return array{rows: array<string, int>, journal_id: int, audit_id: int}
-	 * @throws CourseException 404 unknown course/learner, 403 without right, 422 without reason.
+	 * @throws CourseException 404 unknown course/learner, 403 without right, 422 `ccap_reason_required` without reason.
 	 */
 	public function reset_course( Actor $actor, int $user_id, int $course_id, ?string $reason = null, bool $questions = true ): array {
 		if ( null === $this->relations->post( $course_id, Relations::COURSE_TYPE ) || $user_id <= 0 || false === get_userdata( $user_id ) ) {
 			throw new CourseException( 'ccap_not_found', 'Unknown course or learner.', 404 );
 		}
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::MANAGE_PROGRESS, array( $user_id ) ), 'Not allowed to reset progress.' );
-		$self   = $actor->user_id === $user_id;
-		$reason = null === $reason ? '' : trim( $reason );
-		if ( ! $self && '' === $reason ) {
-			throw new CourseException( 'ccap_invalid_param', 'reason', 422 );
-		}
+		$self = $actor->user_id === $user_id;
+		// Self-reset needs no reason (K-11); staff resets need at least 10 characters (E-372).
+		$reason = $self ? '' : Reason::require( $reason );
 		$result = $this->db->transaction(
 			function ( Database $db ) use ( $actor, $user_id, $course_id, $reason, $self, $questions ): array {
 				$where = $this->conditions( $db, $user_id, $course_id );

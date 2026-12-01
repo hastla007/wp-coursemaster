@@ -607,7 +607,7 @@ final class AuthoringTest extends SchemaTestCase {
 		for ( $i = 0; $i < 60; $i++ ) {
 			Notices::hide( $user, 'n' . $i, true );
 		}
-		self::assertLessThanOrEqual( Notices::MAX, count( (array) get_user_meta( $user, Notices::META, true ) ) );
+		self::assertLessThanOrEqual( Notices::MAX, count( (array) get_user_option( Notices::META, $user ) ) );
 
 		wp_set_current_user( $other );
 		ob_start();

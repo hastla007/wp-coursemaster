@@ -17,6 +17,7 @@ use CourseCaptain\Policy\PolicyService;
 use CourseCaptain\Policy\Relations;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\NamedLock;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -419,10 +420,7 @@ final class GroupService {
 		if ( $actor->user_id <= 0 || ! user_can( $actor->user_id, 'ccap_manage_groups' ) || ! user_can( $actor->user_id, 'manage_options' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Only administrators can reinstate a group.', 403 );
 		}
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( null === $this->relations->row( 'ccap_group', $group_id ) ) {
 			throw new CourseException( 'ccap_not_found', 'Unknown group.', 404 );
 		}
@@ -464,7 +462,7 @@ final class GroupService {
 				$skipped = 0;
 				foreach ( $ended as $grant ) {
 					$until = 1 === (int) $grant['valid_until_locked'] ? $grant['valid_until'] : $group['valid_until'];
-					if ( null !== $until && (string) $until <= $now ) {
+					if ( null !== $until && (string) $until < $now ) {
 						++$skipped;
 						continue;
 					}
@@ -534,10 +532,7 @@ final class GroupService {
 	 */
 	public function change_owner( Actor $actor, int $group_id, int $owner, string $reason ): void {
 		$group  = $this->managed( $actor, $group_id );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( false === get_userdata( $owner ) || (int) $group['owner_user_id'] === $owner ) {
 			throw new CourseException( 'ccap_invalid_param', 'Invalid owner.', 422 );
 		}
@@ -708,7 +703,7 @@ final class GroupService {
 				throw new CourseException( 'ccap_invite_expired', 'Invitation expired.', 410 );
 			}
 		}
-		$active  = 'active' === $group['status'] && ( null === $group['valid_until'] || (string) $group['valid_until'] > $now ) && ( null === $group['valid_from'] || (string) $group['valid_from'] <= $now );
+		$active  = 'active' === $group['status'] && ( null === $group['valid_until'] || (string) $group['valid_until'] >= $now ) && ( null === $group['valid_from'] || (string) $group['valid_from'] <= $now );
 		$account = $actor->user_id > 0 ? get_userdata( $actor->user_id ) : false;
 		$email   = null === $seat ? '' : (string) ( $seat['invite_email'] ?? '' );
 		$other   = '' !== $email && ( false === $account || 0 !== strcasecmp( (string) $account->user_email, $email ) );

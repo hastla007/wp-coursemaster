@@ -354,7 +354,7 @@ final class ContentGate {
 		$kind = null !== $kind && isset( TrialLimits::KINDS[ $kind ] ) ? $kind : '';
 		$row  = $this->db->row(
 			$this->db->prepare(
-				'SELECT id, limit_value FROM `' . $this->db->table( 'ccap_access_rule' ) . "` WHERE course_id = %d AND access_type = 'free_limited' AND (module_id IS NULL OR module_id = 0 OR module_id = %d) AND (%s = '' OR limit_type IS NULL OR limit_type = %s OR limit_type = %s) AND (valid_from IS NULL OR valid_from <= %s) AND (valid_until IS NULL OR valid_until > %s) ORDER BY limit_value DESC, id LIMIT 1",
+				'SELECT id, limit_value FROM `' . $this->db->table( 'ccap_access_rule' ) . "` WHERE course_id = %d AND access_type = 'free_limited' AND (module_id IS NULL OR module_id = 0 OR module_id = %d) AND (%s = '' OR limit_type IS NULL OR limit_type = %s OR limit_type = %s) AND (valid_from IS NULL OR valid_from <= %s) AND (valid_until IS NULL OR valid_until >= %s) ORDER BY limit_value DESC, id LIMIT 1",
 				$course_id,
 				$module_id,
 				$kind,

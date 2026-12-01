@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Rest;
 
 use CourseCaptain\Kernel\Locale;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -194,6 +195,7 @@ final class RestContract {
 			'ccap_not_found'                 => __( 'Not found', 'course-captain' ),
 			'ccap_validation_failed'         => __( 'Check your input', 'course-captain' ),
 			'ccap_validation_unacknowledged' => __( 'Confirmation needed', 'course-captain' ),
+			'ccap_reason_required'           => __( 'Reason required', 'course-captain' ),
 			'ccap_invalid_param'             => __( 'Invalid input', 'course-captain' ),
 			'ccap_invalid_token'             => __( 'Invalid link or token', 'course-captain' ),
 			'ccap_idempotency_key_required'  => __( 'Request key missing', 'course-captain' ),
@@ -246,6 +248,7 @@ final class RestContract {
 			'ccap_not_found'                 => __( 'The requested item was not found.', 'course-captain' ),
 			'ccap_validation_failed'         => __( 'Some data is not valid. Please check it.', 'course-captain' ),
 			'ccap_validation_unacknowledged' => __( 'Please confirm the warnings first.', 'course-captain' ),
+			'ccap_reason_required'           => Reason::message(),
 			'ccap_invalid_param'             => __( 'A parameter is missing or invalid.', 'course-captain' ),
 			'ccap_invalid_token'             => __( 'This link or token is not valid.', 'course-captain' ),
 			'ccap_idempotency_key_required'  => __( 'The request key is missing or invalid. Please reload the page and try again.', 'course-captain' ),

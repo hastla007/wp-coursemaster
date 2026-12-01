@@ -809,10 +809,24 @@ final class AuthoringScreensTest extends SchemaTestCase {
 
 		$second = ImportScreen::process( $this->form( ImportScreen::ACTION, 'upload', 0, array() ), $this->admin, $zip );
 		self::assertSame( 'ccap_confirmation_required', ImportScreen::process( $this->form( ImportScreen::ACTION, 'discard', $second['batch'], array() ), $this->admin )['result'] );
-		self::assertSame( 'ok', ImportScreen::process( $this->form( ImportScreen::ACTION, 'discard', $second['batch'], array( 'confirm' => '1' ) ), $this->admin )['result'] );
+		self::assertSame(
+			'ok',
+			ImportScreen::process(
+				$this->form(
+					ImportScreen::ACTION,
+					'discard',
+					$second['batch'],
+					array(
+						'confirm' => '1',
+						'reason'  => 'Duplicate upload',
+					)
+				),
+				$this->admin
+			)['result']
+		);
 		self::assertSame( 'discarded', ImportService::current()->get( $second['batch'] )['status'] );
 
-		self::assertSame( 'ccap_validation_failed', ImportScreen::process( $this->form( ImportScreen::ACTION, 'rollback', $up['batch'], array( 'reason' => ' ' ) ), $this->admin )['result'] );
+		self::assertSame( 'ccap_reason_required', ImportScreen::process( $this->form( ImportScreen::ACTION, 'rollback', $up['batch'], array( 'reason' => ' ' ) ), $this->admin )['result'] );
 		$rollback = ImportScreen::process( $this->form( ImportScreen::ACTION, 'rollback', $up['batch'], array( 'reason' => 'Wrong version' ) ), $this->admin );
 		self::assertSame( 'previewed', $rollback['result'] );
 		self::assertNotSame( $up['batch'], $rollback['batch'] );
@@ -869,8 +883,8 @@ final class AuthoringScreensTest extends SchemaTestCase {
 		self::assertStringContainsString( 'not opened', $detail );
 
 		$grant = (int) $grants[0]['id'];
-		self::assertSame( 'ccap_confirmation_required', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'revoke', $grant, array( 'course' => $this->course, 'reason' => 'x' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
-		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'revoke', $grant, array( 'course' => $this->course, 'reason' => 'Test over', 'confirm' => '1' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ccap_confirmation_required', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'revoke', $grant, array( 'course' => $this->course, 'reason' => 'x (test case)' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'revoke', $grant, array( 'course' => $this->course, 'reason' => 'Test over (test case)', 'confirm' => '1' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertSame( 'revoked', $db->scalar( $db->prepare( 'SELECT status FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $grant ) ) );
 		self::assertSame( 1, self::audits( 'grant.revoked_manually' ) );
 		self::assertSame( 'ccap_invalid_nonce', LearnersScreen::process( array( 'op' => 'grant', 'object' => 0, '_wpnonce' => 'x' ) + $base, $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.

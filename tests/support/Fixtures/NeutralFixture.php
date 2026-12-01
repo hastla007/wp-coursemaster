@@ -600,7 +600,7 @@ final class NeutralFixture {
 			$users['seat_1'],
 			$courses['C-A'],
 			self::uuid( 'G-10' ),
-			'Fixture',
+			'Test reason: Fixture',
 			array(
 				'scopes'      => 'view',
 				'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 60 * DAY_IN_SECONDS ),
@@ -976,7 +976,7 @@ final class NeutralFixture {
 	 * @return int Grant ID.
 	 */
 	public static function grant( string $key, array $fx ): int {
-		$id = GrantService::current()->grant_manual( Actor::user( (int) $fx['users']['admin'] ), (int) $fx['users']['free'], (int) $fx['courses']['C-A'], self::uuid( $key ), 'Fixture' );
+		$id = GrantService::current()->grant_manual( Actor::user( (int) $fx['users']['admin'] ), (int) $fx['users']['free'], (int) $fx['courses']['C-A'], self::uuid( $key ), 'Fixture grant' );
 		PolicyService::flush();
 		return $id;
 	}

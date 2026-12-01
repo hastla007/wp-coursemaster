@@ -13,6 +13,7 @@ use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
 use Throwable;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -201,8 +202,9 @@ final class OutboxDispatcher {
 		if ( $actor->user_id <= 0 || ! user_can( $actor->user_id, 'ccap_manage_integrations' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Not allowed to replay events.', 403 );
 		}
-		if ( $include_delivered && '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required to re-send delivered events.', 422 );
+		if ( $include_delivered ) {
+			// Re-sending delivered events is a correction (E-372).
+			$reason = Reason::require( $reason );
 		}
 		$table    = $this->db->table( 'ccap_outbox_delivery' );
 		$statuses = $include_delivered ? "'failed', 'dead', 'skipped', 'delivered'" : "'failed', 'dead', 'skipped'";

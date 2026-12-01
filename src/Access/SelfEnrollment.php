@@ -146,7 +146,7 @@ final class SelfEnrollment {
 		$table  = $this->db->table( 'ccap_grant' );
 		$source = (string) $actor->user_id;
 		// A running grant of this source is returned (also a suspended one: no way around a suspension).
-		$existing = $this->db->row( $this->db->prepare( "SELECT id FROM `{$table}` WHERE source_type = %s AND source_id = %s AND course_id = %d AND module_id = 0 AND (status IN ('pending_claim', 'pending_confirmation', 'suspended') OR (status = 'active' AND (valid_until IS NULL OR valid_until > %s))) ORDER BY source_revision DESC LIMIT 1", self::SOURCE, $source, $course_id, $this->db->now() ) );
+		$existing = $this->db->row( $this->db->prepare( "SELECT id FROM `{$table}` WHERE source_type = %s AND source_id = %s AND course_id = %d AND module_id = 0 AND (status IN ('pending_claim', 'pending_confirmation', 'suspended') OR (status = 'active' AND (valid_until IS NULL OR valid_until >= %s))) ORDER BY source_revision DESC LIMIT 1", self::SOURCE, $source, $course_id, $this->db->now() ) );
 		if ( null !== $existing ) {
 			return array(
 				'grant_id' => (int) $existing['id'],
