@@ -30,9 +30,10 @@ defined( 'ABSPATH' ) || exit;
 final class PackageValidator {
 
 	/**
-	 * Highest supported minor version of `schema_version` 1.x (R0-10 §1.2, IMP-005).
+	 * Highest supported minor version of `schema_version` 1.x (R0-10 §1.2,
+	 * IMP-005). 1.1 adds the question media role `solution` (E-376).
 	 */
-	public const SCHEMA_MINOR = 0;
+	public const SCHEMA_MINOR = 1;
 
 	public const MAX_ENTRIES  = 20000;
 	public const MAX_ZIP      = 209715200;

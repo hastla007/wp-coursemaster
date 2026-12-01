@@ -20,6 +20,7 @@ use CourseCaptain\Question\QuestionBulk;
 use CourseCaptain\Question\QuestionRepository;
 use CourseCaptain\Question\QuestionTypes;
 use CourseCaptain\Question\Randomizer;
+use CourseCaptain\Question\SolutionMedia;
 use CourseCaptain\Question\TypeChange;
 use CourseCaptain\Storage\Database;
 
@@ -216,9 +217,11 @@ final class QuestionsScreen {
 		$data = QuestionForm::from_post( $post );
 		// UI-F8: tags from the editor field; without the field the tags of the newest revision stay.
 		$data['tags'] = array_key_exists( 'tags', $post ) ? QuestionBulk::parse_tags( (string) $post['tags'] ) : array();
+		$previous     = 0;
 		if ( $question > 0 ) {
 			// The type of an existing question does not change in the editor.
-			$current = $repo->revision( self::latest_revision( $question ) );
+			$previous = self::latest_revision( $question );
+			$current  = $repo->revision( $previous );
 			if ( null === $current ) {
 				throw new CourseException( 'ccap_not_found', 'question', 404 );
 			}
@@ -271,11 +274,20 @@ final class QuestionsScreen {
 		} else {
 			$revision = $repo->save( $actor, $question, $data, $change );
 		}
-		if ( $media > 0 ) {
-			$draft = (string) $db->scalar( $db->prepare( 'SELECT editorial_status FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $revision ) );
-			if ( 'draft' === $draft ) {
-				MediaLibrary::current()->attach( $actor, $media, 'question_revision', $revision, 'image' );
-			}
+		$draft = (string) $db->scalar( $db->prepare( 'SELECT editorial_status FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $revision ) );
+		// E-376: solution media from the editor field; without the field a new revision keeps those of the previous one.
+		$field    = array_key_exists( 'solution_field', $post );
+		$solution = $field ? array_values( array_unique( array_filter( array_map( 'absint', (array) ( $post['solution_media'] ?? array() ) ) ) ) ) : SolutionMedia::current()->attachments( $previous );
+		if ( $field && 'draft' !== $draft && SolutionMedia::current()->attachments( $revision ) !== $solution ) {
+			// Only the solution media changed on a frozen revision: new draft revision with the same content.
+			$revision = $repo->add_revision( $actor, $question, $data, $change );
+			$draft    = 'draft';
+		}
+		if ( $media > 0 && 'draft' === $draft ) {
+			MediaLibrary::current()->attach( $actor, $media, 'question_revision', $revision, 'image' );
+		}
+		if ( 'draft' === $draft && ( $field || $previous !== $revision ) ) {
+			SolutionMedia::current()->sync( $actor, $revision, $solution );
 		}
 		AuditLog::write( $db, $actor, 'question_saved', 'question', (string) $question, null, array( 'revision_id' => $revision ) );
 		if ( isset( $fields['ccap-q-image-alt'] ) ) {
@@ -825,6 +837,7 @@ final class QuestionsScreen {
 		}
 		$fields .= '</p>' . QuestionForm::type_fields( $type, $revision );
 		$fields .= self::image_fields( $image, ! empty( $revision['image_required'] ) );
+		$fields .= self::solution_fields( is_array( $kept ) && isset( $kept['solution_media'] ) ? array_values( array_map( 'absint', (array) $kept['solution_media'] ) ) : SolutionMedia::current()->attachments( $question > 0 ? self::latest_revision( $question ) : 0 ) );
 		$fields .= '<p><label for="ccap-q-tags">' . esc_html__( 'Tags (optional, one per line)', 'course-captain' ) . '</label><textarea id="ccap-q-tags" name="tags" rows="3" class="large-text" aria-describedby="ccap-q-tags-help">' . esc_textarea( $tags_text ) . '</textarea><span id="ccap-q-tags-help" class="description">' . esc_html( self::tag_help() ) . '</span></p>';
 		$fields .= '<fieldset><legend>' . esc_html__( 'Feedback (optional)', 'course-captain' ) . '</legend>';
 		$fields .= '<p><label for="ccap-q-fb-ok">' . esc_html__( 'Text after a correct answer', 'course-captain' ) . '</label><textarea id="ccap-q-fb-ok" name="feedback_correct" rows="2" class="large-text">' . esc_textarea( (string) ( $revision['feedback_correct'] ?? '' ) ) . '</textarea></p>';
@@ -884,6 +897,36 @@ final class QuestionsScreen {
 	}
 
 	/**
+	 * Solution media (E-376): files learners get only after the feedback
+	 * of the question is released.
+	 *
+	 * @param array $selected Selected attachments.
+	 * @phpstan-param list<int> $selected
+	 * @return string
+	 */
+	private static function solution_fields( array $selected ): string {
+		$files = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_mime_type' => implode( ',', MediaLibrary::allowed_mime_types() ),
+				'post_status'    => 'inherit',
+				'numberposts'    => 100,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			)
+		);
+		$html  = '<fieldset id="ccap-q-solution-set"><legend>' . esc_html__( 'Solution media (optional)', 'course-captain' ) . '</legend><input type="hidden" name="solution_field" value="1">';
+		$html .= '<p><label for="ccap-q-solution">' . esc_html__( 'Solution files from the media library', 'course-captain' ) . '</label><br><select id="ccap-q-solution" name="solution_media[]" multiple size="5" aria-describedby="ccap-q-solution-help">';
+		foreach ( $files as $attachment ) {
+			if ( $attachment instanceof \WP_Post ) {
+				$html .= '<option value="' . (int) $attachment->ID . '"' . ( in_array( (int) $attachment->ID, $selected, true ) ? ' selected' : '' ) . '>' . esc_html( '' !== $attachment->post_title ? $attachment->post_title : basename( (string) get_attached_file( $attachment->ID ) ) ) . '</option>';
+			}
+		}
+		$html .= '</select><br><span id="ccap-q-solution-help" class="description">' . esc_html__( 'Learners get these files only once the feedback for this question is released: in practice after answering, if correct answers are shown; in exams according to the result settings of the exam. The files become protected. Hold Ctrl or Cmd to choose several files.', 'course-captain' ) . '</span></p></fieldset>';
+		return $html;
+	}
+
+	/**
 	 * Module pools of the question.
 	 *
 	 * @param int $question Question.
@@ -913,7 +956,7 @@ final class QuestionsScreen {
 			return '<h2>' . esc_html__( 'Preview for learners', 'course-captain' ) . '</h2><p>' . esc_html__( 'The preview is shown once the question is complete.', 'course-captain' ) . '</p>';
 		}
 		$payload = QuestionTypes::deliver( $revision, new Randomizer( 'preview' ), 'preview' )['payload'];
-		return '<h2>' . esc_html__( 'Preview for learners', 'course-captain' ) . '</h2>' . PreviewScreen::question_html( $payload, 1, 'ccap-qp' );
+		return '<h2>' . esc_html__( 'Preview for learners', 'course-captain' ) . '</h2>' . PreviewScreen::question_html( $payload, 1, 'ccap-qp' ) . PreviewScreen::solution_notice( (int) ( $revision['id'] ?? 0 ) );
 	}
 
 	/**

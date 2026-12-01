@@ -28,7 +28,8 @@ defined( 'ABSPATH' ) || exit;
  * video, VTT. Single byte ranges → 206, unsatisfiable → 416, multiple
  * ranges → whole file. Assignment files (`source_system = assignment`,
  * R1-46) are authorized by `AssignmentFiles::resolve()` and always served
- * as download with `sandbox`.
+ * as download with `sandbox`. Solution media of questions (E-376) are
+ * locked (`403 ccap_content_locked`) until the feedback is released.
  */
 final class ProtectedFiles {
 
@@ -151,6 +152,8 @@ final class ProtectedFiles {
 			}
 			$this->authorize( $actor, $uid, (int) $media['id'], $course_id );
 			$this->assert_rights( $actor, (int) $media['id'], $course_id );
+			// MED-005 (E-376): a solution medium only after the feedback of its question is released.
+			\CourseCaptain\Question\SolutionMedia::current()->assert_released( $actor, (int) $media['id'] );
 			$path = (string) get_attached_file( (int) $media['attachment_id'], true );
 			if ( '' === $path || ! is_file( $path ) || ( ! ProtectedStorage::is_protected_path( $path ) && ! apply_filters( 'course_captain_allow_unmoved_protected_file', false, $path ) ) ) {
 				throw new CourseException( 'ccap_not_found', 'File not available.', 404 );

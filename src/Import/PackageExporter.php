@@ -275,7 +275,8 @@ final class PackageExporter {
 		$content  = PackageValidator::content_sha256( $files );
 		$manifest = array(
 			'format'              => 'cc-package',
-			'schema_version'      => '1.0.0',
+			// E-376: the `solution` media role needs schema 1.1; older importers reject such a package (V5_minor) instead of showing the solution.
+			'schema_version'      => ImportMedia::uses_solution( $records ) ? '1.1.0' : '1.0.0',
 			'package_id'          => $system . '-' . substr( $content, 0, 12 ),
 			'title'               => $title,
 			'created_at'          => gmdate( 'c' ),

@@ -211,7 +211,18 @@ final class ExamSessions {
 	 */
 	public function learner_result( array $row, array $snapshot ): array {
 		$solutions = array();
-		foreach ( $this->session_questions( (int) $row['id'] ) as $sq ) {
+		$sqs       = $this->session_questions( (int) $row['id'] );
+		$media     = array();
+		if ( 'never' !== ( $snapshot['feedback']['feedback_visibility'] ?? 'after_submit' ) && ! empty( $snapshot['feedback']['show_correct_answers'] ) ) {
+			// E-376: solution media per position; ExamFeedback decides whether they are shown.
+			$by_revision = \CourseCaptain\Question\SolutionMedia::current()->of_revisions( array_map( static fn( array $sq ): int => (int) $sq['revision_id'], $sqs ) );
+			foreach ( $sqs as $sq ) {
+				if ( isset( $by_revision[ (int) $sq['revision_id'] ] ) ) {
+					$media[ (int) $sq['position'] ] = $by_revision[ (int) $sq['revision_id'] ];
+				}
+			}
+		}
+		foreach ( $sqs as $sq ) {
 			$revision = (array) $this->questions->revision( (int) $sq['revision_id'] );
 			if ( ! in_array( $revision['question_type'] ?? '', array( QuestionTypes::SINGLE, QuestionTypes::MULTI, QuestionTypes::TRUE_FALSE ), true ) ) {
 				continue;
@@ -230,7 +241,8 @@ final class ExamSessions {
 			(array) ( $snapshot['feedback'] ?? array() ),
 			null !== $rule && $this->has_attempts_left( (int) $row['user_id'], $rule ),
 			$solutions,
-			(int) $row['evaluation_no']
+			(int) $row['evaluation_no'],
+			$media
 		);
 	}
 
