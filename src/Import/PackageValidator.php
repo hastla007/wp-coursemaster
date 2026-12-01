@@ -34,7 +34,8 @@ final class PackageValidator {
 	 * 1.1 (E-382): optional blueprint fields of the course export (form mode,
 	 * setting overrides, points per draw, part labels, empty-part policy,
 	 * blueprints of fixed variants only) and stored media roles
-	 * ({@see PackageExporter::schema_minor()}).
+	 * ({@see PackageExporter::schema_minor()}), among them the
+	 * question role `solution` (E-376).
 	 */
 	public const SCHEMA_MINOR = 1;
 

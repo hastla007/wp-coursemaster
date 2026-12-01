@@ -186,6 +186,7 @@ final class QuizView {
 					'correct'     => ! empty( $result['correct'] ),
 					'self'        => QuestionTypes::OPEN_TEXT === $type,
 					'correct_txt' => $right,
+					'solution'    => (array) ( $result['solution_media'] ?? array() ),
 				),
 			)
 		);
@@ -278,6 +279,7 @@ final class QuizView {
 			}
 			$html .= '</ul>';
 		}
+		$html .= \CourseCaptain\Question\SolutionMedia::html( (array) ( $result['solution'] ?? array() ) );
 		return $html . '</div>';
 	}
 

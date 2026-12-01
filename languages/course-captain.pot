@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T21:25:03+00:00\n"
+"POT-Creation-Date: 2026-12-01T09:58:33+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -84,7 +84,7 @@ msgstr ""
 #: src/Admin/ExamsScreen.php:506
 #: src/Admin/ImportScreen.php:297
 #: src/Admin/LearnersScreen.php:426
-#: src/Admin/QuestionsScreen.php:652
+#: src/Admin/QuestionsScreen.php:664
 msgid "Please confirm the action (tick the confirmation box)."
 msgstr ""
 
@@ -134,7 +134,7 @@ msgstr ""
 #: src/Admin/AccessRulesPanel.php:187
 #: src/Admin/GroupsScreen.php:434
 #: src/Admin/LearnersScreen.php:520
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1145
 #: src/Learner/GroupsView.php:280
 #: src/Ops/ConnectorScreen.php:279
 #: src/Ops/OpsScreen.php:564
@@ -195,7 +195,7 @@ msgstr ""
 #: src/Admin/EditorScreens.php:299
 #: src/Admin/ExamsScreen.php:641
 #: src/Admin/ExamsScreen.php:878
-#: src/Admin/QuestionsScreen.php:722
+#: src/Admin/QuestionsScreen.php:734
 #: src/Course/PostTypes.php:73
 msgid "Module"
 msgstr ""
@@ -388,10 +388,10 @@ msgstr ""
 
 #: src/Admin/BuilderUi.php:118
 #: src/Admin/EditorScreens.php:154
-#: src/Admin/PreviewScreen.php:51
-#: src/Admin/PreviewScreen.php:84
-#: src/Admin/PreviewScreen.php:97
-#: src/Admin/PreviewScreen.php:120
+#: src/Admin/PreviewScreen.php:52
+#: src/Admin/PreviewScreen.php:85
+#: src/Admin/PreviewScreen.php:98
+#: src/Admin/PreviewScreen.php:121
 msgid "Preview as learner"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgid "Certificates are switched off under Settings → Certificates. Issued cer
 msgstr ""
 
 #: src/Admin/CertificatesScreen.php:224
-#: src/Admin/QuestionsScreen.php:735
+#: src/Admin/QuestionsScreen.php:747
 #: src/Ops/AuditScreen.php:122
 msgid "Filter"
 msgstr ""
@@ -482,9 +482,9 @@ msgstr ""
 #: src/Admin/LearnersScreen.php:721
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/ModuleLessons.php:68
-#: src/Admin/QuestionsScreen.php:727
-#: src/Admin/QuestionsScreen.php:737
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:739
+#: src/Admin/QuestionsScreen.php:749
+#: src/Admin/QuestionsScreen.php:1145
 #: src/Admin/SettingLocksScreen.php:250
 #: src/Learner/AssignmentView.php:58
 #: src/Learner/GroupsView.php:280
@@ -550,7 +550,7 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:239
 #: src/Admin/CertificatesScreen.php:346
 #: src/Admin/GradingArea.php:168
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1145
 msgid "Version"
 msgstr ""
 
@@ -772,7 +772,7 @@ msgstr ""
 
 #: src/Admin/CertificatesScreen.php:394
 #: src/Admin/ExamsScreen.php:511
-#: src/Admin/QuestionsScreen.php:660
+#: src/Admin/QuestionsScreen.php:672
 #: src/Admin/RightsArea.php:174
 msgid "Saved."
 msgstr ""
@@ -1004,14 +1004,14 @@ msgid "Published revisions of this course"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:45
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1145
 msgid "Published (UTC)"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:45
 #: src/Admin/EditorScreens.php:157
-#: src/Admin/QuestionsScreen.php:1004
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1017
+#: src/Admin/QuestionsScreen.php:1145
 msgid "Kind of change"
 msgstr ""
 
@@ -1207,8 +1207,8 @@ msgstr ""
 #: src/Admin/CourseSettingsPanel.php:239
 #: src/Admin/ExamsScreen.php:917
 #: src/Admin/ExamsScreen.php:932
-#: src/Admin/QuestionsScreen.php:1134
-#: src/Admin/QuestionsScreen.php:1277
+#: src/Admin/QuestionsScreen.php:1177
+#: src/Admin/QuestionsScreen.php:1320
 msgid "draft"
 msgstr ""
 
@@ -1216,8 +1216,8 @@ msgstr ""
 #: src/Admin/CourseSettingsPanel.php:239
 #: src/Admin/ExamsScreen.php:933
 #: src/Admin/ModuleLessons.php:78
-#: src/Admin/QuestionsScreen.php:1135
-#: src/Admin/QuestionsScreen.php:1278
+#: src/Admin/QuestionsScreen.php:1178
+#: src/Admin/QuestionsScreen.php:1321
 msgid "published"
 msgstr ""
 
@@ -1274,7 +1274,7 @@ msgstr ""
 #. translators: %d: number of questions
 #: src/Admin/EditorScreens.php:88
 #: src/Admin/ImportScreen.php:516
-#: src/Admin/QuestionsScreen.php:737
+#: src/Admin/QuestionsScreen.php:749
 #: src/Admin/SettingsFields.php:112
 #: src/Course/PostTypes.php:73
 msgid "Modules"
@@ -1473,7 +1473,7 @@ msgstr ""
 
 #: src/Admin/EditorScreens.php:517
 #: src/Admin/EditorScreens.php:521
-#: src/Admin/QuestionsScreen.php:1016
+#: src/Admin/QuestionsScreen.php:1029
 msgid "Duplicate"
 msgstr ""
 
@@ -1518,7 +1518,7 @@ msgstr ""
 #: src/Admin/ExamsScreen.php:97
 #: src/Admin/ExamsScreen.php:531
 #: src/Admin/ImportScreen.php:521
-#: src/Admin/PreviewScreen.php:274
+#: src/Admin/PreviewScreen.php:275
 #: src/Admin/SettingsFields.php:48
 #: src/Learner/ExamRoom.php:517
 msgid "Exams"
@@ -1706,7 +1706,7 @@ msgstr ""
 #. translators: %s: status
 #: src/Admin/ExamsScreen.php:592
 #: src/Admin/ImportScreen.php:408
-#: src/Admin/QuestionsScreen.php:984
+#: src/Admin/QuestionsScreen.php:996
 #, php-format
 msgid "Status: %s"
 msgstr ""
@@ -1789,7 +1789,7 @@ msgid "Published questions in the module"
 msgstr ""
 
 #: src/Admin/ExamsScreen.php:643
-#: src/Admin/PreviewScreen.php:178
+#: src/Admin/PreviewScreen.php:179
 msgid "The course has no modules yet."
 msgstr ""
 
@@ -1812,9 +1812,9 @@ msgid "Pool too small (%1$d of %2$d)"
 msgstr ""
 
 #: src/Admin/ExamsScreen.php:656
-#: src/Admin/QuestionsScreen.php:719
-#: src/Admin/QuestionsScreen.php:928
-#: src/Admin/QuestionsScreen.php:981
+#: src/Admin/QuestionsScreen.php:731
+#: src/Admin/QuestionsScreen.php:940
+#: src/Admin/QuestionsScreen.php:993
 msgid "Add question"
 msgstr ""
 
@@ -2004,8 +2004,8 @@ msgstr ""
 #. translators: %d: number of questions
 #: src/Admin/ExamsScreen.php:878
 #: src/Admin/LessonQuestions.php:304
-#: src/Admin/QuestionsScreen.php:737
-#: src/Learner/TrainerView.php:316
+#: src/Admin/QuestionsScreen.php:749
+#: src/Learner/TrainerView.php:317
 msgid "Question"
 msgstr ""
 
@@ -2065,7 +2065,7 @@ msgstr ""
 
 #. translators: %d: question number
 #: src/Admin/ExamsScreen.php:906
-#: src/Admin/PreviewScreen.php:349
+#: src/Admin/PreviewScreen.php:370
 #: src/Admin/RightsArea.php:323
 #, php-format
 msgid "Question %d"
@@ -2297,7 +2297,7 @@ msgstr ""
 
 #: src/Admin/GradingArea.php:233
 #: src/Admin/LessonQuestions.php:533
-#: src/Admin/QuestionsScreen.php:745
+#: src/Admin/QuestionsScreen.php:757
 msgid "(no text)"
 msgstr ""
 
@@ -2945,7 +2945,7 @@ msgstr ""
 
 #: src/Admin/ImportScreen.php:427
 #: src/Admin/MailTextsScreen.php:430
-#: src/Admin/QuestionsScreen.php:1170
+#: src/Admin/QuestionsScreen.php:1213
 #: src/Ops/AuditView.php:417
 #: src/Ops/AuditView.php:441
 #: src/Ops/AuditView.php:457
@@ -2958,7 +2958,7 @@ msgid "unchanged"
 msgstr ""
 
 #: src/Admin/ImportScreen.php:429
-#: src/Admin/QuestionsScreen.php:1279
+#: src/Admin/QuestionsScreen.php:1322
 msgid "archived"
 msgstr ""
 
@@ -3088,7 +3088,7 @@ msgstr ""
 
 #. translators: %d: number of questions
 #: src/Admin/ImportScreen.php:518
-#: src/Admin/QuestionsScreen.php:737
+#: src/Admin/QuestionsScreen.php:749
 #: src/Learner/ExamRoom.php:131
 msgid "Questions"
 msgstr ""
@@ -3639,9 +3639,9 @@ msgstr ""
 #. translators: %d: number of questions
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/LessonQuestions.php:380
-#: src/Admin/QuestionsScreen.php:723
-#: src/Admin/QuestionsScreen.php:737
-#: src/Admin/QuestionsScreen.php:1196
+#: src/Admin/QuestionsScreen.php:735
+#: src/Admin/QuestionsScreen.php:749
+#: src/Admin/QuestionsScreen.php:1239
 msgid "Question type"
 msgstr ""
 
@@ -3682,8 +3682,8 @@ msgid "The question is created when you save the lesson and is added at the end 
 msgstr ""
 
 #: src/Admin/LessonQuestions.php:385
-#: src/Admin/QuestionsScreen.php:989
-#: src/Admin/QuestionsScreen.php:1200
+#: src/Admin/QuestionsScreen.php:1001
+#: src/Admin/QuestionsScreen.php:1243
 msgid "Question text"
 msgstr ""
 
@@ -3700,7 +3700,7 @@ msgid "Correct answer (for true or false)"
 msgstr ""
 
 #: src/Admin/LessonQuestions.php:387
-#: src/Admin/PreviewScreen.php:369
+#: src/Admin/PreviewScreen.php:390
 #: src/Learner/QuestionForm.php:115
 msgid "— choose —"
 msgstr ""
@@ -3946,7 +3946,7 @@ msgstr ""
 
 #. translators: %d: version number
 #: src/Admin/MailTextsScreen.php:442
-#: src/Admin/QuestionsScreen.php:1165
+#: src/Admin/QuestionsScreen.php:1208
 #: src/Ops/OpsScreen.php:357
 msgid "Result"
 msgstr ""
@@ -4136,7 +4136,7 @@ msgid "This module has no lessons yet."
 msgstr ""
 
 #: src/Admin/ModuleLessons.php:78
-#: src/Admin/PreviewScreen.php:144
+#: src/Admin/PreviewScreen.php:145
 msgid "not published"
 msgstr ""
 
@@ -4186,49 +4186,49 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:120
+#: src/Admin/PreviewScreen.php:121
 #: src/Admin/RightsArea.php:182
 msgid "This course does not exist or you may not edit it."
 msgstr ""
 
 #. translators: %s: course title
-#: src/Admin/PreviewScreen.php:123
+#: src/Admin/PreviewScreen.php:124
 #, php-format
 msgid "Preview as learner: %s"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Admin/PreviewScreen.php:124
+#: src/Admin/PreviewScreen.php:125
 msgid "This is the current draft as learners will see it after publishing. Nothing you do here is saved: no progress, no attempts. Answer fields are switched off."
 msgstr ""
 
 #. translators: %s: course title
-#: src/Admin/PreviewScreen.php:124
+#: src/Admin/PreviewScreen.php:125
 msgid "Back to the course editor"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:128
+#: src/Admin/PreviewScreen.php:129
 #: src/Learner/LearningArea.php:694
 msgid "Course contents"
 msgstr ""
 
 #. translators: 1: module number, 2: module title
-#: src/Admin/PreviewScreen.php:137
+#: src/Admin/PreviewScreen.php:138
 #, php-format
 msgid "Module %1$d: %2$s"
 msgstr ""
 
 #. translators: 1: module number, 2: module title
-#: src/Admin/PreviewScreen.php:137
+#: src/Admin/PreviewScreen.php:138
 msgid "optional"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:140
+#: src/Admin/PreviewScreen.php:141
 msgid "This module has no lessons."
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/PreviewScreen.php:151
+#: src/Admin/PreviewScreen.php:152
 #, php-format
 msgid "%d question for practice and exams"
 msgid_plural "%d questions for practice and exams"
@@ -4236,7 +4236,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions
-#: src/Admin/PreviewScreen.php:153
+#: src/Admin/PreviewScreen.php:154
 #, php-format
 msgid "%d imported question is not shown to learners because of its rights."
 msgid_plural "%d imported questions are not shown to learners because of their rights."
@@ -4244,32 +4244,32 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: question number, 2: reason why the question is not shown to learners
-#: src/Admin/PreviewScreen.php:163
-#: src/Admin/PreviewScreen.php:216
+#: src/Admin/PreviewScreen.php:164
+#: src/Admin/PreviewScreen.php:217
 #, php-format
 msgid "Question %1$d: %2$s"
 msgstr ""
 
 #. translators: %d: number of shown questions
-#: src/Admin/PreviewScreen.php:172
+#: src/Admin/PreviewScreen.php:173
 #, php-format
 msgid "Only the first %d questions are shown."
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/PreviewScreen.php:199
+#: src/Admin/PreviewScreen.php:200
 #, php-format
 msgid "Each attempt draws %d question from the question pool of the module."
 msgid_plural "Each attempt draws %d questions from the question pool of the module."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/PreviewScreen.php:203
+#: src/Admin/PreviewScreen.php:204
 msgid "This lesson has no published questions yet."
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/PreviewScreen.php:212
+#: src/Admin/PreviewScreen.php:213
 #, php-format
 msgid "%d question in this lesson"
 msgid_plural "%d questions in this lesson"
@@ -4277,68 +4277,72 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: placeholder text such as "Media not available", 2: reason why the medium is not shown to learners
-#: src/Admin/PreviewScreen.php:255
+#: src/Admin/PreviewScreen.php:256
 #, php-format
 msgid "Learners see \"%1$s\" in place of a medium of this lesson. %2$s"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:280
+#: src/Admin/PreviewScreen.php:281
 msgid "draft, not visible to learners yet"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:321
 #: src/Admin/PreviewScreen.php:322
+#: src/Admin/PreviewScreen.php:323
 msgid "text lesson"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:323
+#: src/Admin/PreviewScreen.php:324
 msgid "video"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:324
+#: src/Admin/PreviewScreen.php:325
 msgid "file download"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:325
+#: src/Admin/PreviewScreen.php:326
 msgid "practice"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:326
+#: src/Admin/PreviewScreen.php:327
 msgid "flashcards"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:327
+#: src/Admin/PreviewScreen.php:328
 #: src/Admin/SettingLocksScreen.php:350
 msgid "exam"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:328
+#: src/Admin/PreviewScreen.php:329
 msgid "assignment"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:345
-#: src/Admin/PreviewScreen.php:346
+#: src/Admin/PreviewScreen.php:347
+msgid "Solution media: learners get them only after the feedback for this question is released."
+msgstr ""
+
+#: src/Admin/PreviewScreen.php:366
+#: src/Admin/PreviewScreen.php:367
 msgid "one answer"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:347
+#: src/Admin/PreviewScreen.php:368
 msgid "several answers"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:363
-#: src/Admin/PreviewScreen.php:390
+#: src/Admin/PreviewScreen.php:384
+#: src/Admin/PreviewScreen.php:411
 #: src/Learner/AssignmentView.php:346
 #: src/Learner/QuestionForm.php:103
 msgid "Your answer"
 msgstr ""
 
 #. translators: %s: blank label
-#: src/Admin/PreviewScreen.php:386
+#: src/Admin/PreviewScreen.php:407
 #, php-format
 msgid "Blank %s"
 msgstr ""
 
-#: src/Admin/PreviewScreen.php:393
+#: src/Admin/PreviewScreen.php:414
 msgid "Learners turn the card and rate themselves."
 msgstr ""
 
@@ -4617,198 +4621,198 @@ msgstr ""
 msgid "Partial points (wrong choices are deducted)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:57
-#: src/Admin/QuestionsScreen.php:592
-#: src/Admin/QuestionsScreen.php:719
+#: src/Admin/QuestionsScreen.php:58
+#: src/Admin/QuestionsScreen.php:604
+#: src/Admin/QuestionsScreen.php:731
 msgid "Question bank"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:57
+#: src/Admin/QuestionsScreen.php:58
 msgctxt "admin menu"
 msgid "Question bank"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:504
+#: src/Admin/QuestionsScreen.php:516
 msgid "Back to the editor you came from"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:515
+#: src/Admin/QuestionsScreen.php:527
 msgid "question text"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:516
+#: src/Admin/QuestionsScreen.php:528
 msgid "feedback texts"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:517
+#: src/Admin/QuestionsScreen.php:529
 msgid "tags"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:518
+#: src/Admin/QuestionsScreen.php:530
 msgid "answer options"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:519
+#: src/Admin/QuestionsScreen.php:531
 msgid "marking of the correct answers"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:520
+#: src/Admin/QuestionsScreen.php:532
 msgid "solution (model answer or card back)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:521
+#: src/Admin/QuestionsScreen.php:533
 msgid "correct order"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:522
+#: src/Admin/QuestionsScreen.php:534
 msgid "number check with tolerance"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:523
+#: src/Admin/QuestionsScreen.php:535
 msgid "matching pairs"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:524
+#: src/Admin/QuestionsScreen.php:536
 msgid "gaps and accepted answers"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:525
+#: src/Admin/QuestionsScreen.php:537
 msgid "partial scoring"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:526
+#: src/Admin/QuestionsScreen.php:538
 msgid "shuffle setting of the answers"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:542
+#: src/Admin/QuestionsScreen.php:554
 msgid "Change question type"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:543
+#: src/Admin/QuestionsScreen.php:555
 msgid "A type change creates a new draft version. The published version, running and finished exam attempts are not changed."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:545
+#: src/Admin/QuestionsScreen.php:557
 msgid "New question type"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:551
+#: src/Admin/QuestionsScreen.php:563
 msgid "Check the change"
 msgstr ""
 
 #. translators: 1: old type, 2: new type
-#: src/Admin/QuestionsScreen.php:558
+#: src/Admin/QuestionsScreen.php:570
 #, php-format
 msgid "Change from \"%1$s\" to \"%2$s\":"
 msgstr ""
 
 #. translators: %s: list of parts
-#: src/Admin/QuestionsScreen.php:559
+#: src/Admin/QuestionsScreen.php:571
 #, php-format
 msgid "Taken over: %s."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:561
+#: src/Admin/QuestionsScreen.php:573
 msgid "The new version is not complete yet: add the missing answers in the editor before publishing."
 msgstr ""
 
 #. translators: %s: list of parts
-#: src/Admin/QuestionsScreen.php:566
+#: src/Admin/QuestionsScreen.php:578
 #, php-format
 msgid "Lost in the new version: %s."
 msgstr ""
 
 #. translators: %s: list of parts
-#: src/Admin/QuestionsScreen.php:567
+#: src/Admin/QuestionsScreen.php:579
 msgid "Confirm: create the new version without these parts (older versions keep them)"
 msgstr ""
 
 #. translators: %s: question type
-#: src/Admin/QuestionsScreen.php:569
+#: src/Admin/QuestionsScreen.php:581
 #, php-format
 msgid "Change type to \"%s\""
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:592
+#: src/Admin/QuestionsScreen.php:604
 msgid "You are not allowed to edit questions."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:633
+#: src/Admin/QuestionsScreen.php:645
 msgid "Type changed. A new draft version was created; publish it to use it in new attempts."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:636
+#: src/Admin/QuestionsScreen.php:648
 msgid "Saved and published. New exam attempts use this version; running attempts keep theirs."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:639
+#: src/Admin/QuestionsScreen.php:651
 msgid "Copy created as a draft in the same modules. Change it and publish it when it is ready."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:642
+#: src/Admin/QuestionsScreen.php:654
 msgid "The older version is now the draft. Check it and publish it to use it; the published version stays until then."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:645
+#: src/Admin/QuestionsScreen.php:657
 msgid "This version is already the newest one. Nothing was changed."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:650
+#: src/Admin/QuestionsScreen.php:662
 msgid "Saved as draft, not published: the image needs an alternative text."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:651
+#: src/Admin/QuestionsScreen.php:663
 msgid "Saved as draft, not published: the question is not complete yet."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:653
+#: src/Admin/QuestionsScreen.php:665
 msgid "Type changed. The new draft version still needs answers before it can be published."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:654
+#: src/Admin/QuestionsScreen.php:666
 msgid "This version is published and can no longer take new media. Save again to create a new version."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:655
+#: src/Admin/QuestionsScreen.php:667
 msgid "This file type cannot be used."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:656
+#: src/Admin/QuestionsScreen.php:668
 msgid "Nothing changed: select at least one question."
 msgstr ""
 
 #. translators: %d: maximum number of questions
-#: src/Admin/QuestionsScreen.php:658
+#: src/Admin/QuestionsScreen.php:670
 #, php-format
 msgid "Nothing changed: select at most %d questions at once."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:722
+#: src/Admin/QuestionsScreen.php:734
 msgid "All modules"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:723
+#: src/Admin/QuestionsScreen.php:735
 msgid "All types"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:727
+#: src/Admin/QuestionsScreen.php:739
 msgid "Draft and published"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:731
+#: src/Admin/QuestionsScreen.php:743
 msgid "Tag"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:731
+#: src/Admin/QuestionsScreen.php:743
 msgid "All tags"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:735
+#: src/Admin/QuestionsScreen.php:747
 msgid "Text contains"
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:736
+#: src/Admin/QuestionsScreen.php:748
 #, php-format
 msgid "%d question found."
 msgid_plural "%d questions found."
@@ -4816,86 +4820,86 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:737
-#: src/Admin/QuestionsScreen.php:1220
+#: src/Admin/QuestionsScreen.php:749
+#: src/Admin/QuestionsScreen.php:1263
 msgid "Tags"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:739
+#: src/Admin/QuestionsScreen.php:751
 msgid "No questions yet. Add a question or import a package."
 msgstr ""
 
 #. translators: %s: question text
-#: src/Admin/QuestionsScreen.php:758
+#: src/Admin/QuestionsScreen.php:770
 #, php-format
 msgid "Select: %s"
 msgstr ""
 
 #. translators: %s: question text
-#: src/Admin/QuestionsScreen.php:758
+#: src/Admin/QuestionsScreen.php:770
 msgid "unpublished changes"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:763
+#: src/Admin/QuestionsScreen.php:775
 msgid "Question pages"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:782
+#: src/Admin/QuestionsScreen.php:794
 msgid "Add tag"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:783
+#: src/Admin/QuestionsScreen.php:795
 msgid "Remove tag"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:784
-#: src/Admin/QuestionsScreen.php:1072
+#: src/Admin/QuestionsScreen.php:796
+#: src/Admin/QuestionsScreen.php:1115
 msgid "Add to module"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:785
+#: src/Admin/QuestionsScreen.php:797
 msgid "Move to module (remove from the other modules)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:786
+#: src/Admin/QuestionsScreen.php:798
 msgid "Take out of use (archive)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:788
+#: src/Admin/QuestionsScreen.php:800
 msgid "Change the selected questions"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:789
+#: src/Admin/QuestionsScreen.php:801
 #: src/Ops/ConnectorScreen.php:243
 msgid "Action"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:794
+#: src/Admin/QuestionsScreen.php:806
 msgid "Tag (for adding or removing)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:795
+#: src/Admin/QuestionsScreen.php:807
 msgid "Module (for adding or moving)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:795
+#: src/Admin/QuestionsScreen.php:807
 msgid "— choose a module —"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:796
+#: src/Admin/QuestionsScreen.php:808
 msgid "Publish tag changes of published questions right away (questions with unpublished changes stay drafts)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:797
+#: src/Admin/QuestionsScreen.php:809
 msgid "Confirm: take the selected questions out of use (they are archived, results stay)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:801
+#: src/Admin/QuestionsScreen.php:813
 msgid "Apply to selected questions"
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:826
+#: src/Admin/QuestionsScreen.php:838
 #, php-format
 msgid "%d question changed."
 msgid_plural "%d questions changed."
@@ -4903,7 +4907,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:830
+#: src/Admin/QuestionsScreen.php:842
 #, php-format
 msgid "%d changed question was published right away as a new version."
 msgid_plural "%d changed questions were published right away as new versions."
@@ -4911,7 +4915,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:834
+#: src/Admin/QuestionsScreen.php:846
 #, php-format
 msgid "%d changed question is a draft: publish it in the editor."
 msgid_plural "%d changed questions are drafts: publish them in the editor."
@@ -4919,7 +4923,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:838
+#: src/Admin/QuestionsScreen.php:850
 #, php-format
 msgid "%d question was already in this state."
 msgid_plural "%d questions were already in this state."
@@ -4927,311 +4931,323 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of questions
-#: src/Admin/QuestionsScreen.php:842
+#: src/Admin/QuestionsScreen.php:854
 #, php-format
 msgid "%d question could not be changed (not allowed or no longer there)."
 msgid_plural "%d questions could not be changed (not allowed or no longer there)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/QuestionsScreen.php:900
+#: src/Admin/QuestionsScreen.php:912
 msgid "Subtopic"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:901
+#: src/Admin/QuestionsScreen.php:913
 msgid "Competency"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:902
+#: src/Admin/QuestionsScreen.php:914
 msgid "Practice category"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:903
+#: src/Admin/QuestionsScreen.php:915
 msgid "Scope"
 msgstr ""
 
 #. translators: 1: kind of tag, 2: tag
 #. translators: 1: role name, 2: permission
 #. translators: 1: name of a legal text, e.g. "Imprint", 2: its address
-#: src/Admin/QuestionsScreen.php:908
+#: src/Admin/QuestionsScreen.php:920
 #: src/Admin/RoleSettings.php:316
 #: src/Notification/MailTemplates.php:671
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:917
+#: src/Admin/QuestionsScreen.php:929
 msgid "A tag is a topic, for example \"Knots\". Other kinds start with their name and a colon: subtopic, competency, smart_category (practice category) or scope, for example \"competency: Navigation\"."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:930
+#: src/Admin/QuestionsScreen.php:942
 msgid "Step 1 of 2: What kind of question?"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:936
-#: src/Admin/QuestionsScreen.php:1000
+#: src/Admin/QuestionsScreen.php:948
+#: src/Admin/QuestionsScreen.php:1013
 msgid "Add to module (optional)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:936
-#: src/Admin/QuestionsScreen.php:1000
+#: src/Admin/QuestionsScreen.php:948
+#: src/Admin/QuestionsScreen.php:1013
 msgid "— no module —"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:942
+#: src/Admin/QuestionsScreen.php:954
 msgid "Next: enter the question"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:961
-#: src/Admin/QuestionsScreen.php:981
+#: src/Admin/QuestionsScreen.php:973
+#: src/Admin/QuestionsScreen.php:993
 msgid "Edit question"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:961
+#: src/Admin/QuestionsScreen.php:973
 msgid "This question does not exist or you may not edit it."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:983
+#: src/Admin/QuestionsScreen.php:995
 msgid "Back to the question bank"
 msgstr ""
 
 #. translators: %s: question type
-#: src/Admin/QuestionsScreen.php:984
+#: src/Admin/QuestionsScreen.php:996
 #, php-format
 msgid "Question type: %s"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:986
+#: src/Admin/QuestionsScreen.php:998
 msgid "This question is published."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:986
+#: src/Admin/QuestionsScreen.php:998
 msgid "Saving creates a new version. Running exam attempts keep the version they started with; new attempts use the new version once you publish it."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:991
+#: src/Admin/QuestionsScreen.php:1003
 msgid "Example: The capital of France is [1]."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:995
+#: src/Admin/QuestionsScreen.php:1008
 msgid "Tags (optional, one per line)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:996
+#: src/Admin/QuestionsScreen.php:1009
 msgid "Feedback (optional)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:997
-#: src/Admin/QuestionsScreen.php:1212
+#: src/Admin/QuestionsScreen.php:1010
+#: src/Admin/QuestionsScreen.php:1255
 msgid "Text after a correct answer"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:998
-#: src/Admin/QuestionsScreen.php:1216
+#: src/Admin/QuestionsScreen.php:1011
+#: src/Admin/QuestionsScreen.php:1259
 msgid "Text after a wrong answer"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1004
+#: src/Admin/QuestionsScreen.php:1017
 msgid "Correction (typing error, wording; the meaning stays the same)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1004
+#: src/Admin/QuestionsScreen.php:1017
 msgid "Change of content (other correct answer or other meaning)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1006
+#: src/Admin/QuestionsScreen.php:1019
 #: src/Learner/AssignmentView.php:331
 #: src/Learner/AssignmentView.php:365
 msgid "Save draft"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1006
+#: src/Admin/QuestionsScreen.php:1019
 msgid "Save and publish"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1016
+#: src/Admin/QuestionsScreen.php:1029
 msgid "Creates a new draft question with the same content, in the same modules. Use it for similar questions."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1016
+#: src/Admin/QuestionsScreen.php:1029
 msgid "Duplicate question"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1018
+#: src/Admin/QuestionsScreen.php:1031
 msgid "Archive"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1018
+#: src/Admin/QuestionsScreen.php:1031
 msgid "Confirm: archive the question (it is no longer delivered; results stay)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1018
+#: src/Admin/QuestionsScreen.php:1031
 msgid "Archive question"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1042
+#: src/Admin/QuestionsScreen.php:1055
 msgid "Image (optional)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1043
+#: src/Admin/QuestionsScreen.php:1056
 msgid "Image from the media library"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1043
+#: src/Admin/QuestionsScreen.php:1056
 msgid "— no image —"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1049
+#: src/Admin/QuestionsScreen.php:1062
 msgid "Upload new images under Media › Add New first."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1050
+#: src/Admin/QuestionsScreen.php:1063
 msgid "Alternative text (what the image shows, for screen readers)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1050
+#: src/Admin/QuestionsScreen.php:1063
 msgid "Required unless the image is only decoration. Without it the course cannot be published."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1051
+#: src/Admin/QuestionsScreen.php:1064
 msgid "The image is only decoration (no alternative text needed)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1053
+#: src/Admin/QuestionsScreen.php:1066
 msgid "The question can only be solved with the image"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1066
+#: src/Admin/QuestionsScreen.php:1089
+msgid "Solution media (optional)"
+msgstr ""
+
+#: src/Admin/QuestionsScreen.php:1090
+msgid "Solution files from the media library"
+msgstr ""
+
+#: src/Admin/QuestionsScreen.php:1096
+msgid "Learners get these files only once the feedback for this question is released: in practice after answering, if correct answers are shown; in exams according to the result settings of the exam. The files become protected. Hold Ctrl or Cmd to choose several files."
+msgstr ""
+
+#: src/Admin/QuestionsScreen.php:1109
 msgid "Modules using this question"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1067
+#: src/Admin/QuestionsScreen.php:1110
 msgid "The question is not in any module yet. Exams and practice only use questions of the course modules."
 msgstr ""
 
 #. translators: %s: module title
-#: src/Admin/QuestionsScreen.php:1069
+#: src/Admin/QuestionsScreen.php:1112
 #, php-format
 msgid "Remove from module %s"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1072
+#: src/Admin/QuestionsScreen.php:1115
 msgid "Position (optional)"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1084
-#: src/Admin/QuestionsScreen.php:1087
+#: src/Admin/QuestionsScreen.php:1127
+#: src/Admin/QuestionsScreen.php:1130
 msgid "Preview for learners"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1084
+#: src/Admin/QuestionsScreen.php:1127
 msgid "The preview is shown once the question is complete."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1145
 msgid "Versions"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1145
 msgid "Versions of this question"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1102
+#: src/Admin/QuestionsScreen.php:1145
 msgid "Created (UTC)"
 msgstr ""
 
 #. translators: %d: version number
-#: src/Admin/QuestionsScreen.php:1117
+#: src/Admin/QuestionsScreen.php:1160
 #, php-format
 msgid "Confirm: replace the current draft with version %d"
 msgstr ""
 
 #. translators: %d: version number
-#: src/Admin/QuestionsScreen.php:1118
+#: src/Admin/QuestionsScreen.php:1161
 #, php-format
 msgid "Compare version %d with the newest version"
 msgstr ""
 
 #. translators: %d: version number
-#: src/Admin/QuestionsScreen.php:1119
+#: src/Admin/QuestionsScreen.php:1162
 #, php-format
 msgid "Restore version %d as draft"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1121
+#: src/Admin/QuestionsScreen.php:1164
 msgid "change of content"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1121
+#: src/Admin/QuestionsScreen.php:1164
 msgid "correction"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1136
+#: src/Admin/QuestionsScreen.php:1179
 msgid "replaced"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1160
+#: src/Admin/QuestionsScreen.php:1203
 msgid "Compare versions"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1160
+#: src/Admin/QuestionsScreen.php:1203
 msgid "This version does not exist."
 msgstr ""
 
 #. translators: 1: older version number, 2: newest version number
-#: src/Admin/QuestionsScreen.php:1164
+#: src/Admin/QuestionsScreen.php:1207
 #, php-format
 msgid "Compare version %1$d with version %2$d (newest)"
 msgstr ""
 
 #. translators: 1: older version number, 2: newest version number
-#: src/Admin/QuestionsScreen.php:1165
+#: src/Admin/QuestionsScreen.php:1208
 msgid "Differences between the two versions"
 msgstr ""
 
 #. translators: 1: older version number, 2: newest version number
-#: src/Admin/QuestionsScreen.php:1165
+#: src/Admin/QuestionsScreen.php:1208
 msgid "Part"
 msgstr ""
 
 #. translators: %d: version number
-#: src/Admin/QuestionsScreen.php:1165
+#: src/Admin/QuestionsScreen.php:1208
 #, php-format
 msgid "Version %d"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1170
+#: src/Admin/QuestionsScreen.php:1213
 msgid "same"
 msgstr ""
 
 #. translators: %d: number of changed parts
-#: src/Admin/QuestionsScreen.php:1173
+#: src/Admin/QuestionsScreen.php:1216
 #, php-format
 msgid "%d part changed."
 msgid_plural "%d parts changed."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/QuestionsScreen.php:1186
+#: src/Admin/QuestionsScreen.php:1229
 #: src/Learner/ExamRoom.php:398
 msgid "correct"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1204
+#: src/Admin/QuestionsScreen.php:1247
 msgid "Answers"
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1208
+#: src/Admin/QuestionsScreen.php:1251
 msgid "Other settings"
 msgstr ""
 
 #. translators: %s: lesson title
-#: src/Admin/QuestionsScreen.php:1237
+#: src/Admin/QuestionsScreen.php:1280
 #, php-format
 msgid "The new question is added to the lesson \"%s\"."
 msgstr ""
 
-#: src/Admin/QuestionsScreen.php:1292
+#: src/Admin/QuestionsScreen.php:1335
 msgid "Unsaved entries from your last visit were restored. Check them and save."
 msgstr ""
 
@@ -7601,7 +7617,7 @@ msgstr ""
 #: src/Course/CourseTemplates.php:222
 #: src/Learner/LearningArea.php:674
 #: src/Learner/LessonView.php:339
-#: src/Learner/TrainerView.php:439
+#: src/Learner/TrainerView.php:441
 msgid "Practice"
 msgstr ""
 
@@ -9623,143 +9639,151 @@ msgstr ""
 msgid "applies when the exam is published"
 msgstr ""
 
-#: src/Import/ImportReport.php:337
+#: src/Import/ImportReport.php:338
 msgid "Correct the course after the import and publish it in the editor, or fix the package and import it again."
 msgstr ""
 
-#: src/Import/ImportReport.php:341
+#: src/Import/ImportReport.php:342
 msgid "The record does not match the package format."
 msgstr ""
 
-#: src/Import/ImportReport.php:341
+#: src/Import/ImportReport.php:342
 msgid "Correct the record in the source system and export the package again."
 msgstr ""
 
-#: src/Import/ImportReport.php:343
+#: src/Import/ImportReport.php:344
 msgid "The question type is not available on this site."
 msgstr ""
 
-#: src/Import/ImportReport.php:343
+#: src/Import/ImportReport.php:344
 msgid "Activate the extension that provides the question type, then import again."
 msgstr ""
 
-#: src/Import/ImportReport.php:345
+#: src/Import/ImportReport.php:346
 msgid "A fixed exam variant contains a flashcard. Flashcards are never part of exams."
 msgstr ""
 
-#: src/Import/ImportReport.php:345
+#: src/Import/ImportReport.php:346
 msgid "Remove the flashcard from the fixed variant in the source system and export the package again."
 msgstr ""
 
-#: src/Import/ImportReport.php:347
+#: src/Import/ImportReport.php:348
+msgid "A solution medium is not allowed here: only questions can have solution media, and the medium must be protected."
+msgstr ""
+
+#: src/Import/ImportReport.php:348
+msgid "Link solution media only to questions and set their access to \"protected\" in the source system, then export the package again."
+msgstr ""
+
+#: src/Import/ImportReport.php:350
 msgid "The object ID occurs more than once in the package."
 msgstr ""
 
-#: src/Import/ImportReport.php:347
+#: src/Import/ImportReport.php:350
 msgid "Give every object a unique ID in the source system."
 msgstr ""
 
-#: src/Import/ImportReport.php:349
+#: src/Import/ImportReport.php:352
 msgid "The object refers to another object that is neither in the package nor on this site."
 msgstr ""
 
-#: src/Import/ImportReport.php:349
+#: src/Import/ImportReport.php:352
 msgid "Add the referenced object to the package or remove the reference."
 msgstr ""
 
-#: src/Import/ImportReport.php:351
+#: src/Import/ImportReport.php:354
 msgid "The record was changed after the package was created (checksum differs)."
 msgstr ""
 
-#: src/Import/ImportReport.php:351
+#: src/Import/ImportReport.php:354
 msgid "Export the package again from the source system."
 msgstr ""
 
-#: src/Import/ImportReport.php:356
+#: src/Import/ImportReport.php:359
 msgid "The media file is not allowed: its type is not on the allowlist or its content does not match the file type."
 msgstr ""
 
-#: src/Import/ImportReport.php:356
+#: src/Import/ImportReport.php:359
 msgid "Replace the file with an allowed image, audio, video, PDF or subtitle file and export the package again."
 msgstr ""
 
-#: src/Import/ImportReport.php:358
+#: src/Import/ImportReport.php:361
 msgid "The object depends on another object that could not be imported."
 msgstr ""
 
-#: src/Import/ImportReport.php:358
+#: src/Import/ImportReport.php:361
 msgid "Fix the object it depends on; this object is imported with it."
 msgstr ""
 
-#: src/Import/ImportReport.php:360
+#: src/Import/ImportReport.php:363
 msgid "The object could not be saved."
 msgstr ""
 
-#: src/Import/ImportReport.php:360
+#: src/Import/ImportReport.php:363
 msgid "Check the object in the source system and import the package again."
 msgstr ""
 
-#: src/Import/ImportReport.php:362
+#: src/Import/ImportReport.php:365
 msgid "Too many objects failed, so the import was stopped."
 msgstr ""
 
-#: src/Import/ImportReport.php:362
+#: src/Import/ImportReport.php:365
 msgid "Look for a common cause in the report, fix it and import again."
 msgstr ""
 
-#: src/Import/ImportReport.php:364
+#: src/Import/ImportReport.php:367
 msgid "The import was cancelled."
 msgstr ""
 
-#: src/Import/ImportReport.php:364
+#: src/Import/ImportReport.php:367
 msgid "Discard the import or resume it."
 msgstr ""
 
-#: src/Import/ImportReport.php:367
+#: src/Import/ImportReport.php:370
 msgid "The import stopped responding."
 msgstr ""
 
-#: src/Import/ImportReport.php:367
+#: src/Import/ImportReport.php:370
 msgid "Resume the import."
 msgstr ""
 
-#: src/Import/ImportReport.php:369
+#: src/Import/ImportReport.php:372
 msgid "The database was temporarily unavailable."
 msgstr ""
 
-#: src/Import/ImportReport.php:369
+#: src/Import/ImportReport.php:372
 msgid "The import resumes automatically; otherwise resume it."
 msgstr ""
 
-#: src/Import/ImportReport.php:371
+#: src/Import/ImportReport.php:374
 msgid "A newer import of the same source was activated in the meantime."
 msgstr ""
 
-#: src/Import/ImportReport.php:371
+#: src/Import/ImportReport.php:374
 msgid "Discard this import."
 msgstr ""
 
-#: src/Import/ImportReport.php:373
+#: src/Import/ImportReport.php:376
 msgid "The stored package copy is missing or was changed."
 msgstr ""
 
-#: src/Import/ImportReport.php:373
+#: src/Import/ImportReport.php:376
 msgid "Upload and validate the package again."
 msgstr ""
 
-#: src/Import/ImportReport.php:375
+#: src/Import/ImportReport.php:378
 msgid "The person who approved the import no longer has the required rights."
 msgstr ""
 
-#: src/Import/ImportReport.php:375
+#: src/Import/ImportReport.php:378
 msgid "Approve and start the import again with an account that may publish courses."
 msgstr ""
 
-#: src/Import/ImportReport.php:377
+#: src/Import/ImportReport.php:380
 msgid "The import stopped because of an unexpected error."
 msgstr ""
 
-#: src/Import/ImportReport.php:377
+#: src/Import/ImportReport.php:380
 msgid "Resume the import; if it stops again, contact support with the report."
 msgstr ""
 
@@ -9769,18 +9793,18 @@ msgstr ""
 msgid "Import %s"
 msgstr ""
 
-#: src/Import/PackageValidator.php:305
+#: src/Import/PackageValidator.php:306
 msgid "This file is not a Course Captain package. Only packages created under \"Import content > Course export\" can be imported: export the course there on the source site and upload that file."
 msgstr ""
 
 #. translators: 1: lowest schema version, 2: highest schema version such as 1.0.x
-#: src/Import/PackageValidator.php:310
+#: src/Import/PackageValidator.php:311
 #, php-format
 msgid "The package has no valid schema version. This site imports schema versions %1$s to %2$s. Export the package again with a matching version and upload that file."
 msgstr ""
 
 #. translators: 1: schema version of the package, 2: lowest schema version, 3: highest schema version such as 1.0.x
-#: src/Import/PackageValidator.php:313
+#: src/Import/PackageValidator.php:314
 #, php-format
 msgid "The package has schema version %1$s, but this site imports only schema versions %2$s to %3$s. Export the package again with a matching version and upload that file."
 msgstr ""
@@ -10256,38 +10280,38 @@ msgstr ""
 #. translators: 1: question number, 2: number of questions
 #. translators: 1: position, 2: number of questions
 #: src/Learner/ExamRoom.php:264
-#: src/Learner/QuizView.php:239
+#: src/Learner/QuizView.php:240
 #, php-format
 msgid "Question %1$s of %2$s"
 msgstr ""
 
 #: src/Learner/ExamRoom.php:277
-#: src/Learner/QuizView.php:244
-#: src/Learner/TrainerView.php:320
+#: src/Learner/QuizView.php:245
+#: src/Learner/TrainerView.php:321
 msgid "Show model answer"
 msgstr ""
 
 #: src/Learner/ExamRoom.php:281
-#: src/Learner/QuizView.php:246
-#: src/Learner/TrainerView.php:322
+#: src/Learner/QuizView.php:247
+#: src/Learner/TrainerView.php:323
 msgid "Model answer:"
 msgstr ""
 
 #: src/Learner/ExamRoom.php:282
-#: src/Learner/QuizView.php:247
-#: src/Learner/TrainerView.php:323
+#: src/Learner/QuizView.php:248
+#: src/Learner/TrainerView.php:324
 msgid "Did you know the answer?"
 msgstr ""
 
 #: src/Learner/ExamRoom.php:284
-#: src/Learner/QuizView.php:248
-#: src/Learner/TrainerView.php:324
+#: src/Learner/QuizView.php:249
+#: src/Learner/TrainerView.php:325
 msgid "Yes, I knew it"
 msgstr ""
 
 #: src/Learner/ExamRoom.php:285
-#: src/Learner/QuizView.php:249
-#: src/Learner/TrainerView.php:325
+#: src/Learner/QuizView.php:250
+#: src/Learner/TrainerView.php:326
 msgid "No, I did not know it"
 msgstr ""
 
@@ -10976,26 +11000,26 @@ msgstr ""
 
 #: src/Learner/LearningArea.php:676
 #: src/Learner/TrainerView.php:130
-#: src/Learner/TrainerView.php:434
+#: src/Learner/TrainerView.php:436
 msgid "Smart practice"
 msgstr ""
 
 #: src/Learner/LearningArea.php:677
 #: src/Learner/TrainerView.php:132
-#: src/Learner/TrainerView.php:435
+#: src/Learner/TrainerView.php:437
 msgid "Practise mistakes"
 msgstr ""
 
 #: src/Learner/LearningArea.php:678
 #: src/Learner/TrainerView.php:136
-#: src/Learner/TrainerView.php:436
+#: src/Learner/TrainerView.php:438
 #: src/Progress/CourseReport.php:126
 msgid "Due reviews"
 msgstr ""
 
 #: src/Learner/LearningArea.php:679
 #: src/Learner/TrainerView.php:133
-#: src/Learner/TrainerView.php:437
+#: src/Learner/TrainerView.php:439
 msgid "Practise exam mistakes"
 msgstr ""
 
@@ -11067,7 +11091,7 @@ msgstr ""
 
 #. translators: %s: course title
 #: src/Learner/LessonView.php:70
-#: src/Learner/TrainerView.php:452
+#: src/Learner/TrainerView.php:454
 #, php-format
 msgid "Back to the course: %s"
 msgstr ""
@@ -11529,81 +11553,81 @@ msgid_plural "Answered: %1$s of %2$s questions, correct: %3$s"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/QuizView.php:203
+#: src/Learner/QuizView.php:204
 msgid "A new attempt has started with newly drawn questions."
 msgstr ""
 
-#: src/Learner/QuizView.php:204
-#: src/Learner/TrainerView.php:419
+#: src/Learner/QuizView.php:205
+#: src/Learner/TrainerView.php:421
 msgid "Please answer the question first."
 msgstr ""
 
-#: src/Learner/QuizView.php:205
-#: src/Learner/TrainerView.php:420
+#: src/Learner/QuizView.php:206
+#: src/Learner/TrainerView.php:422
 msgid "Please give every item its own position."
 msgstr ""
 
-#: src/Learner/QuizView.php:206
-#: src/Learner/TrainerView.php:421
+#: src/Learner/QuizView.php:207
+#: src/Learner/TrainerView.php:423
 msgid "Please check your answer: it is not complete or not valid."
 msgstr ""
 
-#: src/Learner/QuizView.php:250
-#: src/Learner/TrainerView.php:326
+#: src/Learner/QuizView.php:251
+#: src/Learner/TrainerView.php:327
 msgid "Save self-assessment"
-msgstr ""
-
-#: src/Learner/QuizView.php:253
-#: src/Learner/TrainerView.php:329
-msgid "This question type cannot be answered here."
 msgstr ""
 
 #: src/Learner/QuizView.php:254
 #: src/Learner/TrainerView.php:330
+msgid "This question type cannot be answered here."
+msgstr ""
+
+#: src/Learner/QuizView.php:255
+#: src/Learner/TrainerView.php:331
 msgid "Check answer"
 msgstr ""
 
-#: src/Learner/QuizView.php:268
-#: src/Learner/TrainerView.php:344
+#: src/Learner/QuizView.php:269
+#: src/Learner/TrainerView.php:345
 msgid "Saved: you knew the answer."
 msgstr ""
 
-#: src/Learner/QuizView.php:268
-#: src/Learner/TrainerView.php:344
+#: src/Learner/QuizView.php:269
+#: src/Learner/TrainerView.php:345
 msgid "Saved: you did not know the answer yet."
 msgstr ""
 
-#: src/Learner/QuizView.php:270
-#: src/Learner/TrainerView.php:346
+#: src/Learner/QuizView.php:271
+#: src/Learner/TrainerView.php:347
 msgid "Correct!"
 msgstr ""
 
-#: src/Learner/QuizView.php:270
-#: src/Learner/TrainerView.php:346
+#: src/Learner/QuizView.php:271
+#: src/Learner/TrainerView.php:347
 msgid "Not correct."
 msgstr ""
 
-#: src/Learner/QuizView.php:275
-#: src/Learner/TrainerView.php:351
+#: src/Learner/QuizView.php:276
+#: src/Learner/TrainerView.php:352
 msgid "Correct answer:"
 msgid_plural "Correct answers:"
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: correctly answered questions, 2: all questions, 3: percent
-#: src/Learner/QuizView.php:298
+#: src/Learner/QuizView.php:300
 #, php-format
 msgid "You answered all questions. Score: %1$s of %2$s question correct (%3$s %%)."
 msgid_plural "You answered all questions. Score: %1$s of %2$s questions correct (%3$s %%)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/QuizView.php:305
+#: src/Learner/QuizView.php:307
 msgid "Start a new attempt with new questions"
 msgstr ""
 
 #: src/Learner/TrainerView.php:109
-#: src/Learner/TrainerView.php:405
+#: src/Learner/TrainerView.php:407
 msgid "There are no practice questions in this course that you can use right now."
 msgstr ""
 
@@ -11690,39 +11714,39 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: date
-#: src/Learner/TrainerView.php:372
+#: src/Learner/TrainerView.php:374
 #, php-format
 msgid "You know this question well. It comes up again for review on %s."
 msgstr ""
 
-#: src/Learner/TrainerView.php:377
+#: src/Learner/TrainerView.php:379
 msgid "This question comes up again soon so that you can practise it."
 msgstr ""
 
-#: src/Learner/TrainerView.php:379
+#: src/Learner/TrainerView.php:381
 msgid "This question comes up again until you have answered it correctly several times."
 msgstr ""
 
-#: src/Learner/TrainerView.php:391
+#: src/Learner/TrainerView.php:393
 msgid "There are no open mistakes. Well done!"
 msgstr ""
 
-#: src/Learner/TrainerView.php:394
+#: src/Learner/TrainerView.php:396
 msgid "Your latest exam has no mistakes you can practise here. Well done!"
 msgstr ""
 
-#: src/Learner/TrainerView.php:398
+#: src/Learner/TrainerView.php:400
 msgid "All done – no reviews are due."
 msgstr ""
 
 #. translators: %s: date
-#: src/Learner/TrainerView.php:401
+#: src/Learner/TrainerView.php:403
 #, php-format
 msgid "All done – the next review is due on %s."
 msgstr ""
 
 #. translators: %s: course title
-#: src/Learner/TrainerView.php:471
+#: src/Learner/TrainerView.php:473
 #, php-format
 msgid "Practice: %s"
 msgstr ""
@@ -14901,6 +14925,10 @@ msgstr ""
 
 #: src/Publish/PublishGuard.php:52
 msgid "Not published: the course check found blockers. Open \"Publish revision\" for details."
+msgstr ""
+
+#: src/Question/SolutionMedia.php:139
+msgid "Solution material"
 msgstr ""
 
 #: src/Rest/RestContract.php:169

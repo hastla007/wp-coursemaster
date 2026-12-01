@@ -101,6 +101,8 @@ final class UninstallManifest {
 		'course_captain_setting_locks',
 		// Starter content state (R1-18, GM-189).
 		'course_captain_starter_state',
+		// Solution media exist on this site (E-376, MED-005).
+		'course_captain_solution_media',
 	);
 
 	/**
