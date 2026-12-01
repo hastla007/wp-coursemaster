@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Ops;
 
 use CourseCaptain\Connector\ConnectorRegistry;
+use CourseCaptain\Connector\ConnectorSettings;
 use CourseCaptain\Connector\FlowOwnership;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
@@ -45,6 +46,8 @@ final class ConnectorScreen {
 		// R3-17 (E-259, E-644): accept or withdraw the takeover of one Course Captain flow.
 		'integration_flow_accept'   => array( 'flow_accept', false, true ),
 		'integration_flow_withdraw' => array( 'flow_withdraw', false, false ),
+		// R3-14 (K-11, SET-127): settings the connector declares, shown only while it is registered.
+		'integration_settings'      => array( 'settings', false, false ),
 	);
 
 	public const RECONCILE_TRANSIENT = 'ccap_reconcile_';
@@ -116,6 +119,12 @@ final class ConnectorScreen {
 					set_transient( self::RECONCILE_TRANSIENT . $user_id, array( 'connector' => $id ) + $result, 10 * MINUTE_IN_SECONDS );
 					$out['result'] = 'reconcile_done';
 					$out['count']  = $result['checked'];
+					break;
+				case 'settings':
+					$input         = isset( $post['settings'] ) && is_array( $post['settings'] ) ? $post['settings'] : array();
+					$saved         = ConnectorSettings::save( $actor, $id, $input );
+					$out['result'] = 'updated' === $saved['code'] ? 'integration_settings_saved' : 'unchanged';
+					$out['count']  = count( $saved['changed'] );
 					break;
 				case 'flow_accept':
 				case 'flow_withdraw':
@@ -214,12 +223,141 @@ final class ConnectorScreen {
 		}
 		$html .= '</tbody></table>';
 
+		$html .= self::partner_checks( $id );
+		$html .= self::settings( $id, $manage );
 		$html .= self::flows( $id, $manage );
 		$html .= self::failures_table( $id, $list, $manage, $maint );
 		if ( $manage ) {
 			$html .= self::actions( $id, $health, $maint, $list['total'] );
 		}
 		return $html;
+	}
+
+	/**
+	 * R3-14: partner checks contributed by the connector (empty without one).
+	 *
+	 * @param string $id Connector ID.
+	 * @return string
+	 */
+	private static function partner_checks( string $id ): string {
+		$checks = ConnectorSettings::checks( $id );
+		if ( array() === $checks ) {
+			return '';
+		}
+		$labels = array(
+			'good'        => __( 'Good', 'course-captain' ),
+			'recommended' => __( 'Recommended', 'course-captain' ),
+			'critical'    => __( 'Critical', 'course-captain' ),
+		);
+		$html   = '<h3>' . esc_html__( 'Partner diagnosis', 'course-captain' ) . '</h3><p class="description">' . esc_html__( 'These checks come from the connector and describe the partner plugin. Course Captain shows them only while the connector is active.', 'course-captain' ) . '</p>';
+		$html  .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Partner diagnosis', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Check', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Result', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Details', 'course-captain' ) . '</th></tr></thead><tbody>';
+		foreach ( $checks as $check ) {
+			$html .= '<tr><td>' . esc_html( $check['label'] ) . ' <code>' . esc_html( $check['id'] ) . '</code></td><td><strong>' . esc_html( $labels[ $check['status'] ] ) . '</strong></td><td>' . esc_html( $check['detail'] ) . '</td></tr>';
+		}
+		return $html . '</tbody></table>';
+	}
+
+	/**
+	 * R3-14: settings form of a configurable connector (read-only without #20).
+	 *
+	 * @param string $id     Connector ID.
+	 * @param bool   $manage Viewer has #20.
+	 * @return string
+	 */
+	private static function settings( string $id, bool $manage ): string {
+		$info = ConnectorSettings::inspect( $id );
+		if ( array() === $info['fields'] && array() === $info['dropped'] ) {
+			return '';
+		}
+		$values = ConnectorSettings::values( $id );
+		$html   = '<h3>' . esc_html__( 'Connector settings', 'course-captain' ) . '</h3>';
+		if ( array() !== $info['dropped'] ) {
+			/* translators: %s: comma-separated field keys */
+			$html .= '<p class="notice notice-warning inline">' . esc_html( sprintf( __( 'The connector declared settings that Course Captain cannot show: %s. Update the connector.', 'course-captain' ), implode( ', ', $info['dropped'] ) ) ) . '</p>';
+		}
+		if ( array() === $info['fields'] ) {
+			return $html;
+		}
+		if ( ! $manage ) {
+			$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Connector settings', 'course-captain' ) . '</caption><tbody>';
+			foreach ( $info['fields'] as $key => $field ) {
+				$html .= '<tr><th scope="row">' . esc_html( $field['label'] ) . '</th><td>' . esc_html( self::shown( $id, $key, $field, $values[ $key ] ) ) . '</td></tr>';
+			}
+			return $html . '</tbody></table>';
+		}
+		$dom   = 'ccap-connector-settings-' . $id;
+		$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ccap-ops-form"><input type="hidden" name="action" value="' . esc_attr( OpsScreen::ACTION ) . '"><input type="hidden" name="op" value="integration_settings"><input type="hidden" name="connector" value="' . esc_attr( $id ) . '">' . wp_nonce_field( self::nonce_action( 'integration_settings', $id ), '_wpnonce', true, false );
+		$html .= '<table class="form-table" role="presentation"><tbody>';
+		foreach ( $info['fields'] as $key => $field ) {
+			$fid   = $dom . '-' . str_replace( '_', '-', $key );
+			$name  = 'settings[' . $key . ']';
+			$desc  = '' === $field['description'] ? '' : ' aria-describedby="' . esc_attr( $fid ) . '-desc"';
+			$value = $values[ $key ];
+			$html .= '<tr><th scope="row">' . ( in_array( $field['type'], array( 'set', 'bool' ), true ) || ! empty( $field['secret'] ) ? esc_html( $field['label'] ) : '<label for="' . esc_attr( $fid ) . '">' . esc_html( $field['label'] ) . '</label>' ) . '</th><td>';
+			if ( ! empty( $field['secret'] ) ) {
+				/* translators: %s: PHP constant name */
+				$html .= '<p>' . esc_html( self::shown( $id, $key, $field, $value ) ) . '</p><p class="description">' . esc_html( sprintf( __( 'Secrets are only read from the constant %s in wp-config.php and are never shown or stored.', 'course-captain' ), ConnectorSettings::constant_name( $id, $key ) ) ) . '</p>';
+			} elseif ( 'bool' === $field['type'] ) {
+				$html .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="0"><input type="checkbox" id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" value="1"' . checked( true, (bool) $value, false ) . $desc . '> <label for="' . esc_attr( $fid ) . '">' . esc_html( $field['label'] ) . '</label>';
+			} elseif ( 'enum' === $field['type'] ) {
+				$html .= '<select id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '"' . $desc . '>';
+				foreach ( $field['labels'] as $option => $text ) {
+					$html .= '<option value="' . esc_attr( (string) $option ) . '"' . selected( (string) $value, (string) $option, false ) . '>' . esc_html( $text ) . '</option>';
+				}
+				$html .= '</select>';
+			} elseif ( 'set' === $field['type'] ) {
+				$html .= '<fieldset' . $desc . '><legend class="screen-reader-text">' . esc_html( $field['label'] ) . '</legend><input type="hidden" name="' . esc_attr( $name ) . '[]" value="">';
+				foreach ( $field['labels'] as $option => $text ) {
+					$oid   = $fid . '-' . str_replace( array( '_', '.' ), '-', (string) $option );
+					$html .= '<input type="checkbox" id="' . esc_attr( $oid ) . '" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( (string) $option ) . '"' . checked( true, in_array( (string) $option, (array) $value, true ), false ) . '> <label for="' . esc_attr( $oid ) . '">' . esc_html( $text ) . '</label><br>';
+				}
+				$html .= '</fieldset>';
+			} elseif ( 'text' === $field['type'] || 'host_list' === $field['type'] ) {
+				$html .= '<textarea id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" rows="3" cols="60"' . $desc . '>' . esc_textarea( is_array( $value ) ? implode( "\n", array_map( 'strval', $value ) ) : (string) $value ) . '</textarea>';
+			} else {
+				$type  = array(
+					'int'   => 'number',
+					'email' => 'email',
+					'url'   => 'url',
+				)[ $field['type'] ] ?? 'text';
+				$range = ( isset( $field['min'] ) ? ' min="' . (int) $field['min'] . '"' : '' ) . ( isset( $field['max'] ) && 'int' === $field['type'] ? ' max="' . (int) $field['max'] . '"' : '' );
+				$html .= '<input type="' . esc_attr( $type ) . '" id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( (string) $value ) . '" class="regular-text"' . $range . $desc . '>';
+			}
+			if ( '' !== $field['description'] ) {
+				$html .= '<p class="description" id="' . esc_attr( $fid ) . '-desc">' . esc_html( $field['description'] ) . '</p>';
+			}
+			$html .= '</td></tr>';
+		}
+		return $html . '</tbody></table><p><button class="button button-primary">' . esc_html__( 'Save connector settings', 'course-captain' ) . '</button></p></form>';
+	}
+
+	/**
+	 * Read-only text of a value (secrets only as set / not set).
+	 *
+	 * @param string               $id    Connector ID.
+	 * @param string               $key   Field key.
+	 * @param array<string, mixed> $field Field.
+	 * @param mixed                $value Value.
+	 * @return string
+	 */
+	private static function shown( string $id, string $key, array $field, $value ): string {
+		if ( ! empty( $field['secret'] ) ) {
+			return defined( ConnectorSettings::constant_name( $id, $key ) ) ? __( 'set in wp-config.php', 'course-captain' ) : __( 'not set', 'course-captain' );
+		}
+		if ( 'bool' === $field['type'] ) {
+			return $value ? __( 'yes', 'course-captain' ) : __( 'no', 'course-captain' );
+		}
+		if ( 'enum' === $field['type'] ) {
+			return (string) ( $field['labels'][ (string) $value ] ?? $value );
+		}
+		if ( is_array( $value ) ) {
+			$texts = array();
+			foreach ( $value as $item ) {
+				$texts[] = (string) ( $field['labels'][ (string) $item ] ?? $item );
+			}
+			return array() === $texts ? '-' : implode( ', ', $texts );
+		}
+		return '' === (string) $value ? '-' : (string) $value;
 	}
 
 	/**

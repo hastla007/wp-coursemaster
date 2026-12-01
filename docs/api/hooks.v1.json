@@ -9,6 +9,7 @@
     "course_captain_certificate_fallback_rendered": "action",
     "course_captain_certificate_renderers": "filter",
     "course_captain_connector_health_thresholds": "filter",
+    "course_captain_connector_settings_changed": "action",
     "course_captain_connector_status_changed": "action",
     "course_captain_country_profiles": "filter",
     "course_captain_csp_frame_hosts": "filter",

@@ -15520,3 +15520,47 @@ msgstr "Link zum Lernbereich"
 msgctxt "block description"
 msgid "Button to the learning area."
 msgstr "Schaltfläche zum Lernbereich."
+
+# R3-14 connector settings and partner diagnosis
+
+msgid "The connector could not run its checks."
+msgstr "Der Connector konnte seine Prüfungen nicht ausführen."
+
+msgid "Connector settings changed"
+msgstr "Connector-Einstellungen geändert"
+
+msgid "Good"
+msgstr "Gut"
+
+msgid "Recommended"
+msgstr "Empfohlen"
+
+msgid "Critical"
+msgstr "Kritisch"
+
+msgid "Partner diagnosis"
+msgstr "Partnerdiagnose"
+
+msgid "These checks come from the connector and describe the partner plugin. Course Captain shows them only while the connector is active."
+msgstr "Diese Prüfungen stammen vom Connector und beschreiben das Partner-Plugin. Course Captain zeigt sie nur, solange der Connector aktiv ist."
+
+msgid "Connector settings"
+msgstr "Connector-Einstellungen"
+
+msgid "Secrets are only read from the constant %s in wp-config.php and are never shown or stored."
+msgstr "Geheimnisse werden nur aus der Konstante %s in der wp-config.php gelesen und nie angezeigt oder gespeichert."
+
+msgid "Save connector settings"
+msgstr "Connector-Einstellungen speichern"
+
+msgid "set in wp-config.php"
+msgstr "in der wp-config.php gesetzt"
+
+msgid "not set"
+msgstr "nicht gesetzt"
+
+msgid "The connector settings were saved."
+msgstr "Die Connector-Einstellungen wurden gespeichert."
+
+msgid "The connector declared settings that Course Captain cannot show: %s. Update the connector."
+msgstr "Der Connector hat Einstellungen gemeldet, die Course Captain nicht anzeigen kann: %s. Aktualisieren Sie den Connector."
