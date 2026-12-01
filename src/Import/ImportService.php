@@ -38,11 +38,17 @@ defined( 'ABSPATH' ) || exit;
  *   dependents; the batch fails only above max(100, 2 %) errors (E-180).
  * - Actions: create/update/unchanged (same hash)/conflict (locally
  *   modified, kept)/archive (missing from a full package; never deleted).
- * - Question revisions and course revisions switch only in `activating`;
- *   learners see the old state until then. Commit and activation run in
- *   budgeted, resumable chunks ({@see ImportRunner}, R1-41).
+ * - Question revisions and course revisions switch only in `activating`,
+ *   per course in one transaction (E-379); learners see the old state until
+ *   then. Commit and activation run in budgeted, resumable chunks
+ *   ({@see ImportRunner}, R1-41).
+ * - The dry run reports per object what the HTML filter would remove
+ *   (IMP-V6.05 warning, counts by kind, E-378) and every conflict
+ *   (IMP-D1.01 warning, `keep_local`); the approval may take the package
+ *   version per object or for all conflicts (E-381, audited).
  * - Rollback creates a new import from the kept package copy that runs the
  *   normal path; old hashes become active again, later content is archived.
+ *   It is refused while another import runs (E-380).
  */
 final class ImportService {
 
@@ -81,6 +87,13 @@ final class ImportService {
 	 * Editorial states that are imported but not published (R0-10 §1.3).
 	 */
 	public const UNPUBLISHED = array( 'draft', 'review', 'approved' );
+
+	/**
+	 * Conflict decisions (`ccap_import_issue.decision`, R0-38 §3.5): local
+	 * wins by default (E-63); the approval may take the package version (E-381).
+	 */
+	public const KEEP_LOCAL  = 'keep_local';
+	public const TAKE_SOURCE = 'take_source';
 
 	/**
 	 * Running import (local edits are not marked as conflicts).
@@ -377,6 +390,19 @@ final class ImportService {
 				'rule'      => $item['rule'],
 			);
 			if ( null === $item['rule'] ) {
+				// Warnings, not object errors: no effect on the threshold (E-378, E-381).
+				if ( isset( $item['html'] ) ) {
+					$state['html'] = (int) ( $state['html'] ?? 0 ) + 1;
+					$buffer[]      = ImportReport::issue( $this->db, $batch, 'preview', $item['entity'], $item['source_id'], 'html_filtered', 'warning', 'W', $item['action'], $item['html'], $item['file'] );
+				}
+				if ( 'conflict' === $item['action'] ) {
+					$state['conflicts'] = (int) ( $state['conflicts'] ?? 0 ) + 1;
+					$buffer[]           = array( 'decision' => self::KEEP_LOCAL ) + ImportReport::issue( $this->db, $batch, 'preview', $item['entity'], $item['source_id'], 'conflict', 'warning', 'W', 'conflict', array(), $item['file'] );
+				}
+				if ( count( $buffer ) >= ImportReport::INSERT_BLOCK ) {
+					ImportReport::insert_many( $this->db, 'ccap_import_issue', $buffer );
+					$buffer = array();
+				}
 				return;
 			}
 			++$state['errors'];
@@ -447,6 +473,8 @@ final class ImportService {
 			// Writing costs about ten times the dry run per record (R0-38 §6.2 M-02/M-03 start values).
 			'estimate_commit' => (int) ceil( 10 * $duration ),
 			'units'           => $total,
+			'html_filtered'   => (int) ( $state['html'] ?? 0 ),
+			'conflicts'       => (int) ( $state['conflicts'] ?? 0 ),
 		);
 		unset( $stats['preview_progress'] );
 		$this->move(
@@ -480,22 +508,97 @@ final class ImportService {
 	/**
 	 * Approve a previewed batch (rights confirmation, audit).
 	 *
-	 * @param Actor $actor Importer.
-	 * @param int   $batch Batch.
+	 * Conflicts (IMP-D1.01) keep the local version by default (E-63). The
+	 * approval may take the package version per object (`entity:source_id`
+	 * keys of the dry run's conflicts) or for all conflicts (E-381); the
+	 * decision is stored on the conflict finding and every takeover is
+	 * audited (`import_conflict_decided`).
+	 *
+	 * @param Actor $actor       Importer.
+	 * @param int   $batch       Batch.
+	 * @param array $take_source Conflicts whose package version is taken (`entity:source_id`).
+	 * @param bool  $take_all    Take the package version of every conflict.
+	 * @phpstan-param list<string> $take_source
 	 * @return void
+	 * @throws CourseException 422 when a chosen object is not a conflict of the dry run.
 	 */
-	public function approve( Actor $actor, int $batch ): void {
+	public function approve( Actor $actor, int $batch, array $take_source = array(), bool $take_all = false ): void {
 		$this->authorize( $actor, $batch, 'approve', array( 'previewed' ) );
-		$this->move(
-			$batch,
-			array( 'previewed' ),
-			'approved',
-			array(
-				'approved_by' => $actor->user_id,
-				'approved_at' => $this->db->now(),
+		$issues    = $this->db->table( 'ccap_import_issue' );
+		$conflicts = array();
+		foreach ( $this->db->rows( $this->db->prepare( "SELECT id, entity, source_id FROM `{$issues}` WHERE batch_id = %d AND phase = 'preview' AND rule = %s ORDER BY id", $batch, ImportReport::code( 'conflict' ) ) ) as $row ) {
+			$conflicts[ (string) $row['entity'] . ':' . (string) $row['source_id'] ] = (int) $row['id'];
+		}
+		$chosen = array();
+		foreach ( array_unique( array_map( 'strval', $take_source ) ) as $key ) {
+			if ( ! isset( $conflicts[ $key ] ) ) {
+				throw new CourseException( 'ccap_validation_failed', 'take_source', 422 );
+			}
+			$chosen[ $key ] = $conflicts[ $key ];
+		}
+		if ( $take_all ) {
+			$chosen = $conflicts;
+		}
+		$this->db->transaction(
+			function () use ( $batch, $actor, $chosen, $issues ): void {
+				$this->move(
+					$batch,
+					array( 'previewed' ),
+					'approved',
+					array(
+						'approved_by' => $actor->user_id,
+						'approved_at' => $this->db->now(),
+					)
+				);
+				foreach ( array_chunk( array_values( $chosen ), 500 ) as $ids ) {
+					$this->db->execute( $this->db->prepare( "UPDATE `{$issues}` SET decision = %s WHERE batch_id = %d AND id IN (" . implode( ',', array_map( 'intval', $ids ) ) . ')', self::TAKE_SOURCE, $batch ) );
+				}
+			}
+		);
+		AuditLog::write(
+			$this->db,
+			$actor,
+			'import_approved',
+			'import_batch',
+			(string) $batch,
+			null,
+			array() === $conflicts ? array() : array(
+				'conflicts'   => count( $conflicts ),
+				'take_source' => count( $chosen ),
+				'take_all'    => $take_all,
 			)
 		);
-		AuditLog::write( $this->db, $actor, 'import_approved', 'import_batch', (string) $batch );
+		foreach ( array_keys( $chosen ) as $key ) {
+			list( $entity, $source ) = explode( ':', $key, 2 );
+			AuditLog::write(
+				$this->db,
+				$actor,
+				'import_conflict_decided',
+				'import_batch',
+				(string) $batch,
+				null,
+				array(
+					'entity'    => $entity,
+					'source_id' => $source,
+					'decision'  => self::TAKE_SOURCE,
+					'scope'     => $take_all ? 'all' : 'object',
+				)
+			);
+		}
+	}
+
+	/**
+	 * Conflict decision of one object of an approved batch (E-381).
+	 *
+	 * @internal Runner use.
+	 * @param int    $batch  Batch.
+	 * @param string $entity Entity.
+	 * @param string $source Source ID.
+	 * @return string {@see KEEP_LOCAL} or {@see TAKE_SOURCE}.
+	 */
+	public function decision( int $batch, string $entity, string $source ): string {
+		$decision = $this->db->scalar( $this->db->prepare( 'SELECT decision FROM `' . $this->db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND entity = %s AND source_id = %s AND phase = 'preview' AND rule = %s ORDER BY id LIMIT 1", $batch, $entity, $source, ImportReport::code( 'conflict' ) ) );
+		return self::TAKE_SOURCE === $decision ? self::TAKE_SOURCE : self::KEEP_LOCAL;
 	}
 
 	/**
@@ -546,13 +649,17 @@ final class ImportService {
 	 * @param int    $batch  Earlier batch.
 	 * @param string $reason Mandatory reason.
 	 * @return int New batch (status `uploaded`).
-	 * @throws CourseException Without reason or copy.
+	 * @throws CourseException Without reason or copy; 409 `ccap_import_busy` while another import runs (E-380).
 	 */
 	public function rollback( Actor $actor, int $batch, string $reason ): int {
 		$row    = $this->authorize( $actor, $batch, 'rollback', array( 'published', 'superseded' ) );
 		$reason = sanitize_textarea_field( $reason );
 		if ( '' === trim( $reason ) ) {
 			throw new CourseException( 'ccap_validation_failed', 'reason', 422 );
+		}
+		if ( $this->running() ) {
+			// E-380: no rollback while another import runs (abort or finish it first).
+			throw new CourseException( 'ccap_import_busy', 'Another import is running.', 409 );
 		}
 		if ( ! is_file( (string) $row['storage_path'] ) ) {
 			throw new CourseException( 'ccap_not_found', 'Package copy no longer kept.', 404 );
@@ -567,6 +674,18 @@ final class ImportService {
 		);
 		AuditLog::write( $this->db, $actor, 'import_rollback_started', 'import_batch', (string) $new, $reason, array( 'rollback_of' => $batch ) );
 		return $new;
+	}
+
+	/**
+	 * Whether an import runs: a batch in `importing`/`activating` or the
+	 * import lease held (E-380).
+	 *
+	 * @return bool
+	 */
+	public function running(): bool {
+		$batch = $this->db->scalar( 'SELECT id FROM `' . $this->db->table( 'ccap_import_batch' ) . "` WHERE status IN ('importing', 'activating') LIMIT 1" );
+		$lease = $this->db->scalar( $this->db->prepare( 'SELECT 1 FROM `' . $this->db->table( 'ccap_lease' ) . '` WHERE name = %s AND expires_at >= %s', ImportRunner::LEASE, $this->db->now() ) );
+		return null !== $batch || null !== $lease;
 	}
 
 	/**
@@ -591,10 +710,10 @@ final class ImportService {
 	 * each entity for full packages.
 	 *
 	 * @internal Used by the dry run and the runner's plan phase.
-	 * @param array<string, mixed>                                                                                                                         $row      Batch row.
-	 * @param array<string, mixed>                                                                                                                         $manifest Manifest.
-	 * @param bool                                                                                                                                         $partial  Partial package.
-	 * @param callable(array{entity: string, source_id: string, action: string, rule: string|null, file: string, record: array<string, mixed>|null}): void $emit Receives each item.
+	 * @param array<string, mixed>                                                                                                                                                                                          $row      Batch row.
+	 * @param array<string, mixed>                                                                                                                                                                                          $manifest Manifest.
+	 * @param bool                                                                                                                                                                                                          $partial  Partial package.
+	 * @param callable(array{entity: string, source_id: string, action: string, rule: string|null, file: string, record: array<string, mixed>|null, html?: array{removed: array<string, int>, fields: list<string>}}): void $emit Receives each item.
 	 * @return array{records: int, files: int}
 	 */
 	public function scan( array $row, array $manifest, bool $partial, callable $emit ): array {
@@ -834,8 +953,16 @@ final class ImportService {
 				'action'    => $action,
 				'rule'      => $rule,
 				'file'      => $file,
-				'record'    => in_array( $action, array( 'create', 'update' ), true ) ? $record : null,
+				// Conflicts carry the record too: the approval may take the package version (E-381).
+				'record'    => in_array( $action, array( 'create', 'update', 'conflict' ), true ) ? $record : null,
 			);
+			if ( null !== $out['record'] ) {
+				// E-378: what the HTML filter would remove (counts by kind, never the content).
+				$html = ImportHtml::findings( $entity, $record );
+				if ( null !== $html ) {
+					$out['html'] = $html;
+				}
+			}
 			if ( 'unchanged' === $action && in_array( $entity, array( 'courses', 'modules' ), true ) && ! array_key_exists( 'rights', $record ) ) {
 				// Rights come from the manifest's `default_rights`, which is not part of the record hash.
 				$out['defaults'] = true;
@@ -1474,14 +1601,7 @@ final class ImportService {
 	 * @return string
 	 */
 	private static function html( string $html ): string {
-		$allowed = wp_kses_allowed_html( 'post' );
-		unset( $allowed['iframe'], $allowed['script'], $allowed['style'], $allowed['form'], $allowed['input'] );
-		foreach ( $allowed as $tag => $attrs ) {
-			if ( is_array( $attrs ) ) {
-				unset( $allowed[ $tag ]['style'] );
-			}
-		}
-		return wp_kses( $html, $allowed, array( 'https', 'mailto' ) );
+		return ImportHtml::filter( $html );
 	}
 
 	/**

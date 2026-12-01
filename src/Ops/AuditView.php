@@ -79,6 +79,7 @@ final class AuditView {
 			'privacy_request_created'        => array( 'privacy', __( 'Data request filed by the person', 'course-captain' ) ),
 			'outbox.replayed'                => array( 'ops', __( 'Event delivery replayed', 'course-captain' ) ),
 			'import_approved'                => array( 'import', __( 'Import approved', 'course-captain' ) ),
+			'import_conflict_decided'        => array( 'import', __( 'Import conflict: package version taken over', 'course-captain' ) ),
 			'import_published'               => array( 'import', __( 'Import published', 'course-captain' ) ),
 			'import_rollback_started'        => array( 'import', __( 'Import rollback started', 'course-captain' ) ),
 			'import_resumed'                 => array( 'import', __( 'Import resumed', 'course-captain' ) ),

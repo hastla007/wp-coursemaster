@@ -32,12 +32,15 @@ defined( 'ABSPATH' ) || exit;
  *
  * - Phases: `plan` (stream the package once into a private NDJSON spool,
  *   SHA-256 kept) → `apply` (chunks from the spool; media first, chunked
- *   by bytes with at least one file per chunk) → status `activating` →
- *   `questions` (switch revisions) → `archive` → `courses` (validator,
- *   one transaction per course, blockers hold the course, E-179; the
- *   course's imported exam rules are published with it) → `blueprints`
- *   (rules of courses outside the package) → `finalize` (`published`,
- *   supersede, audit).
+ *   by bytes with at least one file per chunk; written questions stay
+ *   `pending`, a conflict whose package version the approval took is
+ *   written like an update, E-381) → status `activating` → `archive` →
+ *   `courses` (one transaction per course, R0-10 §3.4, E-379: its question
+ *   revisions switch, the validator runs, its imported exam rules and the
+ *   course revision are published; blockers roll the course back and hold
+ *   it, E-179) → `loose_questions` (questions of no package course,
+ *   course-independent) → `blueprints` (rules of courses outside the
+ *   package) → `finalize` (`published`, supersede, audit).
  * - A chunk is one transaction: lease heartbeat (fencing), objects (each
  *   in a savepoint: a failing object is isolated, E-176), item log,
  *   issues, cursor. "Written" ⇔ "cursor behind it"; a crash repeats at
@@ -589,11 +592,14 @@ final class ImportRunner {
 			case 'apply':
 				return $this->apply_chunk( $actor, $batch, $row, $lease );
 			case 'questions':
-				return $this->publish_chunk( $actor, $batch, $lease );
+				// Cursor of a run started before E-379 (separate question phase); finishes as it began.
+				return $this->questions_chunk( $actor, $batch, $lease, true );
 			case 'archive':
 				return $this->archive_chunk( $actor, $batch, $lease );
 			case 'courses':
 				return $this->course_chunk( $actor, $batch, $row, $lease );
+			case 'loose_questions':
+				return $this->questions_chunk( $actor, $batch, $lease, false );
 			case 'blueprints':
 				return $this->blueprint_chunk( $actor, $batch, $lease );
 			default:
@@ -635,6 +641,7 @@ final class ImportRunner {
 				$manifest,
 				! empty( $stats['partial'] ),
 				static function ( array $item ) use ( $handle, &$counts ): void {
+					unset( $item['html'] );
 					fwrite( $handle, (string) wp_json_encode( $item, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Private spool file.
 					++$counts['lines'];
 					if ( in_array( $item['entity'], array( 'questions', 'flashcards' ), true ) && null !== $item['record'] ) {
@@ -753,7 +760,8 @@ final class ImportRunner {
 					if ( 'error' === $action ) {
 						// Known from the dry run (issue already stored, not counted again, E-180).
 						$outcome = 'error';
-					} elseif ( 'conflict' === $action ) {
+					} elseif ( 'conflict' === $action && ( null === $record || ImportService::TAKE_SOURCE !== $this->service->decision( $batch, $entity, $source ) ) ) {
+						// Local wins (E-63): the object stays, the source change is logged.
 						$object  = $this->service->apply_item( $actor, $batch, $system, $package, $item )['object'];
 						$outcome = 'conflict_kept';
 					} elseif ( 'archive' === $action ) {
@@ -774,6 +782,11 @@ final class ImportRunner {
 							$issues[]                        = ImportReport::issue( $this->db, $batch, 'commit', $entity, $source, 'dependency_failed', 'error', 'O', $action, array(), $file );
 							$failed[ $type . ':' . $source ] = true;
 						} else {
+							$taken = 'conflict' === $action;
+							if ( $taken ) {
+								// E-381: the approval took the package version; written like an update.
+								$item['action'] = 'update';
+							}
 							$this->db->execute( 'SAVEPOINT ccap_import_item' );
 							try {
 								self::fault( 'write', (int) ( $run['line'] ?? 0 ) + $read - 1 );
@@ -791,6 +804,12 @@ final class ImportRunner {
 									// Exam rule written as draft; published with its course in the activation.
 									$message = (string) wp_json_encode( $result['payload'] );
 									$outcome = 'pending';
+								}
+								if ( in_array( $type, ImportService::QUESTION_TYPES, true ) ) {
+									// Written, switched with its course in the activation (E-379).
+									$outcome = 'pending';
+								} elseif ( $taken ) {
+									$outcome = 'conflict_taken';
 								}
 								if ( in_array( $type, ImportService::POST_TYPES, true ) && null !== $object ) {
 									$this->touched[] = $object;
@@ -837,7 +856,7 @@ final class ImportRunner {
 				}
 				$status = null;
 				if ( $end ) {
-					$run['phase']     = 'questions';
+					$run['phase']     = 'archive';
 					$run['after']     = 0;
 					$run['activated'] = true;
 					$status           = 'activating';
@@ -876,47 +895,33 @@ final class ImportRunner {
 	}
 
 	/**
-	 * Phase `questions`: switch the imported revisions (course-independent, E-50).
+	 * Phase `loose_questions`: switch the written revisions of questions that
+	 * belong to no course of this package (course-independent, E-50); those
+	 * of package courses switched with their course (E-379), those of held
+	 * courses stay `held`. Legacy mode: the `questions` phase of a run
+	 * started before E-379 (rows `ok`, cursor `after`, then `archive`).
 	 *
-	 * @param Actor $actor Importer.
-	 * @param int   $batch Batch.
-	 * @param Lease $lease Held lease.
+	 * @param Actor $actor  Importer.
+	 * @param int   $batch  Batch.
+	 * @param Lease $lease  Held lease.
+	 * @param bool  $legacy Cursor of a run started before E-379.
 	 * @return string
 	 */
-	private function publish_chunk( Actor $actor, int $batch, Lease $lease ): string {
+	private function questions_chunk( Actor $actor, int $batch, Lease $lease, bool $legacy ): string {
 		return $this->db->transaction(
-			function () use ( $actor, $batch, $lease ): string {
+			function () use ( $actor, $batch, $lease, $legacy ): string {
 				$stats = $this->lock_stats( $batch, $lease );
 				$run   = (array) $stats['run'];
 				$size  = max( 1, min( self::CHUNK_MAX, $this->next_chunk ?? (int) ( $run['chunk'] ?? self::CHUNK_START ) ) );
 				$log   = $this->db->table( 'ccap_import_item_log' );
-				$rows  = $this->db->rows( $this->db->prepare( "SELECT id, source_id, object_id, message FROM `{$log}` WHERE batch_id = %d AND entity IN ('questions', 'flashcards') AND action IN ('create', 'update') AND outcome = 'ok' AND id > %d ORDER BY id LIMIT %d", $batch, (int) ( $run['after'] ?? 0 ), $size ) );
-				$repo  = QuestionRepository::current();
+				$rows  = $legacy
+					? $this->db->rows( $this->db->prepare( "SELECT id, source_id, object_id, message FROM `{$log}` WHERE batch_id = %d AND entity IN ('questions', 'flashcards') AND action IN ('create', 'update') AND outcome = 'ok' AND id > %d ORDER BY id LIMIT %d", $batch, (int) ( $run['after'] ?? 0 ), $size ) )
+					: $this->db->rows( $this->db->prepare( "SELECT id, source_id, object_id, message FROM `{$log}` WHERE batch_id = %d AND entity IN ('questions', 'flashcards') AND outcome = 'pending' ORDER BY id LIMIT %d", $batch, $size ) );
 				$bad   = array();
-				foreach ( $rows as $row ) {
-					self::fault( 'publish', (int) $row['id'] );
-					$meta     = json_decode( (string) $row['message'], true );
-					$revision = is_array( $meta ) ? (int) ( $meta['revision'] ?? 0 ) : 0;
-					if ( is_array( $meta ) && ! empty( $meta['draft'] ) ) {
-						// Draft/review records are imported but not published (R0-10 §1.3, Q-A3-011).
-						continue;
-					}
-					$this->db->execute( 'SAVEPOINT ccap_import_item' );
-					try {
-						$repo->publish( $actor, (int) $row['object_id'], $revision > 0 ? $revision : null );
-						$this->db->execute( 'RELEASE SAVEPOINT ccap_import_item' );
-					} catch ( CourseException $e ) {
-						if ( self::is_transient( $e ) ) {
-							throw $e;
-						}
-						$this->db->execute( 'ROLLBACK TO SAVEPOINT ccap_import_item' );
-						$bad[] = ImportReport::issue( $this->db, $batch, 'activate', 'questions', (string) $row['source_id'], 'write_failed', 'error', 'O', 'publish', array( 'code' => $e->error_code ) );
-						$this->db->execute( $this->db->prepare( "UPDATE `{$log}` SET outcome = 'failed' WHERE id = %d", (int) $row['id'] ) );
-					}
-				}
+				$this->switch_questions( $actor, $batch, $rows, $bad );
 				ImportReport::insert_many( $this->db, 'ccap_import_issue', $bad );
 				if ( array() === $rows ) {
-					$run['phase'] = 'archive';
+					$run['phase'] = $legacy ? 'archive' : 'blueprints';
 					$run['after'] = 0;
 				} else {
 					$run['after'] = (int) end( $rows )['id'];
@@ -927,6 +932,76 @@ final class ImportRunner {
 				$this->save( $batch, $stats );
 				return 'published_questions';
 			}
+		);
+	}
+
+	/**
+	 * Switch the current revision of written questions (inside the caller's
+	 * transaction). Draft/review records are written but not published (R0-10
+	 * §1.3, Q-A3-011). A question that cannot be published is isolated
+	 * (savepoint, outcome `failed`, finding collected in `$bad`).
+	 *
+	 * @param Actor                      $actor Importer.
+	 * @param int                        $batch Batch.
+	 * @param list<array<string, mixed>> $rows  Item log rows (`id`, `source_id`, `object_id`, `message`).
+	 * @param list<array<string, mixed>> $bad   Findings (appended).
+	 * @return int Revisions switched.
+	 * @throws CourseException Transient database errors (chunk retried).
+	 */
+	private function switch_questions( Actor $actor, int $batch, array $rows, array &$bad ): int {
+		$log      = $this->db->table( 'ccap_import_item_log' );
+		$repo     = QuestionRepository::current();
+		$switched = 0;
+		foreach ( $rows as $row ) {
+			self::fault( 'publish', (int) $row['id'] );
+			$meta     = json_decode( (string) $row['message'], true );
+			$revision = is_array( $meta ) ? (int) ( $meta['revision'] ?? 0 ) : 0;
+			$outcome  = 'ok';
+			if ( ! is_array( $meta ) || empty( $meta['draft'] ) ) {
+				$this->db->execute( 'SAVEPOINT ccap_import_item' );
+				try {
+					$repo->publish( $actor, (int) $row['object_id'], $revision > 0 ? $revision : null );
+					$this->db->execute( 'RELEASE SAVEPOINT ccap_import_item' );
+					++$switched;
+				} catch ( CourseException $e ) {
+					if ( self::is_transient( $e ) ) {
+						throw $e;
+					}
+					$this->db->execute( 'ROLLBACK TO SAVEPOINT ccap_import_item' );
+					$bad[]   = ImportReport::issue( $this->db, $batch, 'activate', 'questions', (string) $row['source_id'], 'write_failed', 'error', 'O', 'publish', array( 'code' => $e->error_code ) );
+					$outcome = 'failed';
+				}
+			}
+			$this->db->execute( $this->db->prepare( "UPDATE `{$log}` SET outcome = %s WHERE id = %d", $outcome, (int) $row['id'] ) );
+		}
+		return $switched;
+	}
+
+	/**
+	 * Written, not yet switched questions of one course of this batch: in a
+	 * pool of one of its modules or in an inline quiz of one of its lessons
+	 * (same relation as {@see \CourseCaptain\Policy\Relations::courses_of_question()}).
+	 * Rows held by another course are included: the activated course
+	 * switches them (a question shared by courses is live in all of them,
+	 * E-50).
+	 *
+	 * @param int $batch  Batch.
+	 * @param int $course Course.
+	 * @return list<array<string, mixed>>
+	 */
+	private function course_questions( int $batch, int $course ): array {
+		$log   = $this->db->table( 'ccap_import_item_log' );
+		$mq    = $this->db->table( 'ccap_module_question' );
+		$cm    = $this->db->table( 'ccap_course_module' );
+		$aq    = $this->db->table( 'ccap_activity_question' );
+		$posts = $this->db->wpdb()->posts;
+		return $this->db->rows(
+			$this->db->prepare(
+				"SELECT l.id, l.source_id, l.object_id, l.message, l.outcome FROM `{$log}` l WHERE l.batch_id = %d AND l.entity IN ('questions', 'flashcards') AND l.outcome IN ('pending', 'held') AND l.object_id IS NOT NULL AND ( l.object_id IN (SELECT mq.question_id FROM `{$mq}` mq JOIN `{$cm}` cm ON cm.module_id = mq.module_id WHERE cm.course_id = %d) OR l.object_id IN (SELECT aq.question_id FROM `{$aq}` aq JOIN `{$posts}` p ON p.ID = aq.activity_id JOIN `{$cm}` cm2 ON cm2.module_id = p.post_parent WHERE cm2.course_id = %d) ) ORDER BY l.id",
+				$batch,
+				$course,
+				$course
+			)
 		);
 	}
 
@@ -965,8 +1040,14 @@ final class ImportRunner {
 	}
 
 	/**
-	 * Phase `courses`: one course per transaction; validator first
-	 * (`context = publish`), blockers hold the course (E-179).
+	 * Phase `courses`: one course per transaction (R0-10 §3.4, E-379). In
+	 * that transaction the written question revisions of the course switch,
+	 * the validator runs (`context = publish`), the course's imported exam
+	 * rules go live and the course revision is published. A blocker or a
+	 * failing publish rolls the whole course back, its questions included,
+	 * and holds it (E-179; its questions stay `held`): learners never see
+	 * switched questions with the old course revision. Running attempts
+	 * keep their frozen revisions (R0-10 §3.6).
 	 *
 	 * @param Actor                $actor Importer.
 	 * @param int                  $batch Batch.
@@ -977,12 +1058,13 @@ final class ImportRunner {
 	 */
 	private function course_chunk( Actor $actor, int $batch, array $row, Lease $lease ): string {
 		$log  = $this->db->table( 'ccap_import_item_log' );
-		$next = $this->db->row( $this->db->prepare( "SELECT id, source_id, object_id FROM `{$log}` WHERE batch_id = %d AND entity = 'courses' AND action NOT IN ('archive', 'error') AND outcome IN ('ok', 'conflict_kept') AND object_id IS NOT NULL AND id > %d ORDER BY id LIMIT 1", $batch, (int) ( self::run_state( $row )['after'] ?? 0 ) ) );
+		$next = $this->db->row( $this->db->prepare( "SELECT id, source_id, object_id FROM `{$log}` WHERE batch_id = %d AND entity = 'courses' AND action NOT IN ('archive', 'error') AND outcome IN ('ok', 'conflict_kept', 'conflict_taken') AND object_id IS NOT NULL AND id > %d ORDER BY id LIMIT 1", $batch, (int) ( self::run_state( $row )['after'] ?? 0 ) ) );
 		if ( null === $next ) {
 			return $this->db->transaction(
 				function () use ( $batch, $lease ): string {
 					$stats                 = $this->lock_stats( $batch, $lease );
-					$stats['run']['phase'] = 'blueprints';
+					$stats['run']['phase'] = 'loose_questions';
+					$stats['run']['after'] = 0;
 					$this->save( $batch, $stats );
 					return 'courses_done';
 				}
@@ -996,9 +1078,14 @@ final class ImportRunner {
 		try {
 			$manifest = (array) json_decode( (string) $row['manifest'], true );
 			return $this->db->transaction(
-				function () use ( $actor, $batch, $lease, $next, $course, $manifest ): string {
-					$stats    = $this->lock_stats( $batch, $lease );
-					$run      = (array) $stats['run'];
+				function () use ( $actor, $batch, $lease, $next, $course, $manifest, $log ): string {
+					$stats     = $this->lock_stats( $batch, $lease );
+					$run       = (array) $stats['run'];
+					$questions = $this->course_questions( $batch, $course );
+					$bad       = array();
+					$this->db->execute( 'SAVEPOINT ccap_import_course' );
+					// Questions first: the validator checks the course with its new questions.
+					$this->switch_questions( $actor, $batch, $questions, $bad );
 					$report   = CourseValidator::validate( $course, 'publish' );
 					$issues   = array();
 					$blockers = 0;
@@ -1028,17 +1115,7 @@ final class ImportRunner {
 							(string) $found['message_key']
 						);
 					}
-					ImportReport::insert_many( $this->db, 'ccap_import_issue', $issues );
-					if ( $blockers > 0 ) {
-						$run['held']    = array_values( array_unique( array_merge( (array) ( $run['held'] ?? array() ), array( $course ) ) ) );
-						$this->audits[] = array(
-							'import_course_held',
-							array(
-								'course'   => $course,
-								'blockers' => $blockers,
-							),
-						);
-					} else {
+					if ( 0 === $blockers ) {
 						self::fault( 'course', $course );
 						/* translators: %s: package ID */
 						$note = sprintf( __( 'Import %s', 'course-captain' ), (string) ( $manifest['package_id'] ?? '' ) );
@@ -1053,23 +1130,34 @@ final class ImportRunner {
 								throw $e;
 							}
 							$this->db->execute( 'ROLLBACK TO SAVEPOINT ccap_import_item' );
-							$blockers       = 1;
-							$run['held']    = array_values( array_unique( array_merge( (array) ( $run['held'] ?? array() ), array( $course ) ) ) );
-							$this->audits[] = array(
-								'import_course_held',
-								array(
-									'course'   => $course,
-									'blockers' => 0,
-								),
-							);
-							ImportReport::insert_many( $this->db, 'ccap_import_issue', array( ImportReport::issue( $this->db, $batch, 'activate', 'courses', (string) $next['source_id'], 'write_failed', 'blocker', 'O', 'activate', array( 'code' => $e->error_code ) ) ) );
+							$blockers = -1;
+							$issues[] = ImportReport::issue( $this->db, $batch, 'activate', 'courses', (string) $next['source_id'], 'write_failed', 'blocker', 'O', 'activate', array( 'code' => $e->error_code ) );
 						}
 					}
+					if ( 0 !== $blockers ) {
+						// Held: nothing of the course goes live, its questions included.
+						$this->db->execute( 'ROLLBACK TO SAVEPOINT ccap_import_course' );
+						$bad = array();
+						$ids = array_map( static fn( array $q ): int => (int) $q['id'], $questions );
+						foreach ( array_chunk( $ids, 500 ) as $chunk ) {
+							$this->db->execute( $this->db->prepare( "UPDATE `{$log}` SET outcome = 'held' WHERE batch_id = %d AND id IN (" . implode( ',', $chunk ) . ')', $batch ) );
+						}
+						$run['held']    = array_values( array_unique( array_merge( (array) ( $run['held'] ?? array() ), array( $course ) ) ) );
+						$this->audits[] = array(
+							'import_course_held',
+							array(
+								'course'   => $course,
+								'blockers' => max( 0, $blockers ),
+							),
+						);
+					}
+					$this->db->execute( 'RELEASE SAVEPOINT ccap_import_course' );
+					ImportReport::insert_many( $this->db, 'ccap_import_issue', array_merge( $issues, $bad ) );
 					$run['after'] = (int) $next['id'];
-					$run['done']  = (int) ( $run['done'] ?? 0 ) + 1;
+					$run['done']  = (int) ( $run['done'] ?? 0 ) + 1 + count( $questions );
 					$stats['run'] = $run;
 					$this->save( $batch, $stats );
-					return $blockers > 0 ? 'course_held' : 'course_activated';
+					return 0 !== $blockers ? 'course_held' : 'course_activated';
 				}
 			);
 		} finally {

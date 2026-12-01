@@ -326,7 +326,7 @@ Phasenreihenfolge über eine Registry: `media → courses → modules → lesson
 | Kurs | neue `ccap_course_revision` je Aktivierung, nur wenn sich `structure_hash` ändert | R0-06 §4.1/§5 |
 | Medium | neuer `sha256` → neuer `storage_key`; die alte Datei bleibt, solange eine Revision sie referenziert (Aufräumen per Retention-Job) | neu (LB überschreibt am selben Schlüssel, `MediaStorage::store` `:164-191`) |
 | Laufende Versuche | bleiben auf `revision_id` und Snapshot, nie Live-Stand | R0-06 §5 Prüfungsversuch-Snapshot |
-| **Rollback** | nur auf einen `published`/`superseded`-Stand, Pflichtbegründung. Er legt einen **neuen** Import aus der aufbewahrten Paketkopie an, der den normalen Weg (Validierung, Dry-run, Freigabe) durchläuft. Ergebnis: alte Hashes wieder aktiv, später hinzugekommene Inhalte archiviert, nichts gelöscht | `rollback` (`:139-164`), `restoreActive` (`:383`), INV-C-097 |
+| **Rollback** | nur auf einen `published`/`superseded`-Stand, Pflichtbegründung; abgelehnt, solange ein anderer Import läuft (`importing`/`activating` oder Import-Lease gehalten, `409 ccap_import_busy`, E-380). Er legt einen **neuen** Import aus der aufbewahrten Paketkopie an, der den normalen Weg (Validierung, Dry-run, Freigabe) durchläuft. Ergebnis: alte Hashes wieder aktiv, später hinzugekommene Inhalte archiviert, nichts gelöscht | `rollback` (`:139-164`), `restoreActive` (`:383`), INV-C-097 |
 | Aufbewahrung Paketkopien | aktives Paket + 2 weitere veröffentlichte; Importe in Arbeit 30 Tage; Zwischen- und Download-Ordner 24 h; Protokoll `unchanged` 14 Tage, sonst 180 Tage (E-44) | `Retention.php:26-30` (INV-C-121) |
 
 Schema-Rollback gibt es nicht. Content-Rollback ist fachlich (R0-06 §6.5).
@@ -336,7 +336,7 @@ Schema-Rollback gibt es nicht. Content-Rollback ist fachlich (R0-06 §6.5).
 Konzept 9.3 verlangt eine ausdrückliche Politik. LB schützt lokal geänderte Datensätze nur für eine Fachentität (`locallyModified`, `EntityImporter.php:608`, INV-C-114) und für Overrides (überleben den Reimport, INV-C-134). Beschluss **E-63**:
 
 - `ccap_source_map.locally_modified = 1` (R0-06 §4.1) wird gesetzt, sobald die Redaktion ein importiertes Objekt ändert. Für Tabellen-Entitäten gilt: lokale Revision mit `created_by` ≠ Import.
-- Dry-run meldet `conflict`, wenn Quelle **und** lokal geändert sind. Standard: **lokal gewinnt** (Objekt wird übersprungen, Quelländerung protokolliert). In der Freigabe kann die Redaktion je Objekt oder pauschal „Quelle übernehmen“ wählen (Audit).
+- Dry-run meldet `conflict`, wenn Quelle **und** lokal geändert sind. Standard: **lokal gewinnt** (Objekt wird übersprungen, Quelländerung protokolliert). In der Freigabe kann die Redaktion je Objekt oder pauschal „Quelle übernehmen“ wählen (Audit `import_conflict_decided` je Übernahme, E-381; Dry-run-Befund `IMP-D1.01` mit `decision`).
 - Overrides (`rights_status` u. a.) überleben jeden Reimport.
 
 ### 3.8 Audit
@@ -598,3 +598,7 @@ Alle Fragen dieses Dokuments sind entschieden (`ENTSCHEIDUNGEN.md`, 16.11.2026).
 |---|---|---|
 | 16.11.2026 | R0-17 §3 | Import per URL: IP-Pinning gegen DNS-Rebinding, nur Port 443, keine privaten/link-lokalen Ziele – **eingearbeitet** in §3.1 |
 | 16.11.2026 | R0-38 Δ-38, E-176 | Fehler in Validierungsstufe V6 sind **Objektfehler** statt `failed` für den ganzen Batch; die Grenze von 50 Fehlern gilt nur noch für die Bildschirmliste, der vollständige Report liegt in `ccap_import_issue` – **eingearbeitet** in §1.4, §3.2 |
+| 25.11.2026 | E-378 (IMP-016) | §3.2 V6 „HTML-Filter-Diff → Warnung“ **umgesetzt**: der Dry-run meldet je Objekt einen Befund `IMP-V6.05` (Warnung, Klasse W) mit Zählwerten je Art (Skript, iframe, Style, sonstige Elemente, Event-Handler, sonstige Attribute, unsichere URL) und den betroffenen Feldern, nie den entfernten Inhalt; Anzeige in der Importmaske |
+| 25.11.2026 | E-379 (IMP-024) | §3.4 Aktivierung **umgesetzt wie beschrieben**: Fragenzeiger und Kursrevision wechseln in einer Transaktion je Kurs (ersetzt die getrennte Fragenphase aus E-50); ein zurückgehaltener Kurs (E-179) schaltet auch seine Fragen nicht; Fragen ohne Kurs im Paket schalten danach kursunabhängig |
+| 25.11.2026 | E-380 (IMP-027) | §3.6 Rollback wird abgelehnt, solange ein anderer Import läuft (`ccap_import_busy`, 409) – **eingearbeitet** |
+| 25.11.2026 | E-381 (IMP-028) | §3.7 „Quelle übernehmen“ je Objekt und pauschal in der Freigabe **umgesetzt** (Standard lokal gewinnt, Audit je Übernahme) – **eingearbeitet** |
