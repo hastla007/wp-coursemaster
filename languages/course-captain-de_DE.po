@@ -15520,3 +15520,126 @@ msgstr "Link zum Lernbereich"
 msgctxt "block description"
 msgid "Button to the learning area."
 msgstr "Schaltfläche zum Lernbereich."
+
+#: src/Admin/MigrationNotice.php:56
+msgid "The database schema is newer than the plugin. Install the matching plugin version or restore database and files together."
+msgstr "Das Datenbankschema ist neuer als das Plugin. Installiere die passende Plugin-Version oder stelle Datenbank und Dateien gemeinsam wieder her."
+
+#: src/Admin/RiskDialog.php:141
+msgid "Change file delivery?"
+msgstr "Dateiauslieferung ändern?"
+
+#: src/Admin/RiskDialog.php:142
+msgid "Protected files are then delivered by the web server; the access check stays with Course Captain. After a move or hosting change downloads can fail."
+msgstr "Geschützte Dateien werden dann vom Webserver ausgeliefert; die Zugriffsprüfung bleibt bei Course Captain. Nach einem Umzug oder Hosterwechsel können Downloads fehlschlagen."
+
+#: src/Admin/RiskDialog.php:143
+msgid "Change delivery"
+msgstr "Auslieferung ändern"
+
+#: src/Admin/SettingsFields.php:375
+msgid "Group language versions in the catalogue"
+msgstr "Sprachversionen im Katalog zusammenfassen"
+
+#: src/Admin/SettingsFields.php:376
+msgid "Shows a course and its translations as one card with a language choice."
+msgstr "Zeigt einen Kurs und seine Übersetzungen als eine Karte mit Sprachauswahl."
+
+#: src/Admin/SettingsFields.php:959
+msgid "Run imports"
+msgstr "Importe ausführen"
+
+#: src/Admin/SettingsFields.php:960
+msgid "WP-CLI is always possible."
+msgstr "WP-CLI ist immer möglich."
+
+#: src/Admin/SettingsFields.php:963
+msgid "In the background (recommended)"
+msgstr "Im Hintergrund (empfohlen)"
+
+#: src/Admin/SettingsFields.php:964
+msgid "In the browser tab"
+msgstr "Im Browser-Tab"
+
+#: src/Admin/SettingsFields.php:968
+msgid "Delivery of protected files"
+msgstr "Auslieferung geschützter Dateien"
+
+#: src/Admin/SettingsFields.php:969
+msgid "PHP works everywhere. The server methods are faster for large files."
+msgstr "PHP funktioniert überall. Die Servermethoden sind bei großen Dateien schneller."
+
+#: src/Admin/SettingsFields.php:973
+msgid "PHP"
+msgstr "PHP"
+
+#: src/Admin/SettingsFields.php:974
+msgid "X-Sendfile (Apache)"
+msgstr "X-Sendfile (Apache)"
+
+#: src/Admin/SettingsFields.php:975
+msgid "X-Accel-Redirect (nginx)"
+msgstr "X-Accel-Redirect (nginx)"
+
+#: src/Admin/SettingsFields.php:979
+msgid "Remove deleted media permanently after"
+msgstr "Gelöschte Medien endgültig entfernen nach"
+
+#: src/Admin/SettingsFields.php:980
+msgid "Unreferenced protected files are deleted after this grace period."
+msgstr "Nicht mehr referenzierte geschützte Dateien werden nach dieser Frist gelöscht."
+
+#: src/Admin/SettingsFields.php:1005
+msgid "Keep error logs for"
+msgstr "Fehlerprotokolle aufbewahren für"
+
+#: src/Admin/SettingsFields.php:1012
+msgid "Keep debug logs for"
+msgstr "Debug-Protokolle aufbewahren für"
+
+#: src/Ops/HealthChecks.php:161
+#: src/Ops/OpsStatus.php:169
+msgid "The database schema is newer than the plugin."
+msgstr "Das Datenbankschema ist neuer als das Plugin."
+
+#: src/Ops/HealthChecks.php:222
+msgid "The maintenance has not run in the last three hours."
+msgstr "Die Wartung ist in den letzten drei Stunden nicht gelaufen."
+
+msgid "The package (ZIP file in the Course Captain package format) contains the course, its modules, published lessons and the questions of the module pools. Learner data, access, results and settings are never part of it. You can import it on another site under Import content."
+msgstr "Das Paket (ZIP-Datei im Course-Captain-Paketformat) enthält den Kurs, seine Module, veröffentlichte Lektionen und die Fragen der Modulpools. Daten von Lernenden, Zugänge, Ergebnisse und Einstellungen sind nie enthalten. Du kannst es auf einer anderen Website unter „Inhalte importieren“ einspielen."
+
+msgid "This video lesson has no subtitles. Add a subtitle file (WebVTT) in the lesson settings."
+msgstr "Diese Videolektion hat keine Untertitel. Füge in den Lektionseinstellungen eine Untertiteldatei (WebVTT) hinzu."
+
+msgid "Answers given while practising and assignment submissions with their files. Deleted after this time; 0 deletes them as soon as the course has ended. Submissions waiting for grading stay."
+msgstr "Antworten beim Üben und Aufgaben-Abgaben mit ihren Dateien. Werden nach dieser Zeit gelöscht; 0 löscht sie, sobald der Kurs beendet ist. Abgaben, die auf eine Bewertung warten, bleiben."
+
+msgid "Learning answers and assignment submissions"
+msgstr "Lernantworten und Aufgaben-Abgaben"
+
+# SET-CC kompetenz: three progress dimensions (Kap. 28)
+
+msgid "Lessons and questions from other sources, and content that learners do not see because its rights are unclear, restricted or expired, are left out. The package lists what was left out."
+msgstr "Lektionen und Fragen aus anderen Quellen sowie Inhalte, die Lernende wegen unklarer, eingeschränkter oder abgelaufener Rechte nicht sehen, werden weggelassen. Das Paket listet, was weggelassen wurde."
+
+msgid "Solution media (optional)"
+msgstr "Lösungsmedien (optional)"
+
+msgid "Solution files from the media library"
+msgstr "Lösungsdateien aus der Mediathek"
+
+msgid "Learners get these files only once the feedback for this question is released: in practice after answering, if correct answers are shown; in exams according to the result settings of the exam. The files become protected. Hold Ctrl or Cmd to choose several files."
+msgstr "Lernende erhalten diese Dateien erst, wenn die Rückmeldung zu dieser Frage freigegeben ist: beim Üben nach dem Antworten, sofern richtige Antworten angezeigt werden; in Prüfungen nach den Ergebniseinstellungen der Prüfung. Die Dateien werden geschützt. Halte Strg oder Cmd gedrückt, um mehrere Dateien zu wählen."
+
+msgid "Solution media: learners get them only after the feedback for this question is released."
+msgstr "Lösungsmedien: Lernende erhalten sie erst, wenn die Rückmeldung zu dieser Frage freigegeben ist."
+
+msgid "Solution material"
+msgstr "Lösungsmaterial"
+
+msgid "A solution medium is not allowed here: only questions can have solution media, and the medium must be protected."
+msgstr "Ein Lösungsmedium ist hier nicht erlaubt: Nur Fragen können Lösungsmedien haben, und das Medium muss geschützt sein."
+
+msgid "Link solution media only to questions and set their access to \"protected\" in the source system, then export the package again."
+msgstr "Verknüpfe Lösungsmedien im Quellsystem nur mit Fragen und setze ihren Zugriff auf „geschützt“; exportiere das Paket dann erneut."

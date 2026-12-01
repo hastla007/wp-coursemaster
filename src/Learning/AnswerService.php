@@ -15,6 +15,7 @@ use CourseCaptain\Policy\Actor;
 use CourseCaptain\Question\QuestionPresenter;
 use CourseCaptain\Question\QuestionRepository;
 use CourseCaptain\Question\QuestionTypes;
+use CourseCaptain\Question\SolutionMedia;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\StorageException;
 
@@ -28,7 +29,8 @@ defined( 'ABSPATH' ) || exit;
  * (`repeated = true`) and counts once; the same key with another answer
  * is a conflict (409); a request still in progress answers 409 until its
  * entry is orphaned (> 300 s). Explanation texts are never part
- * of the Free result (E-20).
+ * of the Free result (E-20); solution media (E-376) only with the
+ * correct answers.
  */
 final class AnswerService {
 
@@ -77,7 +79,7 @@ final class AnswerService {
 	 * @param mixed  $answer          Answer.
 	 * @param string $idempotency_key Client UUID.
 	 * @param string $context         learn|lesson|review.
-	 * @return array{correct: bool, points_milli: int, repeated: bool, attempts: int, correct_ids?: list<string>, streak_counted?: bool|null, progress?: array<string, mixed>}
+	 * @return array{correct: bool, points_milli: int, repeated: bool, attempts: int, correct_ids?: list<string>, solution_media?: list<array{uid: string, name: string, mime_type: string, url: string}>, streak_counted?: bool|null, progress?: array<string, mixed>}
 	 * @throws CourseException `ccap_invalid_answer` for invalid or empty input,
 	 *                         `ccap_idempotency_key_required` (428) without a UUID key.
 	 * @throws \Throwable StorageException on non-duplicate storage errors and any other error
@@ -242,7 +244,7 @@ final class AnswerService {
 	 * @param bool                 $repeated Repeated request.
 	 * @param int|null             $points   Points of this evaluation.
 	 * @param int|null             $attempts Attempts just written by the progress update (null = read).
-	 * @return array{correct: bool, points_milli: int, repeated: bool, attempts: int, correct_ids?: list<string>}
+	 * @return array{correct: bool, points_milli: int, repeated: bool, attempts: int, correct_ids?: list<string>, solution_media?: list<array{uid: string, name: string, mime_type: string, url: string}>}
 	 */
 	private function result( int $user, array $attempt, bool $repeated, ?int $points = null, ?int $attempts = null ): array {
 		$revision = (array) $this->questions->revision( (int) $attempt['revision_id'] );
@@ -263,6 +265,13 @@ final class AnswerService {
 			}
 			$result['correct_ids'] = $ids;
 		}
+		if ( QuestionTypes::FLASHCARD !== $revision['question_type'] && self::show_correct_answers() ) {
+			// E-376: solution media only after the answer, with the correct answers.
+			$media = SolutionMedia::current()->of_revisions( array( (int) $attempt['revision_id'] ) )[ (int) $attempt['revision_id'] ] ?? array();
+			if ( array() !== $media ) {
+				$result['solution_media'] = $media;
+			}
+		}
 		return $result;
 	}
 
@@ -270,9 +279,11 @@ final class AnswerService {
 	 * Learning feedback: `show_correct_answers` (default true, R0-08 §4.5),
 	 * only effective while `visibility` is not `never` (R0-27 SET-064, B-5).
 	 *
+	 * Also releases the solution media of an answered question (E-376).
+	 *
 	 * @return bool
 	 */
-	private static function show_correct_answers(): bool {
+	public static function show_correct_answers(): bool {
 		$feedback = \CourseCaptain\Settings\Settings::get( 'learning.feedback' );
 		if ( ! is_array( $feedback ) ) {
 			return true;

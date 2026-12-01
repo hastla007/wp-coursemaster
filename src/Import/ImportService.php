@@ -622,14 +622,15 @@ final class ImportService {
 	 */
 	private static function scan_state( bool $partial ): array {
 		return array(
-			'partial' => $partial,
-			'unit'    => 0,
-			'seen'    => array(),
-			'failed'  => array(),
-			'paths'   => array(),
-			'invalid' => 0,
-			'records' => 0,
-			'files'   => 0,
+			'partial'      => $partial,
+			'unit'         => 0,
+			'seen'         => array(),
+			'failed'       => array(),
+			'paths'        => array(),
+			'public_media' => array(),
+			'invalid'      => 0,
+			'records'      => 0,
+			'files'        => 0,
 		);
 	}
 
@@ -771,6 +772,9 @@ final class ImportService {
 			if ( 'media' === $entity && isset( $record['path'] ) ) {
 				$state['paths'][ (string) $record['path'] ] = true;
 			}
+			if ( 'media' === $entity && 'public' === ( $record['access'] ?? 'protected' ) ) {
+				$state['public_media'][ $source ] = true;
+			}
 			if ( null === $rule && Canonical::hash( $record ) !== ( $record['hash'] ?? '' ) ) {
 				$rule = 'hash_mismatch';
 			}
@@ -786,6 +790,10 @@ final class ImportService {
 			}
 			if ( null === $rule && 'media' === $entity ) {
 				$rule = ImportMedia::record_error( $record, $context['files'], $context['rejected'] );
+			}
+			if ( null === $rule && in_array( $entity, array( 'questions', 'flashcards', 'lessons' ), true ) ) {
+				// E-376: solution media only on questions and only protected.
+				$rule = ImportMedia::solution_error( $entity, $record, (array) ( $state['public_media'] ?? array() ) );
 			}
 			if ( null === $rule && 'blueprints' === $entity ) {
 				$rule = ImportBlueprints::record_error( $record );

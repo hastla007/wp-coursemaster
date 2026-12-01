@@ -261,6 +261,7 @@ final class TrainerView {
 					'correct'     => ! empty( $result['correct'] ),
 					'self'        => QuestionTypes::OPEN_TEXT === $type,
 					'correct_txt' => $correct,
+					'solution'    => (array) ( $result['solution_media'] ?? array() ),
 					'status'      => (string) ( $result['progress']['status'] ?? '' ),
 					'due_at'      => isset( $result['progress']['due_at'] ) ? (string) $result['progress']['due_at'] : null,
 				),
@@ -354,6 +355,7 @@ final class TrainerView {
 			}
 			$html .= '</ul>';
 		}
+		$html .= \CourseCaptain\Question\SolutionMedia::html( (array) ( $result['solution'] ?? array() ) );
 		$html .= '<p>' . esc_html( self::stage_text( (string) ( $result['status'] ?? '' ), $result['due_at'] ?? null ) ) . '</p>';
 		return $html . '</section>';
 	}

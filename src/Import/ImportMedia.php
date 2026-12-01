@@ -57,6 +57,12 @@ final class ImportMedia {
 	);
 
 	/**
+	 * Package and stored role of solution media (E-376, schema 1.1): only
+	 * valid on questions and only for protected media.
+	 */
+	public const SOLUTION = 'solution';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Database $db Database access.
@@ -271,9 +277,17 @@ final class ImportMedia {
 			if ( ! is_array( $link ) ) {
 				continue;
 			}
-			$row = $this->db->row( $this->db->prepare( "SELECT m.id, m.media_type FROM `{$media}` m JOIN `" . $this->db->table( 'ccap_source_map' ) . "` s ON s.object_id = m.id AND s.object_type = 'media' WHERE s.source_system = %s AND s.source_id = %s AND m.status = 'active'", $system, (string) ( $link['media'] ?? '' ) ) );
+			$row = $this->db->row( $this->db->prepare( "SELECT m.id, m.media_type, m.access FROM `{$media}` m JOIN `" . $this->db->table( 'ccap_source_map' ) . "` s ON s.object_id = m.id AND s.object_type = 'media' WHERE s.source_system = %s AND s.source_id = %s AND m.status = 'active'", $system, (string) ( $link['media'] ?? '' ) ) );
 			if ( null === $row ) {
 				continue;
+			}
+			$solution = self::SOLUTION === (string) ( $link['role'] ?? '' );
+			if ( $solution && ( 'question_revision' !== $object_type || 'protected' !== (string) $row['access'] ) ) {
+				// E-376: a solution medium is never linked elsewhere and never public (the validator reports it).
+				continue;
+			}
+			if ( $solution ) {
+				\CourseCaptain\Question\SolutionMedia::mark_in_use();
 			}
 			$this->db->execute(
 				$this->db->prepare(
@@ -307,6 +321,27 @@ final class ImportMedia {
 			return 'subtitle';
 		}
 		return self::ROLE_MAP[ $role ][ $media_type ] ?? 'attachment';
+	}
+
+	/**
+	 * Validator rule for the `solution` role (E-376): only questions carry
+	 * solution media, and only protected media of the package.
+	 *
+	 * @param string               $entity Entity of the record.
+	 * @param array<string, mixed> $record Record.
+	 * @param array<string, bool>  $open   Source IDs of public media records seen so far.
+	 * @return string|null `solution_media` or null.
+	 */
+	public static function solution_error( string $entity, array $record, array $open ): ?string {
+		foreach ( (array) ( $record['media'] ?? array() ) as $link ) {
+			if ( ! is_array( $link ) || self::SOLUTION !== (string) ( $link['role'] ?? '' ) ) {
+				continue;
+			}
+			if ( 'questions' !== $entity || isset( $open[ (string) ( $link['media'] ?? '' ) ] ) ) {
+				return 'solution_media';
+			}
+		}
+		return null;
 	}
 
 	/**

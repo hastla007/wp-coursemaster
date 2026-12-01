@@ -397,7 +397,7 @@ final class ExamRoom {
 					number_format_i18n( (int) $question['position'] ),
 					! empty( $question['correct'] ) ? __( 'correct', 'course-captain' ) : __( 'incorrect', 'course-captain' )
 				)
-			) . '</li>';
+			) . \CourseCaptain\Question\SolutionMedia::html( (array) ( $question['solution_media'] ?? array() ) ) . '</li>';
 		}
 		return $html . '</ol><p><a href="' . esc_url( LearningArea::url() ) . '">' . esc_html__( 'Back to my learning', 'course-captain' ) . '</a></p>';
 	}
