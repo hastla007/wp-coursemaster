@@ -574,7 +574,7 @@ final class SettingsRetention2Test extends SchemaTestCase {
 				'updated_at'  => self::ago( 30 ),
 			)
 		);
-		$manual  = $service->grant_manual( Actor::user( $this->admin ), $learner, $this->course, wp_generate_uuid4(), 'Trial' );
+		$manual  = $service->grant_manual( Actor::user( $this->admin ), $learner, $this->course, wp_generate_uuid4(), 'Test reason: Trial' );
 		$foreign = $this->grant(
 			array(
 				'user_id'    => $other,

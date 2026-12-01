@@ -155,7 +155,7 @@ final class FlowHandoverTest extends SchemaTestCase {
 	 */
 	private function grant(): int {
 		$user = (int) self::factory()->user->create( array( 'user_email' => 'flw-' . strtolower( wp_generate_password( 8, false ) ) . '@example.org' ) );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		return $user;
 	}
 

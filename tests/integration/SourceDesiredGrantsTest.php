@@ -341,7 +341,7 @@ final class SourceDesiredGrantsTest extends SchemaTestCase {
 		);
 
 		// A manual extension locks the end against the source (G-14).
-		GrantService::current()->extend( Actor::user( $this->admin ), (int) $this->grant( 'a' )['id'], '2035-12-31 00:00:00', 'Goodwill' );
+		GrantService::current()->extend( Actor::user( $this->admin ), (int) $this->grant( 'a' )['id'], '2035-12-31 00:00:00', 'Goodwill extension' );
 		self::assertSame( 0, $this->change( 'a', array( 'status' => 'running' ) )['changed'] );
 		self::assertSame( '2035-12-31 00:00:00', $this->grant( 'a' )['valid_until'] );
 	}

@@ -410,7 +410,7 @@ final class Relations {
 				$reason = self::stronger_reason( $reason, 'pending' );
 				continue;
 			}
-			if ( null !== $row['valid_until'] && (string) $row['valid_until'] <= $now ) {
+			if ( null !== $row['valid_until'] && (string) $row['valid_until'] < $now ) {
 				$reason = self::stronger_reason( $reason, 'expired' );
 				continue;
 			}
@@ -444,7 +444,7 @@ final class Relations {
 		$now   = $this->db->now();
 		return null !== $this->db->scalar(
 			$this->db->prepare(
-				"SELECT 1 FROM `{$table}` WHERE course_id = %d AND access_type = 'free' AND (module_id IS NULL OR module_id = 0 OR module_id = %d) AND (valid_from IS NULL OR valid_from <= %s) AND (valid_until IS NULL OR valid_until > %s) LIMIT 1",
+				"SELECT 1 FROM `{$table}` WHERE course_id = %d AND access_type = 'free' AND (module_id IS NULL OR module_id = 0 OR module_id = %d) AND (valid_from IS NULL OR valid_from <= %s) AND (valid_until IS NULL OR valid_until >= %s) LIMIT 1",
 				$course_id,
 				$module_id,
 				$now,

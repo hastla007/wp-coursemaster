@@ -12,6 +12,7 @@ namespace CourseCaptain\Admin;
 use CourseCaptain\Assignment\AssignmentService;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -133,7 +134,7 @@ final class GradingArea {
 			array(
 				'ccap_points_invalid'                 => __( 'Not graded: enter the points as a whole number.', 'course-captain' ),
 				'ccap_grade_invalid_points'           => __( 'Not graded: the points must be between 0 and the maximum.', 'course-captain' ),
-				'ccap_grade_invalid_reason_required'  => __( 'Not graded: a new evaluation needs a reason.', 'course-captain' ),
+				'ccap_reason_required'                => Reason::message(),
 				'ccap_grade_invalid_comment_required' => __( 'Not returned: write a comment that tells the learner what to revise.', 'course-captain' ),
 				'ccap_version_conflict'               => __( 'Nothing changed: this submission was already graded or returned in the meantime.', 'course-captain' ),
 			),

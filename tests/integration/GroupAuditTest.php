@@ -163,7 +163,7 @@ final class GroupAuditTest extends SchemaTestCase {
 		$db = Database::current();
 		$db->execute( $db->prepare( 'UPDATE `' . $db->table( 'ccap_grant' ) . '` SET valid_until = %s, valid_until_locked = 1 WHERE seat_id = %d', $db->now( -3600 ), $seats[1] ) );
 
-		self::assertSame( 'ccap_conflict', $this->op( 'reinstate', $group, array( 'reason' => 'x' ), $this->admin )['result'], 'only ended groups' );
+		self::assertSame( 'ccap_conflict', $this->op( 'reinstate', $group, array( 'reason' => 'x (test case)' ), $this->admin )['result'], 'only ended groups' );
 		self::assertSame(
 			'ok',
 			$this->op(
@@ -260,13 +260,13 @@ final class GroupAuditTest extends SchemaTestCase {
 			self::assertSame( array( 'revoked' ), array_column( self::grants( $seat ), 'status' ) );
 		}
 		try {
-			$service->reinstate( Actor::user( $this->admin ), $group, 'again' );
+			$service->reinstate( Actor::user( $this->admin ), $group, 'again, second time' );
 			self::fail( 'second reinstatement' );
 		} catch ( CourseException $e ) {
 			self::assertSame( 'ccap_conflict', $e->error_code );
 		}
 		try {
-			$service->reinstate( Actor::user( $this->admin ), 999999, 'x' );
+			$service->reinstate( Actor::user( $this->admin ), 999999, 'Ticket 999: unknown group' );
 			self::fail( 'unknown group' );
 		} catch ( CourseException $e ) {
 			self::assertSame( 'ccap_not_found', $e->error_code );

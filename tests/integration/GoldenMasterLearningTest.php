@@ -282,7 +282,7 @@ final class GoldenMasterLearningTest extends SchemaTestCase {
 
 		// Staff needs the right and a reason; another learner may not reset.
 		$admin = Actor::user( $this->fx['users']['admin'] );
-		$this->rejected( fn() => ProgressReset::current()->reset_course( $admin, $lea->user_id, $course ), 'ccap_invalid_param' );
+		$this->rejected( fn() => ProgressReset::current()->reset_course( $admin, $lea->user_id, $course ), 'ccap_reason_required' );
 		$e = $this->rejected( fn() => ProgressReset::current()->reset_course( Actor::user( $this->fx['users']['tutor'] ), $lea->user_id, $course, 'Support' ), 'ccap_forbidden' );
 		self::assertSame( 403, $e->status );
 		$this->rejected( fn() => ProgressReset::current()->reset_course( $admin, $lea->user_id, 999999, 'Support' ), 'ccap_not_found' );

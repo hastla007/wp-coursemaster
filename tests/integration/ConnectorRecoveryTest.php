@@ -128,7 +128,7 @@ final class ConnectorRecoveryTest extends SchemaTestCase {
 	 */
 	private function grant(): int {
 		$user = (int) self::factory()->user->create();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		return $user;
 	}
 
@@ -371,7 +371,7 @@ final class ConnectorRecoveryTest extends SchemaTestCase {
 	 */
 	public function test_MON_003_failed_event_view_has_metadata_only(): void {
 		$this->connect( new FakeConnector() );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::kill( 'fake-shop' );
 		$support = (int) self::factory()->user->create( array( 'role' => 'ccap_support' ) );
 		$list    = ConnectorRecovery::current()->failures( Actor::user( $support ), 'fake-shop' );
@@ -500,6 +500,14 @@ final class ConnectorRecoveryTest extends SchemaTestCase {
 		try {
 			$service->discard( Actor::user( $this->admin ), 'fake-shop', null, 'short' );
 			self::fail( 'reason' );
+		} catch ( CourseException $e ) {
+			self::assertSame( 'ccap_reason_required', $e->error_code );
+			self::assertSame( array( 'reason' => 'reason_too_short' ), $e->data['errors'], 'E-372: shared validator with field error' );
+		}
+		try {
+			// E-372: nine characters after trim are not enough.
+			$service->discard( Actor::user( $this->admin ), 'fake-shop', null, "   123456789 \n " );
+			self::fail( 'trimmed reason' );
 		} catch ( CourseException $e ) {
 			self::assertSame( 'ccap_reason_required', $e->error_code );
 		}
@@ -762,7 +770,7 @@ final class ConnectorRecoveryTest extends SchemaTestCase {
 	 */
 	public function test_MON_009_detail_page(): void {
 		$this->connect( new FakeConnector() );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::kill( 'fake-shop' );
 		$support = (int) self::factory()->user->create( array( 'role' => 'ccap_support' ) );
 		wp_set_current_user( $support );
@@ -898,7 +906,7 @@ final class ConnectorRecoveryTest extends SchemaTestCase {
 	 */
 	public function test_MON_011_cli_and_diagnostics_without_leak(): void {
 		$this->connect( new FakeConnector() );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::kill( 'fake-shop' );
 		$outputs = array();
 		foreach ( array( 'integrations health', 'integrations failures' ) as $command ) {

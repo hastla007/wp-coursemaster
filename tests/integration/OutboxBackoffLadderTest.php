@@ -96,7 +96,7 @@ final class OutboxBackoffLadderTest extends SchemaTestCase {
 	 * One manual grant (3 `cache` deliveries, 1 `notification` delivery).
 	 */
 	private function grant(): void {
-		GrantService::current()->grant_manual( Actor::user( $this->ids[0] ), $this->ids[1], $this->ids[2], wp_generate_uuid4(), 'x' );
+		GrantService::current()->grant_manual( Actor::user( $this->ids[0] ), $this->ids[1], $this->ids[2], wp_generate_uuid4(), 'Test reason: x' );
 	}
 
 	/**

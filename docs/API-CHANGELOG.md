@@ -77,3 +77,20 @@ Jeder Eintrag nennt: Version · Art (added/deprecated/removed/security) · Eleme
 - **added** · Partner-Mindestversion im Handshake (R3-19, E-660): `PartnerDetection::active( string $version, string $required = '' )` (optionaler Partner-Versionsbereich), `PartnerDetection::version_supported()`, `ContractRange::below()`; neue Zustandsgründe `active_incompatible/version_too_low|version_too_high` für registrierte Connectoren; `ccap_incompatible_contract` aus Befehlen trägt jetzt `data.reason` (`connector_contract_mismatch`, `version_too_low`, `version_too_high`). **fixed** · `source.sync` und Reconcile schreiben Grant-Ereignisse mit dem Akteur `connector:<connector-id>` wie die übrigen Befehle (bisher `connector:<source_type>`, bei Quelltypen mit `_` außerhalb des Envelope-Formats `actor_ref`; E-661); `GrantReconciler::reconcile()` nimmt optional den handelnden Akteur. Keine neuen Hooks oder Routen
 - **changed (vor Release)** · Datenschutz-Löschung (R3-06, E-683): `PrivacyService::erase_user()` setzt `user_ref` gespeicherter Outbox-Ereignisse der gelöschten Person auf `null` (Spalte und gespeichertes Envelope, R0-17 §5.2, R0-31 RT-27). Offene Zustellungen – auch die `grant.revoked` mit `account_deleted` – erreichen Connectoren danach mit `user_ref: null`; die Zuordnung läuft über `object_id` (Grant-UID). `user_ref` war im Envelope v1 schon immer optional (`null` erlaubt). Keine neuen Hooks oder Routen
 - **added** · Abfrage `grants` liefert zusätzlich `groups[]` (quellgebundene Platzgruppen der eigenen Quelle und Referenz: `group_uid`, `source_line`, `status`, `seats`, `occupied`, `owner_ref`, `valid_from`, `valid_until`, `source_revision`, `targets`), Merkmal `connectors.source_groups.v1` (R3-06, E-687; Ersatz für direkte Lesezugriffe auf `ccap_group` in Connectoren). **changed (vor Release)** · Datenschutz-Export `cc-grants` enthält `source_id` (Quellreferenz; E-Mail-Adressen darin maskiert, E-688). Keine neuen Hooks oder Routen
+- **changed (vor Release)** · Begründungspflicht für Korrekturaktionen (E-372, SUP-007; keine neuen REST-Routen, keine Hooks):
+  - Ein gemeinsamer Validator `CourseCaptain\Support\Reason::require()` verlangt mindestens 10 Zeichen nach Trim. Sonst kommt `422 ccap_reason_required` mit `errors.<feld> = reason_too_short` und `data.params.min = 10`.
+  - Neuer Katalogtitel „Reason required“.
+  - Geänderte Codes:
+    - `PUT /assignment-submissions/{uid}/grade` bei Neubewertung: `ccap_reason_required` statt `ccap_grade_invalid` (`reason: reason_required`).
+    - Zertifikat ausstellen/korrigieren/widerrufen (Widerruf jetzt auch mit Freitext bei jeder Kategorie), `ExamSessions::regrade()` und Import-Rollback: `ccap_reason_required` statt `ccap_validation_failed`.
+    - Fortschritts-Reset: `ccap_reason_required` statt `ccap_invalid_param`.
+    - `Settings::undo()` mit längeren Fristen: `ccap_reason_required` statt `ccap_validation_failed`; `data.fields.retention` bleibt.
+  - Lernsperre: Freitext für jeden Reason-Code Pflicht.
+  - `ImportService::discard( Actor, int $batch, string $reason )` hat einen neuen Pflichtparameter.
+  - Manuelles Grant-Ende schreibt jetzt Audit `grant.extended` mit `context.ended = true`.
+  - Liste aller Aktionen: `docs/r1/SET-CC-entscheidungen-a.md`.
+- **changed (vor Release)** · Zugangsende inklusiv (E-371, GRANT-014): Zugang gilt bis einschließlich `valid_until` (`now <= valid_until`). Das gilt im Gate, in der Freigabe- und Teilzugangsregel, in der Lernansicht (`access.state`), bei der Gruppengültigkeit, beim Selbsteinschreiben und bei der Verlängerungskette. Der Ablauf-Cron war schon inklusiv.
+- **changed (vor Release)** · Nutzerwerte je Website (E-369, MS-R-05):
+  - Neue User-Optionen `course_captain_notice_state` und `course_captain_certificate_name_public` ersetzen die Netzwerk-Meta `ccap_notice_state` und `ccap_certificate_name_public`.
+  - Backfill `core:0006_user_option_site_scope`: Single Site verschiebt, Multisite kopiert je Site für deren Mitglieder.
+  - Die Altschlüssel werden weiter erst gelöscht, wenn alle Sites der Deinstallation zugestimmt haben.

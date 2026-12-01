@@ -266,7 +266,7 @@ final class GoldenMasterG3Test extends SchemaTestCase {
 		self::assertSame( 'ok', $relations->effective_access( $user, $course, 0, 'view' ) );
 
 		// A source without end makes the combined access permanent.
-		GrantService::current()->grant_manual( Actor::user( $this->fx['users']['admin'] ), $user, $course, wp_generate_uuid4(), 'GM-092', array( 'scopes' => 'download' ) );
+		GrantService::current()->grant_manual( Actor::user( $this->fx['users']['admin'] ), $user, $course, wp_generate_uuid4(), 'Test reason: GM-092', array( 'scopes' => 'download' ) );
 		$state = LearnerQueries::current()->access_state( Actor::user( $user ), $course );
 		self::assertSame( 'active', $state['state'] );
 		self::assertNull( $state['valid_until'] );

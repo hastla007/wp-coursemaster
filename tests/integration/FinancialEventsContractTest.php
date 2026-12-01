@@ -470,7 +470,7 @@ final class FinancialEventsContractTest extends SchemaTestCase {
 				}
 				return $this->remember( $step, '' === $alias ? $from : $alias, $command );
 			case 'manual_grant':
-				return GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->users[ (string) $step['user'] ], $this->courses[ (string) $step['course'] ], wp_generate_uuid4(), 'manual' );
+				return GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->users[ (string) $step['user'] ], $this->courses[ (string) $step['course'] ], wp_generate_uuid4(), 'Test fixture: manual grant' );
 			case 'manual_revoke':
 				$grant = $this->latest( $alias, $this->ref( (string) $step['ref'] ), (string) $step['line'], (string) $step['course'] );
 				return GrantService::current()->transition( Actor::user( $this->admin ), (int) $grant['id'], 'revoked', 'manual_revoke', true );

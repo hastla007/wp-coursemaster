@@ -504,7 +504,7 @@ final class CompatibilityTest extends SchemaTestCase {
 			)
 		);
 		$db      = Database::current();
-		$grant   = GrantService::current()->grant_manual( Actor::user( $this->admin ), $learner, $course, wp_generate_uuid4(), 'x', array( 'valid_until' => $db->now( 60 ) ) );
+		$grant   = GrantService::current()->grant_manual( Actor::user( $this->admin ), $learner, $course, wp_generate_uuid4(), 'Test reason: x', array( 'valid_until' => $db->now( 60 ) ) );
 		PolicyService::flush();
 		self::assertTrue( PolicyService::instance()->decide( Actor::user( $learner ), PolicyService::LEARN, array( $course ) )->allowed );
 		$db->execute( $db->prepare( 'UPDATE `' . $db->table( 'ccap_grant' ) . '` SET valid_until = %s WHERE id = %d', $db->now( -1 ), $grant ) );

@@ -99,19 +99,19 @@ final class SettingsUndoRetentionReasonTest extends SchemaTestCase {
 			Settings::undo( $actor, 'privacy' );
 			self::fail( 'undo restoring a longer period without reason must be refused' );
 		} catch ( CourseException $e ) {
-			self::assertSame( 'ccap_validation_failed', $e->error_code );
+			self::assertSame( 'ccap_reason_required', $e->error_code );
 			self::assertSame( array( 'retention' => 'retention_reason' ), $e->data['fields'] );
 		}
 		self::assertSame( 4, Settings::get( 'privacy.retention' )['audit_log_years'], 'nothing restored' );
 		self::assertGreaterThan( 0, Settings::undo_until( 'privacy' ), 'undo slot kept' );
 
-		// Whitespace only or longer than 500 characters is no reason.
-		foreach ( array( '   ', str_repeat( 'x', Settings::RETENTION_REASON_MAX + 1 ) ) as $bad ) {
+		// Whitespace only, shorter than 10 characters (E-372) or longer than 500 characters is no reason.
+		foreach ( array( '   ', ' Tax 12345 ', str_repeat( 'x', Settings::RETENTION_REASON_MAX + 1 ) ) as $bad ) {
 			try {
 				Settings::undo( $actor, 'privacy', array( Settings::RETENTION_REASON_FIELD => $bad ) );
 				self::fail( 'invalid reason' );
 			} catch ( CourseException $e ) {
-				self::assertSame( 'ccap_validation_failed', $e->error_code );
+				self::assertSame( 'ccap_reason_required', $e->error_code );
 			}
 		}
 

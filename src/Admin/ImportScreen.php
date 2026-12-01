@@ -18,6 +18,7 @@ use CourseCaptain\Import\RightsReleaseForm;
 use CourseCaptain\Learner\LearnerRoutes;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -218,7 +219,7 @@ final class ImportScreen {
 						$out['result'] = 'ccap_confirmation_required';
 						break;
 					}
-					$service->discard( $actor, $batch );
+					$service->discard( $actor, $batch, (string) ( $post['reason'] ?? '' ) );
 					break;
 				case 'rollback':
 					$new           = $service->rollback( $actor, $batch, (string) ( $post['reason'] ?? '' ) );
@@ -309,7 +310,14 @@ final class ImportScreen {
 		if ( str_starts_with( $code, 'import_' ) ) {
 			return '<div class="notice notice-error" role="alert"><p>' . esc_html__( 'The import did not finish. The batch page shows the state; you can resume or discard it.', 'course-captain' ) . '</p></div>';
 		}
-		return AdminUi::notice( $code, array( 'ccap_validation_failed' => __( 'Not done: a reason is required.', 'course-captain' ) ), __( 'Done.', 'course-captain' ) );
+		return AdminUi::notice(
+			$code,
+			array(
+				'ccap_validation_failed' => __( 'Not done: a reason is required.', 'course-captain' ),
+				'ccap_reason_required'   => Reason::message(),
+			),
+			__( 'Done.', 'course-captain' )
+		);
 	}
 
 	/**
@@ -475,7 +483,7 @@ final class ImportScreen {
 	 */
 	private static function actions( int $batch, string $status, int $user_id ): string {
 		$html    = '<h3>' . esc_html__( 'Next step', 'course-captain' ) . '</h3>';
-		$discard = AdminUi::form( self::ACTION, 'discard', $batch, '<p><label><input type="checkbox" name="confirm" value="1"> ' . esc_html__( 'Confirm: discard this import (nothing of it stays)', 'course-captain' ) . '</label></p>', __( 'Discard', 'course-captain' ) );
+		$discard = AdminUi::form( self::ACTION, 'discard', $batch, '<p><label for="ccap-discard-reason-' . (int) $batch . '">' . esc_html__( 'Reason (required, recorded)', 'course-captain' ) . '</label><br><input id="ccap-discard-reason-' . (int) $batch . '" type="text" name="reason" class="large-text" required></p><p><label><input type="checkbox" name="confirm" value="1"> ' . esc_html__( 'Confirm: discard this import (nothing of it stays)', 'course-captain' ) . '</label></p>', __( 'Discard', 'course-captain' ) );
 		switch ( $status ) {
 			case 'validated':
 				return $html . AdminUi::form( self::ACTION, 'preview', $batch, '<p><label><input type="checkbox" name="partial" value="1"> ' . esc_html__( 'Partial package', 'course-captain' ) . '</label></p>', __( 'Start test run', 'course-captain' ), '1' ) . $discard;

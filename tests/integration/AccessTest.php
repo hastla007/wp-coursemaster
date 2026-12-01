@@ -155,9 +155,9 @@ final class AccessTest extends SchemaTestCase {
 		self::assertSame( 'ok', ( new \CourseCaptain\Policy\Relations( Database::current() ) )->effective_access( $this->learners[0], $this->courses[0], 0, 'view' ) );
 
 		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[1], $this->courses[0], wp_generate_uuid4(), ' ' ), 'ccap_reason_required' );
-		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[1], $this->courses[0], wp_generate_uuid4(), 'x', array( 'valid_until' => '2000-01-01 00:00:00' ) ), 'ccap_invalid_param' );
+		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[1], $this->courses[0], wp_generate_uuid4(), 'Test reason: x', array( 'valid_until' => '2000-01-01 00:00:00' ) ), 'ccap_invalid_param' );
 		$trainer = (int) self::factory()->user->create( array( 'role' => 'ccap_trainer' ) );
-		$this->assertRejected( fn() => self::grants()->grant_manual( Actor::user( $trainer ), $this->learners[1], $this->courses[0], wp_generate_uuid4(), 'x' ), 'ccap_forbidden' );
+		$this->assertRejected( fn() => self::grants()->grant_manual( Actor::user( $trainer ), $this->learners[1], $this->courses[0], wp_generate_uuid4(), 'Test reason: x' ), 'ccap_forbidden' );
 		self::assertSame( 1, self::rows_in( 'ccap_grant' ) );
 	}
 
@@ -192,13 +192,13 @@ final class AccessTest extends SchemaTestCase {
 	 */
 	public function test_GRANT_007_009_final_states(): void {
 		$actor = Actor::user( $this->manager );
-		$id    = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x' );
+		$id    = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x' );
 		self::assertSame( S::REVOKED, self::grants()->transition( Actor::cron(), $id, S::REVOKED, 'order_refunded' ) );
 		self::assertSame( 'ignored', self::grants()->transition( Actor::cron(), $id, S::ACTIVE, 'order_paid' ) );
 		self::assertSame( S::REVOKED, self::status( $id ) );
 		self::assertSame( 1, self::rows_in( 'ccap_grant_event', "event_type = 'ignored'" ) );
 
-		$expired = self::grants()->grant_manual( $actor, $this->learners[1], $this->courses[0], wp_generate_uuid4(), 'x', array( 'valid_until' => Database::current()->now( 60 ) ) );
+		$expired = self::grants()->grant_manual( $actor, $this->learners[1], $this->courses[0], wp_generate_uuid4(), 'Test reason: x', array( 'valid_until' => Database::current()->now( 60 ) ) );
 		Database::current()->execute( Database::current()->prepare( 'UPDATE `' . Database::current()->table( 'ccap_grant' ) . '` SET valid_until = %s WHERE id = %d', Database::current()->now( -1 ), $expired ) );
 		self::assertSame( 1, self::grants()->expire_due() );
 		$this->assertRejected( fn() => self::grants()->extend( $actor, $expired, Database::current()->now( 86400 ), 'x' ), 'ccap_conflict' );
@@ -218,8 +218,8 @@ final class AccessTest extends SchemaTestCase {
 	 */
 	public function test_GRANT_010_no_access_change_with_second_source(): void {
 		$actor = Actor::user( $this->manager );
-		$one   = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x' );
-		self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'y', array( 'renewal_mode' => 'parallel' ) );
+		$one   = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x' );
+		self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: y', array( 'renewal_mode' => 'parallel' ) );
 		$before = self::rows_in( 'ccap_outbox_event', "event_type = 'access.changed'" );
 		self::grants()->transition( $actor, $one, S::REVOKED, 'manual_revoke', true );
 		self::assertSame( $before, self::rows_in( 'ccap_outbox_event', "event_type = 'access.changed'" ) );
@@ -233,8 +233,8 @@ final class AccessTest extends SchemaTestCase {
 	 */
 	public function test_GRANT_012_chain_and_restack(): void {
 		$actor  = Actor::user( $this->manager );
-		$first  = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x', array( 'duration_days' => 30 ) );
-		$second = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'y', array( 'duration_days' => 30 ) );
+		$first  = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x', array( 'duration_days' => 30 ) );
+		$second = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: y', array( 'duration_days' => 30 ) );
 		$db     = Database::current();
 		$row    = static fn( int $id ): array => (array) $db->row( $db->prepare( 'SELECT valid_from, valid_until FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $id ) );
 		self::assertSame( $row( $first )['valid_until'], $row( $second )['valid_from'], 'second starts where the first ends' );
@@ -255,7 +255,7 @@ final class AccessTest extends SchemaTestCase {
 	 */
 	public function test_GRANT_015_016_020_precedence_and_retry(): void {
 		$actor = Actor::user( $this->manager );
-		$id    = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x' );
+		$id    = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x' );
 		self::grants()->transition( $actor, $id, S::SUSPENDED, 'manual_suspend', true );
 		self::assertSame( 'ignored', self::grants()->transition( Actor::cron(), $id, S::ACTIVE, 'dispute_won' ) );
 		self::assertSame( S::REVOKED, self::grants()->transition( Actor::cron(), $id, S::REVOKED, 'chargeback_lost' ) );
@@ -285,7 +285,7 @@ final class AccessTest extends SchemaTestCase {
 	 */
 	public function test_GRANT_018_atomic_transition(): void {
 		$actor  = Actor::user( $this->manager );
-		$id     = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x' );
+		$id     = self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x' );
 		$events = self::rows_in( 'ccap_grant_event' );
 		$broken = static fn(): array => array( str_repeat( 'x', 80 ) => array( 'grant.*' ) );
 		add_filter( 'course_captain_internal_subscribers', $broken );
@@ -308,9 +308,9 @@ final class AccessTest extends SchemaTestCase {
 	 */
 	public function test_GRANT_033_dependency_cycle(): void {
 		$actor = Actor::user( $this->manager );
-		self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[1], wp_generate_uuid4(), 'x', array( 'depends_on_course_id' => $this->courses[0] ) );
-		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x', array( 'depends_on_course_id' => $this->courses[1] ) ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'x', array( 'depends_on_course_id' => $this->courses[0] ) ), 'ccap_validation_failed' );
+		self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[1], wp_generate_uuid4(), 'Test reason: x', array( 'depends_on_course_id' => $this->courses[0] ) );
+		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x', array( 'depends_on_course_id' => $this->courses[1] ) ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => self::grants()->grant_manual( $actor, $this->learners[0], $this->courses[0], wp_generate_uuid4(), 'Test reason: x', array( 'depends_on_course_id' => $this->courses[0] ) ), 'ccap_validation_failed' );
 	}
 
 	/**

@@ -709,7 +709,7 @@ final class ImportBatchTest extends SchemaTestCase {
 		self::assertSame( 'publish', get_post_status( self::object( 'course', 'BC-1' ) ), 'course 1 activated in its own transaction' );
 		self::assertSame( 'draft', get_post_status( $second ), 'course 2 unchanged' );
 		try {
-			ImportService::current()->discard( $admin, $batch );
+			ImportService::current()->discard( $admin, $batch, 'Test cleanup: discard batch' );
 			self::fail( 'discard after activation' );
 		} catch ( CourseException $e ) {
 			self::assertSame( 'ccap_import_state', $e->error_code );
@@ -755,13 +755,13 @@ final class ImportBatchTest extends SchemaTestCase {
 		// BIG-016: discard while a step holds the lease.
 		$db->execute( $db->prepare( "INSERT INTO `{$lease}` (name, owner, fence, expires_at, heartbeat_at, created_at) VALUES ('import', 'live-step', 10, %s, %s, %s)", $db->now( 600 ), $db->now(), $db->now() ) );
 		try {
-			ImportService::current()->discard( $admin, $batch );
+			ImportService::current()->discard( $admin, $batch, 'Test cleanup: discard batch' );
 			self::fail( 'discard while running' );
 		} catch ( CourseException $e ) {
 			self::assertSame( 'ccap_import_busy', $e->error_code );
 		}
 		$db->execute( "DELETE FROM `{$lease}` WHERE name = 'import'" );
-		ImportService::current()->discard( $admin, $batch );
+		ImportService::current()->discard( $admin, $batch, 'Test cleanup: discard batch' );
 		self::assertSame( 'discarded', ImportService::current()->get( $batch )['status'] );
 		$after = self::counts();
 		self::assertSame( $before['ccap_question'], $after['ccap_question'], 'created questions removed' );

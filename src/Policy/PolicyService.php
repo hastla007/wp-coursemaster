@@ -782,7 +782,7 @@ final class PolicyService {
 			return Decision::deny( Decision::FORBIDDEN, 'invalid_token' );
 		}
 		$now = Database::current()->now();
-		if ( 'active' !== $group['status'] || ( null !== $group['valid_until'] && (string) $group['valid_until'] <= $now ) || ( null !== $group['valid_from'] && (string) $group['valid_from'] > $now ) ) {
+		if ( 'active' !== $group['status'] || ( null !== $group['valid_until'] && (string) $group['valid_until'] < $now ) || ( null !== $group['valid_from'] && (string) $group['valid_from'] > $now ) ) {
 			return Decision::deny( Decision::FORBIDDEN, 'group_not_active' );
 		}
 		$seat = $target['seat'];

@@ -668,10 +668,10 @@ final class ExamTest extends SchemaTestCase {
 		}
 		self::assertFalse( $sessions->submit( $learner, $session )['passed'] );
 
-		$this->assertRejected( fn() => $sessions->regrade( $learner, $session, 3, 1000, 'mine' ), 'ccap_forbidden' );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 1000, ' ' ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 5000, 'too much' ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 99, 0, 'unknown' ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $sessions->regrade( $learner, $session, 3, 1000, 'mine, own attempt' ), 'ccap_forbidden' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 1000, ' ' ), 'ccap_reason_required' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 5000, 'too much points' ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 99, 0, 'unknown position' ), 'ccap_validation_failed' );
 
 		$out = $sessions->regrade( $admin, $session, 3, 1000, 'Question 3 had two right options' );
 		self::assertSame( 2, $out['evaluation_no'] );
@@ -693,7 +693,7 @@ final class ExamTest extends SchemaTestCase {
 		self::assertSame( array( 'exam.failed', 'exam.reevaluated', 'exam.reevaluated' ), $types );
 
 		$fresh = $this->start( $this->rule() );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $fresh, 1, 0, 'running' ), 'ccap_exam_conflict' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $fresh, 1, 0, 'running attempt' ), 'ccap_exam_conflict' );
 	}
 
 	/**
