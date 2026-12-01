@@ -1346,7 +1346,7 @@ final class CertificateTest extends SchemaTestCase {
 		// The verification page and a correction keep the number.
 		$uid = (string) self::certs( Database::current()->prepare( 'evidence_type = %s AND evidence_id = %d', CertificateService::EVIDENCE_COURSE, $second ) )[0]['certificate_uid'];
 		self::assertSame( 'CERT-' . $year . '-0001', CertificateService::current()->verify( CertificateService::token( $uid, 1 ) )['display_id'] );
-		CertificateService::current()->correct( Actor::user( $this->manager ), $uid, 'name', array( 'holder_name' => 'Neu' ) );
+		CertificateService::current()->correct( Actor::user( $this->manager ), $uid, 'Name laut Antrag korrigiert', array( 'holder_name' => 'Neu' ) );
 		self::assertSame( 'CERT-' . $year . '-0001', json_decode( (string) CertificateService::current()->latest( $uid )['snapshot'], true )['display_id'] );
 
 		// Year boundary: {YEAR} counts per year of issue (site time zone).

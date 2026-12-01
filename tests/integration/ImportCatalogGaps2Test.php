@@ -646,10 +646,10 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		$this->assertRejected( fn() => $service->rollback( $admin, $first, " \n\t " ), 'ccap_reason_required' );
 
 		$second = $this->approved( $this->package( self::records( 2, array( 'text' => ' v2' ) ), 'rb-v2' ) );
-		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_state' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_state' );
 		ImportRunner::current()->start( $admin, $second, false );
 		self::assertSame( 'importing', $service->get( $second )['status'] );
-		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_state' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_state' );
 		// E-380: the published first batch cannot be rolled back while the second one runs.
 		try {
 			$service->rollback( $admin, $first, 'Zurück während Import' );
@@ -666,11 +666,11 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		$table = $db->table( 'ccap_import_batch' );
 		$other = $service->upload( $admin, $this->package( self::records( 1 ), 'rb-other' ) );
 		$db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'activating' WHERE id = %d", $other ) );
-		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_busy' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_busy' );
 		$db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'aborted' WHERE id = %d", $other ) );
 		$lease = $db->table( 'ccap_lease' );
 		$db->execute( $db->prepare( "INSERT INTO `{$lease}` (name, owner, fence, expires_at, heartbeat_at, created_at) VALUES ('import', 'live-step', 7, %s, %s, %s)", $db->now( 600 ), $db->now(), $db->now() ) );
-		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_busy' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_busy' );
 		wp_set_current_user( $this->admin );
 		$form = array(
 			'op'       => 'rollback',
