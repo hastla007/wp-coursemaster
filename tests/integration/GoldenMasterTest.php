@@ -681,7 +681,7 @@ final class GoldenMasterTest extends SchemaTestCase {
 	 * @group GM-033
 	 */
 	public function test_GM_033(): void {
-		GrantService::current()->grant_manual( Actor::user( $this->fx['users']['admin'] ), $this->fx['users']['lea'], $this->fx['courses']['C-B'], NeutralFixture::uuid( 'GM-033' ), 'Fixture' );
+		GrantService::current()->grant_manual( Actor::user( $this->fx['users']['admin'] ), $this->fx['users']['lea'], $this->fx['courses']['C-B'], NeutralFixture::uuid( 'GM-033' ), 'Fixture grant' );
 		PolicyService::flush();
 		$snapshot = json_decode( (string) self::session( $this->start( 'lea', 'ER-B' ) )['row']['snapshot'], true );
 		self::assertTrue( $snapshot['practice'] );

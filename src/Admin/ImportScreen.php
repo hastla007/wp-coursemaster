@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Admin;
 
 use CourseCaptain\Course\CourseException;
+use CourseCaptain\Import\ImportHtml;
 use CourseCaptain\Import\ImportReport;
 use CourseCaptain\Import\ImportService;
 use CourseCaptain\Import\ImportSources;
@@ -18,6 +19,7 @@ use CourseCaptain\Import\RightsReleaseForm;
 use CourseCaptain\Learner\LearnerRoutes;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,6 +47,11 @@ final class ImportScreen {
 	public const MENU_CAP = 'ccap_menu_import';
 	public const CAP      = 'ccap_import_content';
 	public const OPS      = array( 'upload', 'link', 'folder', 'preview', 'approve', 'run', 'discard', 'rollback' );
+
+	/**
+	 * Objects listed per section of the batch page (the report has all).
+	 */
+	private const LIST_LIMIT = 200;
 
 	/**
 	 * Hooks.
@@ -203,7 +210,9 @@ final class ImportScreen {
 				case 'approve':
 				case 'run':
 					if ( 'approve' === $op ) {
-						$service->approve( $actor, $batch );
+						// E-381: package version per conflict or for all; default local wins.
+						$take = array_values( array_filter( array_map( static fn( $key ): string => sanitize_text_field( (string) $key ), (array) ( $post['take_source'] ?? array() ) ) ) );
+						$service->approve( $actor, $batch, $take, ! empty( $post['take_source_all'] ) );
 					}
 					if ( ! user_can( $user_id, 'ccap_publish_courses' ) ) {
 						$out['result'] = 'approved_only';
@@ -218,7 +227,7 @@ final class ImportScreen {
 						$out['result'] = 'ccap_confirmation_required';
 						break;
 					}
-					$service->discard( $actor, $batch );
+					$service->discard( $actor, $batch, (string) ( $post['reason'] ?? '' ) );
 					break;
 				case 'rollback':
 					$new           = $service->rollback( $actor, $batch, (string) ( $post['reason'] ?? '' ) );
@@ -294,6 +303,7 @@ final class ImportScreen {
 			'ccap_upload_not_zip'        => array( 'error', __( 'The file is not a ZIP package.', 'course-captain' ) ),
 			'ccap_import_state'          => array( 'error', __( 'This step is not possible in the current state of the import. Reload the page.', 'course-captain' ) ),
 			'ccap_import_locked'         => array( 'error', __( 'Another import is running. Try again in a few minutes.', 'course-captain' ) ),
+			'ccap_import_busy'           => array( 'error', __( 'Another import is running right now. Wait until it has finished or abort it, then try again. A rollback is not possible meanwhile.', 'course-captain' ) ),
 			'ccap_confirmation_required' => array( 'error', __( 'Please confirm the action (tick the confirmation box).', 'course-captain' ) ),
 			'ccap_storage_unavailable'   => array( 'error', __( 'The package could not be stored. Check the protected folders under System status.', 'course-captain' ) ),
 			'ccap_link_invalid'          => array( 'error', __( 'Enter a complete https address (port 443, no user name or password in the address).', 'course-captain' ) ),
@@ -309,7 +319,14 @@ final class ImportScreen {
 		if ( str_starts_with( $code, 'import_' ) ) {
 			return '<div class="notice notice-error" role="alert"><p>' . esc_html__( 'The import did not finish. The batch page shows the state; you can resume or discard it.', 'course-captain' ) . '</p></div>';
 		}
-		return AdminUi::notice( $code, array( 'ccap_validation_failed' => __( 'Not done: a reason is required.', 'course-captain' ) ), __( 'Done.', 'course-captain' ) );
+		return AdminUi::notice(
+			$code,
+			array(
+				'ccap_validation_failed' => __( 'Not done: a reason is required.', 'course-captain' ),
+				'ccap_reason_required'   => Reason::message(),
+			),
+			__( 'Done.', 'course-captain' )
+		);
 	}
 
 	/**
@@ -448,6 +465,7 @@ final class ImportScreen {
 				$html .= '<p>' . esc_html( sprintf( /* translators: 1: errors, 2: records */ __( '%1$d of %2$d entries have errors and would be skipped.', 'course-captain' ), (int) $dry['object_errors'], (int) ( $dry['items'] ?? 0 ) ) ) . '</p>';
 			}
 		}
+		$html   .= self::filter_warnings( $batch );
 		$summary = ImportReport::summary( Database::current(), $row );
 		$top     = (array) $summary['top_rules'];
 		if ( array() !== $top ) {
@@ -475,13 +493,13 @@ final class ImportScreen {
 	 */
 	private static function actions( int $batch, string $status, int $user_id ): string {
 		$html    = '<h3>' . esc_html__( 'Next step', 'course-captain' ) . '</h3>';
-		$discard = AdminUi::form( self::ACTION, 'discard', $batch, '<p><label><input type="checkbox" name="confirm" value="1"> ' . esc_html__( 'Confirm: discard this import (nothing of it stays)', 'course-captain' ) . '</label></p>', __( 'Discard', 'course-captain' ) );
+		$discard = AdminUi::form( self::ACTION, 'discard', $batch, '<p><label for="ccap-discard-reason-' . (int) $batch . '">' . esc_html__( 'Reason (required, recorded)', 'course-captain' ) . '</label><br><input id="ccap-discard-reason-' . (int) $batch . '" type="text" name="reason" class="large-text" required></p><p><label><input type="checkbox" name="confirm" value="1"> ' . esc_html__( 'Confirm: discard this import (nothing of it stays)', 'course-captain' ) . '</label></p>', __( 'Discard', 'course-captain' ) );
 		switch ( $status ) {
 			case 'validated':
 				return $html . AdminUi::form( self::ACTION, 'preview', $batch, '<p><label><input type="checkbox" name="partial" value="1"> ' . esc_html__( 'Partial package', 'course-captain' ) . '</label></p>', __( 'Start test run', 'course-captain' ), '1' ) . $discard;
 			case 'previewed':
 				$can_run = user_can( $user_id, 'ccap_publish_courses' );
-				return $html . AdminUi::form( self::ACTION, 'approve', $batch, '<p class="description">' . esc_html__( 'Approving confirms that you checked the test run and may use the content (rights). The import then runs at once.', 'course-captain' ) . '</p>', $can_run ? __( 'Approve and import', 'course-captain' ) : __( 'Approve', 'course-captain' ), '1' ) . $discard;
+				return $html . AdminUi::form( self::ACTION, 'approve', $batch, self::conflict_fields( $batch ) . '<p class="description">' . esc_html__( 'Approving confirms that you checked the test run and may use the content (rights). The import then runs at once.', 'course-captain' ) . '</p>', $can_run ? __( 'Approve and import', 'course-captain' ) : __( 'Approve', 'course-captain' ), '1' ) . $discard;
 			case 'approved':
 				return $html . ( user_can( $user_id, 'ccap_publish_courses' ) ? AdminUi::form( self::ACTION, 'run', $batch, '', __( 'Import now', 'course-captain' ), '1' ) : '<p>' . esc_html__( 'Someone who may publish courses must start the import.', 'course-captain' ) . '</p>' ) . $discard;
 			case 'uploaded':
@@ -502,6 +520,74 @@ final class ImportScreen {
 				return $html . '<p>' . esc_html__( 'The import is running in the background. Reload the page to see the progress.', 'course-captain' ) . '</p>';
 		}
 		return $html . '<p>' . esc_html__( 'No further step is possible.', 'course-captain' ) . '</p>';
+	}
+
+	/**
+	 * Objects of the test run the HTML filter would change (E-378, IMP-V6.05).
+	 *
+	 * @param int $batch Batch.
+	 * @return string
+	 */
+	private static function filter_warnings( int $batch ): string {
+		$db    = Database::current();
+		$rows  = ImportReport::rows( $db, $batch, array( 'rule' => ImportReport::code( 'html_filtered' ) ), 0, self::LIST_LIMIT );
+		$count = (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_issue' ) . '` WHERE batch_id = %d AND rule = %s', $batch, ImportReport::code( 'html_filtered' ) ) );
+		if ( array() === $rows ) {
+			return '';
+		}
+		$html  = '<h3>' . esc_html__( 'Content the HTML filter removes', 'course-captain' ) . '</h3>';
+		$html .= '<p>' . esc_html( sprintf( /* translators: %s: number of objects */ _n( 'For %s object, the import removes unsafe HTML (scripts, embedded frames, event handlers, unsafe links). The rest of the object is imported.', 'For %s objects, the import removes unsafe HTML (scripts, embedded frames, event handlers, unsafe links). The rest of each object is imported.', $count, 'course-captain' ), number_format_i18n( $count ) ) ) . '</p><ul>';
+		foreach ( $rows as $row ) {
+			$params = (array) $row['params'];
+			$html  .= '<li>' . esc_html( sprintf( /* translators: 1: content type, 2: object ID in the package, 3: removed parts with counts */ __( '%1$s %2$s: %3$s', 'course-captain' ), self::object_label( (string) $row['entity'] ), (string) $row['source_id'], ImportHtml::summary( (array) ( $params['removed'] ?? array() ) ) ) ) . '</li>';
+		}
+		$html .= '</ul>';
+		if ( $count > count( $rows ) ) {
+			$html .= '<p>' . esc_html( sprintf( /* translators: %s: number of further objects */ _n( '%s more object is listed in the report.', '%s more objects are listed in the report.', $count - count( $rows ), 'course-captain' ), number_format_i18n( $count - count( $rows ) ) ) ) . '</p>';
+		}
+		return $html;
+	}
+
+	/**
+	 * Conflict choices of the approval (E-381): per object and for all;
+	 * nothing ticked keeps the local version (E-63).
+	 *
+	 * @param int $batch Batch.
+	 * @return string
+	 */
+	private static function conflict_fields( int $batch ): string {
+		$rows = ImportReport::rows( Database::current(), $batch, array( 'rule' => ImportReport::code( 'conflict' ) ), 0, self::LIST_LIMIT );
+		if ( array() === $rows ) {
+			return '';
+		}
+		$html  = '<fieldset class="ccap-import-conflicts"><legend>' . esc_html__( 'Conflicts: changed on this site and in the package', 'course-captain' ) . '</legend>';
+		$html .= '<p class="description">' . esc_html__( 'By default the local version stays. Tick an object to replace it with the package version; every replacement is recorded in the audit log.', 'course-captain' ) . '</p>';
+		$html .= '<p><label><input type="checkbox" name="take_source_all" value="1"> ' . esc_html__( 'Take the package version for all conflicts', 'course-captain' ) . '</label></p><ul>';
+		foreach ( $rows as $i => $row ) {
+			$key   = (string) $row['entity'] . ':' . (string) $row['source_id'];
+			$id    = 'ccap-imp-take-' . $i;
+			$html .= '<li><input type="checkbox" id="' . esc_attr( $id ) . '" name="take_source[]" value="' . esc_attr( $key ) . '"> <label for="' . esc_attr( $id ) . '">' . esc_html( sprintf( /* translators: 1: content type, 2: object ID in the package */ __( 'Take the package version: %1$s %2$s', 'course-captain' ), self::object_label( (string) $row['entity'] ), (string) $row['source_id'] ) ) . '</label></li>';
+		}
+		return $html . '</ul></fieldset>';
+	}
+
+	/**
+	 * Label of one object of a package entity (`lessons` → "Lesson").
+	 *
+	 * @param string $entity Package entity.
+	 * @return string
+	 */
+	private static function object_label( string $entity ): string {
+		$labels = array(
+			'courses'    => __( 'Course', 'course-captain' ),
+			'modules'    => __( 'Module', 'course-captain' ),
+			'lessons'    => __( 'Lesson', 'course-captain' ),
+			'questions'  => __( 'Question', 'course-captain' ),
+			'flashcards' => __( 'Flashcard', 'course-captain' ),
+			'media'      => __( 'Media file', 'course-captain' ),
+			'blueprints' => __( 'Exam rule', 'course-captain' ),
+		);
+		return $labels[ $entity ] ?? $entity;
 	}
 
 	/**

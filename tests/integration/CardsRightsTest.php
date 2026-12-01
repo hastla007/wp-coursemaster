@@ -629,7 +629,7 @@ final class CardsRightsTest extends SchemaTestCase {
 		$service->validate( $admin, $batch );
 		$items = array_column( array_filter( $service->preview( $admin, $batch )['items'], static fn( array $i ): bool => null !== $i['rule'] ), 'rule', 'source_id' );
 		self::assertSame( 'schema', $items['C-1'] );
-		$service->discard( $admin, $batch );
+		$service->discard( $admin, $batch, 'Test cleanup: discard batch' );
 		self::assertContains( 'V5_default_rights', array_column( PackageValidator::validate( $this->package( 'fixture-kr4', null, array( 'status' => 'own', 'license_url' => 'http://example.com' ) ) )['errors'], 'rule' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertFalse( Rights::valid_package_rights( array( 'status' => 'own', 'extra' => 'x' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertFalse( Rights::valid_package_rights( array( 'status' => 'own', 'valid_until' => '2026-13-40' ) ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.

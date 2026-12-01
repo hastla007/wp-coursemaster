@@ -18,7 +18,9 @@ defined( 'ABSPATH' ) || exit;
  * (public/internal/personal/secret), `side_effects`, `export`, plus type
  * rules (`min`, `max`, `nullable`, `values`, `fields`). `legal_review` = true
  * marks values whose legal effect the operator has to check (badge
- * "Legal review" in the form and the handbook). `export` is `true`,
+ * "Legal review" in the form and the handbook); `'unreviewed'` additionally
+ * marks a suggested text or rule as "unreviewed – legal review needed"
+ * (E-383, E-386). `export` is `true`,
  * `false` or `never_env` (environment-bound, never exported or imported, R0-31 EX-2). Free core fields
  * only; `pro.*` keys are registered by the add-on (SR-8). Roles and mail
  * templates have their own stores (R1-34, R1-21); the retention periods are
@@ -478,6 +480,28 @@ final class SettingsSchema {
 					'values'  => array( 'keep', 'keep_and_flag' ),
 					'default' => 'keep',
 				),
+				// SET-CC-03 / E-383: neutral confirmation "start at once, right of withdrawal lapses" at self-enrollment.
+				'withdrawal_consent'          => array(
+					'type'         => 'bool',
+					'default'      => false,
+					'legal_review' => 'unreviewed',
+				),
+				// Own text of that confirmation; empty = the standard text (unreviewed until the operator's legal review).
+				'withdrawal_consent_text'     => array(
+					'type'         => 'text',
+					'max'          => 1000,
+					'default'      => '',
+					'legal_review' => 'unreviewed',
+				),
+				// SET-CC-17 / E-386: minimum age for self-enrollment; empty = no limit (the operator decides).
+				'min_age'                     => array(
+					'type'         => 'int',
+					'min'          => 1,
+					'max'          => 99,
+					'nullable'     => true,
+					'default'      => null,
+					'legal_review' => 'unreviewed',
+				),
 			),
 			'certificates' => array(
 				// Module switch (SET-CC-24): issued certificates stay verifiable.
@@ -524,6 +548,12 @@ final class SettingsSchema {
 				'fixed_locale'          => array(
 					'type'    => 'string',
 					'max'     => 20,
+					'default' => '',
+				),
+				// SET-CC-08 / E-384: certificate number scheme with {YEAR}, {SEQ} (required), {COURSE}; empty = number from the UID.
+				'number_scheme'         => array(
+					'type'    => 'string',
+					'max'     => 40,
 					'default' => '',
 				),
 				'base_template'         => array(

@@ -392,6 +392,9 @@ final class Diagnostics {
 				'paused'          => $status['paused'],
 				'health'          => $status['health'],
 				'failures'        => $this->connector_failures( (string) $id ),
+				// R3-14: partner checks as ID and status only, keys of the connector settings without values.
+				'partner_checks'  => array_map( static fn( array $c ): array => array_intersect_key( $c, array_flip( array( 'id', 'status' ) ) ), \CourseCaptain\Connector\ConnectorSettings::checks( (string) $id ) ),
+				'settings_keys'   => array_keys( \CourseCaptain\Connector\ConnectorSettings::fields( (string) $id ) ),
 			);
 		}
 		$inbox = array();

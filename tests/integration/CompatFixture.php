@@ -132,7 +132,7 @@ trait CompatFixture {
 	 * @return int Grant ID.
 	 */
 	private function manual_grant( ?int $user = null ): int {
-		$id = GrantService::current()->grant_manual( Actor::user( $this->admin ), $user ?? $this->learner, $this->course, wp_generate_uuid4(), 'r311' );
+		$id = GrantService::current()->grant_manual( Actor::user( $this->admin ), $user ?? $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant r311' );
 		PolicyService::flush();
 		return $id;
 	}

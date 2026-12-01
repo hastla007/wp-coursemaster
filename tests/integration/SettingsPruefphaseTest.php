@@ -72,7 +72,7 @@ final class SettingsPruefphaseTest extends SchemaTestCase {
 	private static function extend_retention(): void {
 		$retention                        = (array) Settings::get( 'privacy.retention' );
 		$retention['exam_attempts_years'] = 15;
-		Settings::save( Actor::cli(), 'privacy', array( 'retention' => $retention, Settings::RETENTION_REASON_FIELD => 'Fixture' ), array( 'retention' ), Settings::rev( 'privacy' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short input.
+		Settings::save( Actor::cli(), 'privacy', array( 'retention' => $retention, Settings::RETENTION_REASON_FIELD => 'Fixture: longer retention' ), array( 'retention' ), Settings::rev( 'privacy' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short input.
 		RetentionPreview::flush();
 	}
 

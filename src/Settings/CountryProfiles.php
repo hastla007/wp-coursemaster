@@ -46,6 +46,12 @@ final class CountryProfiles {
 	/** WordPress options a profile may suggest (R0-27 K43-04). */
 	public const WP_OPTIONS = array( 'WPLANG', 'timezone_string', 'date_format', 'time_format', 'start_of_week' );
 
+	/** `open` marker: the operator sets the value; no suggestion (E-386). */
+	public const OPEN_OPERATOR = 'operator';
+
+	/** Settings behind `open.*` keys (shown as the current value). */
+	public const OPEN_SETTINGS = array( 'open.age_limit' => 'enrollment.min_age' );
+
 	/** Audit action of an applied profile. */
 	public const AUDIT_ACTION = 'country_profile_applied';
 
@@ -77,7 +83,7 @@ final class CountryProfiles {
 					continue;
 				}
 				$entry              = is_array( $entry ) ? $entry : array( 'value' => $entry );
-				$open               = isset( $entry['open'] ) && is_string( $entry['open'] ) && 1 === preg_match( '/^E[0-9]{1,3}$/', $entry['open'] ) ? $entry['open'] : '';
+				$open               = isset( $entry['open'] ) && is_string( $entry['open'] ) && ( self::OPEN_OPERATOR === $entry['open'] || 1 === preg_match( '/^E[0-9]{1,3}$/', $entry['open'] ) ) ? $entry['open'] : '';
 				$out[ $id ][ $key ] = array(
 					'value'    => $entry['value'] ?? null,
 					'legal'    => ! empty( $entry['legal'] ),
@@ -137,7 +143,7 @@ final class CountryProfiles {
 				$rows[] = array(
 					'key'       => $key,
 					'kind'      => $kind,
-					'current'   => 'open' === $kind ? null : self::current( $key, $kind ),
+					'current'   => 'open' === $kind ? ( isset( self::OPEN_SETTINGS[ $key ] ) ? Settings::get( self::OPEN_SETTINGS[ $key ] ) : null ) : self::current( $key, $kind ),
 					'suggested' => null,
 					'status'    => 'open',
 					'reason'    => '',

@@ -493,23 +493,23 @@ final class AutorUi2Test extends SchemaTestCase {
 
 		$base = array( 'course' => $this->course );
 		self::assertSame( 'ccap_reason_required', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'suspend', $grant, $base ), $this->admin )['result'] );
-		self::assertSame( 'ccap_not_found', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'suspend', $grant, $base + array( 'reason' => 'x' ), '', $this->subscriber ), $this->subscriber )['result'], 'no right: existence not revealed' );
-		self::assertSame( 'ccap_not_found', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'suspend', $grant, array( 'course' => $this->modules[0], 'reason' => 'x' ) ), $this->admin )['result'], 'grant of another course' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ccap_not_found', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'suspend', $grant, $base + array( 'reason' => 'x (test case)' ), '', $this->subscriber ), $this->subscriber )['result'], 'no right: existence not revealed' );
+		self::assertSame( 'ccap_not_found', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'suspend', $grant, array( 'course' => $this->modules[0], 'reason' => 'x (test case)' ) ), $this->admin )['result'], 'grant of another course' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'suspend', $grant, $base + array( 'reason' => 'Unpaid invoice' ) ), $this->admin )['result'] );
 		self::assertSame( array( 'suspended', 'suspended' ), array_values( (array) $db->row( $db->prepare( 'SELECT status, manual_override FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $grant ) ) ) );
 		self::assertSame( 1, self::audits( 'grant.suspended_manually' ) );
 		self::assertStringContainsString( 'Resume access', LearnersScreen::html( array( 'course' => $this->course, 'grant' => $grant ), $this->admin ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
-		self::assertSame( 'ccap_conflict', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'extend', $grant, $base + array( 'reason' => 'x', 'valid_until' => gmdate( 'Y-m-d', time() + 40 * DAY_IN_SECONDS ) ) ), $this->admin )['result'], 'suspended grants are not extended' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
-		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'resume', $grant, $base + array( 'reason' => 'Paid' ) ), $this->admin )['result'] );
+		self::assertSame( 'ccap_conflict', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'extend', $grant, $base + array( 'reason' => 'x (test case)', 'valid_until' => gmdate( 'Y-m-d', time() + 40 * DAY_IN_SECONDS ) ) ), $this->admin )['result'], 'suspended grants are not extended' ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'resume', $grant, $base + array( 'reason' => 'Paid (test case)' ) ), $this->admin )['result'] );
 		self::assertSame( 'active', $db->scalar( $db->prepare( 'SELECT status FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $grant ) ) );
 		self::assertSame( 1, self::audits( 'grant.resumed_manually' ) );
 
-		self::assertSame( 'ccap_date_invalid', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'extend', $grant, $base + array( 'reason' => 'x', 'valid_until' => '2000-01-01' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ccap_date_invalid', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'extend', $grant, $base + array( 'reason' => 'x (test case)', 'valid_until' => '2000-01-01' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		$until = gmdate( 'Y-m-d', time() + 40 * DAY_IN_SECONDS );
-		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'extend', $grant, $base + array( 'reason' => 'Goodwill', 'valid_until' => $until ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'extend', $grant, $base + array( 'reason' => 'Goodwill (test case)', 'valid_until' => $until ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertSame( $until . ' 23:59:59', $db->scalar( $db->prepare( 'SELECT valid_until FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $grant ) ) );
 		self::assertSame( 1, self::audits( 'grant.extended' ) );
-		self::assertSame( 'Goodwill', $db->scalar( "SELECT reason FROM `{$db->table( 'ccap_audit_log' )}` WHERE action = 'grant.extended'" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
+		self::assertSame( 'Goodwill (test case)', $db->scalar( "SELECT reason FROM `{$db->table( 'ccap_audit_log' )}` WHERE action = 'grant.extended'" ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
 	}
 
 	/**
@@ -579,16 +579,16 @@ final class AutorUi2Test extends SchemaTestCase {
 		self::assertStringContainsString( 'type ZURÜCKSETZEN or RESET', $detail );
 		$base = array( 'course' => $this->course );
 		self::assertSame( 'ccap_reason_required', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'confirm_word' => 'RESET' ) ), $this->admin )['result'] );
-		self::assertSame( 'ccap_confirm_word', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Retake', 'confirm_word' => 'yes' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
-		self::assertSame( 'ccap_not_found', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Retake', 'confirm_word' => 'RESET' ), '', $this->subscriber ), $this->subscriber )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
-		$out = LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Retake', 'confirm_word' => 'zurücksetzen' ) ), $this->admin ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ccap_confirm_word', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Retake (test case)', 'confirm_word' => 'yes' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ccap_not_found', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Retake (test case)', 'confirm_word' => 'RESET' ), '', $this->subscriber ), $this->subscriber )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		$out = LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Retake (test case)', 'confirm_word' => 'zurücksetzen' ) ), $this->admin ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertSame( 'ok', $out['result'] );
 		self::assertGreaterThan( 0, $out['count'] );
 		self::assertSame( 0, (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_activity_progress' ) . '` WHERE user_id = %d', $this->learner ) ) );
 		self::assertSame( 1, (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_question_progress' ) . '` WHERE user_id = %d', $this->learner ) ), 'question learning states stay (R0-23 §3.3)' );
 		self::assertSame( 1, (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_reset_journal' ) . '` WHERE user_id = %d', $this->learner ) ), 'nothing deleted silently: journal' );
 		self::assertSame( 1, self::audits( 'progress_reset' ) );
-		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Full', 'confirm_word' => 'RESET', 'questions' => '1' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
+		self::assertSame( 'ok', LearnersScreen::process( $this->form( LearnersScreen::ACTION, 'reset', $this->learner, $base + array( 'reason' => 'Full (test case)', 'confirm_word' => 'RESET', 'questions' => '1' ) ), $this->admin )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertSame( 0, (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_question_progress' ) . '` WHERE user_id = %d', $this->learner ) ) );
 		self::assertStringContainsString( 'moved to the reset journal', LearnersScreen::html( array( 'course' => $this->course, 'learner' => $this->learner, 'ccap_result' => 'ok', 'ccap_count' => 2 ), $this->admin ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 	}

@@ -14,12 +14,13 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Notices are collected per request and shown as **one** bundle, errors
  * first. Errors can only be snoozed (they come back), other notices can be
- * dismissed. State is per user (user meta `ccap_notice_state`, at most 50
- * entries); the action link carries a nonce of the current user only.
+ * dismissed. State is per user and site (user option
+ * `course_captain_notice_state`, MS-R-05/E-369, at most 50 entries); the
+ * action link carries a nonce of the current user only.
  */
 final class Notices {
 
-	public const META       = 'ccap_notice_state';
+	public const META       = 'course_captain_notice_state';
 	public const MAX        = 50;
 	public const SNOOZE     = 86400;
 	public const SEVERITIES = array( 'error', 'warning', 'info' );
@@ -102,7 +103,7 @@ final class Notices {
 		$error = 'error' === ( self::$queue[ $code ]['severity'] ?? 'error' );
 		$state = array( $code => $dismiss && ! $error ? 'dismissed' : ( $now ?? time() ) + self::SNOOZE ) + $state;
 		$state = array_slice( $state, 0, self::MAX, true );
-		update_user_meta( $user_id, self::META, $state );
+		update_user_option( $user_id, self::META, $state );
 	}
 
 	/**
@@ -155,7 +156,7 @@ final class Notices {
 	 * @return array<string, int|string>
 	 */
 	private static function state( int $user_id ): array {
-		$state = get_user_meta( $user_id, self::META, true );
+		$state = get_user_option( self::META, $user_id );
 		return is_array( $state ) ? $state : array();
 	}
 

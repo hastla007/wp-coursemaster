@@ -469,7 +469,7 @@ final class RecoveryTest extends SchemaTestCase {
 	 */
 	public function test_REC_016_restore_of_older_database_never_resends(): void {
 		SiteIdentity::check();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: x' );
 		$backup = self::backup( array( 'ccap_outbox_event', 'ccap_outbox_delivery', 'ccap_notification' ) );
 		self::assertSame( array(), $backup['rows']['ccap_notification'] );
 
@@ -528,7 +528,7 @@ final class RecoveryTest extends SchemaTestCase {
 	 */
 	public function test_PRIV_010_erasure_then_restore_is_detected(): void {
 		SiteIdentity::check();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: x' );
 		$epoch = get_option( SiteIdentity::EPOCH_OPTION );
 
 		self::assertGreaterThan( 0, PrivacyService::erase_user( $this->learner ) );

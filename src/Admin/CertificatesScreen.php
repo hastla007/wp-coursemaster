@@ -16,6 +16,7 @@ use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\Relations;
 use CourseCaptain\Settings\Settings;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -322,7 +323,7 @@ final class CertificatesScreen {
 		foreach ( $cats as $value => $label ) {
 			$html .= '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 		}
-		$html .= '</select></p><p><label for="ccap-r-text">' . esc_html__( 'Details (internal)', 'course-captain' ) . '</label><br><textarea id="ccap-r-text" name="reason" rows="2" class="large-text"></textarea></p><p>' . esc_html__( 'Revocation is final and applies to all versions of this certificate.', 'course-captain' ) . '</p><button class="button" type="submit">' . esc_html__( 'Revoke certificate', 'course-captain' ) . '</button></form>';
+		$html .= '</select></p><p><label for="ccap-r-text">' . esc_html__( 'Reason (required)', 'course-captain' ) . '</label><br><textarea id="ccap-r-text" name="reason" rows="2" class="large-text" required></textarea></p><p>' . esc_html__( 'Revocation is final and applies to all versions of this certificate.', 'course-captain' ) . '</p><button class="button" type="submit">' . esc_html__( 'Revoke certificate', 'course-captain' ) . '</button></form>';
 		return $html;
 	}
 
@@ -394,7 +395,7 @@ final class CertificatesScreen {
 			'ok'                     => __( 'Saved.', 'course-captain' ),
 			'ccap_invalid_nonce'     => __( 'The form has expired. Reload the page and try again.', 'course-captain' ),
 			'ccap_forbidden'         => __( 'You are not allowed to run this action.', 'course-captain' ),
-			'ccap_reason_required'   => __( 'Please enter a reason.', 'course-captain' ),
+			'ccap_reason_required'   => Reason::message(),
 			'ccap_validation_failed' => __( 'Please check the entries.', 'course-captain' ),
 			'ccap_logo_invalid'      => __( 'The logo must be an image from the media library and at most 2 MB.', 'course-captain' ),
 			'ccap_settings_conflict' => __( 'The template was changed in the meantime. Reload the page.', 'course-captain' ),

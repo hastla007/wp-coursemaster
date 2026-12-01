@@ -87,7 +87,7 @@ final class Backfiller {
 		}
 
 		[ $pass, $cursor ] = self::parse_cursor( null === $row ? null : $row['cursor'] );
-		$table             = $this->db->table( $step->table() );
+		$table             = $step instanceof ForeignTableBackfill ? $step->source_table( $this->db ) : $this->db->table( $step->table() );
 		$where             = $step->pending_where();
 		$size              = max( 1, $this->batch_size );
 		$rows              = 0;
@@ -172,7 +172,9 @@ final class Backfiller {
 						if ( ! $this->lease->heartbeat( self::LEASE_TTL ) ) {
 							throw new MigrationFencedException( 'Lease lost.' );
 						}
-						$found = $db->rows( $db->prepare( "SELECT id FROM `{$table}` WHERE id > %d AND ({$where}) ORDER BY id LIMIT %d FOR UPDATE", $cursor, $size ) );
+						$key = $step instanceof ForeignTableBackfill ? $step->key_column() : 'id';
+						Database::assert_identifier( $key );
+						$found = $db->rows( $db->prepare( "SELECT `{$key}` AS id FROM `{$table}` WHERE `{$key}` > %d AND ({$where}) ORDER BY `{$key}` LIMIT %d FOR UPDATE", $cursor, $size ) );
 						if ( array() === $found ) {
 							return array();
 						}

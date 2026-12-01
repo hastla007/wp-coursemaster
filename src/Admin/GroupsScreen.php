@@ -15,6 +15,7 @@ use CourseCaptain\Notification\NotificationService;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\Relations;
 use CourseCaptain\Settings\EffectiveSettings;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -562,7 +563,7 @@ final class GroupsScreen {
 			'ccap_forbidden'             => __( 'You are not allowed to run this action.', 'course-captain' ),
 			'ccap_not_found'             => __( 'The group, seat or account was not found.', 'course-captain' ),
 			'ccap_invalid_param'         => __( 'Please check the entries: name, owner, seats (at least 1), courses and date are required.', 'course-captain' ),
-			'ccap_reason_required'       => __( 'Please enter a reason.', 'course-captain' ),
+			'ccap_reason_required'       => Reason::message(),
 			'ccap_groups_disabled'       => __( 'Groups are switched off. Switch them on in the settings (Enrollment) or for the course.', 'course-captain' ),
 			'ccap_group_busy'            => __( 'The group is busy. Please try again in a moment.', 'course-captain' ),
 			'ccap_conflict'              => __( 'The group was changed in the meantime or has ended. Reload the page.', 'course-captain' ),

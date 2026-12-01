@@ -169,7 +169,7 @@ final class SupCatalogGapsTest extends SchemaTestCase {
 		$quiet  = $db->wpdb()->suppress_errors( true );
 		$failed = false;
 		try {
-			LearnerLock::current()->lock( Actor::user( $this->f->sup ), $this->f->l1, 'abuse' );
+			LearnerLock::current()->lock( Actor::user( $this->f->sup ), $this->f->l1, 'abuse', 'Ticket 1037: audit failure' );
 		} catch ( \Throwable $e ) {
 			$failed = true;
 		} finally {

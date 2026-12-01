@@ -122,11 +122,15 @@ final class SettingsFields {
 				if ( (bool) apply_filters( 'course_captain_external_access_sources', false ) ) {
 					$keys[] = 'source_disabled_policy';
 				}
-				return array( array( __( 'Enrollment', 'course-captain' ), $keys ) );
+				return array(
+					array( __( 'Enrollment', 'course-captain' ), $keys ),
+					// SET-CC-03 / SET-CC-17 (E-383, E-386): confirmations at self-enrollment, unreviewed texts.
+					array( __( 'Confirmations at self-enrollment', 'course-captain' ), array( 'withdrawal_consent', 'withdrawal_consent_text', 'min_age' ) ),
+				);
 			case 'certificates':
 				return array(
 					array( __( 'Issuing', 'course-captain' ), array( 'enabled', 'auto_issue', 'holder_name_policy' ) ),
-					array( __( 'Defaults for new certificates', 'course-captain' ), array( 'default_validity_days', 'expiry_notice_days', 'paper_format', 'language', 'fixed_locale' ) ),
+					array( __( 'Defaults for new certificates', 'course-captain' ), array( 'default_validity_days', 'expiry_notice_days', 'paper_format', 'language', 'fixed_locale', 'number_scheme' ) ),
 				);
 			case 'emails':
 				return array(
@@ -298,7 +302,7 @@ final class SettingsFields {
 				return sprintf( __( 'Error: to switch on the data deletion, type %1$s or %2$s into the confirmation field.', 'course-captain' ), 'LÖSCHEN', 'DELETE' );
 			case 'retention_reason':
 				/* translators: %s: field label */
-				return sprintf( __( 'Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at most 500 characters).', 'course-captain' ), $label );
+				return sprintf( __( 'Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at least 10, at most 500 characters).', 'course-captain' ), $label );
 			case 'retention_order':
 				/* translators: %s: field label */
 				return sprintf( __( 'Error: %s: answers cannot be kept longer than the exam attempts they belong to. Shorten this period or extend “Exam attempts”.', 'course-captain' ), $label );
@@ -332,6 +336,8 @@ final class SettingsFields {
 				return sprintf( __( 'Error: %s: enter a complete address starting with https:// or http://, for example https://example.org/imprint, or leave the field empty.', 'course-captain' ), $label );
 			case 'locale':
 				return __( 'Error: certificate language: choose one of the languages installed on this website.', 'course-captain' );
+			case 'number_scheme':
+				return __( 'Error: certificate number scheme: use {SEQ} exactly once; besides {YEAR} and {COURSE} only letters, digits, spaces and - _ / . # are allowed, at most 40 characters. Example: CERT-{YEAR}-{SEQ}.', 'course-captain' );
 		}
 		/* translators: %s: field label */
 		return sprintf( __( 'Error: %s: check the value.', 'course-captain' ), $label );
@@ -834,6 +840,28 @@ final class SettingsFields {
 					'element' => 'number',
 					'unit'    => __( 'hours', 'course-captain' ),
 				),
+				'withdrawal_consent'          => array(
+					'label'   => __( 'Ask for consent to start at once (right of withdrawal)', 'course-captain' ),
+					'help'    => __( 'When switched on, people who enroll themselves must tick a box that they want to start at once and know that they lose their right of withdrawal. Course Captain stores the time and the text version with the enrollment; it appears in the personal data export. Whether you need this, and for which offers, is your decision. A shop add-on can show its own checkout text.', 'course-captain' ),
+					'element' => 'checkbox',
+					'scope'   => 'all',
+				),
+				'withdrawal_consent_text'     => array(
+					'label'   => __( 'Text of the consent box', 'course-captain' ),
+					/* translators: %s: standard text of the consent box */
+					'help'    => sprintf( __( 'Leave empty to use the standard text: “%s” Every change of the text is stored as a new text version.', 'course-captain' ), \CourseCaptain\Access\EnrollmentConfirmations::standard_text( \CourseCaptain\Access\EnrollmentConfirmations::WITHDRAWAL ) ),
+					'element' => 'textarea',
+					'depends' => 'withdrawal_consent',
+					'none'    => __( 'standard text', 'course-captain' ),
+				),
+				'min_age'                     => array(
+					'label'   => __( 'Minimum age for self-enrollment', 'course-captain' ),
+					/* translators: %s: example of the confirmation text with 16 years */
+					'help'    => sprintf( __( 'Empty = no limit. When set, people who enroll themselves must confirm: “%s” Course Captain does not check the age; it stores the confirmation with the enrollment. Which age applies is your decision.', 'course-captain' ), \CourseCaptain\Access\EnrollmentConfirmations::min_age_text( 16 ) ),
+					'element' => 'nullable_number',
+					'unit'    => __( 'years', 'course-captain' ),
+					'none'    => __( 'No limit', 'course-captain' ),
+				),
 				'source_disabled_policy'      => array(
 					'label'   => __( 'When an access source disappears', 'course-captain' ),
 					'help'    => __( 'Access is never withdrawn automatically.', 'course-captain' ),
@@ -904,6 +932,12 @@ final class SettingsFields {
 					'element' => 'select',
 					'options' => self::locale_options(),
 					'depends' => 'language',
+				),
+				'number_scheme'                 => array(
+					'label' => __( 'Certificate number scheme', 'course-captain' ),
+					/* translators: %s: example certificate number */
+					'help'  => sprintf( __( 'Empty = a number derived from the certificate, for example %s. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number.', 'course-captain' ), \CourseCaptain\Certificate\CertificateNumber::example( '' ) ),
+					'none'  => __( 'number from the certificate', 'course-captain' ),
 				),
 				'base_template.issuer_name'     => array(
 					'label' => __( 'Issuer', 'course-captain' ),

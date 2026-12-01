@@ -48,6 +48,8 @@ Machbar und umgesetzt. Das Skript kopiert WordPress aus `vendor/roots/wordpress-
 
 Ergebnis 17.11.2026: dreimal hintereinander `live-smoke: OK` (Tabellen danach entfernt). Die gedumpten E2E-Prüfungen (`learning-area-a11y.js`, `learning-area-mobile.js`) bleiben unverändert. Nicht abgedeckt: Firefox/WebKit, Mobil-Viewport live, R0-11 Flow 1 (Autor) und Flow 3 (Gruppenverwalter), Praxis-Benchmark (Gate B-4).
 
+**Nachtrag 30.11.2026 – `tools/qa/e2e/live-flows.sh` (Flows 1–3):** Seit der Rechtesperre für Lernende (`996af98`, `SET-CC-rechte-auslieferung.md`) hält der Kern Q-A3-010 (Fixture-Status `unknown`) beim Ziehen zurück; ER-A zog 29 statt 30 Fragen, Flow 2 (Desktop und Telefon) scheiterte an der Prüfung „30 questions“ (reproduziert, alle anderen Schritte grün). Behebung in der Fixture, nicht im Test: `live-setup.php setup` ruft jetzt `NeutralFixture::release_rights()` auf (Override `licensed` mit Begründung für Q-A3-010 und FC-A-07), wie die Lern- und Prüfungs-Golden-Master. Der E2E-Lauf simuliert einen freigegebenen Bestand; die feste Erwartung von 30 Fragen in `live-smoke.js` bleibt unverändert (eine aus der Prüfungssitzung gelesene Zahl hätte die Prüfung gegen das System selbst gerichtet). Der importierte Status `unknown` bleibt durch GM-123/GM-127 abgedeckt. Ergebnis (PHP 8.5, WP 7.1, MariaDB, Chromium): `live-flows: OK` – Flow 1 Autor, Flow 2 Desktop und Telefon 390 px, Prüfungsraum U-L2, Flow 3 Gruppe, A11Y-Kernseiten, Benchmark; phpcs 0.
+
 ## 5. Befunde aus dem Durchlauf
 
 | Nr. | Befund | Wirkung / Vorschlag |

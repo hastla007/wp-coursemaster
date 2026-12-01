@@ -15,6 +15,7 @@ use CourseCaptain\Kernel\Plugin;
 use CourseCaptain\Kernel\UninstallManifest;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -322,7 +323,8 @@ final class Settings {
 
 	/**
 	 * Reason for extending a retention period (E-245): trimmed plain text,
-	 * null when missing or longer than {@see self::RETENTION_REASON_MAX}.
+	 * null when shorter than {@see Reason::MIN} (E-372) or longer than
+	 * {@see self::RETENTION_REASON_MAX}.
 	 *
 	 * @param array<string, mixed> $input Submitted values.
 	 * @return string|null
@@ -330,7 +332,7 @@ final class Settings {
 	public static function retention_reason( array $input ): ?string {
 		$raw    = $input[ self::RETENTION_REASON_FIELD ] ?? null;
 		$reason = is_string( $raw ) ? trim( sanitize_textarea_field( $raw ) ) : '';
-		return '' === $reason || mb_strlen( $reason ) > self::RETENTION_REASON_MAX ? null : $reason;
+		return ! Reason::valid( $reason ) || mb_strlen( $reason ) > self::RETENTION_REASON_MAX ? null : $reason;
 	}
 
 	/**
@@ -435,7 +437,7 @@ final class Settings {
 	 * @param string               $tab   Tab.
 	 * @param array<string, mixed> $input Submitted values (`_retention_reason`).
 	 * @return bool Restored.
-	 * @throws CourseException When not allowed; `ccap_validation_failed` (`data.fields.retention` = `retention_reason`) without a needed reason.
+	 * @throws CourseException When not allowed; `ccap_reason_required` (`data.fields.retention` = `retention_reason`) without a needed reason (at least 10 characters, E-372).
 	 */
 	public static function undo( Actor $actor, string $tab, array $input = array() ): bool {
 		$schema = self::tab_schema( $tab );
@@ -460,7 +462,12 @@ final class Settings {
 		if ( array() !== $extended ) {
 			$reason = self::retention_reason( $input );
 			if ( null === $reason ) {
-				throw new CourseException( 'ccap_validation_failed', 'retention', 422, array( 'fields' => array( 'retention' => 'retention_reason' ) ) );
+				$data = array(
+					'errors' => array( self::RETENTION_REASON_FIELD => Reason::TOO_SHORT ),
+					'fields' => array( 'retention' => 'retention_reason' ),
+					'params' => array( 'min' => Reason::MIN ),
+				);
+				throw new CourseException( 'ccap_reason_required', 'retention', 422, $data ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output: machine code and field error for the entry point.
 			}
 			$context['retention_extended'] = $extended;
 			$context['reason']             = $reason;

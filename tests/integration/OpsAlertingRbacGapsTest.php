@@ -113,7 +113,7 @@ final class OpsAlertingRbacGapsTest extends SchemaTestCase {
 				$signals[] = (int) $id;
 			}
 		);
-		GrantService::current()->grant_manual( $admin, $this->f->x, $this->f->course_a, wp_generate_uuid4(), 'ops-05' );
+		GrantService::current()->grant_manual( $admin, $this->f->x, $this->f->course_a, wp_generate_uuid4(), 'Test reason: ops-05' );
 		$db         = Database::current();
 		$deliveries = $db->table( 'ccap_outbox_delivery' );
 		$dispatcher = OutboxDispatcher::current();

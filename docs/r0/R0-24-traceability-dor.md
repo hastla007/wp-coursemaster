@@ -67,10 +67,10 @@ Die Zeilennummern des Registers wurden auf den aktuellen TODO-Stand (`d5b31f7`, 
 | Z. | Abschnitt | Eintrag (gekürzt) | Führende Task | R0-Abdeckung | Test-IDs | Status | Bemerkung |
 |---|---|---|---|---|---|---|---|
 | 655 | P0 | LearnBoating-Paritätsmatrix abschließen | R0-05 | R0-02 A…E; R0-04 §2, §6; R0-05 §1, §6 | GM-001…GM-190 | abgedeckt (Entwurf) | führend für Z.735, Z.736; Abweichungsliste E-55 freigegeben (R0-GATE-Nachtrag); offen: Referenzlauf E-328/E-56 |
-| 656 | P0 | Kurs-/Quiz-Builder im Admin prüfen und vervollständigen | R2-04 | R0-11 §1 (BS-05, F2); R0-22 §3 | – | offen | führend für Z.752; R1-Paritätsteil (Editor, Vorschau, Revisionen) bleibt R1-05/R1-26 (Ausnahmeregel Kap. 29); R2-Katalog fehlt (Gate D-2) |
+| 656 | P0 | Kurs-/Quiz-Builder im Admin prüfen und vervollständigen | R2-04 | R0-11 §1 (BS-05, F2); R0-22 §3 | – | erledigt | führend für Z.752; R1-Paritätsteil (Editor, Vorschau, Revisionen) bleibt R1-05/R1-26 (Ausnahmeregel Kap. 29); R2-Katalog fehlt (Gate D-2); abgehakt 30.11.2026 mit Nachweis (TODO-Zeile, R2-04); Register nachgezogen 01.12.2026 |
 | 657 | P0 | Persönliche Lernnotizen evaluieren | R2-01 | R0-11 §1 (F2) | – | erledigt | führend für Z.749; „Lernkarten aus Notizen“ optional in R2-01 (nicht umgesetzt); E-397; abgehakt 30.11.2026 mit Nachweis (TODO-Zeile) |
 | 658 | P0 | Aufgabenabgaben als universelle Aktivität spezifizieren | R1-46 | R0-11 §1 (F1, A-19, L-22); R0-05 §2.3 (Fixture v1.1); R0-26 §6 (RK-v1.1) | GM-195, GM-196 | erledigt | führend für Z.712, Z.750; E-168: aus R2-02 nach R1-46 vorgezogen; Praxisaufgaben-Abgrenzung: INV-A-059 exclude, E-22; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
-| 659 | P0 | Kursvorlagen und Demokurse | R2-03 | R0-04 BS-24, BS-29; R0-11 §1 (BS-24, F2) | GM-189, GM-190 | offen | führend für Z.751; E-16 (Mechanik R1), E-102 (Demo erst R2-03) |
+| 659 | P0 | Kursvorlagen und Demokurse | R2-03 | R0-04 BS-24, BS-29; R0-11 §1 (BS-24, F2) | GM-189, GM-190 | erledigt | führend für Z.751; E-16 (Mechanik R1), E-102 (Demo erst R2-03); abgehakt 30.11.2026 mit Nachweis (TODO-Zeile, R2-03); Register nachgezogen 01.12.2026 |
 | 663 | P1 | Gradebook/Notenbuch | R3-08 | R0-11 §1 (Pro) | – | offen | führend für Sammelpunkt Z.757; Kap. 29 R3 |
 | 664 | P1 | Tutorbewertung | R3-08 | R0-11 §1 (Pro) | – | offen | setzt R1-46 voraus (E-168); E-99 (Tutor-Rolle `ccap_trainer`) |
 | 665 | P1 | Frontend-Kurs-Builder für Trainer | R3-08 | R0-11 §1 (Pro) | – | offen | Kap. 29 R3 |
@@ -120,13 +120,13 @@ Die Zeilennummern des Registers wurden auf den aktuellen TODO-Stand (`d5b31f7`, 
 | 741 | K29 R1 | Fachneutralen Kurs-/Lernfluss einschließlich notwendigem Basis-Kurs-/Q… | R1-18 | R0-12 §1 | – | Duplikat → Z.868 |  |
 | 742 | K29 R1 | Sämtliche fachneutralen Lernfunktionen aus der freigegebenen Paritätsm… | R1-18 | R0-05 §6 | – | Duplikat → Z.868 |  |
 | 743 | K29 R1 | Inhaltsversionierung, Prüfungs-Snapshots, Rechte, Datenschutz, Upgrade… | R1-18 | R0-08 §7; R0-23; R0-07; R0-17; R0-16 | – | Duplikat → Z.868 |  |
-| 744 | K29 R1 | 100 % der fachneutralen Paritätsmatrix abnehmen; Gates B und C bestehe… | R1-GATE | R0-12 §3.2, §3.3 | – | abgedeckt (Entwurf) | führend für Z.745; Kriterien B-1…B-8, C-1…C-16; E-184 |
-| 745 | K29 R1 | R1 ausdrücklich freigeben | R1-GATE | R0-12 §3 | – | Duplikat → Z.744 |  |
+| 744 | K29 R1 | 100 % der fachneutralen Paritätsmatrix abnehmen; Gates B und C bestehe… | R1-GATE | R0-12 §3.2, §3.3 | – | erledigt | führend für Z.745; Kriterien B-1…B-8, C-1…C-16; E-184; abgehakt mit der R1-Freigabe E-396 (25.11.2026); Register nachgezogen 01.12.2026 |
+| 745 | K29 R1 | R1 ausdrücklich freigeben | R1-GATE | R0-12 §3 | – | erledigt | abgehakt mit der R1-Freigabe E-396 (25.11.2026); Register nachgezogen 01.12.2026 |
 | 749 | K29 R2 | Persönliche Lernnotizen, Suche/Export und optional Lernkarten aus Noti… | R2-01 | R0-11 §1 | – | erledigt | Duplikat von Z.657; abgehakt 30.11.2026 mit Nachweis (TODO-Zeile) |
 | 750 | K29 R2 | Text-/Datei-Aufgabenabgaben mit sicherem Upload und Basisfeedback. | R1-46 | R0-11 §1 | – | erledigt | abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
-| 751 | K29 R2 | Neutrale Kursvorlagen, Demokurse und Duplizierungs-Komfortfunktionen. | R2-03 | R0-11 §1 | – | Duplikat → Z.659 |  |
-| 752 | K29 R2 | Zusätzliche Kurs-/Quiz-Builder-UX, soweit nicht bereits für R1-Parität… | R2-04 | R0-11 §1 | – | Duplikat → Z.656 |  |
-| 753 | K29 R2 | Jedes R2-Feature einzeln auf Nutzen, Free-/Pro-Grenzen, UX, Sicherheit… | R2-05 | R0-12 §3.4 | – | Duplikat → Z.869 |  |
+| 751 | K29 R2 | Neutrale Kursvorlagen, Demokurse und Duplizierungs-Komfortfunktionen. | R2-03 | R0-11 §1 | – | erledigt | Duplikat von Z.659; abgehakt 30.11.2026 mit Nachweis (TODO-Zeile); Register nachgezogen 01.12.2026 |
+| 752 | K29 R2 | Zusätzliche Kurs-/Quiz-Builder-UX, soweit nicht bereits für R1-Parität… | R2-04 | R0-11 §1 | – | erledigt | Duplikat von Z.656; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile) |
+| 753 | K29 R2 | Jedes R2-Feature einzeln auf Nutzen, Free-/Pro-Grenzen, UX, Sicherheit… | R2-05 | R0-12 §3.4 | – | erledigt | Duplikat von Z.869; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile) |
 | 757 | K29 R3/R4 | R3 | R3-08 | R0-11 §1 | – | Duplikat → Z.663 | Sammelpunkt für Z.663–667 und die Adapter (SUITE-1xx, R3-FIRST-1xx) |
 | 758 | K29 R3/R4 | R4 | R4-01 | – | – | Duplikat → Z.676 | Sammelpunkt für Z.676–678 |
 | 768 | K30 R0 | SUITE-001 | R0-36 | R0-32 §3–§5; R0-36 §2–§6 | – | offen | 7 von 8 Partnern mit Commit belegt; Captain Pro nicht zugänglich (R0-36 §6, AG-01) |
@@ -137,12 +137,12 @@ Die Zeilennummern des Registers wurden auf den aktuellen TODO-Stand (`d5b31f7`, 
 | 776 | K30 R3 | SUITE-101 Workflow Captain | R3-07 | R0-32 §4; R0-19 §5 | CT-06, CT-07, CT-12 | offen | führend für Z.812, Z.874; E-39, E-40, E-120 |
 | 777 | K30 R3 | SUITE-102 Form Captain | R3-07 | R0-32 §3 | – | offen | führend für Z.813; E-40 |
 | 778 | K30 R3 | SUITE-103 Review Captain | R3-07 | R0-32 §5 | – | offen | führend für Z.672; E-41 |
-| 779 | K30 R3 | SUITE-104 Voucher Captain | R3-04 | R0-36 §3 | – | Duplikat → Z.841 |  |
+| 779 | K30 R3 | SUITE-104 Voucher Captain | R3-04 | R0-36 §3 | – | offen | Rest nach Z.841 (abgehakt 01.12.2026): Storno/Refund-Betreiberaktion E-283 (captain-pro) |
 | 780 | K30 R3 | SUITE-105 Pass Captain | R3-07 | R0-36 §2 | – | offen | Check-in ist keine Completion (ENTSCHEIDUNGEN §7) |
 | 781 | K30 R3 | SUITE-106 Affiliate Captain | R3-07 | R0-36 §4 | – | offen | E-37; Doppelprovision → R3-19 |
 | 782 | K30 R3 | SUITE-107 License Captain | R3-18 | R0-36 §5 | – | offen | R0-39 liegt inzwischen vor; E-09 |
 | 783 | K30 R3 | SUITE-108 Captain Pro | R3-08 | R0-36 §6 | – | offen | E-42; Quelle nicht zugänglich |
-| 784 | K30 R3 | SUITE-109 Admin-Diagnose | R3-16 | R0-19 §6; R0-13 §2 | SUP-024, SUP-029 | offen | führend für Z.814, Z.876; R1 nur lesend (E-185, R1-38) |
+| 784 | K30 R3 | SUITE-109 Admin-Diagnose | R3-16 | R0-19 §6; R0-13 §2 | SUP-024, SUP-029 | erledigt | führend für Z.814, Z.876; R1 nur lesend (E-185, R1-38); führend für Z.814, Z.876; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile, R3-10/R3-16/R3-14) |
 | 785 | K30 R3 | SUITE-110 Rezeptvorlagen | R3-07 | – | – | offen | reproduzierbare Rezept-E2E fehlen (SUITEFLOW-08) |
 | 786 | K30 R3 | SUITE-111 Dokumentationspaket | R3-09 | R0-19 | – | offen | führend für Z.819 |
 | 790 | K30 R4 | SUITE-201 | R4-01 | R0-25 §1 | – | offen | E-07 (Single-Site) |
@@ -153,11 +153,11 @@ Die Zeilennummern des Registers wurden auf den aktuellen TODO-Stand (`d5b31f7`, 
 | 804 | K31 R0 | SEAM-004 | R0-30 | R0-11 §2, §3 | – | offen | Course-Seite R0-30, E-202, R0-34 §3.3; offen: suiteweite Konventionen (R3-16) |
 | 805 | K31 R0 | SEAM-005 | R0-19 | R0-19 §1; R0-07; R0-17 §5; R0-16 §2 | – | erledigt | Log-Retention E-44, E-116; juristische Bestätigung AG-07 bei Z.894; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
 | 806 | K31 R0 | SEAM-006 | R0-09 | R0-09 §2 (G-06), §8 | – | erledigt | Gastkonto E-30; Pending-Timeout E-201/E-277; Navigationsmuster E-202; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
-| 810 | K31 R3 | SEAM-101 | R1-13 | R0-09 §2, §3 | GRANT-001…GRANT-022 | abgedeckt (Entwurf) | neutraler Kern R1 (BS-12); Adapterquellen R3-02, R3-04 |
+| 810 | K31 R3 | SEAM-101 | R1-13 | R0-09 §2, §3 | GRANT-001…GRANT-022 | erledigt | neutraler Kern R1 (BS-12); Adapterquellen R3-02, R3-04; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile; R1-13, R3-04, R3-06, R3-20) |
 | 811 | K31 R3 | SEAM-102 | R3-03 | R0-09 §5 | – | Duplikat → Z.837 | Voucher-Teil → Z.842, Pass-Teil → Z.780 |
 | 812 | K31 R3 | SEAM-103 | R3-07 | R0-32 §4, §5 | – | Duplikat → Z.776 | Review-Teil → Z.778 |
 | 813 | K31 R3 | SEAM-104 | R3-07 | R0-32 §3 | – | Duplikat → Z.777 |  |
-| 814 | K31 R3 | SEAM-105 | R3-16 | R0-19 §6 | – | Duplikat → Z.784 |  |
+| 814 | K31 R3 | SEAM-105 | R3-16 | R0-19 §6 | – | erledigt | Duplikat von Z.784; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile) |
 | 815 | K31 R3 | SEAM-106 | R3-13 | R0-11 §3 | – | Duplikat → Z.877 |  |
 | 816 | K31 R3 | SEAM-107 | R3-13 | R0-11 §3 | – | Duplikat → Z.877 |  |
 | 817 | K31 R3 | SEAM-108 | R3-11 | R0-16; R0-37 §6; R0-20 §1 | – | offen | Partner- und Mischversionsmatrix fehlt |
@@ -167,9 +167,9 @@ Die Zeilennummern des Registers wurden auf den aktuellen TODO-Stand (`d5b31f7`, 
 | 830 | K32 R0 | R3-FIRST-002 | R0-40 | R0-36 §3 | – | offen | R0-40 §3 gegen `wp-couponmaster@2d84943`; offen: erneute Prüfung vor R3-04 (Z.893) |
 | 831 | K32 R0 | R3-FIRST-003 | R0-09 | R0-09 §1, §5, §6 | ID-001…ID-015, GRANT-023…GRANT-026, CON-010 | erledigt | E-29, E-30, E-35, E-36, E-275, E-295, E-314 beschlossen; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
 | 832 | K32 R0 | R3-FIRST-004 | R0-20 | R0-20 §1, §2.11 (Entwurf) | KOMP-100, KOMP-101 | offen | Teil abgedeckt: Woo-Koexistenz (HPOS an/aus, Block-Checkout); Adapter-Matrix Classic/Blocks und Pluginversionen offen bis R3-01 |
-| 836 | K32 R3.1 | R3-FIRST-101 | R3-02 | R0-09; R0-04 BS-31 | GRANT-004, GRANT-005 | offen | E-34, E-53 |
+| 836 | K32 R3.1 | R3-FIRST-101 | R3-02 | R0-09; R0-04 BS-31 | GRANT-004, GRANT-005 | erledigt | E-34, E-53; Kern E-462 + Pro-Teil captain-pro (Inhaberentscheidung 30.11.2026); abgehakt 01.12.2026 mit Nachweis (TODO-Zeile, R3-02) |
 | 837 | K32 R3.1 | R3-FIRST-102 | R3-03 | R0-09 §5 | GRANT-023, GRANT-025, GRANT-029, SEAT-020 | offen | führend für Z.811 |
-| 841 | K32 R3.2 | R3-FIRST-103 | R3-04 | R0-36 §3; R0-04 BS-32 | GRANT-024, GRANT-026, SEC-024 | offen | führend für Z.779; E-31, E-35 |
+| 841 | K32 R3.2 | R3-FIRST-103 | R3-04 | R0-36 §3; R0-04 BS-32 | GRANT-024, GRANT-026, SEC-024 | erledigt | führend für Z.779; E-31, E-35; Kern R-52 + Pro-Saga captain-pro (Inhaberentscheidung 30.11.2026); abgehakt 01.12.2026 mit Nachweis (TODO-Zeile, R3-04); Rest von Z.779 bleibt offen |
 | 842 | K32 R3.2 | R3-FIRST-104 | R3-05 | R0-09 §6 | GRANT-020, GRANT-026, SEC-025 | offen | E-36 |
 | 846 | K32 R3.3 | R3-FIRST-105 | R3-06 | ENTSCHEIDUNGEN §7 | – | offen | „Voucher allein“ entfällt (ENTSCHEIDUNGEN §7); Rest offen |
 | 847 | K32 R3.3 | R3-FIRST-106 | R3-06 | R0-12 §3.4 (D-4) | – | offen |  |
@@ -182,11 +182,11 @@ Die Zeilennummern des Registers wurden auf den aktuellen TODO-Stand (`d5b31f7`, 
 | 863 | K34 R0 | FLOW-005 | R0-34 | R0-19 §5, §6 | CT-08, CT-09 | erledigt | R0-34 §1.3, §2; E-185; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
 | 864 | K34 R0 | FLOW-006 | R4-01 | Konzept Kap. 33 | – | erledigt | Dashboard zurückgestellt; Notiz in Kap. 33 (vorher obsolet); abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
 | 868 | K34 R1/R2 | FLOW-101 | R1-18 | R0-12 §1; R0-05 §6 | GM-001…GM-190 | abgedeckt (Entwurf) | führend für Z.741–743 |
-| 869 | K34 R1/R2 | FLOW-102 | R2-05 | R0-04 §1 Z-8; R0-11 §1 (F2) | – | offen | führend für Z.753 |
+| 869 | K34 R1/R2 | FLOW-102 | R2-05 | R0-04 §1 Z-8; R0-11 §1 (F2) | – | erledigt | führend für Z.753; führend für Z.753; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile, R2-05) |
 | 873 | K34 R3 | FLOW-201 | R3-06 | R0-12 §1.1 (COMMERCE) | GRANT-023…GRANT-026 | offen | Kataloge Eingangsbedingung R3-01 (E-186) |
 | 874 | K34 R3 | FLOW-202 | R3-07 | R0-12 §1.1 (SUITEFLOW) | – | Duplikat → Z.776 | Sammelpunkt; je Connector Z.776–783 |
 | 875 | K34 R3 | FLOW-203 | R3-09 | R0-12 §1.1 (OPS) | SA-001* | offen | Standalone-Teil R1-18 |
-| 876 | K34 R3 | FLOW-204 | R3-16 | R0-19 §6 | – | Duplikat → Z.784 |  |
+| 876 | K34 R3 | FLOW-204 | R3-16 | R0-19 §6 | – | erledigt | Duplikat von Z.784; abgehakt 01.12.2026 mit Nachweis (TODO-Zeile) |
 | 877 | K34 R3 | FLOW-205 | R3-13 | R0-11 §3; R0-26 | – | offen | führend für Z.815, Z.816 |
 | 885 | K35 | CORE-SPEC-001 | R0-07 | R0-07 §2, §3 | RBAC-001…RBAC-096 | erledigt | gemeinsam mit Z.900; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
 | 886 | K35 | CORE-SPEC-002 | R0-09 | R0-09 §1 | ID-001…ID-015 | erledigt | E-30: Gast-Claim aus Kauf erst nach R3.1; abgehakt 24.11.2026 mit Nachweis (TODO-Zeile) |
@@ -248,19 +248,12 @@ So sieht die Reihenfolge aus Sicht des R-Plans aus: Wer eine Task bearbeitet, pr
 | R0-GATE | 894, 907 | – | 2 |
 | R1-10 | – | 668 | 1 |
 | R1-12 | 705 | – | 1 |
-| R1-13 | 810 | – | 1 |
 | R1-18 | 715, 868 | 741, 742, 743 | 5 |
 | R1-23 | 706 | – | 1 |
 | R1-29 | 714 | 687 | 2 |
-| R1-GATE | 744 | 745 | 2 |
-| R2-01 | 657 | 749 | 2 |
-| R2-03 | 659 | 751 | 2 |
-| R2-04 | 656 | 752 | 2 |
-| R2-05 | 869 | 753 | 2 |
 | R3-01 | 829, 893 | – | 2 |
-| R3-02 | 836 | – | 1 |
 | R3-03 | 837 | 811 | 2 |
-| R3-04 | 841 | 779 | 2 |
+| R3-04 | 779 | – | 1 |
 | R3-05 | 842 | – | 1 |
 | R3-06 | 846, 847, 873 | – | 3 |
 | R3-07 | 776, 777, 778, 780, 781, 785, 849 | 672, 812, 813, 874 | 11 |
@@ -270,7 +263,6 @@ So sieht die Reihenfolge aus Sicht des R-Plans aus: Wer eine Task bearbeitet, pr
 | R3-11 | 817 | – | 1 |
 | R3-12 | 722 | – | 1 |
 | R3-13 | 877 | 815, 816 | 3 |
-| R3-16 | 784 | 814, 876 | 3 |
 | R3-18 | 782 | – | 1 |
 | R4-01 | 669, 670, 676, 677, 678, 686, 790, 791 | 682, 683, 684, 758 | 12 |
 

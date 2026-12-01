@@ -330,7 +330,7 @@ final class GroupCertificateAdminTest extends SchemaTestCase {
 		}
 
 		self::assertSame( 'ccap_reason_required', $this->op( 'owner', $group, array( 'owner' => (string) $this->learners[0] ) )['result'] );
-		self::assertSame( 'ok', $this->op( 'owner', $group, array( 'owner' => (string) $this->learners[0], 'reason' => 'Ticket 42' ) )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		self::assertSame( 'ok', $this->op( 'owner', $group, array( 'owner' => (string) $this->learners[0], 'reason' => 'Ticket 42 (test case)' ) )['result'] ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		self::assertSame( $this->learners[0], (int) self::row( $group )['owner_user_id'] );
 		self::assertNull( self::row( $group )['join_token_hash'], 'old group link invalid' );
 		try {

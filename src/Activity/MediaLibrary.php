@@ -20,11 +20,13 @@ defined( 'ABSPATH' ) || exit;
  * Editor uploads stay WordPress attachments and get one `ccap_media` row
  * (idempotent per attachment) with SHA-256, MIME, size and access
  * `protected` by default (E-65). Assignments to lessons or question
- * revisions require the edit right on that object.
+ * revisions require the edit right on that object. The role `solution`
+ * (E-376) is only for question revisions; learners get such media only
+ * after the feedback is released ({@see \CourseCaptain\Question\SolutionMedia}).
  */
 final class MediaLibrary {
 
-	public const ROLES = array( 'attachment', 'image', 'video', 'subtitle', 'poster', 'download' );
+	public const ROLES = array( 'attachment', 'image', 'video', 'subtitle', 'poster', 'download', 'solution' );
 
 	/**
 	 * Constructor.
@@ -109,7 +111,7 @@ final class MediaLibrary {
 	 * @throws CourseException When not allowed or invalid.
 	 */
 	public function attach( Actor $actor, int $media_id, string $object_type, int $object_id, string $role = 'attachment', int $sort_order = 0 ): void {
-		if ( ! in_array( $role, self::ROLES, true ) ) {
+		if ( ! in_array( $role, self::ROLES, true ) || ( 'solution' === $role && 'question_revision' !== $object_type ) ) {
 			throw new CourseException( 'ccap_invalid_param', 'Unknown media role.', 400 );
 		}
 		switch ( $object_type ) {

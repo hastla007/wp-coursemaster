@@ -24,6 +24,7 @@ use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\Lease;
 use CourseCaptain\Storage\NamedLock;
 use CourseCaptain\Storage\RateLimiter;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -224,7 +225,18 @@ final class ExamSessions {
 	 */
 	public function learner_result( array $row, array $snapshot ): array {
 		$solutions = array();
-		foreach ( $this->session_questions( (int) $row['id'] ) as $sq ) {
+		$sqs       = $this->session_questions( (int) $row['id'] );
+		$media     = array();
+		if ( 'never' !== ( $snapshot['feedback']['feedback_visibility'] ?? 'after_submit' ) && ! empty( $snapshot['feedback']['show_correct_answers'] ) ) {
+			// E-376: solution media per position; ExamFeedback decides whether they are shown.
+			$by_revision = \CourseCaptain\Question\SolutionMedia::current()->of_revisions( array_map( static fn( array $sq ): int => (int) $sq['revision_id'], $sqs ) );
+			foreach ( $sqs as $sq ) {
+				if ( isset( $by_revision[ (int) $sq['revision_id'] ] ) ) {
+					$media[ (int) $sq['position'] ] = $by_revision[ (int) $sq['revision_id'] ];
+				}
+			}
+		}
+		foreach ( $sqs as $sq ) {
 			$revision = (array) $this->questions->revision( (int) $sq['revision_id'] );
 			if ( ! in_array( $revision['question_type'] ?? '', array( QuestionTypes::SINGLE, QuestionTypes::MULTI, QuestionTypes::TRUE_FALSE ), true ) ) {
 				continue;
@@ -243,7 +255,8 @@ final class ExamSessions {
 			(array) ( $snapshot['feedback'] ?? array() ),
 			null !== $rule && $this->has_attempts_left( (int) $row['user_id'], $rule ),
 			$solutions,
-			(int) $row['evaluation_no']
+			(int) $row['evaluation_no'],
+			$media
 		);
 	}
 
@@ -790,13 +803,13 @@ final class ExamSessions {
 	 * @param string   $reason       Mandatory justification.
 	 * @param bool     $neutralize   Remove the question from the score (faulty question).
 	 * @return array{evaluation_no: int, result: array<string, mixed>}
-	 * @throws CourseException `ccap_forbidden`, `ccap_validation_failed`, `ccap_exam_conflict`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_reason_required`, `ccap_validation_failed`, `ccap_exam_conflict`.
 	 */
 	public function regrade( Actor $actor, int $session, int $position, ?int $points_milli, string $reason, bool $neutralize = false ): array {
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::GRADE_ATTEMPT, array( $session ) ), 'Not allowed to grade this attempt.' );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) || ( ! $neutralize && ( null === $points_milli || $points_milli < 0 ) ) ) {
-			throw new CourseException( 'ccap_validation_failed', 'Points and a reason are required.', 422 );
+		$reason = Reason::require( $reason );
+		if ( ! $neutralize && ( null === $points_milli || $points_milli < 0 ) ) {
+			throw new CourseException( 'ccap_validation_failed', 'Points are required.', 422 );
 		}
 		$out = $this->db->transaction(
 			function ( Database $db ) use ( $actor, $session, $position, $points_milli, $reason, $neutralize ): array {
