@@ -404,7 +404,7 @@ final class ImportTest extends SchemaTestCase {
 		self::assertSame( 'What is A (corrected)?', QuestionRepository::current()->revision( $rev2 )['question_text'] );
 
 		// Rollback to v1: new batch through the normal path; old hash active, lesson restored.
-		$this->assertRejected( fn() => $service->rollback( $admin, $first, '  ' ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $first, '  ' ), 'ccap_reason_required' );
 		$rb = $service->rollback( $admin, $first, 'Wrong correction' );
 		self::assertSame( 'uploaded', $service->get( $rb )['status'] );
 		$service->validate( $admin, $rb );
@@ -450,7 +450,7 @@ final class ImportTest extends SchemaTestCase {
 		// E-378: the lesson's script and event handler are reported as filter warning, not as error.
 		self::assertSame( array( 'L-1:IMP-V6.05' ), $db->wpdb()->get_col( $db->prepare( "SELECT CONCAT(source_id, ':', rule) FROM `" . $db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND severity = 'warning'", $batch ) ) );
 		self::assertSame( 0, self::object( 'course', 'C-1' ), 'dry run writes nothing' );
-		$service->discard( $admin, $batch );
+		$service->discard( $admin, $batch, 'Test cleanup: discard batch' );
 		self::assertSame( 'discarded', $service->get( $batch )['status'] );
 		$this->assertRejected( fn() => $service->preview( $admin, $batch ), 'ccap_import_state' );
 	}

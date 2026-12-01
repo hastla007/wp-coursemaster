@@ -302,7 +302,7 @@ final class SettingsFields {
 				return sprintf( __( 'Error: to switch on the data deletion, type %1$s or %2$s into the confirmation field.', 'course-captain' ), 'LÖSCHEN', 'DELETE' );
 			case 'retention_reason':
 				/* translators: %s: field label */
-				return sprintf( __( 'Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at most 500 characters).', 'course-captain' ), $label );
+				return sprintf( __( 'Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at least 10, at most 500 characters).', 'course-captain' ), $label );
 			case 'retention_order':
 				/* translators: %s: field label */
 				return sprintf( __( 'Error: %s: answers cannot be kept longer than the exam attempts they belong to. Shorten this period or extend “Exam attempts”.', 'course-captain' ), $label );

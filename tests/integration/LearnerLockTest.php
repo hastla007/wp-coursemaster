@@ -62,15 +62,15 @@ final class LearnerLockTest extends SchemaTestCase {
 		$service = LearnerLock::current();
 		$support = Actor::user( $this->f->sup );
 
-		$result = $service->lock( $support, $this->f->l1, 'abuse' );
+		$result = $service->lock( $support, $this->f->l1, 'abuse', 'Ticket 1001: spam posts' );
 		self::assertGreaterThan( 0, $result['lock_id'] );
 		self::assertFalse( $result['sessions_terminated'] );
 		$row = $db->row( $db->prepare( 'SELECT user_id, reason_code, reason, set_by, lifted_at FROM `' . $db->table( 'ccap_learner_lock' ) . '` WHERE id = %d', $result['lock_id'] ) );
-		self::assertSame( array( (string) $this->f->l1, 'abuse', null, (string) $this->f->sup, null ), array_values( (array) $row ) );
+		self::assertSame( array( (string) $this->f->l1, 'abuse', 'Ticket 1001: spam posts', (string) $this->f->sup, null ), array_values( (array) $row ) );
 		$audit = $db->row( $db->prepare( 'SELECT action, object_type, reason, subject_ref, context FROM `' . $db->table( 'ccap_audit_log' ) . '` WHERE id = %d', $result['audit_id'] ) );
 		self::assertSame( 'learner_locked', $audit['action'] );
 		self::assertSame( 'learner_lock', $audit['object_type'] );
-		self::assertSame( 'abuse', $audit['reason'] );
+		self::assertSame( 'Ticket 1001: spam posts', $audit['reason'], 'free text in the audit (E-372)' );
 		self::assertNotEmpty( $audit['subject_ref'], 'affected learner is recorded (pseudonym)' );
 		self::assertSame( 'abuse', json_decode( (string) $audit['context'], true )['reason_code'] );
 
@@ -79,7 +79,7 @@ final class LearnerLockTest extends SchemaTestCase {
 		self::assertSame( Decision::ACCOUNT_LOCKED, $decision->code );
 		self::assertSame( $grant, $db->row( $db->prepare( 'SELECT status, row_version FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $this->f->grant_l1 ) ), 'grants unchanged' );
 
-		self::assertSame( 'ccap_conflict', self::code( fn() => $service->lock( $support, $this->f->l1, 'other', 'again' ) ), 'one active lock per learner' );
+		self::assertSame( 'ccap_conflict', self::code( fn() => $service->lock( $support, $this->f->l1, 'other', 'again, second lock' ) ), 'one active lock per learner' );
 		self::assertSame( 'ccap_reason_required', self::code( fn() => $service->lift( $support, $this->f->l1, ' ' ) ) );
 
 		$lifted = $service->lift( $support, $this->f->l1, 'Case closed' );
@@ -88,7 +88,7 @@ final class LearnerLockTest extends SchemaTestCase {
 		self::assertSame( 'learner_unlocked', $db->scalar( $db->prepare( 'SELECT action FROM `' . $db->table( 'ccap_audit_log' ) . '` WHERE id = %d', $lifted['audit_id'] ) ) );
 		self::assertSame( 'Case closed', $db->scalar( $db->prepare( 'SELECT reason FROM `' . $db->table( 'ccap_audit_log' ) . '` WHERE id = %d', $lifted['audit_id'] ) ) );
 		self::assertTrue( P::instance()->decide( Actor::user( $this->f->l1 ), P::LEARN, array( $this->f->course_a ) )->allowed, 'access back at once' );
-		self::assertSame( 'ccap_not_found', self::code( fn() => $service->lift( $support, $this->f->l1, 'again' ) ), 'no active lock' );
+		self::assertSame( 'ccap_not_found', self::code( fn() => $service->lift( $support, $this->f->l1, 'again, second lift' ) ), 'no active lock' );
 		self::assertNull( $service->active( $this->f->l1 ) );
 	}
 
@@ -106,7 +106,7 @@ final class LearnerLockTest extends SchemaTestCase {
 		self::assertSame( Decision::FORBIDDEN, self::code( fn() => $service->lock( Actor::user( $this->f->editor ), $this->f->l1, 'abuse' ) ), 'editor without #18' );
 		self::assertNotSame( 'ok', self::code( fn() => $service->lock( Actor::cron(), $this->f->l1, 'abuse' ) ), 'system actor' );
 		self::assertSame( Decision::NOT_FOUND, self::code( fn() => $service->lock( Actor::user( $this->f->sup ), 999999, 'abuse' ) ) );
-		self::assertSame( 'ok', self::code( fn() => $service->lock( Actor::user( $this->f->adm ), $this->f->mgr, 'legal_hold' ) ), 'admin may lock a manager' );
+		self::assertSame( 'ok', self::code( fn() => $service->lock( Actor::user( $this->f->adm ), $this->f->mgr, 'legal_hold', 'Ticket 1002: legal hold' ) ), 'admin may lock a manager' );
 		self::assertSame( Decision::FORBIDDEN, self::code( fn() => $service->lift( Actor::user( $this->f->mgr ), $this->f->mgr, 'self' ) ), 'locked staff cannot lift their own lock' );
 		self::assertSame( 0, self::audits( 'learner_locked', $this->f->l1 ) );
 	}
@@ -121,8 +121,8 @@ final class LearnerLockTest extends SchemaTestCase {
 		$support = Actor::user( $this->f->sup );
 		self::assertSame( 'ccap_invalid_param', self::code( fn() => $service->lock( $support, $this->f->l1, 'test' ) ) );
 		self::assertSame( 'ccap_reason_required', self::code( fn() => $service->lock( $support, $this->f->l1, 'other' ) ) );
-		self::assertSame( 'ccap_date_invalid', self::code( fn() => $service->lock( $support, $this->f->l1, 'abuse', '', '2000-01-01 23:59:59' ) ) );
-		self::assertSame( 'ccap_date_invalid', self::code( fn() => $service->lock( $support, $this->f->l1, 'abuse', '', 'tomorrow' ) ) );
+		self::assertSame( 'ccap_date_invalid', self::code( fn() => $service->lock( $support, $this->f->l1, 'abuse', 'Ticket 1001: spam posts', '2000-01-01 23:59:59' ) ) );
+		self::assertSame( 'ccap_date_invalid', self::code( fn() => $service->lock( $support, $this->f->l1, 'abuse', 'Ticket 1001: spam posts', 'tomorrow' ) ) );
 		self::assertNull( $db->scalar( $db->prepare( 'SELECT id FROM `' . $db->table( 'ccap_learner_lock' ) . '` WHERE user_id = %d', $this->f->l1 ) ), 'nothing written' );
 
 		$first = $service->lock( $support, $this->f->l1, 'other', 'Chargeback dispute', $db->now( 3600 ) );
@@ -131,7 +131,7 @@ final class LearnerLockTest extends SchemaTestCase {
 		do_action( 'course_captain_policy_changed' );
 		self::assertNull( $service->active( $this->f->l1 ) );
 		self::assertTrue( P::instance()->decide( Actor::user( $this->f->l1 ), P::LEARN, array( $this->f->course_a ) )->allowed, 'expired lock' );
-		self::assertSame( 'ok', self::code( fn() => $service->lock( $support, $this->f->l1, 'abuse' ) ), 'expired lock does not block a new one' );
+		self::assertSame( 'ok', self::code( fn() => $service->lock( $support, $this->f->l1, 'abuse', 'Ticket 1001: spam posts' ) ), 'expired lock does not block a new one' );
 		self::assertSame( 2, self::audits( 'learner_locked', $this->f->l1 ) );
 	}
 
@@ -142,7 +142,7 @@ final class LearnerLockTest extends SchemaTestCase {
 		$tokens = \WP_Session_Tokens::get_instance( $this->f->l1 );
 		$tokens->create( time() + HOUR_IN_SECONDS );
 		self::assertNotEmpty( $tokens->get_all() );
-		$result = LearnerLock::current()->lock( Actor::user( $this->f->sup ), $this->f->l1, 'account_compromised', '', null, true );
+		$result = LearnerLock::current()->lock( Actor::user( $this->f->sup ), $this->f->l1, 'account_compromised', 'Ticket 1003: hijacked', null, true );
 		self::assertTrue( $result['sessions_terminated'] );
 		self::assertSame( array(), \WP_Session_Tokens::get_instance( $this->f->l1 )->get_all() );
 		self::assertSame( 1, self::audits( 'sessions_terminated', $this->f->l1 ) );
@@ -175,6 +175,7 @@ final class LearnerLockTest extends SchemaTestCase {
 					$this->f->l1,
 					$base + array(
 						'reason_code' => 'abuse',
+						'reason'      => 'Ticket 1001: spam posts',
 						'valid_until' => '24.12.2099',
 					)
 				),
@@ -189,6 +190,7 @@ final class LearnerLockTest extends SchemaTestCase {
 					$this->f->l1,
 					$base + array(
 						'reason_code' => 'abuse',
+						'reason'      => 'Ticket 1001: spam posts',
 						'valid_until' => gmdate( 'Y-m-d', time() + 7 * DAY_IN_SECONDS ),
 					)
 				),
@@ -209,7 +211,7 @@ final class LearnerLockTest extends SchemaTestCase {
 		self::assertStringContainsString( 'Lift lock', LearnersScreen::html( $request, $this->f->sup ) );
 
 		self::assertSame( 'ccap_reason_required', LearnersScreen::process( $this->form( 'unlock', $this->f->l1, $base ), $this->f->sup )['result'] );
-		self::assertSame( 'ok', LearnersScreen::process( $this->form( 'unlock', $this->f->l1, $base + array( 'reason' => 'Resolved' ) ), $this->f->sup )['result'] );
+		self::assertSame( 'ok', LearnersScreen::process( $this->form( 'unlock', $this->f->l1, $base + array( 'reason' => 'Resolved: ticket 1001' ) ), $this->f->sup )['result'] );
 		self::assertSame( 1, self::audits( 'learner_unlocked', $this->f->l1 ) );
 		self::assertNull( LearnerLock::current()->active( $this->f->l1 ) );
 	}

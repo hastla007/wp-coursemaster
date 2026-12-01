@@ -231,7 +231,7 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 			$key     = wp_generate_uuid4();
 			$jobs    = array();
 			for ( $i = 0; $i < $limit_i; $i++ ) {
-				$jobs[ 'm' . $i ] = static fn() => GrantService::current()->grant_manual( Actor::user( $admin ), $learner, $course, $key, 'GRANT-005' );
+				$jobs[ 'm' . $i ] = static fn() => GrantService::current()->grant_manual( Actor::user( $admin ), $learner, $course, $key, 'Test fixture: manual grant GRANT-005' );
 			}
 			$results = RaceRunner::run( 'GRANT-005-manual', $jobs );
 			self::assert_outcomes( $results, array( 'ok', 'ccap_db_busy' ) );
@@ -254,13 +254,13 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 		$course  = $this->course;
 		$admin   = $this->admin;
 		$service = GrantService::current();
-		$kept    = $service->grant_manual( Actor::user( $admin ), $user, $course, wp_generate_uuid4(), 'kept', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 5 * DAY_IN_SECONDS ) ) );
+		$kept    = $service->grant_manual( Actor::user( $admin ), $user, $course, wp_generate_uuid4(), 'Test reason: kept', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 5 * DAY_IN_SECONDS ) ) );
 		$revoked = $service->grant_manual(
 			Actor::user( $admin ),
 			$user,
 			$course,
 			wp_generate_uuid4(),
-			'revoked',
+			'Test reason: revoked',
 			array(
 				'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 9 * DAY_IN_SECONDS ),
 				'scopes'      => 'exam',
@@ -312,7 +312,7 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 			array( GrantTransitions::REVOKED, GrantTransitions::SUSPENDED, 'ignored', array( 'created', 'status_changed', 'ignored' ) ),
 		);
 		foreach ( $cases as [ $winner, $loser, $expected, $events ] ) {
-			$grant  = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->user(), $this->course, wp_generate_uuid4(), 'GRANT-017' );
+			$grant  = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->user(), $this->course, wp_generate_uuid4(), 'Test reason: GRANT-017' );
 			$fired  = false;
 			$needle = '`row_version` = `row_version` + 1 WHERE `id` = ' . $grant . ' AND';
 			$filter = static function ( $sql ) use ( &$fired, $needle, $table, $grant, $winner ) {
@@ -338,7 +338,7 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 		// P: suspend and revoke of the same grant at the same time.
 		$rounds = RaceRunner::repeat( 2 );
 		for ( $round = 0; $round < $rounds; $round++ ) {
-			$grant   = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->user(), $this->course, wp_generate_uuid4(), 'GRANT-017' );
+			$grant   = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->user(), $this->course, wp_generate_uuid4(), 'Test reason: GRANT-017' );
 			$admin   = $this->admin;
 			$results = RaceRunner::run(
 				'GRANT-017',
@@ -562,7 +562,7 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 		$admin  = $this->admin;
 		$rounds = max( 2, RaceRunner::repeat( 2 ) );
 		for ( $round = 0; $round < $rounds; $round++ ) {
-			$grant = GrantService::current()->grant_manual( Actor::user( $admin ), $this->user(), $this->course, wp_generate_uuid4(), 'CON-013', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) ) );
+			$grant = GrantService::current()->grant_manual( Actor::user( $admin ), $this->user(), $this->course, wp_generate_uuid4(), 'Test reason: CON-013', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) ) );
 			// Due: the end passed a minute ago, the cron has not run yet.
 			$db->execute( $db->prepare( "UPDATE `{$table}` SET valid_until = %s WHERE id = %d", gmdate( 'Y-m-d H:i:s', time() - 60 ), $grant ) );
 			$until   = gmdate( 'Y-m-d H:i:s', time() + 30 * DAY_IN_SECONDS );
@@ -570,7 +570,7 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 				'CON-013',
 				array(
 					'cron'  => static fn() => GrantService::current()->expire_due(),
-					'admin' => static fn() => GrantService::current()->extend( Actor::user( $admin ), $grant, $until, 'CON-013' ),
+					'admin' => static fn() => GrantService::current()->extend( Actor::user( $admin ), $grant, $until, 'Test reason: CON-013' ),
 				)
 			);
 			self::assertTrue( ! empty( $results['cron']['ok'] ), (string) wp_json_encode( $results ) );
@@ -594,7 +594,7 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 	 */
 	public function test_CON_018_same_idempotency_key_in_parallel(): void {
 		$learner = $this->user();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $learner, $this->course, wp_generate_uuid4(), 'CON-018' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $learner, $this->course, wp_generate_uuid4(), 'Test reason: CON-018' );
 		$question = (int) QuestionRepository::current()->pool( $this->module )[0];
 		$deliver  = fn(): string => (string) QuestionPresenter::current()->deliver( Actor::user( $learner ), $this->course, $this->module, $question )['token'];
 		$token    = $deliver();
@@ -746,13 +746,13 @@ final class GrantSourceParallelTest extends SchemaTestCase {
 		$service = GrantService::current();
 		$admin   = Actor::user( $this->admin );
 		$user    = $this->user();
-		$first   = $service->grant_manual( $admin, $user, $this->course, wp_generate_uuid4(), 'chain', array( 'duration_days' => 30 ) );
+		$first   = $service->grant_manual( $admin, $user, $this->course, wp_generate_uuid4(), 'Test reason: chain', array( 'duration_days' => 30 ) );
 		$other   = $service->grant_manual(
 			$admin,
 			$user,
 			$this->course,
 			wp_generate_uuid4(),
-			'other scopes',
+			'Test reason: other scopes',
 			array(
 				'duration_days' => 10,
 				'scopes'        => 'exam',

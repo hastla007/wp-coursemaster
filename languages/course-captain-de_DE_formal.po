@@ -15959,3 +15959,14 @@ msgstr "Zu einem Kursteam hinzugefügt"
 
 msgid "Removed from a course team"
 msgstr "Aus einem Kursteam entfernt"
+
+#, php-format
+msgid "Please enter a reason of at least %d characters (for example the ticket number and the cause)."
+msgstr "Geben Sie eine Begründung mit mindestens %d Zeichen ein (zum Beispiel die Ticketnummer und die Ursache)."
+
+msgid "Reason required"
+msgstr "Begründung erforderlich"
+
+#, php-format
+msgid "Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at least 10, at most 500 characters)."
+msgstr "Fehler: %s: Diese Frist ist länger als ihr vorgeschlagener Standardwert. Geben Sie unter „Begründung für längere Fristen“ eine Begründung ein (mindestens 10, höchstens 500 Zeichen)."

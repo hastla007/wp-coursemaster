@@ -254,7 +254,7 @@ final class ConnectorContractTest extends SchemaTestCase {
 		self::assertSame( array(), self::grants() );
 		self::assertSame( 0, self::rows_in( 'ccap_inbox_event' ) );
 
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertSame( 0, self::rows_in( 'ccap_outbox_delivery', "subscriber_id = 'connector:future-shop'" ) );
 		self::assertSame( array(), $fake->received );
 		self::assertSame( 'ccap_incompatible_contract', $client->query( 'contract' )->get_error_code() );
@@ -502,13 +502,13 @@ final class ConnectorContractTest extends SchemaTestCase {
 		$this->connect( $subscriber );
 		$subscriber->throws = array( 'subscribed_events' );
 		ConnectorRegistry::instance()->sync_all();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertSame( 0, self::rows_in( 'ccap_outbox_delivery', "subscriber_id = 'connector:flaky-shop'" ), 'a throwing subscription only drops this subscriber' );
 		self::assertGreaterThan( 0, self::rows_in( 'ccap_outbox_delivery', "subscriber_id = 'cache'" ) );
 
 		$subscriber->throws = array( 'handle' );
 		$other              = (int) self::factory()->user->create();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $other, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $other, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		$stats = OutboxDispatcher::current()->dispatch();
 		self::assertGreaterThan( 0, $stats['retried'] );
 		self::assertGreaterThan( 0, $stats['delivered'], 'internal subscribers are still delivered' );
@@ -564,7 +564,7 @@ final class ConnectorContractTest extends SchemaTestCase {
 		$this->connect( $fake );
 		$v2 = new FakeConnector( 'v2-shop', '>=0.1 <2.0', 'active', array( 'event_subscriber' ), array( 'grant.*' => '2' ) );
 		$this->connect( $v2 );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertGreaterThan( 0, self::rows_in( 'ccap_outbox_delivery', "subscriber_id = 'connector:fake-shop'" ) );
 		self::assertSame( 0, self::rows_in( 'ccap_outbox_delivery', "subscriber_id = 'connector:v2-shop'" ) );
 		OutboxDispatcher::current()->dispatch();
@@ -590,7 +590,7 @@ final class ConnectorContractTest extends SchemaTestCase {
 		ConnectorRegistry::reset();
 		ConnectorRegistry::instance()->register( $fake );
 		$other = (int) self::factory()->user->create();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $other, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $other, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		ConnectorRegistry::instance()->disable( Actor::cli(), 'fake-shop' );
 		OutboxDispatcher::current()->dispatch();
 		self::assertGreaterThan( 0, (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_outbox_delivery' ) . "` WHERE subscriber_id = 'connector:fake-shop' AND status = 'skipped' AND skip_reason = 'disabled'" ) );
@@ -598,7 +598,7 @@ final class ConnectorContractTest extends SchemaTestCase {
 		// Permanent rejection by the subscriber: `failed` at once.
 		ConnectorRegistry::instance()->enable( Actor::cli(), 'fake-shop' );
 		$fake->permanent = true;
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), (int) self::factory()->user->create(), $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), (int) self::factory()->user->create(), $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertGreaterThan( 0, OutboxDispatcher::current()->dispatch()['failed'] );
 		self::assertSame( 'validation', ConnectorRegistry::instance()->status( 'fake-shop' )['last_failure']['error_class'] );
 	}
@@ -863,7 +863,7 @@ final class ConnectorContractTest extends SchemaTestCase {
 		self::assertSame( 'active_compatible', ConnectorRegistry::instance()->status( 'fake-shop' )['state'] );
 		self::assertFalse( ConnectorRegistry::instance()->exchange_allowed( 'fake-shop' ) );
 		self::assertSame( 'ccap_feature_unavailable', $client->command( $this->cmd( 'grant.create', 'order-100-a' ) )->get_error_code() );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertSame( 0, self::rows_in( 'ccap_outbox_delivery', "subscriber_id LIKE 'connector:%'" ) );
 		self::assertSame( 'good', HealthChecks::test_connectors()['status'] );
 		$db->wpdb()->suppress_errors( false );

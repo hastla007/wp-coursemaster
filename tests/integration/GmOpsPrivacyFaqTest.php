@@ -569,7 +569,7 @@ final class GmOpsPrivacyFaqTest extends SchemaTestCase {
 		$faq( $this->course, 'FX-FAQ-1', 'Plain answer.', 'publish', 1 );
 		$faq3         = $faq( $this->course, 'FX-FAQ-3', 'Open part. [ccap_protected course="' . $gated_course . '"]Secret part for Beta.[/ccap_protected]', 'publish', 3 );
 		$faq( $this->course, 'FX-FAQ-DRAFT', 'Draft answer.', 'draft', 2 );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Fixture' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: Fixture' );
 		PolicyService::flush();
 		\CourseCaptain\Access\ContentProtection::flush();
 
@@ -603,7 +603,7 @@ final class GmOpsPrivacyFaqTest extends SchemaTestCase {
 		self::assertCount( 2, FaqService::for_course( Actor::user( $this->learner ), $this->course ) );
 
 		// With access to the gated course the section shows.
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $gated_course, wp_generate_uuid4(), 'Fixture' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $gated_course, wp_generate_uuid4(), 'Test reason: Fixture' );
 		PolicyService::flush();
 		\CourseCaptain\Access\ContentProtection::flush();
 		self::assertStringContainsString( 'Secret part for Beta.', (string) FaqService::for_course( Actor::user( $this->learner ), $this->course )[1]['answer_html'] );

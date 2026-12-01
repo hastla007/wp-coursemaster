@@ -225,7 +225,7 @@ final class SettingsCommand {
 				$rule    = $part['rule'];
 			}
 			$hint = 'confirm_word' === $rule ? ' Add --confirm=LÖSCHEN (or DELETE) to switch data deletion on.' : '';
-			$hint = 'retention_reason' === $rule ? ' This period is longer than its default; add --reason="…" (at most 500 characters).' : $hint;
+			$hint = 'retention_reason' === $rule ? ' This period is longer than its default; add --reason="…" (at least 10, at most 500 characters).' : $hint;
 			$hint = 'retention_order' === $rule ? ' Answers cannot be kept longer than exam attempts (raw_answers_years_after_course_end <= exam_attempts_years).' : $hint;
 			$hint = 'locale' === $rule ? ' The language must be installed (Settings › General); set certificates.fixed_locale first.' : $hint;
 			return self::out( 1, $json, array( 'error' => 'ccap_validation_failed', 'fields' => $check['errors'] ), array( 'Error: ccap_validation_failed ' . $target . ': ' . $rule . '.' . $hint ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short JSON payload.

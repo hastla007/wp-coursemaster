@@ -421,7 +421,7 @@ final class RestoreCheck {
 			/* translators: %s: grant UID */
 			$items[] = sprintf( __( 'grant:%s without user account', 'course-captain' ), (string) $row['uid'] );
 		}
-		$sample    = $db->rows( $db->prepare( "SELECT g.uid, g.user_id, g.course_id, g.module_id FROM `{$grant}` g JOIN `{$users}` u ON u.ID = g.user_id WHERE g.status = 'active' AND (g.valid_from IS NULL OR g.valid_from <= %s) AND (g.valid_until IS NULL OR g.valid_until > %s) ORDER BY RAND() LIMIT %d", $now, $now, self::SAMPLE ) );
+		$sample    = $db->rows( $db->prepare( "SELECT g.uid, g.user_id, g.course_id, g.module_id FROM `{$grant}` g JOIN `{$users}` u ON u.ID = g.user_id WHERE g.status = 'active' AND (g.valid_from IS NULL OR g.valid_from <= %s) AND (g.valid_until IS NULL OR g.valid_until >= %s) ORDER BY RAND() LIMIT %d", $now, $now, self::SAMPLE ) );
 		$relations = new Relations( $db );
 		foreach ( $sample as $row ) {
 			$access = $relations->effective_access( (int) $row['user_id'], (int) $row['course_id'], (int) $row['module_id'], 'view' );

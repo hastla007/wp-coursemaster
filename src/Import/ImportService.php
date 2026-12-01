@@ -24,6 +24,7 @@ use CourseCaptain\Question\QuestionTypes;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\Lease;
 use CourseCaptain\Storage\MigrationBudget;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -622,14 +623,16 @@ final class ImportService {
 	 * activated) are removed with their source map rows. Refused while a
 	 * step holds the lease or once activation started (then rollback only).
 	 *
-	 * @param Actor $actor Importer.
-	 * @param int   $batch Batch.
+	 * @param Actor  $actor  Importer.
+	 * @param int    $batch  Batch.
+	 * @param string $reason Reason, at least 10 characters (R0-13 K-13a, E-372).
 	 * @return void
-	 * @throws CourseException 409 while running or after activation.
+	 * @throws CourseException 409 while running or after activation, 422 `ccap_reason_required`.
 	 */
-	public function discard( Actor $actor, int $batch ): void {
+	public function discard( Actor $actor, int $batch, string $reason ): void {
 		$from    = array( 'uploaded', 'validated', 'failed', 'previewed', 'approved', 'aborted' );
 		$row     = $this->authorize( $actor, $batch, 'discard', $from );
+		$reason  = Reason::require( $reason );
 		$run     = ImportRunner::run_state( $row );
 		$removed = 0;
 		if ( ! empty( $run['activated'] ) ) {
@@ -639,7 +642,7 @@ final class ImportService {
 			$removed = ImportRunner::current()->discard_created( $batch );
 		}
 		$this->move( $batch, $from, 'discarded', array() );
-		AuditLog::write( $this->db, $actor, 'import_discarded', 'import_batch', (string) $batch, null, array( 'removed' => $removed ) );
+		AuditLog::write( $this->db, $actor, 'import_discarded', 'import_batch', (string) $batch, $reason, array( 'removed' => $removed ) );
 	}
 
 	/**
@@ -653,10 +656,7 @@ final class ImportService {
 	 */
 	public function rollback( Actor $actor, int $batch, string $reason ): int {
 		$row    = $this->authorize( $actor, $batch, 'rollback', array( 'published', 'superseded' ) );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_validation_failed', 'reason', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( $this->running() ) {
 			// E-380: no rollback while another import runs (abort or finish it first).
 			throw new CourseException( 'ccap_import_busy', 'Another import is running.', 409 );

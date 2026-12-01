@@ -22,6 +22,7 @@ use CourseCaptain\Settings\EffectiveSettings;
 use CourseCaptain\Settings\Settings;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\StorageException;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,7 +52,7 @@ final class CertificateService {
 	public const EVIDENCE_EXAM    = 'exam_session';
 	public const EVIDENCE_COURSE  = 'course_completion';
 	public const TEMPLATE_OPTION  = 'course_captain_certificate_templates';
-	public const NAME_META        = 'ccap_certificate_name_public';
+	public const NAME_META        = 'course_captain_certificate_name_public';
 	public const REVOKE_REASONS   = array( 'fraud', 'invalid_assessment', 'issued_in_error', 'other' );
 	public const CORRECTABLE      = array( 'holder_name', 'course_title', 'refresh_evidence' );
 	public const IMMUTABLE        = array( 'user_id', 'course_id', 'course_uid', 'evidence_type', 'evidence_id', 'evidence_ref' );
@@ -184,10 +185,7 @@ final class CertificateService {
 		if ( $actor->is_system() || ! user_can( $actor->user_id, 'ccap_manage_certificates' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Not allowed to issue certificates.', 403 );
 		}
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_validation_failed', 'A reason is required.', 422 );
-		}
+		$reason   = Reason::require( $reason );
 		$evidence = $this->evidence( $type, $evidence_id );
 		if ( null === $evidence ) {
 			throw new CourseException( 'ccap_validation_failed', 'No evidence to certify.', 422 );
@@ -218,10 +216,7 @@ final class CertificateService {
 			throw new CourseException( 'ccap_not_found', 'Unknown certificate.', 404 );
 		}
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::MANAGE_CERTIFICATE, array( (int) $latest['id'] ) ), 'Not allowed to correct this certificate.' );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_validation_failed', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		foreach ( array_keys( $changes ) as $key ) {
 			if ( in_array( $key, self::IMMUTABLE, true ) ) {
 				throw new CourseException( 'ccap_validation_failed', 'Evidence, person and course cannot be corrected; revoke and issue anew.', 422 );
@@ -370,9 +365,9 @@ final class CertificateService {
 	 * @param Actor  $actor    Certificate manager (never the holder).
 	 * @param string $uid      Certificate UID.
 	 * @param string $category One of {@see self::REVOKE_REASONS}.
-	 * @param string $text     Free text (mandatory for `other`).
+	 * @param string $text     Free text, at least 10 characters (E-372).
 	 * @return bool False when it was already revoked.
-	 * @throws CourseException `ccap_not_found`, `ccap_forbidden`, `ccap_validation_failed`.
+	 * @throws CourseException `ccap_not_found`, `ccap_forbidden`, `ccap_validation_failed`, `ccap_reason_required`.
 	 */
 	public function revoke( Actor $actor, string $uid, string $category, string $text = '' ): bool {
 		$latest = $this->latest( $uid );
@@ -380,10 +375,11 @@ final class CertificateService {
 			throw new CourseException( 'ccap_not_found', 'Unknown certificate.', 404 );
 		}
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::MANAGE_CERTIFICATE, array( (int) $latest['id'] ) ), 'Not allowed to revoke this certificate.' );
-		$text = sanitize_textarea_field( $text );
-		if ( ! in_array( $category, self::REVOKE_REASONS, true ) || ( 'other' === $category && '' === trim( $text ) ) ) {
+		if ( ! in_array( $category, self::REVOKE_REASONS, true ) ) {
 			throw new CourseException( 'ccap_validation_failed', 'A reason is required.', 422 );
 		}
+		// Category and free text of at least 10 characters (E-372).
+		$text    = Reason::require( $text );
 		$changed = $this->db->transaction(
 			function ( Database $db ) use ( $actor, $uid, $category, $text ): bool {
 				$table = $db->table( 'ccap_certificate' );
@@ -592,15 +588,15 @@ final class CertificateService {
 		if ( $visible && 'never' === Settings::get( 'certificates.holder_name_policy' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Names are never shown on verification pages.', 403 );
 		}
-		$list = array_values( array_filter( array_map( 'strval', (array) get_user_meta( $actor->user_id, 'ccap_certificate_name_public', true ) ) ) );
+		$list = array_values( array_filter( array_map( 'strval', (array) get_user_option( self::NAME_META, $actor->user_id ) ) ) );
 		$list = array_values( array_diff( $list, array( $uid ) ) );
 		if ( $visible ) {
 			$list[] = $uid;
 		}
 		if ( array() === $list ) {
-			delete_user_meta( $actor->user_id, 'ccap_certificate_name_public' );
+			delete_user_option( $actor->user_id, self::NAME_META );
 		} else {
-			update_user_meta( $actor->user_id, 'ccap_certificate_name_public', $list );
+			update_user_option( $actor->user_id, self::NAME_META, $list );
 		}
 		do_action( 'course_captain_policy_changed' );
 		return $visible;
@@ -719,7 +715,7 @@ final class CertificateService {
 		$table = $db->table( 'ccap_certificate' );
 		$db->execute( $db->prepare( "UPDATE `{$table}` SET supersedes_id = NULL WHERE user_id = %d", $user_id ) );
 		$count = $db->execute( $db->prepare( "DELETE FROM `{$table}` WHERE user_id = %d", $user_id ) );
-		delete_user_meta( $user_id, 'ccap_certificate_name_public' );
+		delete_user_option( $user_id, self::NAME_META );
 		return $count;
 	}
 
@@ -1100,7 +1096,7 @@ final class CertificateService {
 			if ( null !== $row['valid_from'] && (string) $row['valid_from'] > $at ) {
 				continue;
 			}
-			if ( null !== $row['valid_until'] && (string) $row['valid_until'] <= $at ) {
+			if ( null !== $row['valid_until'] && (string) $row['valid_until'] < $at ) {
 				continue;
 			}
 			return true;
@@ -1301,7 +1297,7 @@ final class CertificateService {
 		if ( 'learner_opt_in' !== Settings::get( 'certificates.holder_name_policy' ) ) {
 			return false;
 		}
-		return in_array( $uid, array_map( 'strval', (array) get_user_meta( $user_id, 'ccap_certificate_name_public', true ) ), true );
+		return in_array( $uid, array_map( 'strval', (array) get_user_option( self::NAME_META, $user_id ) ), true );
 	}
 
 	/**

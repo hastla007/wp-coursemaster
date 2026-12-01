@@ -24,6 +24,7 @@ use CourseCaptain\Policy\Relations;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\RateLimiter;
 use CourseCaptain\Storage\StorageException;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -575,8 +576,9 @@ final class AssignmentService {
 			throw new CourseException( 'ccap_grade_invalid', 'Points out of range.', 422, array( 'reason' => 'points' ) );
 		}
 		$regrade = 'graded' === $row['status'];
-		if ( $regrade && '' === $reason ) {
-			throw new CourseException( 'ccap_grade_invalid', 'Reason required.', 422, array( 'reason' => 'reason_required' ) );
+		if ( $regrade ) {
+			// A new evaluation is a correction: reason of at least 10 characters (E-372).
+			$reason = Reason::require( $reason );
 		}
 		$grades = $this->db->table( 'ccap_assignment_grade' );
 		$no     = 1 + (int) $this->db->scalar( $this->db->prepare( "SELECT MAX(evaluation_no) FROM `{$grades}` WHERE submission_id = %d", (int) $row['id'] ) );

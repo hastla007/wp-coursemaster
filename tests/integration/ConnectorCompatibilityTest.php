@@ -116,7 +116,7 @@ final class ConnectorCompatibilityTest extends SchemaTestCase {
 	 */
 	private function grant(): int {
 		$user = (int) self::factory()->user->create();
-		return GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'manual' );
+		return GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 	}
 
 	/**

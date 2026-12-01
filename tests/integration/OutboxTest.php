@@ -88,7 +88,7 @@ final class OutboxTest extends SchemaTestCase {
 	 * 4 deliveries: `cache` for all three, `notification` for access.changed, R1-21).
 	 */
 	private function grant(): int {
-		return GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x' );
+		return GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: x' );
 	}
 
 	/**

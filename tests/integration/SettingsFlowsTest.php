@@ -343,8 +343,8 @@ final class SettingsFlowsTest extends SchemaTestCase {
 		$end = strtotime( $grant['valid_until'] . ' UTC' );
 		foreach ( array( 'Pacific/Tongatapu', 'Europe/Vienna' ) as $zone ) {
 			update_option( 'timezone_string', $zone );
-			self::assertSame( 'ok', self::clocked( $end - 1 )['relations']->effective_access( $other, $this->course, 0, 'view' ), $zone );
-			self::assertSame( 'expired', self::clocked( $end )['relations']->effective_access( $other, $this->course, 0, 'view' ), $zone );
+			self::assertSame( 'ok', self::clocked( $end )['relations']->effective_access( $other, $this->course, 0, 'view' ), $zone . ': last second included (E-371)' );
+			self::assertSame( 'expired', self::clocked( $end + 1 )['relations']->effective_access( $other, $this->course, 0, 'view' ), $zone );
 		}
 		$this->settings( 'enrollment', array( 'self_enrollment' => true ) );
 

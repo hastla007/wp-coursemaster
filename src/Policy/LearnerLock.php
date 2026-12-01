@@ -13,6 +13,7 @@ use CourseCaptain\Cache\CacheStore;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Event\AuditLog;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -67,21 +68,19 @@ final class LearnerLock {
 	 * @param Actor       $actor       Acting user (M-24).
 	 * @param int         $user_id     Learner.
 	 * @param string      $reason_code One of {@see self::REASONS}.
-	 * @param string      $reason      Free text; required for `other`.
+	 * @param string      $reason      Free text, at least 10 characters (E-372).
 	 * @param string|null $valid_until End of the lock (UTC, `Y-m-d H:i:s`), null = until lifted.
 	 * @param bool        $end_sessions End all sessions of the account.
 	 * @return array{lock_id: int, audit_id: int, sessions_terminated: bool}
-	 * @throws CourseException `ccap_not_found`, `ccap_forbidden`, `ccap_invalid_param` (422), `ccap_date_invalid` (422), `ccap_conflict` (409, already locked).
+	 * @throws CourseException `ccap_not_found`, `ccap_forbidden`, `ccap_invalid_param` (422), `ccap_reason_required` (422), `ccap_date_invalid` (422), `ccap_conflict` (409, already locked).
 	 */
 	public function lock( Actor $actor, int $user_id, string $reason_code, string $reason = '', ?string $valid_until = null, bool $end_sessions = false ): array {
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::LOCK_LEARNER, array( $user_id ) ), 'Not allowed to lock this learner.' );
-		$reason = trim( $reason );
 		if ( ! in_array( $reason_code, self::REASONS, true ) ) {
 			throw new CourseException( 'ccap_invalid_param', 'reason_code', 422 );
 		}
-		if ( 'other' === $reason_code && '' === $reason ) {
-			throw new CourseException( 'ccap_reason_required', 'reason', 422 );
-		}
+		// Reason code and free text of at least 10 characters (E-372, SUP-007).
+		$reason = Reason::require( $reason );
 		if ( null !== $valid_until && ( 1 !== preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $valid_until ) || $valid_until <= $this->db->now() ) ) {
 			throw new CourseException( 'ccap_date_invalid', 'valid_until', 422 );
 		}
@@ -149,10 +148,7 @@ final class LearnerLock {
 	 */
 	public function lift( Actor $actor, int $user_id, string $reason ): array {
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::LOCK_LEARNER, array( $user_id ) ), 'Not allowed to unlock this learner.' );
-		$reason = trim( $reason );
-		if ( '' === $reason ) {
-			throw new CourseException( 'ccap_reason_required', 'reason', 422 );
-		}
+		$reason = Reason::require( $reason );
 		$active = $this->active( $user_id );
 		if ( null === $active ) {
 			throw new CourseException( 'ccap_not_found', 'lock', 404 );
