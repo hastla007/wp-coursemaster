@@ -1,6 +1,7 @@
 {
     "course_captain_account_deletion_protected": "filter",
     "course_captain_activity_progress_changed": "action",
+    "course_captain_admin_menu_built_v1": "action",
     "course_captain_allow_unmoved_protected_file": "filter",
     "course_captain_assignment_file_scan": "filter",
     "course_captain_business_rule": "filter",

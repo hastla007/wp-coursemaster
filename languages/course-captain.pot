@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T21:25:03+00:00\n"
+"POT-Creation-Date: 2026-12-01T10:33:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -18,7 +18,7 @@ msgstr ""
 #. Author of the plugin
 #: course-captain.php:3
 #: course-captain.php:9
-#: src/Admin/EditorScreens.php:66
+#: src/Admin/EditorScreens.php:79
 #: src/Admin/Notices.php:120
 #: src/Notification/NotificationService.php:1263
 #: src/Ops/Compatibility.php:571
@@ -191,8 +191,8 @@ msgid "Add free access"
 msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:227
-#: src/Admin/EditorScreens.php:111
-#: src/Admin/EditorScreens.php:299
+#: src/Admin/EditorScreens.php:134
+#: src/Admin/EditorScreens.php:322
 #: src/Admin/ExamsScreen.php:641
 #: src/Admin/ExamsScreen.php:878
 #: src/Admin/QuestionsScreen.php:722
@@ -387,7 +387,7 @@ msgid "%s is already in the last position."
 msgstr ""
 
 #: src/Admin/BuilderUi.php:118
-#: src/Admin/EditorScreens.php:154
+#: src/Admin/EditorScreens.php:177
 #: src/Admin/PreviewScreen.php:51
 #: src/Admin/PreviewScreen.php:84
 #: src/Admin/PreviewScreen.php:97
@@ -1009,7 +1009,7 @@ msgid "Published (UTC)"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:45
-#: src/Admin/EditorScreens.php:157
+#: src/Admin/EditorScreens.php:180
 #: src/Admin/QuestionsScreen.php:1004
 #: src/Admin/QuestionsScreen.php:1102
 msgid "Kind of change"
@@ -1021,7 +1021,7 @@ msgid "Correction"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:48
-#: src/Admin/EditorScreens.php:159
+#: src/Admin/EditorScreens.php:182
 msgid "Content change"
 msgstr ""
 
@@ -1272,7 +1272,7 @@ msgid "Logo (media ID)"
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/EditorScreens.php:88
+#: src/Admin/EditorScreens.php:111
 #: src/Admin/ImportScreen.php:516
 #: src/Admin/QuestionsScreen.php:737
 #: src/Admin/SettingsFields.php:112
@@ -1280,226 +1280,226 @@ msgstr ""
 msgid "Modules"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:89
+#: src/Admin/EditorScreens.php:112
 msgid "Publish revision"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:90
+#: src/Admin/EditorScreens.php:113
 #: src/Learner/LessonView.php:121
 msgid "Activity"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:92
+#: src/Admin/EditorScreens.php:115
 #: src/Admin/LessonQuestions.php:304
 msgid "Questions of this lesson"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:93
+#: src/Admin/EditorScreens.php:116
 #: src/Admin/ModuleLessons.php:68
 msgid "Lessons of this module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:94
+#: src/Admin/EditorScreens.php:117
 msgid "Preview and tools"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:111
+#: src/Admin/EditorScreens.php:134
 msgid "Modules of this course"
 msgstr ""
 
 #. translators: %d: lesson count
-#: src/Admin/EditorScreens.php:111
-#: src/Admin/EditorScreens.php:118
+#: src/Admin/EditorScreens.php:134
+#: src/Admin/EditorScreens.php:141
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/ModuleLessons.php:68
 msgid "Position"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:111
-#: src/Admin/EditorScreens.php:119
+#: src/Admin/EditorScreens.php:134
+#: src/Admin/EditorScreens.php:142
 msgid "Required"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:111
+#: src/Admin/EditorScreens.php:134
 #: src/Admin/GroupsScreen.php:442
 #: src/Admin/LessonQuestions.php:304
 msgid "Remove"
 msgstr ""
 
 #. translators: %d: lesson count
-#: src/Admin/EditorScreens.php:117
+#: src/Admin/EditorScreens.php:140
 #, php-format
 msgid "%d lesson"
 msgid_plural "%d lessons"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/EditorScreens.php:120
+#: src/Admin/EditorScreens.php:143
 msgid "Remove from course"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:135
+#: src/Admin/EditorScreens.php:158
 #: src/Course/PostTypes.php:73
 msgid "Add module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:135
-#: src/Admin/EditorScreens.php:299
+#: src/Admin/EditorScreens.php:158
+#: src/Admin/EditorScreens.php:322
 #: src/Admin/LessonQuestions.php:366
 msgid "— none —"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:141
+#: src/Admin/EditorScreens.php:164
 msgid "Changes apply to the draft. Learners keep their published revision until you publish again."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:152
+#: src/Admin/EditorScreens.php:175
 msgid "Not published yet."
 msgstr ""
 
 #. translators: %d: revision number
-#: src/Admin/EditorScreens.php:152
+#: src/Admin/EditorScreens.php:175
 #, php-format
 msgid "Published revision: %d"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:158
+#: src/Admin/EditorScreens.php:181
 msgid "Correction (no effect on progress)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:160
+#: src/Admin/EditorScreens.php:183
 msgid "Note for learners (optional)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:165
+#: src/Admin/EditorScreens.php:188
 msgid "Publish a new revision when saving"
 msgstr ""
 
 #. translators: 1: blockers, 2: warnings, 3: notices
-#: src/Admin/EditorScreens.php:211
+#: src/Admin/EditorScreens.php:234
 #, php-format
 msgid "Check: %1$d blockers, %2$d warnings, %3$d notes"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:218
+#: src/Admin/EditorScreens.php:241
 msgid "Blocker"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:219
+#: src/Admin/EditorScreens.php:242
 #: src/Admin/Notices.php:148
 #: src/Ops/OpsStatus.php:154
 msgid "Warning"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:220
+#: src/Admin/EditorScreens.php:243
 #: src/Admin/Notices.php:148
 msgid "Note"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:225
+#: src/Admin/EditorScreens.php:248
 msgid "Read:"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:258
+#: src/Admin/EditorScreens.php:281
 msgid "Check rights"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:260
+#: src/Admin/EditorScreens.php:283
 msgid "Please inform the course administration."
 msgstr ""
 
 #. translators: %s: module or lesson title
-#: src/Admin/EditorScreens.php:273
+#: src/Admin/EditorScreens.php:296
 #, php-format
 msgid "Edit \"%s\""
 msgstr ""
 
 #. translators: %d: module ID
-#: src/Admin/EditorScreens.php:302
+#: src/Admin/EditorScreens.php:325
 #, php-format
 msgid "Module without title (#%d)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:306
+#: src/Admin/EditorScreens.php:329
 #: src/Admin/ModuleLessons.php:68
 msgid "Activity type"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:311
+#: src/Admin/EditorScreens.php:334
 msgid "Settings (JSON)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:313
+#: src/Admin/EditorScreens.php:336
 msgid "Completion rule"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:313
+#: src/Admin/EditorScreens.php:336
 msgid "Leave empty for the default rule of the type."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:314
+#: src/Admin/EditorScreens.php:337
 msgid "The order of lessons in a module follows the \"Order\" field in the page attributes. Use \"Preview\" to see the lesson as a learner."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:363
+#: src/Admin/EditorScreens.php:386
 msgid "The module list was changed by an earlier save. Only an added module was saved; reload the page to change positions or remove modules."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:394
+#: src/Admin/EditorScreens.php:417
 msgid "Not published again: this revision was already published by an earlier save. Tick \"Publish a new revision when saving\" again to publish another revision."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:473
+#: src/Admin/EditorScreens.php:496
 msgid "Preview: put the lesson into a module of a course first."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:473
+#: src/Admin/EditorScreens.php:496
 msgid "Preview: add the module to a course first."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:479
+#: src/Admin/EditorScreens.php:502
 msgid "Add another lesson to this module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:483
+#: src/Admin/EditorScreens.php:506
 msgid "Compare or restore earlier text versions"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Admin/EditorScreens.php:516
+#: src/Admin/EditorScreens.php:539
 #, php-format
 msgid "Duplicate the course \"%s\" as a draft"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:517
-#: src/Admin/EditorScreens.php:521
+#: src/Admin/EditorScreens.php:540
+#: src/Admin/EditorScreens.php:544
 #: src/Admin/QuestionsScreen.php:1016
 msgid "Duplicate"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:538
+#: src/Admin/EditorScreens.php:561
 msgid "The item could not be duplicated."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:557
+#: src/Admin/EditorScreens.php:580
 #: src/Rest/RestContract.php:287
 msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:558
+#: src/Admin/EditorScreens.php:581
 msgid "The course could not be duplicated."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:593
+#: src/Admin/EditorScreens.php:616
 msgid "The course was duplicated as a draft. Learners, access and progress were not copied."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:596
+#: src/Admin/EditorScreens.php:619
 msgid "The course was created from the template as a draft. Replace the placeholder texts before you publish it."
 msgstr ""
 
 #. translators: %s: error details
-#: src/Admin/EditorScreens.php:730
+#: src/Admin/EditorScreens.php:753
 #, php-format
 msgid "Not saved: %s"
 msgstr ""

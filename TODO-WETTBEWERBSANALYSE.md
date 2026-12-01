@@ -660,8 +660,8 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 
 ## P1 – Professioneller LMS-Betrieb
 
-- [ ] **Gradebook/Notenbuch:** Quiz, Prüfungen, Aufgaben, manuelle Bewertungen, Exporte und Rollenrechte; nicht doppelt zur Lernhistorie speichern.
-- [ ] **Tutorbewertung:** Bewertungsraster, Kommentare, Wiedereinreichungen, Nachvollziehbarkeit und Benachrichtigungen.
+- [ ] **Gradebook/Notenbuch:** Quiz, Prüfungen, Aufgaben, manuelle Bewertungen, Exporte und Rollenrechte; nicht doppelt zur Lernhistorie speichern. — *Stand 01.12.2026: Pro (R0-11 BS-08 P3, R0-39 K-05 `course.gradebook`, E-288, E-74, E-99); Umsetzung nur in captain-pro. Free-Kern-Anteil erledigt: Datenvertrag der Nachbewertung (`ExamSessions::reevaluate`, E-74) und Andockpunkt `course_captain_admin_menu_built_v1` für die Pro-Screens (A-18), Nachweis `docs/r3/R3-08-nachweis.md`, `tests/integration/GradebookBoundaryTest.php`. Offen: Gradebook, manuelle Noten, CSV-Export und Nachbewertungs-UI in captain-pro (R3-08); Erweiterungs-Slots für die Bewertungswarteschlange (R0-19 R-46 `exam_answer`) ohne Task.*
+- [ ] **Tutorbewertung:** Bewertungsraster, Kommentare, Wiedereinreichungen, Nachvollziehbarkeit und Benachrichtigungen. — *Stand 01.12.2026: Free-Teil mit R1-46 erledigt (Bewertung durch Trainer/Autor/Kursmanager nach E-288, Rückgabe und Wiedereinreichung mit Fassungskette, append-only Bewertungen mit Audit, Benachrichtigungen N-14…N-16; `docs/r1/R1-46-nachweis.md`). Bewertungsraster mit Kriterienpunkten, Kommentare je Kriterium und Tutor-Workflows sind Pro (R0-11 BS-06/BS-08, R0-39 K-04, E-288) und gehören nach captain-pro (R3-08); Abgrenzung in `docs/r3/R3-08-nachweis.md`.*
 - [ ] **Frontend-Kurs-Builder für Trainer:** Kurse und Quiz ohne WP-Admin bearbeiten; Rechte, Entwürfe, Medien und Revisionen absichern.
 - [ ] **Mehrere Trainer je Kurs:** Verantwortlichkeiten, Berechtigungen, Freigaben und Audit-Log definieren.
 - [ ] **Visuellen Zertifikatsdesigner prüfen:** Vorlagen, dynamische Felder, Logo, Signatur, Nachweis-ID, Verifikation und Widerruf; keine amtlichen Zusagen.
