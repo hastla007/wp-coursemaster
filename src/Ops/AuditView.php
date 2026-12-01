@@ -134,6 +134,8 @@ final class AuditView {
 			'grant.suspended_manually'       => array( 'access', __( 'Access suspended manually', 'course-captain' ) ),
 			'grant.resumed_manually'         => array( 'access', __( 'Access resumed manually', 'course-captain' ) ),
 			'access_rule_changed'            => array( 'access', __( 'Access rule of a course changed', 'course-captain' ) ),
+			'staff_assigned'                 => array( 'access', __( 'Added to a course team', 'course-captain' ) ),
+			'staff_removed'                  => array( 'access', __( 'Removed from a course team', 'course-captain' ) ),
 			'question_tags_changed'          => array( 'content', __( 'Question tags changed', 'course-captain' ) ),
 			'question_duplicated'            => array( 'content', __( 'Question duplicated', 'course-captain' ) ),
 			'question_restored'              => array( 'content', __( 'Older question version restored as draft', 'course-captain' ) ),

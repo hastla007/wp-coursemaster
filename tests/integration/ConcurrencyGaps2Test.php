@@ -361,6 +361,7 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 			'src/Certificate/CertificateService.php' => array( 3, 'review: revisions by certificate_uid (prefix of cert_rev), evidence (prefix of evidence_rev)' ),
 			'src/Certificate/CertificateNumber.php'  => array( 1, 'review: one wp_options row by its unique key option_name, created beforehand with INSERT IGNORE outside the transaction (SET-CC-08, E-384); taken before any other read of the issue transaction' ),
 			'src/Course/CoursePublisher.php'         => array( 1, 'review: revisions by course_id (prefix of course_rev), course publish lock M5 held' ),
+			'src/Course/CourseStaff.php'             => array( 2, 'review: full UNIQUE course_user_role (course_id,user_id,role,group_id); row by PK + course_id' ),
 			'src/Exam/ExamRules.php'                 => array( 1, 'review: MAX(variant_no) by course_id (prefix of course_variant)' ),
 			'src/Exam/ExamSessions.php'              => array( 4, 'pk' ),
 			'src/Import/ImportRunner.php'            => array( 1, 'pk' ),

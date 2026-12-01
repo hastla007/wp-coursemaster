@@ -44,6 +44,7 @@
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/practice` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/progress` | angemeldet (Cookie + `X-WP-Nonce`), nur eigene Daten | – |
 | `POST` | `/courses/(?P<id>\d+)/publish` | angemeldet (Cookie + `X-WP-Nonce`) | – |
+| `GET` | `/courses/(?P<id>\d+)/staff` | angemeldet (Cookie + `X-WP-Nonce`); `ccap_assign_staff`, Bearbeitungsrecht am Kurs oder Mitglied des Kursteams; Anzeigenamen ohne E-Mail, `no-store` | – |
 | `GET` | `/courses/(?P<id>\d+)/structure` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `PUT` | `/courses/(?P<id>\d+)/structure` | angemeldet (Cookie + `X-WP-Nonce`) | `modules`* |
 | `GET` | `/courses/(?P<id>\d+)/validation` | angemeldet (Cookie + `X-WP-Nonce`) | – |

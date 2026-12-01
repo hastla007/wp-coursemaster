@@ -26,6 +26,15 @@ Grundregeln, die der zentrale Policy-Dienst durchsetzt:
 - Fremde Antworten und Versuchsdetails liest auch ein Berechtigter nur mit Pflichtbegründung; das wird protokolliert.
 - Bekannte Abweichung: Ein Kursmanager kann die Rolle *Support* nicht vergeben, weil Support das Recht `ccap_view_audit_log` hat, das dem Kursmanager fehlt (Klärung offen).
 
+### Kursteam
+
+Im Kurseditor zeigt die Seitenbox **Kursteam** Eigentümer/in, Autor/innen und Trainer/innen des Kurses; der Link führt zur Seite *Kursteam*. Wer das Recht `ccap_assign_staff` hat (Administrator, Kursmanager), fügt dort Konten hinzu und entfernt sie wieder (mit Bestätigung):
+
+- **Autor/in** darf die Kursinhalte bearbeiten (immer der ganze Kurs; Veröffentlichen braucht zusätzlich `ccap_publish_courses`). Nur Konten mit `ccap_edit_courses`, z. B. Rolle *Course Author*.
+- **Trainer/in** sieht Lernende, Fortschritt und Ergebnisse und bewertet Abgaben – für den ganzen Kurs oder nur für eine mit dem Kurs verknüpfte Gruppe. Nur Konten mit `ccap_view_reports`, z. B. Rolle *Course Trainer*.
+- Änderungen gelten sofort und stehen im Protokoll (`staff_assigned`, `staff_removed`). Angezeigt werden nur Anzeigenamen, keine E-Mail-Adressen. Lesen per REST: `GET /course-captain/v1/courses/{id}/staff`.
+- Rollen innerhalb des Teams (Leitung, Co-Trainer), Zuständigkeiten je Rolle und Freigaben von Teamänderungen gehören zur Pro-Funktion „Mehrere Trainer“ und sind im Free-Kern nicht enthalten.
+
 Tab „Rollen & Rechte“ in den Einstellungen: geplant (R1-34).
 
 ## 2. Einstellungen

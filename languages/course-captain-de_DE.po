@@ -15847,3 +15847,115 @@ msgstr "Altersgrenze und Einwilligung der Eltern (Einschreibung › Mindestalter
 
 msgid "set by the operator; no suggestion, never applied"
 msgstr "legt der Betreiber fest; kein Vorschlag, wird nie übernommen"
+
+msgid "Course team"
+msgstr "Kursteam"
+
+msgid "Save the course first to set up its team."
+msgstr "Speichere den Kurs zuerst, um sein Team festzulegen."
+
+#, php-format
+msgid "%s (owner)"
+msgstr "%s (Eigentümer/in)"
+
+msgid "No further authors or trainers yet."
+msgstr "Noch keine weiteren Autor/innen oder Trainer/innen."
+
+msgid "Manage course team"
+msgstr "Kursteam verwalten"
+
+msgid "Show course team"
+msgstr "Kursteam anzeigen"
+
+msgid "This course does not exist."
+msgstr "Diesen Kurs gibt es nicht."
+
+msgid "You are not allowed to see the team of this course."
+msgstr "Du darfst das Team dieses Kurses nicht sehen."
+
+msgid "Please choose an account and a role."
+msgstr "Bitte wähle ein Konto und eine Rolle."
+
+msgid "This account cannot take this role: give it the role \"Course Author\" or \"Course Trainer\" first."
+msgstr "Dieses Konto kann diese Rolle nicht übernehmen: Gib ihm zuerst die Rolle „Course Author“ oder „Course Trainer“."
+
+msgid "This account already has this role in the course."
+msgstr "Dieses Konto hat diese Rolle im Kurs bereits."
+
+msgid "The owner of the course may already edit it."
+msgstr "Die Eigentümerin bzw. der Eigentümer des Kurses darf ihn bereits bearbeiten."
+
+msgid "Authors always work on the whole course; only trainers can be limited to a group."
+msgstr "Autor/innen arbeiten immer am ganzen Kurs; nur Trainer/innen lassen sich auf eine Gruppe beschränken."
+
+msgid "This group is not linked to the course."
+msgstr "Diese Gruppe ist nicht mit dem Kurs verknüpft."
+
+msgid "Course team saved. The change applies at once."
+msgstr "Kursteam gespeichert. Die Änderung gilt sofort."
+
+msgid "Back to the course"
+msgstr "Zurück zum Kurs"
+
+#, php-format
+msgid "Team of %s"
+msgstr "Team von %s"
+
+msgid "Authors may edit the course content. Trainers see the learners, progress and results of the course and grade submissions; a trainer limited to a group sees only the learners of that group. Publishing needs the right to publish courses in addition."
+msgstr "Autor/innen dürfen die Kursinhalte bearbeiten. Trainer/innen sehen die Lernenden, den Fortschritt und die Ergebnisse des Kurses und bewerten Abgaben; wer auf eine Gruppe beschränkt ist, sieht nur die Lernenden dieser Gruppe. Zum Veröffentlichen braucht es zusätzlich das Recht, Kurse zu veröffentlichen."
+
+msgid "You may view the team but not change it."
+msgstr "Du darfst das Team ansehen, aber nicht ändern."
+
+msgid "Role in the course"
+msgstr "Rolle im Kurs"
+
+msgid "Assigned since (UTC)"
+msgstr "Zugeordnet seit (UTC)"
+
+msgid "owner (may edit the course)"
+msgstr "Eigentümer/in (darf den Kurs bearbeiten)"
+
+msgid "(deleted account)"
+msgstr "(gelöschtes Konto)"
+
+msgid "Confirm: remove from the team"
+msgstr "Bestätigen: aus dem Team entfernen"
+
+msgid "Account"
+msgstr "Konto"
+
+msgid "— choose an account —"
+msgstr "— Konto wählen —"
+
+msgid "trainer"
+msgstr "Trainer/in"
+
+msgid "author"
+msgstr "Autor/in"
+
+msgid "Learners (trainers only)"
+msgstr "Lernende (nur für Trainer/innen)"
+
+msgid "all learners of the course"
+msgstr "alle Lernenden des Kurses"
+
+#, php-format
+msgid "only group %s"
+msgstr "nur Gruppe %s"
+
+msgid "Only accounts with the role \"Course Author\" (for authors) or \"Course Trainer\" (for trainers) can be added. The change is recorded in the audit log."
+msgstr "Hinzufügen lassen sich nur Konten mit der Rolle „Course Author“ (für Autor/innen) bzw. „Course Trainer“ (für Trainer/innen). Die Änderung wird im Änderungsprotokoll festgehalten."
+
+msgid "Add to the team"
+msgstr "Zum Team hinzufügen"
+
+#, php-format
+msgid "%1$s, group %2$s"
+msgstr "%1$s, Gruppe %2$s"
+
+msgid "Added to a course team"
+msgstr "Zu einem Kursteam hinzugefügt"
+
+msgid "Removed from a course team"
+msgstr "Aus einem Kursteam entfernt"
