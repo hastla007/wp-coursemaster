@@ -121,6 +121,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 |---|---|
 | `course_captain_account_deletion_protected` | filter |
 | `course_captain_activity_progress_changed` | action |
+| `course_captain_admin_menu_built_v1` | action |
 | `course_captain_allow_unmoved_protected_file` | filter |
 | `course_captain_assignment_file_scan` | filter |
 | `course_captain_business_rule` | filter |
@@ -171,6 +172,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 
 Wichtige Verträge:
 - `course_captain_loaded_v1` (Action, stabil; Argument `CourseCaptain\Contract\Api`). Erweiterungen registrieren sich erst danach.
+- `course_captain_admin_menu_built_v1` (Action, stabil, R0-19 §4.2; R3-08): einmal je Menüaufbau auf `admin_menu` mit Priorität 100, nachdem alle eigenen Untermenüs stehen; Argument `string $parent_slug` (`course-captain`). Erweiterungen hängen dort ihre Screens mit `add_submenu_page( $parent_slug, …, $position )` ein (R0-11 ER-5/A-18, R0-30 Pro-Slot). Der Kern fügt selbst nichts hinzu; ohne Abnehmer bleibt das Menü unverändert (R0-39 FG-05).
 - `course_captain_cache_purge` (Action; `{scope, ids, urls}` nach Veröffentlichung oder Archivierung eines Kurses).
 - `course_captain_internal_subscribers` (interne Outbox-Abonnenten; intern).
 - `course_captain_settings_register_fields_v1` (Filter, stabil, SET-CC-01; Merkmal `settings.fields.v1`): Andockpunkt für Add-on-Felder des Einstellungsregisters. Rückgabe `array<string, array>` mit Schlüsseln `pro.<tab>.<feld>[.<unterfeld>]` (Kleinbuchstaben, Ziffern, `_`) und derselben Felddefinition wie im Kern (`type` aus `bool|int|page_id|enum|set|slug|string|text|color|email|url|ip_list|host_list|object`, `default`, optional `cap` `settings|admin`, `privacy` `public|internal|personal|secret`, `export` `true|false|never_env`, Typregeln `min`, `max`, `nullable`, `values`, `fields`, `strict`). Verworfen werden: andere Präfixe (Kernfelder sind nie ersetzbar), unbekannte Typen, ein `default`, der die eigene Prüfung nicht besteht, Objekte/Closures irgendwo in der Definition; `side_effects` werden geleert. Gelesen über `SettingsSchema::addon_fields()` (Ergebnis mit zusätzlichem `tab`). Der Kern speichert, zeigt, exportiert oder löscht diese Werte **nie** (Speicher, Oberfläche und Lizenzlogik bleiben im Add-on, R0-39).

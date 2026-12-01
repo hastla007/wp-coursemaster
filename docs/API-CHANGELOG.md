@@ -99,3 +99,4 @@ Jeder Eintrag nennt: Version · Art (added/deprecated/removed/security) · Eleme
   - Neue User-Optionen `course_captain_notice_state` und `course_captain_certificate_name_public` ersetzen die Netzwerk-Meta `ccap_notice_state` und `ccap_certificate_name_public`.
   - Backfill `core:0006_user_option_site_scope`: Single Site verschiebt, Multisite kopiert je Site für deren Mitglieder.
   - Die Altschlüssel werden weiter erst gelöscht, wenn alle Sites der Deinstallation zugestimmt haben.
+- **added** · Action `course_captain_admin_menu_built_v1( string $parent_slug )` (stabil, R0-19 §4.2; R3-08 Free-Kern-Anteil Gradebook/Tutorbewertung): Andockpunkt für Screens von Erweiterungen im Course-Captain-Menü, `admin_menu` Priorität 100 nach allen eigenen Untermenüs; keine REST-Routen, Schema unverändert

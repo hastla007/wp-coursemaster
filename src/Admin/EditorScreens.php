@@ -31,6 +31,18 @@ final class EditorScreens {
 	public const MENU = 'course-captain';
 
 	/**
+	 * Action fired once the plugin's own admin menu is complete (R0-19 §4.2).
+	 * Extensions add their screens there with `add_submenu_page()` under the
+	 * passed parent slug (R0-11 ER-5, e.g. the add-on screens A-18).
+	 */
+	public const MENU_BUILT_ACTION = 'course_captain_admin_menu_built_v1';
+
+	/**
+	 * `admin_menu` priority of the action: after every own submenu (≤ 21).
+	 */
+	public const MENU_BUILT_PRIORITY = 100;
+
+	/**
 	 * A course save of this request is running (nested `save_post` from publishing).
 	 *
 	 * @var bool
@@ -44,6 +56,7 @@ final class EditorScreens {
 	 */
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_menu', array( self::class, 'menu_built' ), self::MENU_BUILT_PRIORITY );
 		add_action( 'add_meta_boxes', array( self::class, 'meta_boxes' ) );
 		add_action( 'save_post_' . Relations::COURSE_TYPE, array( self::class, 'save_course' ), 20, 2 );
 		add_action( 'save_post_' . Relations::LESSON_TYPE, array( self::class, 'save_lesson' ), 20, 2 );
@@ -77,6 +90,16 @@ final class EditorScreens {
 			}
 		}
 		remove_submenu_page( self::MENU, self::MENU );
+	}
+
+	/**
+	 * Fire the menu docking point. Course Captain adds nothing of its own
+	 * here; without an extension the menu is unchanged (R0-39 FG-05).
+	 *
+	 * @return void
+	 */
+	public static function menu_built(): void {
+		do_action( 'course_captain_admin_menu_built_v1', self::MENU );
 	}
 
 	/**
