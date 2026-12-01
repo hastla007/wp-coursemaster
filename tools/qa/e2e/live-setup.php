@@ -7,7 +7,10 @@
  *
  * - `setup` (default, plugin active) loads the fixture, sets the fixed E2E
  *   password of `cc_fx_lea` and `cc_fx_ole` from CCAP_E2E_PASS (R0-05 §2.7:
- *   only E2E accounts get fixed test passwords), switches
+ *   only E2E accounts get fixed test passwords), releases the two fixture
+ *   items with unclear rights (Q-A3-010, FC-A-07; `NeutralFixture::release_rights()`,
+ *   as the learning and exam golden masters do: Flow 2 expects the complete
+ *   course C-A, ER-A draws 30 questions), switches
  *   `certificates.auto_issue` on and prints the IDs as JSON.
  * - `dispatch` runs the outbox and the notification queue (what WP-Cron
  *   does on a real site).
@@ -222,6 +225,9 @@ if ( 'quiz' === $ccap_command ) {
 $ccap_dir = rtrim( $argv[1], '/' ) . '/ccap-fixture';
 wp_mkdir_p( $ccap_dir );
 $ccap_fx = NeutralFixture::load( $ccap_dir );
+// Since the delivery lock (R0-10 §2.2, SET-CC-rechte-auslieferung) learners never get foreign
+// `unknown` content; the fixture simulates a cleared stock, as in the delivery golden masters.
+NeutralFixture::release_rights( $ccap_fx );
 wp_set_password( (string) getenv( 'CCAP_E2E_PASS' ), $ccap_fx['users']['lea'] );
 // U-L2 drives the exam room cases GM-050/GM-051 (tools/qa/e2e/exam-room.js).
 wp_set_password( (string) getenv( 'CCAP_E2E_PASS' ), $ccap_fx['users']['ole'] );
