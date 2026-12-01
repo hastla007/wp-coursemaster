@@ -21,6 +21,7 @@ Weitere Speicherorte:
 | Optionen `course_captain_*` | Einstellungen, Mailvorlagen, Zertifikatsvorlagen, Zustände von Cron/Mail/Cache | Absendername/-adresse und Mail-Fußzeile (Klasse `personal`, im Protokoll nur „geändert“) |
 | User-Meta `ccap_notice_state`, `ccap_certificate_name_public` | ausgeblendete Admin-Hinweise; Freigabe des Namens für die Zertifikatsprüfung | ja |
 | User-Option `course_captain_notification_prefs` | abbestellte Mailarten | ja |
+| Zugang (`ccap_grant.meta.confirmations`) | Bestätigungen bei der Selbsteinschreibung (Zeitpunkt, Text, Textversion, Sprache; SET-CC-03/-17) | ja |
 | Post-Meta `_ccap_*` | Activity, UIDs, Revisionsbezug, Schutzmarken | nein |
 | `uploads/course-captain/protected-<geheim>/`, `packages-<geheim>/` (oder `COURSE_CAPTAIN_PRIVATE_DIR`) | geschützte Kursdateien, Importpakete | in der Regel nein (Inhalt) |
 | Cookies, lokaler Speicher | **keine** eigenen Cookies | – |
@@ -29,7 +30,7 @@ Fragen- und Prüfungs-Token sind HMAC-signiert und werden nicht gespeichert. Ein
 
 ## 2. Export und Löschung (WordPress-Datenschutzwerkzeuge)
 
-**Export** (Werkzeuge › Personenbezogene Daten exportieren, Eintrag „Course Captain“): Gruppen `cc-progress`, `cc-activity`, `cc-questions`, `cc-answers`, `cc-favorite`, `cc-collections`, `cc-exams`, `cc-grants`, `cc-seats`, `cc-notifications`, `cc-notification-prefs`, `cc-submissions`, `cc-certificates` (Snapshot-Daten) und `cc-invitations` (auch für Adressen ohne Konto). Es werden nur eigene Zeilen exportiert, ohne Hashes und Token.
+**Export** (Werkzeuge › Personenbezogene Daten exportieren, Eintrag „Course Captain“): Gruppen `cc-progress`, `cc-activity`, `cc-questions`, `cc-answers`, `cc-favorite`, `cc-collections`, `cc-exams`, `cc-grants`, `cc-enrollment-confirmations` (Bestätigungen bei der Selbsteinschreibung), `cc-seats`, `cc-notifications`, `cc-notification-prefs`, `cc-submissions`, `cc-certificates` (Snapshot-Daten) und `cc-invitations` (auch für Adressen ohne Konto). Es werden nur eigene Zeilen exportiert, ohne Hashes und Token.
 
 **Löschung** (Werkzeuge › Personenbezogene Daten löschen bzw. Löschen des WordPress-Kontos):
 
@@ -66,6 +67,7 @@ Jeder Lauf schreibt je Datenart einen Protokolleintrag `retention_applied` mit A
 
 - Course Captain ruft **keine** externen Dienste auf und sendet keine Telemetrie. Updates kommen nur über WordPress.org.
 - **Eingebettete Videos von fremden Hosts** (z. B. Videoplattformen), die Autoren als Video-Lektion eintragen: Im Modus `always_load` (Standard) lädt der Browser der Lernenden diese Inhalte sofort, und der Host erhält dabei IP-Adresse und Browserdaten. YouTube wird über `youtube-nocookie.com`, Vimeo mit `dnt=1` eingebettet. Im Modus `click_to_load` wird vor dem Klick nichts geladen: Lernende sehen Dienstname, Hinweis auf die Übertragung (mit Link zur Datenschutzerklärung von YouTube bzw. Vimeo) und den Knopf „Video laden“, der nur dieses Video lädt. Untertitel werden ebenfalls erst danach geladen. Ohne JavaScript erscheint nur ein Link „Video auf <Dienst> ansehen“. Ist ein Consent-Tool mit WP Consent API aktiv und die Kategorie (`privacy.consent_category`, Standard `marketing`) erteilt, lädt das Video ohne Klick. Mit `privacy.external_media_remember` (Standard an) können Lernende „Externe Medien von <Dienst> immer laden“ ankreuzen (nie vorangekreuzt); die Wahl liegt nur im Browser (`localStorage`, ohne Personenbezug) und lässt sich am geladenen Video mit „Externe Medien von <Dienst> nicht mehr automatisch laden“ zurücknehmen. Hosts auf der eigenen Domain gelten nicht als fremd (Allowlist über Filter `course_captain_trusted_media_hosts`).
+- **Länderprofil EU** (SET-CC-07, E-385) schlägt für eingebettete Videos `click_to_load` vor. Der Vorschlag wird nur übernommen, wenn Sie ihn im Assistenten bzw. mit „Alle Vorschläge übernehmen“ ausdrücklich wählen; er ist als „ungeprüft“ gekennzeichnet (Rechtsprüfung NR1-01). Im Tab Datenschutz können Sie jederzeit auf `always_load` zurückstellen.
 - **Mails** gehen über `wp_mail` an den vom Betreiber konfigurierten Versanddienst. Mails enthalten keine Punkte oder Quoten. Abmeldelinks sind HMAC-signiert.
 - **Öffentliche Zertifikatsprüfung** zeigt nur Status, Kurs, Datum und – nach Freigabe durch die Person – den Namen; nie E-Mail, Konto-ID oder Punkte. Die Seite ist `noindex`.
 

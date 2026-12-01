@@ -1,7 +1,7 @@
 {
 	"format": "course-captain-country-profiles",
 	"format_version": 1,
-	"comment": "SET-CC-07: suggestions for existing settings only. Nothing is applied without the operator. legal=true marks values that need a legal review (shown as unreviewed while reviewed=false). null = no suggestion; with open = waits for an owner decision (E4 EU external videos, E7 age limit). Override with the filter course_captain_country_profiles.",
+	"comment": "SET-CC-07: suggestions for existing settings only. Nothing is applied without the operator. legal=true marks values that need a legal review (shown as unreviewed while reviewed=false). null = no suggestion; with open = waits for a decision (E<n> = owner decision; operator = the operator sets it, e.g. the age limit enrollment.min_age, E-386). EU external videos: click_to_load as suggestion (E-385). Override with the filter course_captain_country_profiles.",
 	"profiles": {
 		"DE": {
 			"wp.WPLANG": { "value": "de_DE" },
@@ -14,7 +14,7 @@
 			"privacy.backup_max_age_days": { "value": 90, "legal": true },
 			"advanced.report_pseudonymize": { "value": true, "legal": true },
 			"certificates.holder_name_policy": { "value": "learner_opt_in", "legal": true },
-			"open.age_limit": { "value": null, "legal": true, "open": "E7" }
+			"open.age_limit": { "value": null, "legal": true, "open": "operator" }
 		},
 		"AT": {
 			"wp.WPLANG": { "value": "de_AT" },
@@ -27,7 +27,7 @@
 			"privacy.backup_max_age_days": { "value": 90, "legal": true },
 			"advanced.report_pseudonymize": { "value": true, "legal": true },
 			"certificates.holder_name_policy": { "value": "learner_opt_in", "legal": true },
-			"open.age_limit": { "value": null, "legal": true, "open": "E7" }
+			"open.age_limit": { "value": null, "legal": true, "open": "operator" }
 		},
 		"CH": {
 			"wp.WPLANG": { "value": "de_CH" },
@@ -40,7 +40,7 @@
 			"privacy.backup_max_age_days": { "value": 90, "legal": true },
 			"advanced.report_pseudonymize": { "value": true, "legal": true },
 			"certificates.holder_name_policy": { "value": "learner_opt_in", "legal": true },
-			"open.age_limit": { "value": null, "legal": true, "open": "E7" }
+			"open.age_limit": { "value": null, "legal": true, "open": "operator" }
 		},
 		"EU": {
 			"wp.WPLANG": { "value": null },
@@ -48,12 +48,12 @@
 			"wp.date_format": { "value": "Y-m-d" },
 			"wp.time_format": { "value": "H:i" },
 			"wp.start_of_week": { "value": 1 },
-			"privacy.external_media_mode": { "value": null, "legal": true, "open": "E4" },
+			"privacy.external_media_mode": { "value": "click_to_load", "legal": true },
 			"privacy.show_avatars": { "value": false, "legal": true },
 			"privacy.backup_max_age_days": { "value": 90, "legal": true },
 			"advanced.report_pseudonymize": { "value": true, "legal": true },
 			"certificates.holder_name_policy": { "value": "learner_opt_in", "legal": true },
-			"open.age_limit": { "value": null, "legal": true, "open": "E7" }
+			"open.age_limit": { "value": null, "legal": true, "open": "operator" }
 		},
 		"OTHER": {
 			"wp.WPLANG": { "value": null },
@@ -63,7 +63,7 @@
 			"wp.start_of_week": { "value": null },
 			"privacy.external_media_mode": { "value": null, "legal": true },
 			"privacy.show_avatars": { "value": null, "legal": true },
-			"open.age_limit": { "value": null, "legal": true, "open": "E7" }
+			"open.age_limit": { "value": null, "legal": true, "open": "operator" }
 		}
 	}
 }

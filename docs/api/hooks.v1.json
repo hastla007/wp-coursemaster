@@ -12,6 +12,7 @@
     "course_captain_connector_status_changed": "action",
     "course_captain_country_profiles": "filter",
     "course_captain_csp_frame_hosts": "filter",
+    "course_captain_enrollment_confirmation_text": "filter",
     "course_captain_explanations_available": "filter",
     "course_captain_external_access_sources": "filter",
     "course_captain_hardening_conflicts": "filter",

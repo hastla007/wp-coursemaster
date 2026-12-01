@@ -12,7 +12,7 @@ Registerversion (`settings_version`): 4.
 - **Recht**: `settings` = Recht „Einstellungen verwalten“ (`ccap_manage_settings`); `admin` = zusätzlich Administrator (`manage_options`).
 - **Datenklasse**: `public`/`internal` erscheinen im Protokoll mit Vorher/Nachher; `personal` nur als „geändert“ und im Export nur mit Opt-in; `secret` nie lesbar.
 - **Export**: `ja` = in der Einstellungsdatei; `nein` = nie exportiert oder importiert (umgebungsgebunden).
-- **Rechtsprüfung**: Werte mit rechtlicher Wirkung (Bezeichnung mit „Rechtsprüfung“). Ob sie für die eigene Website Pflicht sind und was sie enthalten müssen, entscheidet der Betreiber mit seiner Rechtsberatung; Course Captain prüft das nicht.
+- **Rechtsprüfung**: Werte mit rechtlicher Wirkung (Bezeichnung mit „Rechtsprüfung“). Ob sie für die eigene Website Pflicht sind und was sie enthalten müssen, entscheidet der Betreiber mit seiner Rechtsberatung; Course Captain prüft das nicht. „ungeprüft – Rechtsprüfung“: vorgeschlagener Text oder vorgeschlagene Regel, die noch niemand rechtlich geprüft hat (E-383, E-386).
 - **Übersteuerbar**: Ebenen, die abweichen dürfen (Kurs, Aktivität, Prüfung, Gruppe, Medium); „sperrbar“ = eine Sperre für alle Kurse ist möglich (Einstellungen → Sperren und Kurs-Übersteuerungen).
 
 ## Inhalt
@@ -178,6 +178,9 @@ Registerversion (`settings_version`): 4.
 | `enrollment.claim_policy` | Who may accept an invitation? | enum: `transferable`, `invited_address_only` | `"transferable"` | settings | internal | ja | group (sperrbar) |
 | `enrollment.pending_grant_timeout_hours` | Waiting enrollments count as failed after | int 1–168 | `24` | settings | internal | ja | – |
 | `enrollment.source_disabled_policy` | When an access source disappears | enum: `keep`, `keep_and_flag` | `"keep"` | settings | internal | ja | – |
+| `enrollment.withdrawal_consent` | Ask for consent to start at once (right of withdrawal) (ungeprüft – Rechtsprüfung) | bool | `false` | settings | internal | ja | – |
+| `enrollment.withdrawal_consent_text` | Text of the consent box (ungeprüft – Rechtsprüfung) | text (max. 1000) | `""` | settings | internal | ja | – |
+| `enrollment.min_age` | Minimum age for self-enrollment (ungeprüft – Rechtsprüfung) | int 1–99, null | `null` | settings | internal | ja | – |
 
 **Hilfetexte**
 
@@ -189,6 +192,9 @@ Registerversion (`settings_version`): 4.
 - `enrollment.claim_policy` – An email address does not prove who someone is.
 - `enrollment.pending_grant_timeout_hours` – Applies to enrollments from external sources that were not confirmed in time.
 - `enrollment.source_disabled_policy` – Access is never withdrawn automatically.
+- `enrollment.withdrawal_consent` – When switched on, people who enroll themselves must tick a box that they want to start at once and know that they lose their right of withdrawal. Course Captain stores the time and the text version with the enrollment; it appears in the personal data export. Whether you need this, and for which offers, is your decision. A shop add-on can show its own checkout text.
+- `enrollment.withdrawal_consent_text` – Leave empty to use the standard text: “I want to start the course at once. I know that I lose my right of withdrawal once access begins.” Every change of the text is stored as a new text version.
+- `enrollment.min_age` – Empty = no limit. When set, people who enroll themselves must confirm: “I am at least 16 years old or have the consent of a parent or guardian.” Course Captain does not check the age; it stores the confirmation with the enrollment. Which age applies is your decision.
 
 <a id="tab-roles"></a>
 ## Roles & permissions (`roles`)
@@ -212,6 +218,7 @@ Eigener Speicher (WordPress-Rollen), nicht Teil des Registers. Export nur mit ei
 | `certificates.paper_format` | Paper format | enum: `a4`, `letter` | `"a4"` | settings | internal | ja | – |
 | `certificates.language` | Language of new certificates | enum: `site`, `learner`, `fixed` | `"site"` | settings | internal | ja | – |
 | `certificates.fixed_locale` | Fixed certificate language | string (max. 20) | `""` | settings | internal | ja | – |
+| `certificates.number_scheme` | Certificate number scheme | string (max. 40) | `""` | settings | internal | ja | – |
 | `certificates.base_template` | Certificate template | object {issuer_name, footer_text, logo_id, signature_label} | `{"issuer_name":"","footer_text":"","logo_id":0,"signature_label":""}` | settings | internal | ja | course (sperrbar) |
 
 **Hilfetexte**
@@ -224,6 +231,7 @@ Eigener Speicher (WordPress-Rollen), nicht Teil des Registers. Export nur mit ei
 - `certificates.paper_format` – Page size when printing or saving as PDF. Issued certificates keep their format.
 - `certificates.language` – Language of the fixed texts on the certificate, such as the heading and “Valid until”. Course title and names stay as they are. Issued certificates keep their language.
 - `certificates.fixed_locale` – Only used with “Always this language”. Offered are the languages installed on this website.
+- `certificates.number_scheme` – Empty = a number derived from the certificate, for example CC-7F3A-91D2. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number.
 - `certificates.base_template` – `issuer_name`: Issuer – Leave empty to use the website title. Changes create a new template version; issued certificates keep theirs. `footer_text`: Footer – Text at the bottom of every certificate. `logo_id`: Logo (media ID) – ID of an image in the media library; 0 = no logo. `signature_label`: Signature line – Text below the signature area, for example a role.
 
 <a id="tab-emails"></a>

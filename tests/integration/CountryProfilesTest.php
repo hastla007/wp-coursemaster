@@ -2,7 +2,7 @@
 /**
  * SET-CC-07 / SET-CC-P3: country profiles DE/AT/CH/EU/OTHER — before/after
  * comparison, never a silent overwrite, filter override, open owner
- * decisions (E4, E7), audit and export/import of the chosen profile.
+ * decisions (E-385 EU videos, E-386 age limit set by the operator), audit and export/import of the chosen profile.
  *
  * @package CourseCaptain
  */
@@ -141,18 +141,21 @@ final class CountryProfilesTest extends SchemaTestCase {
 
 	/**
 	 * The data file holds all five profiles; legal values are unreviewed;
-	 * E4 (EU external videos) and E7 (age limit) are unset with an owner note.
+	 * EU suggests click_to_load for external videos (E-385); the age limit
+	 * stays without a value and is set by the operator (E-386).
 	 */
 	public function test_SET_CC_07_data_file_and_open_owner_decisions(): void {
 		$file = json_decode( (string) file_get_contents( dirname( __DIR__, 2 ) . '/' . CountryProfiles::SOURCE ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Data file.
 		self::assertIsArray( $file );
 		self::assertSame( CountryProfiles::IDS, array_keys( $file['profiles'] ) );
 		self::assertSame( array( '', 'DE', 'AT', 'CH', 'EU', 'OTHER' ), SettingsSchema::fields()['general']['country_profile']['values'] );
-		self::assertNull( $file['profiles']['EU']['privacy.external_media_mode']['value'], 'E4 not decided: no EU video value' );
-		self::assertSame( 'E4', $file['profiles']['EU']['privacy.external_media_mode']['open'] );
+		self::assertSame( 'click_to_load', $file['profiles']['EU']['privacy.external_media_mode']['value'], 'E-385: EU suggests click_to_load' );
+		self::assertArrayNotHasKey( 'open', $file['profiles']['EU']['privacy.external_media_mode'], 'E4 marker removed' );
+		self::assertStringNotContainsString( '"E4"', (string) wp_json_encode( $file['profiles'] ) );
+		self::assertStringNotContainsString( '"E7"', (string) wp_json_encode( $file['profiles'] ) );
 		foreach ( CountryProfiles::IDS as $id ) {
-			self::assertNull( $file['profiles'][ $id ]['open.age_limit']['value'], "E7 not decided: no age limit in $id" );
-			self::assertSame( 'E7', $file['profiles'][ $id ]['open.age_limit']['open'] );
+			self::assertNull( $file['profiles'][ $id ]['open.age_limit']['value'], "E-386: no age limit in $id" );
+			self::assertSame( CountryProfiles::OPEN_OPERATOR, $file['profiles'][ $id ]['open.age_limit']['open'] );
 			foreach ( $file['profiles'][ $id ] as $key => $entry ) {
 				self::assertNotSame( '', CountryProfiles::kind( $key ), "$id: $key is an existing setting or an open placeholder" );
 				if ( str_starts_with( $key, 'privacy.' ) || str_starts_with( $key, 'certificates.' ) || 'open.age_limit' === $key ) {
@@ -162,10 +165,13 @@ final class CountryProfilesTest extends SchemaTestCase {
 			}
 		}
 		$eu = self::rows( 'EU' );
-		self::assertSame( 'open', $eu['privacy.external_media_mode']['status'] );
-		self::assertSame( 'E4', $eu['privacy.external_media_mode']['open'] );
+		self::assertSame( 'differs', $eu['privacy.external_media_mode']['status'] );
+		self::assertSame( 'click_to_load', $eu['privacy.external_media_mode']['suggested'] );
+		self::assertTrue( $eu['privacy.external_media_mode']['legal'] );
+		self::assertFalse( $eu['privacy.external_media_mode']['reviewed'], 'stays unreviewed' );
 		self::assertSame( 'open', $eu['open.age_limit']['status'] );
-		self::assertSame( 'E7', $eu['open.age_limit']['open'] );
+		self::assertSame( CountryProfiles::OPEN_OPERATOR, $eu['open.age_limit']['open'] );
+		self::assertNull( $eu['open.age_limit']['current'] );
 
 		$html = SettingsScreen::html(
 			array(
@@ -174,10 +180,23 @@ final class CountryProfilesTest extends SchemaTestCase {
 			),
 			$this->admin
 		);
-		self::assertStringContainsString( 'open – decision by the owner (E4); never applied', $html );
-		self::assertStringContainsString( 'open – decision by the owner (E7); never applied', $html );
+		self::assertStringNotContainsString( 'decision by the owner', $html );
+		self::assertStringContainsString( 'set by the operator; no suggestion, never applied', $html );
 		self::assertStringContainsString( '<strong>unreviewed</strong> – legal review needed', $html );
-		self::assertMatchesRegularExpression( '/data-ccap-profile-key="privacy\.external_media_mode" data-ccap-profile-status="open"><td>–<\/td>/', $html, 'open value has no apply control' );
+		self::assertMatchesRegularExpression( '/data-ccap-profile-key="privacy\.external_media_mode" data-ccap-profile-status="differs"><td><input type="checkbox"/', $html, 'EU video value can be applied' );
+		self::assertMatchesRegularExpression( '/data-ccap-profile-key="open\.age_limit" data-ccap-profile-status="open"><td>–<\/td><th scope="row">[^<]*<\/th><td>No limit<\/td>/', $html, 'age limit: no apply control, current value of the operator' );
+
+		// The operator's own minimum age appears as the current value; the profile still suggests nothing.
+		Settings::save( Actor::user( $this->admin ), 'enrollment', array( 'min_age' => 16 ), array( 'min_age' ), Settings::rev( 'enrollment' ) );
+		$eu = self::rows( 'EU' );
+		self::assertSame( 16, $eu['open.age_limit']['current'] );
+		self::assertSame( 'open', $eu['open.age_limit']['status'] );
+		self::assertMatchesRegularExpression( '/data-ccap-profile-key="open\.age_limit" data-ccap-profile-status="open"><td>–<\/td><th scope="row">[^<]*<\/th><td>16 years<\/td>/', CountryProfilePanel::html( 'settings', array( 'ccap_profile' => 'EU' ), $this->admin ) );
+
+		// E-385: the operator can switch back on the privacy tab.
+		$privacy = SettingsScreen::html( array( 'tab' => 'privacy' ), $this->admin );
+		self::assertStringContainsString( 'value="external_media_mode"', $privacy );
+		self::assertStringContainsString( 'value="always_load"', $privacy );
 	}
 
 	/**
@@ -294,8 +313,10 @@ final class CountryProfilesTest extends SchemaTestCase {
 		self::assertSame( 'applied', $out['result'] );
 		self::assertContains( 'wp.date_format', $out['applied'] );
 		self::assertContains( 'advanced.report_pseudonymize', $out['applied'] );
-		self::assertNotContains( 'privacy.external_media_mode', $out['applied'], 'E4 open: never applied' );
-		self::assertSame( 'always_load', Settings::get( 'privacy.external_media_mode' ) );
+		self::assertContains( 'privacy.external_media_mode', $out['applied'], 'E-385: EU video suggestion applied on request' );
+		self::assertSame( 'click_to_load', Settings::get( 'privacy.external_media_mode' ) );
+		self::assertNotContains( 'open.age_limit', $out['applied'], 'E-386: age limit never applied' );
+		self::assertNull( Settings::get( 'enrollment.min_age' ) );
 		self::assertSame( 'Y-m-d', get_option( 'date_format' ) );
 		self::assertSame( '1', (string) get_option( 'start_of_week' ) );
 		self::assertSame( 'UTC', get_option( 'timezone_string' ), 'EU has no time zone suggestion (null skipped)' );
@@ -321,7 +342,7 @@ final class CountryProfilesTest extends SchemaTestCase {
 			$context['changed']['advanced.report_pseudonymize']
 		);
 		self::assertContains( 'advanced.report_pseudonymize', $context['unreviewed'] );
-		self::assertArrayNotHasKey( 'privacy.external_media_mode', $context['changed'] );
+		self::assertContains( 'privacy.external_media_mode', $context['unreviewed'] );
 		self::assertArrayHasKey( CountryProfiles::AUDIT_ACTION, AuditView::registry() );
 		self::assertContains( CountryProfiles::AUDIT_ACTION, AuditView::settings_actions() );
 		$saved = self::audits( 'settings_saved' );

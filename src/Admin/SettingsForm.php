@@ -466,7 +466,9 @@ final class SettingsForm {
 		// "Legal review" marking (SET-CC-06): the operator decides with their legal advice whether and how the value is required.
 		if ( ! empty( $def['legal_review'] ) ) {
 			$describe[] = $id . '-legal';
-			$err_html  .= '<p id="' . esc_attr( $id . '-legal' ) . '" class="description ccap-legal-review"><strong>' . esc_html__( 'Legal review:', 'course-captain' ) . '</strong> ' . esc_html__( 'Whether this is required for your website and what it must contain is your decision. Course Captain does not check it.', 'course-captain' ) . '</p>';
+			$err_html  .= '<p id="' . esc_attr( $id . '-legal' ) . '" class="description ccap-legal-review"><strong>' . esc_html__( 'Legal review:', 'course-captain' ) . '</strong> ' . esc_html__( 'Whether this is required for your website and what it must contain is your decision. Course Captain does not check it.', 'course-captain' )
+				// E-383 / E-386: suggested texts and rules stay "unreviewed" until the operator's legal review.
+				. ( 'unreviewed' === $def['legal_review'] ? ' <strong class="ccap-unreviewed">' . esc_html__( 'unreviewed', 'course-captain' ) . '</strong> – ' . esc_html__( 'legal review needed', 'course-captain' ) : '' ) . '</p>';
 		}
 		if ( null !== $error ) {
 			$describe[] = $id . '-error';
@@ -552,7 +554,8 @@ final class SettingsForm {
 			return array() === $labels ? __( 'none', 'course-captain' ) : implode( ', ', $labels );
 		}
 		if ( '' === $value ) {
-			if ( 'url' === $ui['element'] && '' !== $ui['none'] ) {
+			// Empty text with a meaning ("no link", "standard text", SET-CC-03/-06/-08).
+			if ( '' !== $ui['none'] ) {
 				return (string) $ui['none'];
 			}
 			return __( 'empty', 'course-captain' );
