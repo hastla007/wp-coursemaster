@@ -91,6 +91,8 @@ final class UninstallManifest {
 		'course_captain_log_level_since',
 		// Base certificate template versions (R1-44, R0-29 CF-04).
 		'course_captain_certificate_templates',
+		// Running numbers of the certificate number scheme per year (SET-CC-08, E-384).
+		'course_captain_certificate_numbers',
 		'course_captain_setting_locks',
 		// Starter content state (R1-18, GM-189).
 		'course_captain_starter_state',

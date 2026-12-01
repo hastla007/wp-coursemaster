@@ -372,6 +372,8 @@ final class GrantService {
 						'renewal_mode'         => (string) ( $spec['renewal_mode'] ?? 'extend' ),
 						'granted_by'           => isset( $spec['granted_by'] ) && (int) $spec['granted_by'] > 0 ? (int) $spec['granted_by'] : null,
 						'reason'               => $spec['reason'] ?? null,
+						// Optional JSON meta (SET-CC-03/-17: confirmations at self-enrollment).
+						'meta'                 => isset( $spec['meta'] ) && is_array( $spec['meta'] ) ? (string) wp_json_encode( $spec['meta'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) : null,
 					);
 					$quiet = $db->wpdb()->suppress_errors( true );
 					try {

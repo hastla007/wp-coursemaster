@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Learner;
 
 use CourseCaptain\Access\ContentProtection;
+use CourseCaptain\Access\EnrollmentConfirmations;
 use CourseCaptain\Access\SelfEnrollment;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Course\CourseStructure;
@@ -328,7 +329,7 @@ final class LearningArea {
 				$room                 = LearnerQueries::current()->course( $actor, $course );
 				$result['title']      = $room['title'];
 				$result['title_attr'] = Locale::content_attributes( CourseStructure::course_language( $course ) );
-				$result['body']       = ExamRoom::take_flash( $actor->user_id ) . self::course_status( $status ) . self::enrollment( $actor, $room ) . self::course_room( $room ) . self::dimensions( $actor, $room ) . self::practice( $room ) . ExamRoom::course_exams( $actor, $course );
+				$result['body']       = ExamRoom::take_flash( $actor->user_id ) . self::course_status( $status ) . self::enrollment( $actor, $room, $status ) . self::course_room( $room ) . self::dimensions( $actor, $room ) . self::practice( $room ) . ExamRoom::course_exams( $actor, $course );
 			} elseif ( 1 === preg_match( '#^(?:exam|pruefung)/(\d+)$#', $path, $m ) ) {
 				$exam            = ExamRoom::render( $actor, (int) $m[1], $status );
 				$result['title'] = $exam['title'];
@@ -546,6 +547,10 @@ final class LearningArea {
 		if ( 'enrolled' === $status ) {
 			return '<p class="ccap-status" role="status">' . esc_html__( 'You are enrolled. You can start learning now.', 'course-captain' ) . '</p>';
 		}
+		if ( 'confirmation_required' === $status ) {
+			// SET-CC-03 / SET-CC-17: a required box was not ticked; the boxes below are marked invalid.
+			return '<p class="ccap-error" role="alert">' . esc_html__( 'Please tick the required confirmations to enroll.', 'course-captain' ) . '</p>';
+		}
 		return '<p class="ccap-error" role="alert">' . esc_html( RestContract::user_message( $status ) ) . '</p>';
 	}
 
@@ -553,11 +558,15 @@ final class LearningArea {
 	 * Self-enrollment (R0-11 L-02, F2.1): form when the course is open for it
 	 * and the learner has no full access; otherwise the contact hint.
 	 *
-	 * @param Actor                $actor Learner.
-	 * @param array<string, mixed> $room  Course room.
+	 * Required confirmations (SET-CC-03 / E-383, SET-CC-17 / E-386) appear as
+	 * check boxes in a fieldset; the server checks them again.
+	 *
+	 * @param Actor                $actor  Learner.
+	 * @param array<string, mixed> $room   Course room.
+	 * @param string               $status Status of the last request (`confirmation_required` marks the boxes).
 	 * @return string
 	 */
-	public static function enrollment( Actor $actor, array $room ): string {
+	public static function enrollment( Actor $actor, array $room, string $status = '' ): string {
 		$state = (string) $room['access']['state'];
 		if ( ! in_array( $state, array( 'not_granted', 'limited', 'expired' ), true ) ) {
 			return '';
@@ -586,8 +595,30 @@ final class LearningArea {
 				: __( 'You can enroll yourself for free and get access at once.', 'course-captain' )
 		) . '</p>';
 		$html .= '<form method="post" action="' . esc_url( self::url( 'kurs/' . self::course_uid( $course ) ) ) . '">' . wp_nonce_field( self::ENROLL_NONCE . ':' . $course, '_wpnonce', false, false ) . '<input type="hidden" name="ccap_do" value="enroll">';
+		$html .= self::confirmations( $course, 'confirmation_required' === $status );
 		$html .= '<button type="submit" class="ccap-button" aria-describedby="ccap-enroll-hint">' . esc_html( self::button_label( 'enroll', __( 'Enroll for free', 'course-captain' ) ) ) . '</button></form>';
 		return $html . '</section>';
+	}
+
+	/**
+	 * Required confirmation boxes of the enrollment form.
+	 *
+	 * @param int  $course  Course.
+	 * @param bool $invalid Mark them invalid (last request without them).
+	 * @return string
+	 */
+	private static function confirmations( int $course, bool $invalid ): string {
+		$kinds = EnrollmentConfirmations::required();
+		if ( array() === $kinds ) {
+			return '';
+		}
+		$html = '<fieldset class="ccap-enroll-confirmations"><legend>' . esc_html__( 'Required confirmations', 'course-captain' ) . '</legend>';
+		foreach ( $kinds as $kind ) {
+			$param = EnrollmentConfirmations::PARAMS[ $kind ];
+			$id    = 'ccap-' . str_replace( '_', '-', $param );
+			$html .= '<p><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $param ) . '" value="1" required' . ( $invalid ? ' aria-invalid="true"' : '' ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( EnrollmentConfirmations::text( $kind, $course ) ) . '</label></p>';
+		}
+		return $html . '</fieldset>';
 	}
 
 	/**
@@ -603,9 +634,9 @@ final class LearningArea {
 			return 'ccap_invalid_token';
 		}
 		try {
-			SelfEnrollment::current()->enroll( $actor, $course );
+			SelfEnrollment::current()->enroll( $actor, $course, array_intersect_key( $post, array_flip( EnrollmentConfirmations::PARAMS ) ) );
 		} catch ( CourseException $e ) {
-			return $e->error_code;
+			return 'confirmation_required' === ( $e->data['reason'] ?? '' ) ? 'confirmation_required' : $e->error_code;
 		}
 		return 'enrolled';
 	}

@@ -892,9 +892,12 @@ final class CertificateService {
 		}
 		$template = self::template( (int) $evidence['course_id'] );
 		$evidence = self::with_default_validity( $evidence );
+		// SET-CC-08 / E-384: number scheme read once; the counter row exists before the transaction.
+		$scheme = (string) Settings::get( 'certificates.number_scheme' );
+		CertificateNumber::prepare( $this->db, $scheme );
 		try {
 			return $this->db->transaction(
-				function ( Database $db ) use ( $evidence, $actor, $reason, $type, $evidence_id, $template ): array {
+				function ( Database $db ) use ( $evidence, $actor, $reason, $type, $evidence_id, $template, $scheme ): array {
 					$locked = $db->row( $db->prepare( 'SELECT id, certificate_uid FROM `' . $db->table( 'ccap_certificate' ) . '` WHERE evidence_type = %s AND evidence_id = %d ORDER BY revision_no LIMIT 1 FOR UPDATE', $type, $evidence_id ) );
 					if ( null !== $locked ) {
 						return array(
@@ -903,8 +906,10 @@ final class CertificateService {
 							'created'         => false,
 						);
 					}
-					$uid      = $db->uuid();
-					$snapshot = $this->build_snapshot( $evidence, $uid, $template, $actor );
+					$uid = $db->uuid();
+					// Taken before any other read of this transaction: the uniqueness check sees every committed number.
+					$number   = CertificateNumber::next( $db, $scheme, $uid, (int) $evidence['course_id'] );
+					$snapshot = $this->build_snapshot( $evidence, $uid, $template, $actor, $number );
 					$sealed   = CertificateSnapshot::seal( $snapshot );
 					$id       = $db->insert(
 						'ccap_certificate',
@@ -1111,9 +1116,10 @@ final class CertificateService {
 	 * @param string                                                                                                             $uid      Certificate UID.
 	 * @param array{template_uid: string, version: int, kind: string, definition_hash: string, definition: array<string, mixed>} $template Template.
 	 * @param Actor|null                                                                                                         $actor    Manager or null (system).
+	 * @param string                                                                                                             $number   Certificate number ({@see CertificateNumber::next()}).
 	 * @return array<string, mixed>
 	 */
-	private function build_snapshot( array $evidence, string $uid, array $template, ?Actor $actor ): array {
+	private function build_snapshot( array $evidence, string $uid, array $template, ?Actor $actor, string $number ): array {
 		$definition = $template['definition'];
 		$user       = get_userdata( (int) $evidence['user_id'] );
 		$course_id  = (int) $evidence['course_id'];
@@ -1151,7 +1157,7 @@ final class CertificateService {
 			'certificate_uid' => $uid,
 			'revision_no'     => 1,
 			'revision_kind'   => 'initial',
-			'display_id'      => CertificateSnapshot::display_id( $uid ),
+			'display_id'      => $number,
 			'template'        => array(
 				'template_uid'    => $template['template_uid'],
 				'version'         => $template['version'],

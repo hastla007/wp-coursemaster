@@ -263,6 +263,7 @@ final class PrivacyService {
 				),
 			);
 		}
+		$data = array_merge( $data, self::confirmations( $db, (int) $user->ID ) );
 		// Certificates with their snapshot data, without hashes or tokens (R0-29 CF-12).
 		// Assignment versions with text, return comments, file metadata and evaluations (R0-08 §2.5).
 		$data = array_merge( $data, AssignmentService::export_items( $db, (int) $user->ID ), CertificateService::current()->export_items( (int) $user->ID ), self::invitations( (string) $user->user_email ) );
@@ -270,6 +271,47 @@ final class PrivacyService {
 			'data' => $data,
 			'done' => true,
 		);
+	}
+
+	/**
+	 * Confirmations given at self-enrollment (SET-CC-03 / SET-CC-17): kind,
+	 * time, text version and the confirmed text, per grant.
+	 *
+	 * @param Database $db      Database.
+	 * @param int      $user_id User.
+	 * @return list<array<string, mixed>>
+	 */
+	private static function confirmations( Database $db, int $user_id ): array {
+		$out = array();
+		foreach ( $db->rows( $db->prepare( 'SELECT id, course_id, meta FROM `' . $db->table( 'ccap_grant' ) . '` WHERE user_id = %d AND meta IS NOT NULL ORDER BY id LIMIT 5000', $user_id ) ) as $row ) {
+			foreach ( \CourseCaptain\Access\EnrollmentConfirmations::from_meta( (string) $row['meta'] ) as $kind => $record ) {
+				$item = array(
+					array(
+						'name'  => 'course_id',
+						'value' => (string) $row['course_id'],
+					),
+					array(
+						'name'  => 'confirmation',
+						'value' => $kind,
+					),
+				);
+				foreach ( array( 'confirmed_at', 'version', 'text', 'locale', 'min_age' ) as $field ) {
+					if ( isset( $record[ $field ] ) && is_scalar( $record[ $field ] ) ) {
+						$item[] = array(
+							'name'  => $field,
+							'value' => (string) $record[ $field ],
+						);
+					}
+				}
+				$out[] = array(
+					'group_id'    => 'cc-enrollment-confirmations',
+					'group_label' => 'Enrollment confirmations',
+					'item_id'     => 'cc-enrollment-confirmations-' . (int) $row['id'] . '-' . $kind,
+					'data'        => $item,
+				);
+			}
+		}
+		return $out;
 	}
 
 	/**
