@@ -446,7 +446,9 @@ final class ImportTest extends SchemaTestCase {
 		self::assertSame( 'dependency_failed', $rules['M-1'], 'module references the broken question' );
 		self::assertSame( 'dependency_failed', $rules['C-1'] );
 		$db = Database::current();
-		self::assertSame( '3', (string) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_issue' ) . '` WHERE batch_id = %d', $batch ) ) );
+		self::assertSame( '3', (string) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND severity = 'error'", $batch ) ) );
+		// E-378: the lesson's script and event handler are reported as filter warning, not as error.
+		self::assertSame( array( 'L-1:IMP-V6.05' ), $db->wpdb()->get_col( $db->prepare( "SELECT CONCAT(source_id, ':', rule) FROM `" . $db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND severity = 'warning'", $batch ) ) );
 		self::assertSame( 0, self::object( 'course', 'C-1' ), 'dry run writes nothing' );
 		$service->discard( $admin, $batch );
 		self::assertSame( 'discarded', $service->get( $batch )['status'] );
