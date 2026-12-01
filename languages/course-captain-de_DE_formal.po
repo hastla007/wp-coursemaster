@@ -15643,3 +15643,102 @@ msgstr "Ein Lösungsmedium ist hier nicht erlaubt: Nur Fragen können Lösungsme
 
 msgid "Link solution media only to questions and set their access to \"protected\" in the source system, then export the package again."
 msgstr "Verknüpfen Sie Lösungsmedien im Quellsystem nur mit Fragen und setzen Sie ihren Zugriff auf „geschützt“; exportieren Sie das Paket dann erneut."
+
+#, php-format
+msgid "%s script"
+msgid_plural "%s scripts"
+msgstr[0] "%s Skript"
+msgstr[1] "%s Skripte"
+
+#, php-format
+msgid "%s embedded frame"
+msgid_plural "%s embedded frames"
+msgstr[0] "%s eingebetteter Rahmen (iframe)"
+msgstr[1] "%s eingebettete Rahmen (iframe)"
+
+#, php-format
+msgid "%s style block"
+msgid_plural "%s style blocks"
+msgstr[0] "%s Style-Block"
+msgstr[1] "%s Style-Blöcke"
+
+#, php-format
+msgid "%s other element"
+msgid_plural "%s other elements"
+msgstr[0] "%s anderes Element"
+msgstr[1] "%s andere Elemente"
+
+#, php-format
+msgid "%s event handler"
+msgid_plural "%s event handlers"
+msgstr[0] "%s Event-Handler"
+msgstr[1] "%s Event-Handler"
+
+#, php-format
+msgid "%s other attribute"
+msgid_plural "%s other attributes"
+msgstr[0] "%s anderes Attribut"
+msgstr[1] "%s andere Attribute"
+
+#, php-format
+msgid "%s unsafe link target"
+msgid_plural "%s unsafe link targets"
+msgstr[0] "%s unsicheres Linkziel"
+msgstr[1] "%s unsichere Linkziele"
+
+#, php-format
+msgid "The HTML filter removes parts of this object on import: %s."
+msgstr "Der HTML-Filter entfernt beim Import Teile dieses Objekts: %s."
+
+msgid "The rest of the object is imported. If the removed parts are needed, replace them in the source system with allowed content (no scripts, embedded frames, event handlers or unsafe links)."
+msgstr "Der Rest des Objekts wird importiert. Werden die entfernten Teile gebraucht, ersetzen Sie sie im Quellsystem durch erlaubte Inhalte (keine Skripte, eingebetteten Rahmen, Event-Handler oder unsicheren Links)."
+
+msgid "The object was changed on this site and in the package. By default the local version stays."
+msgstr "Das Objekt wurde auf dieser Website und im Paket geändert. Standardmäßig bleibt die lokale Fassung."
+
+msgid "To use the package version instead, choose it for this object when you approve the import."
+msgstr "Soll stattdessen die Paketfassung gelten, wählen Sie sie bei der Freigabe des Imports für dieses Objekt."
+
+msgid "Another import is running right now. Wait until it has finished or abort it, then try again. A rollback is not possible meanwhile."
+msgstr "Gerade läuft ein anderer Import. Warten Sie, bis er fertig ist, oder brechen Sie ihn ab und versuchen Sie es dann erneut. Ein Rollback ist so lange nicht möglich."
+
+msgid "Content the HTML filter removes"
+msgstr "Inhalte, die der HTML-Filter entfernt"
+
+#, php-format
+msgid "For %s object, the import removes unsafe HTML (scripts, embedded frames, event handlers, unsafe links). The rest of the object is imported."
+msgid_plural "For %s objects, the import removes unsafe HTML (scripts, embedded frames, event handlers, unsafe links). The rest of each object is imported."
+msgstr[0] "Bei %s Objekt entfernt der Import unsicheres HTML (Skripte, eingebettete Rahmen, Event-Handler, unsichere Links). Der Rest des Objekts wird importiert."
+msgstr[1] "Bei %s Objekten entfernt der Import unsicheres HTML (Skripte, eingebettete Rahmen, Event-Handler, unsichere Links). Der Rest jedes Objekts wird importiert."
+
+#, php-format
+msgid "%1$s %2$s: %3$s"
+msgstr "%1$s %2$s: %3$s"
+
+#, php-format
+msgid "%s more object is listed in the report."
+msgid_plural "%s more objects are listed in the report."
+msgstr[0] "%s weiteres Objekt steht im Bericht."
+msgstr[1] "%s weitere Objekte stehen im Bericht."
+
+msgid "Conflicts: changed on this site and in the package"
+msgstr "Konflikte: auf dieser Website und im Paket geändert"
+
+msgid "By default the local version stays. Tick an object to replace it with the package version; every replacement is recorded in the audit log."
+msgstr "Standardmäßig bleibt die lokale Fassung. Haken Sie ein Objekt an, um es durch die Paketfassung zu ersetzen; jede Übernahme wird im Audit-Protokoll festgehalten."
+
+msgid "Take the package version for all conflicts"
+msgstr "Paketfassung für alle Konflikte übernehmen"
+
+#, php-format
+msgid "Take the package version: %1$s %2$s"
+msgstr "Paketfassung übernehmen: %1$s %2$s"
+
+msgid "Media file"
+msgstr "Mediendatei"
+
+msgid "Exam rule"
+msgstr "Prüfungsregel"
+
+msgid "Import conflict: package version taken over"
+msgstr "Importkonflikt: Paketfassung übernommen"

@@ -49,7 +49,9 @@ final class ImportReport {
 		'solution_media'      => 'IMP-V6.01',
 		'duplicate_source_id' => 'IMP-V6.02',
 		'missing_reference'   => 'IMP-V6.03',
+		'html_filtered'       => 'IMP-V6.05',
 		'hash_mismatch'       => 'IMP-V6.06',
+		'conflict'            => 'IMP-D1.01',
 		'V4_extension'        => 'IMP-V4.01',
 		'V4_dangerous'        => 'IMP-V4.02',
 		'V4_mime_declared'    => 'IMP-V4.03',
@@ -111,6 +113,7 @@ final class ImportReport {
 			'action'      => null === $action ? null : substr( $action, 0, 16 ),
 			'message_key' => substr( $message_key ?? 'cc.imp.' . $rule, 0, 64 ),
 			'params'      => $json,
+			'decision'    => null,
 			// Without the batch: the same finding in dry run and commit has the same fingerprint (BIG-008).
 			'fingerprint' => hash( 'sha256', $code . '|' . $entity . '|' . (string) $source . '|' . (string) $json ),
 			'created_at'  => $db->now(),
@@ -357,6 +360,14 @@ final class ImportReport {
 			case 'cc.imp.V4_mime_declared':
 			case 'cc.imp.V4_mime_detected':
 				return array( __( 'The media file is not allowed: its type is not on the allowlist or its content does not match the file type.', 'course-captain' ), __( 'Replace the file with an allowed image, audio, video, PDF or subtitle file and export the package again.', 'course-captain' ) );
+			case 'cc.imp.html_filtered':
+				return array(
+					/* translators: %s: removed parts with counts, e.g. "1 script, 2 event handlers" */
+					sprintf( __( 'The HTML filter removes parts of this object on import: %s.', 'course-captain' ), ImportHtml::summary( (array) ( $params['removed'] ?? array() ) ) ),
+					__( 'The rest of the object is imported. If the removed parts are needed, replace them in the source system with allowed content (no scripts, embedded frames, event handlers or unsafe links).', 'course-captain' ),
+				);
+			case 'cc.imp.conflict':
+				return array( __( 'The object was changed on this site and in the package. By default the local version stays.', 'course-captain' ), __( 'To use the package version instead, choose it for this object when you approve the import.', 'course-captain' ) );
 			case 'cc.imp.dependency_failed':
 				return array( __( 'The object depends on another object that could not be imported.', 'course-captain' ), __( 'Fix the object it depends on; this object is imported with it.', 'course-captain' ) );
 			case 'cc.imp.write_failed':
