@@ -306,12 +306,13 @@ final class OpsScreen {
 			'ccap_conflict'                  => __( 'Another connector already performs this flow. End the takeover there first.', 'course-captain' ),
 		);
 		$infos    = array(
-			'connector_test_ok'   => __( 'The connection test was successful.', 'course-captain' ),
-			'integration_paused'  => __( 'The delivery to the connector is paused.', 'course-captain' ),
-			'integration_resumed' => __( 'The delivery to the connector runs again.', 'course-captain' ),
-			'flow_accepted'       => __( 'The connector now performs this flow for occurrences it confirms.', 'course-captain' ),
-			'flow_withdrawn'      => __( 'Course Captain performs this flow itself again.', 'course-captain' ),
-			'unchanged'           => __( 'Nothing to do: the connector was already in this state.', 'course-captain' ),
+			'connector_test_ok'          => __( 'The connection test was successful.', 'course-captain' ),
+			'integration_paused'         => __( 'The delivery to the connector is paused.', 'course-captain' ),
+			'integration_resumed'        => __( 'The delivery to the connector runs again.', 'course-captain' ),
+			'flow_accepted'              => __( 'The connector now performs this flow for occurrences it confirms.', 'course-captain' ),
+			'flow_withdrawn'             => __( 'Course Captain performs this flow itself again.', 'course-captain' ),
+			'integration_settings_saved' => __( 'The connector settings were saved.', 'course-captain' ),
+			'unchanged'                  => __( 'Nothing to do: the connector was already in this state.', 'course-captain' ),
 		);
 		if ( isset( $infos[ $code ] ) ) {
 			$text = $infos[ $code ];

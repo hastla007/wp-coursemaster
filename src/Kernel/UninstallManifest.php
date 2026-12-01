@@ -91,6 +91,8 @@ final class UninstallManifest {
 		'course_captain_connector_status_audit',
 		// Accepted flow takeovers of connectors (R3-17, E-259).
 		'course_captain_flow_handover',
+		// Operator settings of connectors (R3-14).
+		'course_captain_connector_settings',
 		'course_captain_extensions_seen',
 		// Notifications (R1-21): mail state (template errors).
 		'course_captain_mail_state',
