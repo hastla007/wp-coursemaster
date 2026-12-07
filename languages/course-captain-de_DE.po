@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-12-07T15:16:39+00:00\n"
+"PO-Revision-Date: 2026-12-07T15:53:12+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -23,7 +23,8 @@ msgstr ""
 #: src/Notification/NotificationService.php:1263
 #: src/Ops/Compatibility.php:571
 #: src/Ops/ConnectorScreen.php:280
-#: src/Ops/HealthChecks.php:338
+#: src/Ops/HealthChecks.php:340
+#: src/Ops/Metrics.php:151
 #: src/Ops/StorageSelfTest.php:200
 #: src/Privacy/PrivacyService.php:206
 #: src/Privacy/PrivacyService.php:216
@@ -75,15 +76,15 @@ msgid "Media not available"
 msgstr "Medium nicht verfügbar"
 
 #: src/Admin/AccessRulesPanel.php:159
-#: src/Admin/LearnersScreen.php:697
-#: src/Admin/LearnersScreen.php:830
+#: src/Admin/LearnersScreen.php:701
+#: src/Admin/LearnersScreen.php:834
 msgid "Back to the learner list"
 msgstr "Zurück zur Liste der Lernenden"
 
 #: src/Admin/AccessRulesPanel.php:163
 #: src/Admin/ExamsScreen.php:506
 #: src/Admin/ImportScreen.php:297
-#: src/Admin/LearnersScreen.php:426
+#: src/Admin/LearnersScreen.php:430
 #: src/Admin/QuestionsScreen.php:652
 msgid "Please confirm the action (tick the confirmation box)."
 msgstr "Bitte bestätige die Aktion (Bestätigungsfeld ankreuzen)."
@@ -133,7 +134,7 @@ msgstr "Gültig (UTC)"
 
 #: src/Admin/AccessRulesPanel.php:187
 #: src/Admin/GroupsScreen.php:434
-#: src/Admin/LearnersScreen.php:520
+#: src/Admin/LearnersScreen.php:524
 #: src/Admin/QuestionsScreen.php:1102
 #: src/Learner/GroupsView.php:280
 #: src/Ops/ConnectorScreen.php:309
@@ -147,17 +148,17 @@ msgstr "Keine Regeln: Nur Lernende mit Zugang sehen den Kurs, alle Module sind a
 
 #: src/Admin/AccessRulesPanel.php:192
 #: src/Admin/AccessRulesPanel.php:264
-#: src/Admin/LearnersScreen.php:543
-#: src/Admin/LearnersScreen.php:654
-#: src/Admin/LearnersScreen.php:837
+#: src/Admin/LearnersScreen.php:547
+#: src/Admin/LearnersScreen.php:658
+#: src/Admin/LearnersScreen.php:841
 msgid "whole course"
 msgstr "ganzer Kurs"
 
 #. translators: %s: module
 #: src/Admin/AccessRulesPanel.php:192
-#: src/Admin/LearnersScreen.php:543
-#: src/Admin/LearnersScreen.php:654
-#: src/Admin/LearnersScreen.php:837
+#: src/Admin/LearnersScreen.php:547
+#: src/Admin/LearnersScreen.php:658
+#: src/Admin/LearnersScreen.php:841
 #, php-format
 msgid "module %s"
 msgstr "Modul %s"
@@ -452,7 +453,7 @@ msgstr "Filter"
 #: src/Admin/ExamsScreen.php:531
 #: src/Admin/ExamsScreen.php:544
 #: src/Admin/GradingArea.php:168
-#: src/Admin/LearnersScreen.php:436
+#: src/Admin/LearnersScreen.php:440
 #: src/Admin/RightsArea.php:177
 #: src/Admin/SettingLocksScreen.php:254
 #: src/Admin/SettingLocksScreen.php:292
@@ -478,9 +479,9 @@ msgstr "alle"
 #: src/Admin/GroupsScreen.php:434
 #: src/Admin/GroupsScreen.php:463
 #: src/Admin/ImportScreen.php:328
-#: src/Admin/LearnersScreen.php:520
-#: src/Admin/LearnersScreen.php:633
-#: src/Admin/LearnersScreen.php:721
+#: src/Admin/LearnersScreen.php:524
+#: src/Admin/LearnersScreen.php:637
+#: src/Admin/LearnersScreen.php:725
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/ModuleLessons.php:68
 #: src/Admin/QuestionsScreen.php:727
@@ -566,8 +567,8 @@ msgstr "Keine Zertifikate entsprechen dem Filter."
 #: src/Admin/ExamsScreen.php:687
 #: src/Admin/GroupsScreen.php:400
 #: src/Admin/GroupsScreen.php:426
-#: src/Admin/LearnersScreen.php:544
-#: src/Admin/LearnersScreen.php:845
+#: src/Admin/LearnersScreen.php:548
+#: src/Admin/LearnersScreen.php:849
 #: src/Certificate/CertificatePages.php:321
 msgid "unlimited"
 msgstr "unbegrenzt"
@@ -707,7 +708,7 @@ msgid "issued in error"
 msgstr "irrtümlich ausgestellt"
 
 #: src/Admin/CertificatesScreen.php:320
-#: src/Admin/LearnersScreen.php:785
+#: src/Admin/LearnersScreen.php:789
 msgid "other"
 msgstr "sonstiges"
 
@@ -780,7 +781,7 @@ msgstr "Gespeichert."
 
 #: src/Admin/CertificatesScreen.php:397
 #: src/Admin/GroupsScreen.php:565
-#: src/Admin/LearnersScreen.php:424
+#: src/Admin/LearnersScreen.php:428
 msgid "Please enter a reason."
 msgstr "Bitte gib einen Grund ein."
 
@@ -840,6 +841,7 @@ msgstr "Noch keine Einstellung"
 #: src/Admin/RoleSettings.php:290
 #: src/Admin/SettingsForm.php:526
 #: src/Admin/SettingsForm.php:552
+#: src/Ops/Metrics.php:368
 msgid "none"
 msgstr "keine"
 
@@ -1182,8 +1184,8 @@ msgstr "Aktueller Wert für Lernende"
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/CourseSettingsPanel.php:239
 #: src/Admin/ExamsScreen.php:615
-#: src/Admin/LearnersScreen.php:520
-#: src/Admin/LearnersScreen.php:633
+#: src/Admin/LearnersScreen.php:524
+#: src/Admin/LearnersScreen.php:637
 #: src/Admin/SettingsScreen.php:502
 msgid "Source"
 msgstr "Quelle"
@@ -1651,7 +1653,7 @@ msgstr "Alle Kurse"
 
 #. translators: %s: setting name
 #: src/Admin/ExamsScreen.php:526
-#: src/Admin/LearnersScreen.php:436
+#: src/Admin/LearnersScreen.php:440
 #: src/Admin/RightsArea.php:177
 #: src/Admin/SettingLocksScreen.php:180
 msgid "Show"
@@ -2222,8 +2224,8 @@ msgstr[0] "%d Abgabe wartet."
 msgstr[1] "%d Abgaben warten."
 
 #: src/Admin/GradingArea.php:168
-#: src/Admin/LearnersScreen.php:520
-#: src/Admin/LearnersScreen.php:601
+#: src/Admin/LearnersScreen.php:524
+#: src/Admin/LearnersScreen.php:605
 msgid "Learner"
 msgstr "Lernende Person"
 
@@ -2520,7 +2522,7 @@ msgstr "Betroffene Plätze anzeigen"
 
 #: src/Admin/GroupsScreen.php:462
 #: src/Admin/GroupsScreen.php:527
-#: src/Admin/LearnersScreen.php:675
+#: src/Admin/LearnersScreen.php:679
 msgid "Valid until (date, empty = unlimited)"
 msgstr "Gültig bis (Datum, leer = unbegrenzt)"
 
@@ -2535,13 +2537,13 @@ msgstr "Gültigkeit speichern"
 
 #: src/Admin/GroupsScreen.php:463
 #: src/Admin/GroupsScreen.php:597
-#: src/Admin/LearnersScreen.php:872
+#: src/Admin/LearnersScreen.php:876
 msgid "active"
 msgstr "aktiv"
 
 #: src/Admin/GroupsScreen.php:463
 #: src/Admin/GroupsScreen.php:598
-#: src/Admin/LearnersScreen.php:873
+#: src/Admin/LearnersScreen.php:877
 msgid "suspended"
 msgstr "ausgesetzt"
 
@@ -2660,7 +2662,7 @@ msgid "Invited: %1$d. Invalid addresses: %2$d. Without a free seat: %3$d."
 msgstr "Eingeladen: %1$d. Ungültige Adressen: %2$d. Ohne freien Platz: %3$d."
 
 #: src/Admin/GroupsScreen.php:599
-#: src/Admin/LearnersScreen.php:877
+#: src/Admin/LearnersScreen.php:881
 msgid "ended"
 msgstr "beendet"
 
@@ -3049,10 +3051,10 @@ msgid "Someone who may publish courses must start the import."
 msgstr "Jemand, der Kurse veröffentlichen darf, muss den Import starten."
 
 #: src/Admin/ImportScreen.php:493
-#: src/Admin/LearnersScreen.php:676
-#: src/Admin/LearnersScreen.php:759
-#: src/Admin/LearnersScreen.php:806
-#: src/Admin/LearnersScreen.php:851
+#: src/Admin/LearnersScreen.php:680
+#: src/Admin/LearnersScreen.php:763
+#: src/Admin/LearnersScreen.php:810
+#: src/Admin/LearnersScreen.php:855
 #: src/Admin/RightsArea.php:288
 msgid "Reason (required, recorded)"
 msgstr "Begründung (Pflicht, wird protokolliert)"
@@ -3111,7 +3113,7 @@ msgid "checked, test run missing"
 msgstr "geprüft, Probelauf fehlt"
 
 #: src/Admin/ImportScreen.php:536
-#: src/Admin/LearnersScreen.php:878
+#: src/Admin/LearnersScreen.php:882
 msgid "failed"
 msgstr "fehlgeschlagen"
 
@@ -3149,7 +3151,7 @@ msgid "stopped"
 msgstr "abgebrochen"
 
 #: src/Admin/LearnersScreen.php:58
-#: src/Admin/LearnersScreen.php:395
+#: src/Admin/LearnersScreen.php:399
 msgid "Learners"
 msgstr "Lernende"
 
@@ -3158,436 +3160,436 @@ msgctxt "admin menu"
 msgid "Learners"
 msgstr "Lernende"
 
-#: src/Admin/LearnersScreen.php:397
+#: src/Admin/LearnersScreen.php:401
 msgid "You are not allowed to see learner details."
 msgstr "Du darfst keine Angaben zu Lernenden sehen."
 
-#: src/Admin/LearnersScreen.php:405
+#: src/Admin/LearnersScreen.php:409
 msgid "Learning access locked. The lock is recorded with your reason; the learner gets no mail."
 msgstr "Lernzugang gesperrt. Die Sperre ist mit deiner Begründung protokolliert; die lernende Person erhält keine Mail."
 
-#: src/Admin/LearnersScreen.php:407
+#: src/Admin/LearnersScreen.php:411
 msgid "Lock lifted. The learner can learn again with their existing accesses."
 msgstr "Sperre aufgehoben. Die lernende Person kann mit ihren bisherigen Zugängen wieder lernen."
 
 #. translators: %d: number of stored progress entries
-#: src/Admin/LearnersScreen.php:410
+#: src/Admin/LearnersScreen.php:414
 #, php-format
 msgid "Progress reset. %d entry was moved to the reset journal (kept for 30 days)."
 msgid_plural "Progress reset. %d entries were moved to the reset journal (kept for 30 days)."
 msgstr[0] "Fortschritt zurückgesetzt. %d Eintrag wurde ins Rücksetz-Journal verschoben (30 Tage aufbewahrt)."
 msgstr[1] "Fortschritt zurückgesetzt. %d Einträge wurden ins Rücksetz-Journal verschoben (30 Tage aufbewahrt)."
 
-#: src/Admin/LearnersScreen.php:412
+#: src/Admin/LearnersScreen.php:416
 msgid "Access changed. The change is recorded with your reason."
 msgstr "Zugang geändert. Die Änderung ist mit deiner Begründung protokolliert."
 
 #. translators: %d: number of grants
-#: src/Admin/LearnersScreen.php:415
+#: src/Admin/LearnersScreen.php:419
 #, php-format
 msgid "Saved. %d access changed."
 msgid_plural "Saved. %d accesses changed."
 msgstr[0] "Gespeichert. %d Zugang geändert."
 msgstr[1] "Gespeichert. %d Zugänge geändert."
 
-#: src/Admin/LearnersScreen.php:423
+#: src/Admin/LearnersScreen.php:427
 msgid "No account was found for this name, address or number."
 msgstr "Zu diesem Namen, dieser Adresse oder Nummer wurde kein Konto gefunden."
 
-#: src/Admin/LearnersScreen.php:425
+#: src/Admin/LearnersScreen.php:429
 msgid "Choose at least one module or \"whole course\"."
 msgstr "Wähle mindestens ein Modul oder „den ganzen Kurs“."
 
-#: src/Admin/LearnersScreen.php:427
+#: src/Admin/LearnersScreen.php:431
 msgid "This learner already has this access."
 msgstr "Diese lernende Person hat diesen Zugang schon."
 
-#: src/Admin/LearnersScreen.php:428
+#: src/Admin/LearnersScreen.php:432
 msgid "The access was changed in the meantime. Reload the page."
 msgstr "Der Zugang wurde inzwischen geändert. Lade die Seite neu."
 
-#: src/Admin/LearnersScreen.php:429
+#: src/Admin/LearnersScreen.php:433
 msgid "Choose at least one column for the download."
 msgstr "Wähle mindestens eine Spalte für den Download."
 
-#: src/Admin/LearnersScreen.php:430
+#: src/Admin/LearnersScreen.php:434
 msgid "Enter a date in the future. To end an access, use \"End access\"."
 msgstr "Gib ein Datum in der Zukunft ein. Um einen Zugang zu beenden, nutze „Zugang beenden“."
 
-#: src/Admin/LearnersScreen.php:431
+#: src/Admin/LearnersScreen.php:435
 msgid "Not reset: type the confirmation word exactly as shown."
 msgstr "Nicht zurückgesetzt: Gib das Bestätigungswort genau wie angezeigt ein."
 
-#: src/Admin/LearnersScreen.php:432
+#: src/Admin/LearnersScreen.php:436
 msgid "Please choose a valid option."
 msgstr "Bitte wähle eine gültige Option."
 
-#: src/Admin/LearnersScreen.php:436
+#: src/Admin/LearnersScreen.php:440
 #: src/Admin/RightsArea.php:177
 msgid "— choose a course —"
 msgstr "— Kurs wählen —"
 
-#: src/Admin/LearnersScreen.php:438
+#: src/Admin/LearnersScreen.php:442
 msgid "Choose a course to see its learners and their progress."
 msgstr "Wähle einen Kurs, um seine Lernenden und ihren Fortschritt zu sehen."
 
-#: src/Admin/LearnersScreen.php:459
+#: src/Admin/LearnersScreen.php:463
 #: src/Admin/SettingsFields.php:49
 #: src/Admin/SettingsFields.php:125
 #: src/Admin/SettingsFields.php:795
 msgid "Enrollment"
 msgstr "Einschreibung"
 
-#: src/Admin/LearnersScreen.php:459
+#: src/Admin/LearnersScreen.php:463
 msgid "Enrollment is closed: nobody can enroll themselves. Existing learners keep learning until their access ends."
 msgstr "Die Einschreibung ist geschlossen: Niemand kann sich selbst einschreiben. Bestehende Lernende lernen weiter, bis ihr Zugang endet."
 
-#: src/Admin/LearnersScreen.php:459
+#: src/Admin/LearnersScreen.php:463
 msgid "Enrollment is open."
 msgstr "Die Einschreibung ist offen."
 
-#: src/Admin/LearnersScreen.php:463
+#: src/Admin/LearnersScreen.php:467
 msgid "New enrollments"
 msgstr "Neue Einschreibungen"
 
 #. translators: %s: course title
-#: src/Admin/LearnersScreen.php:464
+#: src/Admin/LearnersScreen.php:468
 #: src/Admin/SetupWizard.php:866
 msgid "Open"
 msgstr "Öffnen"
 
-#: src/Admin/LearnersScreen.php:465
+#: src/Admin/LearnersScreen.php:469
 msgid "Closed (existing access stays)"
 msgstr "Geschlossen (bestehender Zugang bleibt)"
 
-#: src/Admin/LearnersScreen.php:467
+#: src/Admin/LearnersScreen.php:471
 msgid "Save enrollment state"
 msgstr "Einschreibungsstatus speichern"
 
-#: src/Admin/LearnersScreen.php:488
+#: src/Admin/LearnersScreen.php:492
 msgid "Download progress report"
 msgstr "Fortschrittsbericht herunterladen"
 
-#: src/Admin/LearnersScreen.php:490
+#: src/Admin/LearnersScreen.php:494
 msgid "Columns"
 msgstr "Spalten"
 
-#: src/Admin/LearnersScreen.php:491
+#: src/Admin/LearnersScreen.php:495
 msgid "Pseudonymise (pseudonym instead of name and user ID)"
 msgstr "Pseudonymisieren (Pseudonym statt Name und Benutzer-ID)"
 
-#: src/Admin/LearnersScreen.php:491
+#: src/Admin/LearnersScreen.php:495
 msgid "Always on: the website setting pseudonymises every export."
 msgstr "Immer aktiv: Die Website-Einstellung pseudonymisiert jeden Export."
 
-#: src/Admin/LearnersScreen.php:492
+#: src/Admin/LearnersScreen.php:496
 msgid "Download CSV"
 msgstr "CSV herunterladen"
 
 #. translators: %s: course
-#: src/Admin/LearnersScreen.php:508
+#: src/Admin/LearnersScreen.php:512
 #, php-format
 msgid "Access to %s"
 msgstr "Zugang zu %s"
 
-#: src/Admin/LearnersScreen.php:519
+#: src/Admin/LearnersScreen.php:523
 msgid "Access rules of this course (free access, drip, partial access)"
 msgstr "Zugangsregeln dieses Kurses (freier Zugang, zeitversetzte Freigabe, Teilzugang)"
 
-#: src/Admin/LearnersScreen.php:520
+#: src/Admin/LearnersScreen.php:524
 msgid "Learners with access"
 msgstr "Lernende mit Zugang"
 
-#: src/Admin/LearnersScreen.php:520
-#: src/Admin/LearnersScreen.php:633
-#: src/Admin/LearnersScreen.php:671
+#: src/Admin/LearnersScreen.php:524
+#: src/Admin/LearnersScreen.php:637
+#: src/Admin/LearnersScreen.php:675
 msgid "Access to"
 msgstr "Zugang zu"
 
-#: src/Admin/LearnersScreen.php:520
+#: src/Admin/LearnersScreen.php:524
 msgid "Valid until (UTC)"
 msgstr "Gültig bis (UTC)"
 
-#: src/Admin/LearnersScreen.php:520
+#: src/Admin/LearnersScreen.php:524
 #: src/Admin/SettingsFields.php:521
 msgid "Progress"
 msgstr "Fortschritt"
 
 #. translators: 1: percent, 2: status
-#: src/Admin/LearnersScreen.php:545
+#: src/Admin/LearnersScreen.php:549
 #, php-format
 msgid "%1$d %% (%2$s)"
 msgstr "%1$d %% (%2$s)"
 
 #. translators: %s: learner
-#: src/Admin/LearnersScreen.php:545
+#: src/Admin/LearnersScreen.php:549
 #, php-format
 msgid "Progress of %s"
 msgstr "Fortschritt von %s"
 
 #. translators: %s: learner
-#: src/Admin/LearnersScreen.php:555
+#: src/Admin/LearnersScreen.php:559
 #, php-format
 msgid "Suspend, resume or extend the access of %s"
 msgstr "Zugang von %s aussetzen, fortsetzen oder verlängern"
 
 #. translators: %s: learner
-#: src/Admin/LearnersScreen.php:555
-#: src/Admin/LearnersScreen.php:633
-#: src/Admin/LearnersScreen.php:767
+#: src/Admin/LearnersScreen.php:559
+#: src/Admin/LearnersScreen.php:637
+#: src/Admin/LearnersScreen.php:771
 msgid "Reason"
 msgstr "Begründung"
 
 #. translators: %s: learner
-#: src/Admin/LearnersScreen.php:555
+#: src/Admin/LearnersScreen.php:559
 msgid "Confirm: end this access (the learning history stays)"
 msgstr "Bestätigen: diesen Zugang beenden (der Lernverlauf bleibt)"
 
 #. translators: %s: learner
-#: src/Admin/LearnersScreen.php:555
+#: src/Admin/LearnersScreen.php:559
 msgid "End access"
 msgstr "Zugang beenden"
 
-#: src/Admin/LearnersScreen.php:560
+#: src/Admin/LearnersScreen.php:564
 msgid "Nobody has access to this course yet."
 msgstr "Noch hat niemand Zugang zu diesem Kurs."
 
-#: src/Admin/LearnersScreen.php:601
+#: src/Admin/LearnersScreen.php:605
 msgid "Ended or failed accesses"
 msgstr "Beendete oder fehlgeschlagene Zugänge"
 
-#: src/Admin/LearnersScreen.php:601
+#: src/Admin/LearnersScreen.php:605
 msgid "The latest accesses to this course that ended or could not be confirmed, with the reason recorded by the source or by hand. Open a learner for the full access history."
 msgstr "Die neuesten Zugänge zu diesem Kurs, die beendet wurden oder nicht bestätigt werden konnten, mit dem Grund, den die Quelle oder eine Person festgehalten hat. Öffne eine lernende Person für den vollständigen Zugangsverlauf."
 
-#: src/Admin/LearnersScreen.php:619
+#: src/Admin/LearnersScreen.php:623
 msgid "Access history"
 msgstr "Zugangsverlauf"
 
-#: src/Admin/LearnersScreen.php:619
+#: src/Admin/LearnersScreen.php:623
 msgid "Every access of this learner to this course, also ended and failed ones, with the reason recorded by the source or by hand."
 msgstr "Jeder Zugang dieser lernenden Person zu diesem Kurs, auch beendete und fehlgeschlagene, mit dem Grund, den die Quelle oder eine Person festgehalten hat."
 
-#: src/Admin/LearnersScreen.php:633
+#: src/Admin/LearnersScreen.php:637
 msgid "Last change (UTC)"
 msgstr "Letzte Änderung (UTC)"
 
-#: src/Admin/LearnersScreen.php:670
+#: src/Admin/LearnersScreen.php:674
 msgid "Learner (user name, email address or user ID)"
 msgstr "Lernende Person (Benutzername, E-Mail-Adresse oder Benutzer-ID)"
 
-#: src/Admin/LearnersScreen.php:671
+#: src/Admin/LearnersScreen.php:675
 msgid "the whole course"
 msgstr "den ganzen Kurs"
 
-#: src/Admin/LearnersScreen.php:671
+#: src/Admin/LearnersScreen.php:675
 msgid "only these modules:"
 msgstr "nur diese Module:"
 
-#: src/Admin/LearnersScreen.php:677
+#: src/Admin/LearnersScreen.php:681
 msgid "Give access"
 msgstr "Zugang geben"
 
-#: src/Admin/LearnersScreen.php:700
+#: src/Admin/LearnersScreen.php:704
 msgid "This learner does not exist or you may not see their details."
 msgstr "Diese lernende Person gibt es nicht oder du darfst ihre Angaben nicht sehen."
 
 #. translators: 1: learner, 2: course
-#: src/Admin/LearnersScreen.php:708
+#: src/Admin/LearnersScreen.php:712
 #, php-format
 msgid "Progress of %1$s in %2$s"
 msgstr "Fortschritt von %1$s in %2$s"
 
-#: src/Admin/LearnersScreen.php:710
+#: src/Admin/LearnersScreen.php:714
 #: src/Learner/AssignmentView.php:244
 msgid "Not started yet."
 msgstr "Noch nicht begonnen."
 
 #. translators: 1: percent, 2: status, 3: date
-#: src/Admin/LearnersScreen.php:712
+#: src/Admin/LearnersScreen.php:716
 #, php-format
 msgid "%1$d %% done (%2$s), last activity %3$s (UTC)"
 msgstr "%1$d %% erledigt (%2$s), letzte Aktivität %3$s (UTC)"
 
-#: src/Admin/LearnersScreen.php:721
+#: src/Admin/LearnersScreen.php:725
 #: src/Admin/ModuleLessons.php:68
 #: src/Course/PostTypes.php:80
 msgid "Lesson"
 msgstr "Lektion"
 
-#: src/Admin/LearnersScreen.php:721
+#: src/Admin/LearnersScreen.php:725
 msgid "Completed (UTC)"
 msgstr "Abgeschlossen (UTC)"
 
-#: src/Admin/LearnersScreen.php:724
+#: src/Admin/LearnersScreen.php:728
 msgid "not opened"
 msgstr "nicht geöffnet"
 
-#: src/Admin/LearnersScreen.php:724
-#: src/Admin/LearnersScreen.php:908
+#: src/Admin/LearnersScreen.php:728
+#: src/Admin/LearnersScreen.php:912
 #: src/Learner/LearningArea.php:901
 #: src/Progress/ProgressDimensions.php:324
 msgid "completed"
 msgstr "abgeschlossen"
 
-#: src/Admin/LearnersScreen.php:724
-#: src/Admin/LearnersScreen.php:907
+#: src/Admin/LearnersScreen.php:728
+#: src/Admin/LearnersScreen.php:911
 #: src/Learner/LearningArea.php:901
 #: src/Progress/ProgressDimensions.php:323
 msgid "in progress"
 msgstr "in Bearbeitung"
 
-#: src/Admin/LearnersScreen.php:748
+#: src/Admin/LearnersScreen.php:752
 msgid "Learning lock"
 msgstr "Lernsperre"
 
 #. translators: 1: date (UTC), 2: reason code, 3: end date or "until lifted"
-#: src/Admin/LearnersScreen.php:753
+#: src/Admin/LearnersScreen.php:757
 #, php-format
 msgid "Locked since %1$s (UTC), reason: %2$s, %3$s."
 msgstr "Gesperrt seit %1$s (UTC), Grund: %2$s, %3$s."
 
-#: src/Admin/LearnersScreen.php:756
+#: src/Admin/LearnersScreen.php:760
 msgid "until lifted"
 msgstr "bis zur Aufhebung"
 
 #. translators: %s: date (UTC)
-#: src/Admin/LearnersScreen.php:756
+#: src/Admin/LearnersScreen.php:760
 #, php-format
 msgid "until %s (UTC)"
 msgstr "bis %s (UTC)"
 
-#: src/Admin/LearnersScreen.php:760
+#: src/Admin/LearnersScreen.php:764
 msgid "Lift lock"
 msgstr "Sperre aufheben"
 
-#: src/Admin/LearnersScreen.php:762
+#: src/Admin/LearnersScreen.php:766
 msgid "A lock blocks learning, exams and certificates on this site for this account. Accesses, seats and results stay unchanged; the learner gets no mail."
 msgstr "Eine Sperre verhindert Lernen, Prüfungen und Zertifikate auf dieser Website für dieses Konto. Zugänge, Plätze und Ergebnisse bleiben unverändert; die lernende Person erhält keine Mail."
 
-#: src/Admin/LearnersScreen.php:768
+#: src/Admin/LearnersScreen.php:772
 msgid "Details (required for \"other\", recorded)"
 msgstr "Details (Pflicht bei \"Sonstiges\", wird protokolliert)"
 
-#: src/Admin/LearnersScreen.php:769
+#: src/Admin/LearnersScreen.php:773
 msgid "Locked until (optional, empty = until lifted)"
 msgstr "Gesperrt bis (optional, leer = bis zur Aufhebung)"
 
-#: src/Admin/LearnersScreen.php:770
+#: src/Admin/LearnersScreen.php:774
 msgid "Also log the account out everywhere"
 msgstr "Konto zusätzlich überall abmelden"
 
-#: src/Admin/LearnersScreen.php:771
+#: src/Admin/LearnersScreen.php:775
 msgid "Lock learning access"
 msgstr "Lernzugang sperren"
 
-#: src/Admin/LearnersScreen.php:782
+#: src/Admin/LearnersScreen.php:786
 msgid "abuse"
 msgstr "Missbrauch"
 
-#: src/Admin/LearnersScreen.php:783
+#: src/Admin/LearnersScreen.php:787
 msgid "account compromised"
 msgstr "Konto kompromittiert"
 
-#: src/Admin/LearnersScreen.php:784
+#: src/Admin/LearnersScreen.php:788
 msgid "legal hold"
 msgstr "rechtliche Sperre"
 
-#: src/Admin/LearnersScreen.php:805
+#: src/Admin/LearnersScreen.php:809
 msgid "The course progress and the lesson progress of this course start again. Exam attempts, answers and certificates stay. The previous state is kept in the reset journal for 30 days."
 msgstr "Kursfortschritt und Lektionsfortschritt dieses Kurses beginnen neu. Prüfungsversuche, Antworten und Zertifikate bleiben. Der bisherige Stand wird 30 Tage im Rücksetz-Journal aufbewahrt."
 
-#: src/Admin/LearnersScreen.php:807
+#: src/Admin/LearnersScreen.php:811
 msgid "Also reset the learning stages of the questions in this course (smart trainer)"
 msgstr "Auch die Lernstufen der Fragen dieses Kurses zurücksetzen (Smarttrainer)"
 
 #. translators: 1: German confirmation word, 2: English confirmation word (both typed literally)
-#: src/Admin/LearnersScreen.php:809
+#: src/Admin/LearnersScreen.php:813
 #, php-format
 msgid "To confirm, type %1$s or %2$s:"
 msgstr "Zur Bestätigung gib %1$s oder %2$s ein:"
 
-#: src/Admin/LearnersScreen.php:810
+#: src/Admin/LearnersScreen.php:814
 msgid "Reset progress"
 msgstr "Fortschritt zurücksetzen"
 
-#: src/Admin/LearnersScreen.php:810
+#: src/Admin/LearnersScreen.php:814
 msgid "Reset progress in this course"
 msgstr "Fortschritt in diesem Kurs zurücksetzen"
 
-#: src/Admin/LearnersScreen.php:835
+#: src/Admin/LearnersScreen.php:839
 msgid "This access does not exist or you may not see it."
 msgstr "Dieser Zugang existiert nicht oder du darfst ihn nicht sehen."
 
 #. translators: 1: learner, 2: course or module
-#: src/Admin/LearnersScreen.php:839
+#: src/Admin/LearnersScreen.php:843
 #, php-format
 msgid "Access of %1$s: %2$s"
 msgstr "Zugang von %1$s: %2$s"
 
 #. translators: 1: status, 2: end date
-#: src/Admin/LearnersScreen.php:843
+#: src/Admin/LearnersScreen.php:847
 #, php-format
 msgid "Status: %1$s · valid until (UTC): %2$s"
 msgstr "Status: %1$s · gültig bis (UTC): %2$s"
 
-#: src/Admin/LearnersScreen.php:853
-#: src/Admin/LearnersScreen.php:854
+#: src/Admin/LearnersScreen.php:857
+#: src/Admin/LearnersScreen.php:858
 msgid "Suspend access"
 msgstr "Zugang aussetzen"
 
-#: src/Admin/LearnersScreen.php:853
+#: src/Admin/LearnersScreen.php:857
 msgid "The learner cannot learn until the access is resumed. Progress and results stay; the end date does not change."
 msgstr "Die lernende Person kann nicht lernen, bis der Zugang fortgesetzt wird. Fortschritt und Ergebnisse bleiben; das Enddatum ändert sich nicht."
 
-#: src/Admin/LearnersScreen.php:855
-#: src/Admin/LearnersScreen.php:856
+#: src/Admin/LearnersScreen.php:859
+#: src/Admin/LearnersScreen.php:860
 msgid "Extend access"
 msgstr "Zugang verlängern"
 
-#: src/Admin/LearnersScreen.php:856
+#: src/Admin/LearnersScreen.php:860
 msgid "New end date (valid until the end of this day, UTC)"
 msgstr "Neues Enddatum (gültig bis zum Ende dieses Tages, UTC)"
 
-#: src/Admin/LearnersScreen.php:858
-#: src/Admin/LearnersScreen.php:859
+#: src/Admin/LearnersScreen.php:862
+#: src/Admin/LearnersScreen.php:863
 msgid "Resume access"
 msgstr "Zugang fortsetzen"
 
-#: src/Admin/LearnersScreen.php:858
+#: src/Admin/LearnersScreen.php:862
 msgid "The access was suspended by hand and stays suspended until you resume it."
 msgstr "Der Zugang wurde von Hand ausgesetzt und bleibt ausgesetzt, bis du ihn fortsetzt."
 
-#: src/Admin/LearnersScreen.php:858
+#: src/Admin/LearnersScreen.php:862
 msgid "The access was suspended by its source (for example a payment). Resuming it here overrides the source."
 msgstr "Der Zugang wurde von seiner Quelle ausgesetzt (zum Beispiel einer Zahlung). Das Fortsetzen hier übersteuert die Quelle."
 
-#: src/Admin/LearnersScreen.php:874
+#: src/Admin/LearnersScreen.php:878
 msgid "expired"
 msgstr "abgelaufen"
 
-#: src/Admin/LearnersScreen.php:875
+#: src/Admin/LearnersScreen.php:879
 msgid "waiting for confirmation"
 msgstr "wartet auf Bestätigung"
 
-#: src/Admin/LearnersScreen.php:876
+#: src/Admin/LearnersScreen.php:880
 msgid "invitation not accepted yet"
 msgstr "Einladung noch nicht angenommen"
 
-#: src/Admin/LearnersScreen.php:891
+#: src/Admin/LearnersScreen.php:895
 msgid "given by hand"
 msgstr "von Hand vergeben"
 
-#: src/Admin/LearnersScreen.php:892
+#: src/Admin/LearnersScreen.php:896
 msgid "self-enrolment"
 msgstr "Selbstanmeldung"
 
-#: src/Admin/LearnersScreen.php:893
+#: src/Admin/LearnersScreen.php:897
 #: src/Admin/SettingLocksScreen.php:351
 msgid "group"
 msgstr "Gruppe"
 
-#: src/Admin/LearnersScreen.php:906
+#: src/Admin/LearnersScreen.php:910
 #: src/Learner/LearningArea.php:901
 #: src/Progress/ProgressDimensions.php:322
 msgid "not started"
@@ -13244,156 +13246,156 @@ msgstr "Ticketnummer und Ursache. Keine Gesundheitsdaten, Passwörter oder Zahlu
 msgid "I have read the effect and want to continue."
 msgstr "Ich habe die Auswirkung gelesen und möchte fortfahren."
 
-#: src/Ops/HealthChecks.php:108
+#: src/Ops/HealthChecks.php:110
 msgid "Course Captain protected storage"
 msgstr "Geschützter Speicher von Course Captain"
 
-#: src/Ops/HealthChecks.php:112
+#: src/Ops/HealthChecks.php:114
 msgid "Course Captain direct access to protected files"
 msgstr "Course Captain: Direktzugriff auf geschützte Dateien"
 
-#: src/Ops/HealthChecks.php:116
+#: src/Ops/HealthChecks.php:118
 msgid "Course Captain maintenance"
 msgstr "Wartung von Course Captain"
 
-#: src/Ops/HealthChecks.php:120
+#: src/Ops/HealthChecks.php:122
 msgid "Course Captain event delivery"
 msgstr "Ereigniszustellung von Course Captain"
 
-#: src/Ops/HealthChecks.php:125
+#: src/Ops/HealthChecks.php:127
 msgid "Course Captain database"
 msgstr "Datenbank von Course Captain"
 
-#: src/Ops/HealthChecks.php:129
+#: src/Ops/HealthChecks.php:131
 msgid "Course Captain site identity"
 msgstr "Website-Identität von Course Captain"
 
-#: src/Ops/HealthChecks.php:133
+#: src/Ops/HealthChecks.php:135
 msgid "Course Captain connectors"
 msgstr "Course-Captain-Connectoren"
 
-#: src/Ops/HealthChecks.php:147
+#: src/Ops/HealthChecks.php:149
 msgid "This site is marked as a copy: Course Captain never sends messages here."
 msgstr "Diese Website ist als Kopie markiert: Course Captain sendet hier niemals Nachrichten."
 
-#: src/Ops/HealthChecks.php:147
+#: src/Ops/HealthChecks.php:149
 msgid "If this copy became a site of its own, confirm \"moved\" with \"wp course-captain identity confirm moved\"."
 msgstr "Wenn diese Kopie zu einer eigenständigen Website geworden ist, bestätige „umgezogen“ mit „wp course-captain identity confirm moved“."
 
 #. translators: %s: changed parts, e.g. "site address, database"
-#: src/Ops/HealthChecks.php:152
+#: src/Ops/HealthChecks.php:154
 #, php-format
 msgid "Course Captain holds all outgoing messages because the site changed (%s)."
 msgstr "Course Captain hält alle ausgehenden Nachrichten zurück, weil sich die Website geändert hat (%s)."
 
 #. translators: %s: changed parts, e.g. "site address, database"
-#: src/Ops/HealthChecks.php:152
+#: src/Ops/HealthChecks.php:154
 msgid "After a restore or move, confirm it in the notice on the dashboard or with \"wp course-captain identity confirm same_place|moved|copy\". Held messages are then listed for release; by default they are discarded."
 msgstr "Bestätige nach einer Wiederherstellung oder einem Umzug den Hinweis im Dashboard oder mit „wp course-captain identity confirm same_place|moved|copy“. Zurückgehaltene Nachrichten werden dann zur Freigabe aufgelistet; standardmäßig werden sie verworfen."
 
-#: src/Ops/HealthChecks.php:154
+#: src/Ops/HealthChecks.php:156
 #: src/Ops/RestoreCheck.php:471
 msgid "The site identity is unchanged."
 msgstr "Die Website-Identität ist unverändert."
 
-#: src/Ops/HealthChecks.php:165
+#: src/Ops/HealthChecks.php:167
 msgid "Run \"wp course-captain migrate\" or check the database permissions."
 msgstr "Führe „wp course-captain migrate“ aus oder prüfe die Datenbankrechte."
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:173
+#: src/Ops/HealthChecks.php:175
 #, php-format
 msgid "The database update stopped after repeated aborts: %s"
 msgstr "Das Datenbank-Update wurde nach wiederholten Abbrüchen angehalten: %s"
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:176
+#: src/Ops/HealthChecks.php:178
 #, php-format
 msgid "The database update failed: %s"
 msgstr "Das Datenbank-Update ist fehlgeschlagen: %s"
 
-#: src/Ops/HealthChecks.php:178
+#: src/Ops/HealthChecks.php:180
 #: src/Ops/OpsStatus.php:181
 msgid "The database update is running."
 msgstr "Das Datenbank-Update läuft."
 
-#: src/Ops/HealthChecks.php:180
+#: src/Ops/HealthChecks.php:182
 #: src/Ops/OpsStatus.php:179
 msgid "A database update is due."
 msgstr "Ein Datenbank-Update steht an."
 
-#: src/Ops/HealthChecks.php:182
+#: src/Ops/HealthChecks.php:184
 #: src/Ops/OpsStatus.php:183
 msgid "Existing data is being updated in the background."
 msgstr "Vorhandene Daten werden im Hintergrund aktualisiert."
 
 #. translators: %s: step IDs
-#: src/Ops/HealthChecks.php:186
+#: src/Ops/HealthChecks.php:188
 #, php-format
 msgid "Completed update steps were changed afterwards: %s"
 msgstr "Abgeschlossene Update-Schritte wurden nachträglich geändert: %s"
 
-#: src/Ops/HealthChecks.php:189
+#: src/Ops/HealthChecks.php:191
 msgid "The database does not support named locks; updates are protected by a lease only."
 msgstr "Die Datenbank unterstützt keine benannten Sperren; Updates sind nur durch eine Lease geschützt."
 
-#: src/Ops/HealthChecks.php:191
+#: src/Ops/HealthChecks.php:193
 #: src/Ops/OpsStatus.php:185
 msgid "The database schema is up to date."
 msgstr "Das Datenbankschema ist aktuell."
 
 #. translators: 1: stored schema version, 2: schema version of the code
-#: src/Ops/HealthChecks.php:208
+#: src/Ops/HealthChecks.php:210
 #, php-format
 msgid "The database schema (%1$s) is newer than this plugin version (schema %2$s), which can still work with it. Course Captain runs normally."
 msgstr "Das Datenbankschema (%1$s) ist neuer als diese Plugin-Version (Schema %2$s), die aber weiterhin damit arbeiten kann. Course Captain läuft normal."
 
 #. translators: 1: stored schema version, 2: schema version of the code
-#: src/Ops/HealthChecks.php:215
+#: src/Ops/HealthChecks.php:217
 #, php-format
 msgid "Course Captain is in maintenance mode: the database schema (%1$s) belongs to a newer plugin version, and this version (schema %2$s) cannot work with it. Changes are paused."
 msgstr "Course Captain ist im Wartungsmodus: Das Datenbankschema (%1$s) gehört zu einer neueren Plugin-Version, mit der diese Version (Schema %2$s) nicht arbeiten kann. Änderungen sind angehalten."
 
-#: src/Ops/HealthChecks.php:229
+#: src/Ops/HealthChecks.php:231
 msgid "This is expected after going back to an older plugin version. Install the newer plugin version again when possible; no database update runs until then."
 msgstr "Das ist nach der Rückkehr zu einer älteren Plugin-Version zu erwarten. Installiere die neuere Plugin-Version wieder, sobald es geht; bis dahin läuft keine Datenbankaktualisierung."
 
-#: src/Ops/HealthChecks.php:231
+#: src/Ops/HealthChecks.php:233
 msgid "Install the matching plugin version or restore database and files together."
 msgstr "Installiere die passende Plugin-Version oder stelle Datenbank und Dateien gemeinsam wieder her."
 
-#: src/Ops/HealthChecks.php:242
+#: src/Ops/HealthChecks.php:244
 msgid "Moving the protected folders to the new location failed; the previous folder is still in use."
 msgstr "Das Verschieben der geschützten Ordner an den neuen Ort ist fehlgeschlagen; der bisherige Ordner wird weiter verwendet."
 
-#: src/Ops/HealthChecks.php:242
+#: src/Ops/HealthChecks.php:244
 msgid "Check that the new folder is writable and has enough space. Course Captain tries again after one hour."
 msgstr "Prüfe, ob der neue Ordner beschreibbar ist und genug Platz hat. Course Captain versucht es nach einer Stunde erneut."
 
-#: src/Ops/HealthChecks.php:250
+#: src/Ops/HealthChecks.php:252
 msgid "Protected files are stored in a guarded folder."
 msgstr "Geschützte Dateien werden in einem abgesicherten Ordner gespeichert."
 
-#: src/Ops/HealthChecks.php:250
+#: src/Ops/HealthChecks.php:252
 msgid "The protected folder is missing or not writable."
 msgstr "Der geschützte Ordner fehlt oder ist nicht beschreibbar."
 
-#: src/Ops/HealthChecks.php:250
+#: src/Ops/HealthChecks.php:252
 msgid "On nginx add a rule that denies direct access to the course-captain protected and packages folders, or set COURSE_CAPTAIN_PRIVATE_DIR outside the web root."
 msgstr "Füge unter nginx eine Regel hinzu, die den direkten Zugriff auf die Ordner „protected“ und „packages“ von course-captain verbietet, oder setze COURSE_CAPTAIN_PRIVATE_DIR außerhalb des Web-Roots."
 
-#: src/Ops/HealthChecks.php:264
+#: src/Ops/HealthChecks.php:266
 msgid "The hourly maintenance is not scheduled."
 msgstr "Die stündliche Wartung ist nicht geplant."
 
 #. translators: %s: step names
-#: src/Ops/HealthChecks.php:268
+#: src/Ops/HealthChecks.php:270
 #, php-format
 msgid "Maintenance steps failed: %s"
 msgstr "Wartungsschritte sind fehlgeschlagen: %s"
 
 #. translators: %d: number of minutes (setting "Warn when background jobs did not run for longer than")
-#: src/Ops/HealthChecks.php:274
+#: src/Ops/HealthChecks.php:276
 #, php-format
 msgid "The maintenance has not run in the last %d minute."
 msgid_plural "The maintenance has not run in the last %d minutes."
@@ -13402,22 +13404,22 @@ msgstr[1] "Die Wartung ist in den letzten %d Minuten nicht gelaufen."
 
 #. translators: %d: number of minutes (setting "Warn when background jobs did not run for longer than")
 #. translators: %s: UTC time
-#: src/Ops/HealthChecks.php:274
+#: src/Ops/HealthChecks.php:276
 #: src/Ops/OpsStatus.php:268
 msgid "Check that WP-Cron or a server cron job runs regularly."
 msgstr "Prüfe, ob WP-Cron oder ein Server-Cronjob regelmäßig läuft."
 
-#: src/Ops/HealthChecks.php:276
+#: src/Ops/HealthChecks.php:278
 msgid "Maintenance runs regularly."
 msgstr "Die Wartung läuft regelmäßig."
 
 #. translators: %d: number
-#: src/Ops/HealthChecks.php:288
+#: src/Ops/HealthChecks.php:290
 msgid "All internal events were delivered."
 msgstr "Alle internen Ereignisse wurden zugestellt."
 
 #. translators: %d: number
-#: src/Ops/HealthChecks.php:288
+#: src/Ops/HealthChecks.php:290
 #, php-format
 msgid "%d event delivery failed permanently."
 msgid_plural "%d event deliveries failed permanently."
@@ -13425,21 +13427,21 @@ msgstr[0] "%d Ereigniszustellung ist endgültig fehlgeschlagen."
 msgstr[1] "%d Ereigniszustellungen sind endgültig fehlgeschlagen."
 
 #. translators: %s: list of connector IDs with state
-#: src/Ops/HealthChecks.php:313
+#: src/Ops/HealthChecks.php:315
 #, php-format
 msgid "Affected: %s. Course Captain keeps working; a connector that does not fit is never called. Details are under Status > Integrations."
 msgstr "Betroffen: %s. Course Captain arbeitet weiter; ein Connector, der nicht passt, wird nie aufgerufen. Details unter „Systemstatus > Integrationen“."
 
-#: src/Ops/HealthChecks.php:314
+#: src/Ops/HealthChecks.php:316
 msgid "A Course Captain connector needs attention."
 msgstr "Ein Course-Captain-Connector braucht Aufmerksamkeit."
 
-#: src/Ops/HealthChecks.php:318
+#: src/Ops/HealthChecks.php:320
 msgid "No Course Captain connector is registered."
 msgstr "Es ist kein Course-Captain-Connector registriert."
 
 #. translators: %d: number of connectors
-#: src/Ops/HealthChecks.php:321
+#: src/Ops/HealthChecks.php:323
 #, php-format
 msgid "%d Course Captain connector is registered and fits."
 msgid_plural "%d Course Captain connectors are registered and fit."
@@ -13761,6 +13763,115 @@ msgstr "%s ist aktiv. Course Captain sendet keine Daten an dieses Plugin."
 #, php-format
 msgid "%1$s %2$s is active and compatible. A connector is needed for a data exchange; none is installed."
 msgstr "%1$s %2$s ist aktiv und kompatibel. Für einen Datenaustausch wird ein Connector benötigt; es ist keiner installiert."
+
+#: src/Ops/Metrics.php:81
+#: src/Ops/Metrics.php:148
+msgid "Course Captain operating metrics"
+msgstr "Betriebskennzahlen von Course Captain"
+
+#: src/Ops/Metrics.php:138
+msgid "The Course Captain operating metrics could not be read."
+msgstr "Die Betriebskennzahlen von Course Captain konnten nicht gelesen werden."
+
+#: src/Ops/Metrics.php:138
+msgid "Course Captain operating metrics are within their thresholds."
+msgstr "Die Betriebskennzahlen von Course Captain liegen innerhalb ihrer Schwellen."
+
+#: src/Ops/Metrics.php:138
+msgid "A Course Captain operating metric is above its threshold."
+msgstr "Eine Betriebskennzahl von Course Captain liegt über ihrer Schwelle."
+
+#. translators: 1: metric ID, e.g. M-01, 2: metric text, 3: threshold
+#: src/Ops/Metrics.php:142
+#, php-format
+msgid "%1$s %2$s (threshold: %3$s)"
+msgstr "%1$s %2$s (Schwelle: %3$s)"
+
+#: src/Ops/Metrics.php:145
+msgid "Details: \"wp course-captain metrics\". The metrics are computed on this site only; nothing is sent anywhere."
+msgstr "Details: \"wp course-captain metrics\". Die Kennzahlen werden nur auf dieser Website berechnet; nichts wird irgendwohin gesendet."
+
+#: src/Ops/Metrics.php:225
+msgid "Time to access: no access was granted in the last 7 days."
+msgstr "Zeit bis Zugang: In den letzten 7 Tagen wurde kein Zugang vergeben."
+
+#. translators: 1: number of grants, 2: median in minutes, 3: 95th percentile in minutes
+#: src/Ops/Metrics.php:227
+#, php-format
+msgid "Time to access over %1$d grants: median %2$s min, 95 %% within %3$s min."
+msgstr "Zeit bis Zugang über %1$d Zugänge: Median %2$s min, 95 %% innerhalb von %3$s min."
+
+#: src/Ops/Metrics.php:234
+msgid "95th percentile at most 60 min"
+msgstr "95. Perzentil höchstens 60 min"
+
+#: src/Ops/Metrics.php:263
+msgid "No orphaned pending grants."
+msgstr "Keine verwaisten ausstehenden Zugänge."
+
+#. translators: %d: number of grants
+#: src/Ops/Metrics.php:265
+#, php-format
+msgid "%d grant waits for confirmation longer than the pending timeout allows."
+msgid_plural "%d grants wait for confirmation longer than the pending timeout allows."
+msgstr[0] "%d Zugang wartet länger auf Bestätigung, als die Wartefrist erlaubt."
+msgstr[1] "%d Zugänge warten länger auf Bestätigung, als die Wartefrist erlaubt."
+
+#: src/Ops/Metrics.php:271
+msgid "none older than the pending timeout plus the maintenance warning time"
+msgstr "keiner älter als die Wartefrist plus die Warnzeit der Wartung"
+
+#: src/Ops/Metrics.php:323
+msgid "Retries: no finished event delivery yet."
+msgstr "Wiederholungen: noch keine abgeschlossene Zustellung."
+
+#. translators: 1: retried deliveries, 2: delivered after a retry, 3: failed permanently, 4: number of deliveries checked
+#: src/Ops/Metrics.php:325
+#, php-format
+msgid "Retries: %1$d retried, %2$d delivered after a retry, %3$d failed permanently (of the newest %4$d deliveries)."
+msgstr "Wiederholungen: %1$d wiederholt, %2$d nach einer Wiederholung zugestellt, %3$d endgültig gescheitert (von den neuesten %4$d Zustellungen)."
+
+#: src/Ops/Metrics.php:330
+msgid "failed permanently: at most 0.1%"
+msgstr "endgültig gescheitert: höchstens 0,1 %"
+
+#: src/Ops/Metrics.php:361
+msgid "No duplicate grants from the same source."
+msgstr "Keine doppelten Zugänge aus derselben Quelle."
+
+#. translators: %d: number of grants
+#: src/Ops/Metrics.php:363
+#, php-format
+msgid "%d grant has a second live grant from the same source line."
+msgid_plural "%d grants have a second live grant from the same source line."
+msgstr[0] "%d Zugang hat einen zweiten lebenden Zugang aus derselben Quellzeile."
+msgstr[1] "%d Zugänge haben einen zweiten lebenden Zugang aus derselben Quellzeile."
+
+#. translators: %d: number of actions
+#: src/Ops/Metrics.php:395
+#, php-format
+msgid "%d manual repair action in the last 7 days."
+msgid_plural "%d manual repair actions in the last 7 days."
+msgstr[0] "%d manuelle Reparaturaktion in den letzten 7 Tagen."
+msgstr[1] "%d manuelle Reparaturaktionen in den letzten 7 Tagen."
+
+#: src/Ops/Metrics.php:400
+msgid "no threshold (baseline)"
+msgstr "keine Schwelle (Ausgangswert)"
+
+#: src/Ops/Metrics.php:433
+msgid "End-to-end success: no finished grant in the last 7 days."
+msgstr "Erfolg von Anfang bis Ende: In den letzten 7 Tagen wurde kein Zugang abgeschlossen."
+
+#. translators: 1: grants that reached access, 2: finished grants, 3: grants still waiting
+#: src/Ops/Metrics.php:435
+#, php-format
+msgid "End-to-end success: %1$d of %2$d grants reached access (%3$d still waiting)."
+msgstr "Erfolg von Anfang bis Ende: %1$d von %2$d Zugängen wurden aktiv (%3$d warten noch)."
+
+#: src/Ops/Metrics.php:442
+msgid "failed: at most 0.1%"
+msgstr "gescheitert: höchstens 0,1 %"
 
 #: src/Ops/Monitor.php:164
 #: src/Rest/RestContract.php:254

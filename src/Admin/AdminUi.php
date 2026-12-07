@@ -235,7 +235,11 @@ final class AdminUi {
 	 */
 	public const SETTINGS_CSS = '#wpbody-content .wrap select,#wpbody-content .wrap input[type=file],#wpbody-content .wrap input[type=text],#wpbody-content .wrap input[type=email],#wpbody-content .wrap textarea{max-inline-size:100%}'
 		. '.ccap-table-scroll{overflow-x:auto;max-inline-size:100%}.ccap-table-scroll:focus-visible{outline:2px solid #2271b1;outline-offset:2px}'
-		. '#wpbody-content .wrap td a{text-decoration:underline}';
+		. '#wpbody-content .wrap td a{text-decoration:underline}'
+		// FLOW-205 (axe on the Learners screen): links of row headers are links in text too, and
+		// stacked checkboxes/radio buttons keep 24 px between their centres (WCAG 1.4.1, 2.5.8).
+		. '#wpbody-content .wrap th a{text-decoration:underline}'
+		. '#wpbody-content .wrap input[type=checkbox],#wpbody-content .wrap input[type=radio]{margin-block:4px}';
 
 	/**
 	 * Layout rules of the plugin's meta boxes in the block editor (UI-F7): on

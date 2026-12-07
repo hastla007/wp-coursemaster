@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI `wp course-captain status|cache flush|outbox|integrations|diagnostics [--integration=<id>]|audit verify`
+ * WP-CLI `wp course-captain status|cache flush|outbox|integrations|diagnostics [--integration=<id>]|audit verify|metrics`
  * (R0-19 §4.7; R0-21 §3.7; R0-13 §2.1, §2.2).
  *
  * @package CourseCaptain
@@ -36,7 +36,7 @@ final class OpsCommand {
 		if ( ! ( defined( 'WP_CLI' ) && WP_CLI && class_exists( '\WP_CLI' ) ) ) {
 			return;
 		}
-		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations providers', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'integrations replay', 'integrations flows', 'diagnostics', 'backup-check', 'audit verify' ) as $command ) {
+		foreach ( array( 'status', 'cache flush', 'outbox status', 'outbox retry', 'outbox discard', 'integrations status', 'integrations providers', 'integrations enable', 'integrations disable', 'integrations test', 'integrations health', 'integrations failures', 'integrations retry', 'integrations discard', 'integrations pause', 'integrations resume', 'integrations reconcile', 'integrations replay', 'integrations flows', 'diagnostics', 'backup-check', 'audit verify', 'metrics' ) as $command ) {
 			\WP_CLI::add_command(
 				'course-captain ' . $command,
 				static function ( array $args, array $assoc ) use ( $command ): void {
@@ -198,6 +198,14 @@ final class OpsCommand {
 						$report,
 						$lines
 					);
+				case 'metrics':
+					// SEAM-109 (E-840…E-845): read only; exit 2 when a metric is above its threshold.
+					$report = Metrics::report( $actor );
+					$lines  = array( 'Overall: ' . $report['overall'] . ' (window ' . $report['window_days'] . ' days, ' . $report['generated_at'] . ')' );
+					foreach ( $report['metrics'] as $metric ) {
+						$lines[] = sprintf( '%-5s %-4s %s [threshold: %s; %s]%s', $metric['id'], $metric['status'], $metric['label'], $metric['threshold'], $metric['basis'], array() === $metric['ids'] ? '' : ' [' . implode( ', ', $metric['ids'] ) . ']' );
+					}
+					return self::out( 'warn' === $report['overall'] ? 2 : 0, $json, $report, $lines );
 				case 'audit verify':
 					// D12/RT-23: read only; exit 1 when a chain epoch is broken or a user ID is left.
 					$report = \CourseCaptain\Event\AuditChain::verify( Database::current() );
