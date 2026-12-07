@@ -28,6 +28,13 @@
  *   service for that yet). A quiz with `source: module_pool` draws its
  *   questions from the module pool instead (UI-F5, `Question\QuizPool`).
  * - `uid <post id>` prints the object UID of a course.
+ * - `exam-pool <rule id>` (E-730) prints what a draw of the rule delivers
+ *   now: `planned` (blueprint total), `expected` (draw size without the
+ *   questions the rights lock holds back) and `withheld` (fixture key →
+ *   reason). `setup` prints the same for ER-A as `er_a`.
+ * - `release-rights <rule id>` (E-730) releases Q-A3-010 and FC-A-07
+ *   (`unknown`) as `licensed` overrides, as the delivery golden masters do
+ *   (NeutralFixture::release_rights), and prints `exam-pool` afterwards.
  * - `redeemer` (R3-13, redeem-a11y.sh) stores the codes of the E2E code
  *   redeemer (`mu-e2e-code-redeemer.php`: C-A, C-B, one pending code) and
  *   enables it as the operator; prints the enabled redeemers and the UID of C-B.
@@ -62,6 +69,54 @@ if ( 'dispatch' === $ccap_command ) {
 	exit( 0 );
 }
 require_once dirname( __DIR__, 3 ) . '/tests/support/Fixtures/NeutralFixture.php';
+
+/**
+ * E-730: what the exam draw of a rule may deliver right now. `planned` is the blueprint total,
+ * `expected` the number a draw yields (per blueprint at most the deliverable pool), `withheld` the
+ * fixture keys of pool questions the delivery lock holds back (R0-10 §2.2) with their reason.
+ *
+ * @param int $rule_id Exam rule.
+ * @return array{planned: int, expected: int, withheld: array<string, string>}
+ */
+function ccap_e2e_exam_pool( int $rule_id ): array {
+	$repo = QuestionRepository::current();
+	$gate = \CourseCaptain\Access\RightsGate::current();
+	$out  = array(
+		'planned'  => 0,
+		'expected' => 0,
+		'withheld' => array(),
+	);
+	foreach ( (array) ExamRules::current()->get( $rule_id )['blueprints'] as $blueprint ) {
+		$module           = (int) $blueprint['module_id'];
+		$count            = (int) $blueprint['question_count'];
+		$all              = $repo->pool_revisions( $module, true, true );
+		$out['planned']  += $count;
+		$out['expected'] += min( $count, count( $repo->pool_revisions( $module, true ) ) );
+		foreach ( $gate->questions( array_keys( $all ) ) as $question => $reason ) {
+			$text = (string) ( $repo->revision( $all[ $question ] )['question_text'] ?? '' );
+			$key  = preg_match( '/[AB]\d-\d{3}/', $text, $match ) ? $match[0] : 'id:' . $question;
+
+			$out['withheld'][ $key ] = $reason;
+		}
+	}
+	return $out;
+}
+
+if ( 'exam-pool' === $ccap_command ) {
+	echo wp_json_encode( ccap_e2e_exam_pool( (int) ( $argv[3] ?? 0 ) ) );
+	exit( 0 );
+}
+
+if ( 'release-rights' === $ccap_command ) {
+	// E-730: Flow 2 first checks the hold-back of Q-A3-010 (`unknown`), then releases the fixture's
+	// unclear items like the delivery golden masters do, so that the full exam can certify.
+	if ( null !== \CourseCaptain\Access\RightsGate::current()->question( NeutralFixture::question( 'A3-010' ) ) ) {
+		NeutralFixture::release_rights( array( 'users' => array( 'admin' => (int) get_user_by( 'login', 'cc_fx_admin' )->ID ) ) );
+		\CourseCaptain\Cache\StructureCache::invalidate();
+	}
+	echo wp_json_encode( ccap_e2e_exam_pool( (int) ( $argv[3] ?? 0 ) ) );
+	exit( 0 );
+}
 
 if ( 'uid' === $ccap_command ) {
 	echo ( new \CourseCaptain\Course\ObjectIdentity( \CourseCaptain\Storage\Database::current() ) )->ensure( get_post( (int) ( $argv[3] ?? 0 ) ) );
@@ -232,5 +287,6 @@ echo wp_json_encode(
 		'course_a'     => $ccap_fx['courses']['C-A'],
 		'lesson_a_01'  => NeutralFixture::object( 'lesson', 'cc-fx-l-a-01' ),
 		'rule_er_a'    => $ccap_fx['rules']['ER-A'],
+		'er_a'         => ccap_e2e_exam_pool( (int) $ccap_fx['rules']['ER-A'] ),
 	)
 );

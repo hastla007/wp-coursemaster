@@ -48,6 +48,14 @@ Machbar und umgesetzt. Das Skript kopiert WordPress aus `vendor/roots/wordpress-
 
 Ergebnis 17.11.2026: dreimal hintereinander `live-smoke: OK` (Tabellen danach entfernt). Die gedumpten E2E-Prüfungen (`learning-area-a11y.js`, `learning-area-mobile.js`) bleiben unverändert. Nicht abgedeckt: Firefox/WebKit, Mobil-Viewport live, R0-11 Flow 1 (Autor) und Flow 3 (Gruppenverwalter), Praxis-Benchmark (Gate B-4).
 
+**Nachtrag 07.12.2026 (E-730): Flow 2 und die Rechtesperre.** Seit 996af98 (24.11.2026) hält der Core die Fixture-Frage Q-A3-010 (Rechtestatus `unknown`) beim Ziehen zurück (R0-10 §2.2, gewolltes Verhalten). ER-A zog daher 29 statt 30 Fragen; `live-smoke.js` erwartete fest 30 und schlug in `live-flows.sh` fehl (Desktop und Handy, reproduziert). Eine verkürzte Prüfung ist zudem nie nachweisfähig (`reduced`, R0-08 §4.1), Schritt 6 (Zertifikat) wäre also auch mit angepasster Zahl gescheitert. Lösung im Test, nicht im Produkt:
+
+- Neuer Schritt vor Schritt 5 (erster Lauf, `cc_fx_lea`): `live-setup.php exam-pool` liefert Soll (30), ziehbare Anzahl (29) und die zurückgehaltenen Fixture-Schlüssel (`A3-010: unknown`); der Test startet ER-A über das Formular, prüft über `GET /exam-sessions/{id}`, dass genau die ziehbare Anzahl gezogen wurde, keine zurückgehaltene Frage darunter ist (Sitzungs-API und Prüfungsraum) und der Prüfungsraum ebenso viele Fragen zeigt; danach Abbruch des Versuchs.
+- `live-setup.php release-rights` gibt Q-A3-010 und FC-A-07 frei wie die Auslieferungs-Golden-Master (`NeutralFixture::release_rights()`); danach erwartet Schritt 5 die volle Ziehung, liest die Fragenzahl aus der Sitzung (nicht mehr als Konstante) und prüft wieder, dass keine zurückgehaltene Frage gezogen wurde. Der Handy-Lauf (`cc_e2e_mia`) findet die Rechte freigegeben und protokolliert den Sperrschritt als `skip`; allein gestartet prüft er ihn selbst.
+- Die Zählprüfung bleibt; die Sperre ist zusätzlich durch `RightsDeliveryTest::test_exam_draw_and_running_attempt` (Integration) abgedeckt.
+
+Ergebnis 07.12.2026 (Chromium, PHP 8.5 Docker, eigene Test-DB, Port 8791): vor der Änderung `live-flows: FAILED` (Flow 2 Desktop und Handy: „30 questions“), nach der Änderung `live-smoke: OK` und `live-flows: OK` – Flow 1, Flow 2 Desktop/Handy, Prüfungsraum U-L2, Flow 3, A11Y und Benchmark grün, Server-Log ohne PHP-Meldungen.
+
 ## 5. Befunde aus dem Durchlauf
 
 | Nr. | Befund | Wirkung / Vorschlag |

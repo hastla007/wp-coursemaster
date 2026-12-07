@@ -26,7 +26,7 @@ e2e_site_create
 SETUP=$(php "$ROOT/tools/qa/e2e/live-setup.php" "$SITE" setup)
 echo "fixture: $SETUP"
 e2e_server_start
-CCAP_E2E_URL="$URL" CCAP_E2E_SETUP="$SETUP" CCAP_E2E_DISPATCH="php $ROOT/tools/qa/e2e/live-setup.php $SITE dispatch" \
+CCAP_E2E_URL="$URL" CCAP_E2E_SETUP="$SETUP" CCAP_E2E_DISPATCH="php $ROOT/tools/qa/e2e/live-setup.php $SITE dispatch" CCAP_E2E_CLI="php $ROOT/tools/qa/e2e/live-setup.php $SITE" \
 	node "$ROOT/tools/qa/e2e/live-smoke.js"
 # Exam room in the browser: offline buffer (GM-050), abort dialog (GM-051), open questions without the API (F-4).
 CCAP_E2E_URL="$URL" CCAP_E2E_SETUP="$SETUP" node "$ROOT/tools/qa/e2e/exam-room.js"
