@@ -42,6 +42,13 @@
  *   "R2-04 Quiz" without questions in the module of the given lesson and
  *   prints its ID and the module ID; the questions are then created in the
  *   lesson editor.
+ * - `staff` (FLOW-205, journey-trainer.sh) creates `cc_e2e_trainer` (Course
+ *   Trainer) and `cc_e2e_support` (Course Support) with the E2E password and
+ *   prints their IDs (role rights of the operator journey).
+ * - `source <command> <login> <code>` (FLOW-205, journey-learner.sh) lets the
+ *   E2E code redeemer send `grant.revoke`, `grant.suspend` or `grant.resume`
+ *   for the source reference of a redeemed code, as a shop does on a refund;
+ *   prints the connector's answer.
  *
  * @package CourseCaptain
  */
@@ -168,6 +175,40 @@ if ( 'users' === $ccap_command ) {
 	update_user_meta( $ccap_ids['author'], $GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preferences', array( 'core/edit-post' => array( 'welcomeGuide' => false ), 'core' => array( 'enableChoosePatternModal' => false ), '_modified' => gmdate( 'c' ) ) );
 	echo wp_json_encode( $ccap_ids );
 	exit( 0 );
+}
+
+if ( 'staff' === $ccap_command ) {
+	// FLOW-205 (journey-trainer.sh): staff roles without the course manager's rights.
+	$ccap_ids = array();
+	foreach ( array(
+		'trainer' => array( Roles::TRAINER, 'trainer@example.test' ),
+		'support' => array( Roles::SUPPORT, 'support@example.test' ),
+	) as $ccap_key => $ccap_def ) {
+		$ccap_ids[ $ccap_key ] = (int) wp_insert_user(
+			array(
+				'user_login'   => 'cc_e2e_' . $ccap_key,
+				'user_email'   => $ccap_def[1],
+				'user_pass'    => (string) getenv( 'CCAP_E2E_PASS' ),
+				'role'         => $ccap_def[0],
+				'display_name' => ucfirst( $ccap_key ) . ' E2E',
+			)
+		);
+	}
+	PolicyService::flush();
+	echo wp_json_encode( $ccap_ids );
+	exit( 0 );
+}
+
+if ( 'source' === $ccap_command ) {
+	// FLOW-205 (journey-learner.sh): the shop side of a refund through the E2E code redeemer.
+	\CourseCaptain\Connector\ConnectorRegistry::instance()->boot();
+	$ccap_user   = get_user_by( 'login', (string) ( $argv[4] ?? '' ) );
+	$ccap_result = null;
+	if ( false !== $ccap_user && in_array( $argv[3] ?? '', array( 'grant.revoke', 'grant.suspend', 'grant.resume' ), true ) ) {
+		$ccap_result = apply_filters( 'ccap_e2e_source_command', null, (string) $argv[3], (int) $ccap_user->ID, (string) ( $argv[5] ?? '' ) );
+	}
+	echo wp_json_encode( $ccap_result instanceof \WP_Error ? array( 'error' => $ccap_result->get_error_code() ) : $ccap_result );
+	exit( is_array( $ccap_result ) ? 0 : 1 );
 }
 
 if ( 'bank' === $ccap_command ) {

@@ -55,7 +55,11 @@ final class LearnersScreen {
 		add_action(
 			'admin_menu',
 			static function (): void {
-				add_submenu_page( EditorScreens::MENU, __( 'Learners', 'course-captain' ), _x( 'Learners', 'admin menu', 'course-captain' ), self::CAP, self::SLUG, array( self::class, 'render' ), 5 );
+				$hook = add_submenu_page( EditorScreens::MENU, __( 'Learners', 'course-captain' ), _x( 'Learners', 'admin menu', 'course-captain' ), self::CAP, self::SLUG, array( self::class, 'render' ), 5 );
+				// FLOW-205: the layout rules of the admin screens (underlined links, target sizes).
+				if ( is_string( $hook ) && '' !== $hook ) {
+					add_action( 'admin_print_styles-' . $hook, array( AdminUi::class, 'settings_style' ) );
+				}
 			},
 			20
 		);
