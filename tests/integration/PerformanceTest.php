@@ -697,4 +697,70 @@ final class PerformanceTest extends SchemaTestCase {
 		self::assertSame( 0, $open(), 'outbox backlog drained' );
 		self::assertLessThan( 20.0, $max, 'each drain run within its budget' );
 	}
+
+	/**
+	 * SEAM-109 metrics (E-840): the operating metrics stay within their own
+	 * query budget (`Metrics::QUERY_BUDGET`) and use the same number of
+	 * queries on an empty site and on the `ci` volume (12 000 grants and
+	 * grant events, 11 000 audit rows, 1 500 deliveries); no own SELECT
+	 * scans a seeded table (scan rule R0-14 §1.1, NFR-002/NFR-003).
+	 *
+	 * @group SEAM-109
+	 * @group NFR-002
+	 * @group NFR-003
+	 */
+	public function test_SEAM_109_metrics_query_budget_and_scan_rule(): void {
+		$db    = Database::current();
+		$c     = $this->course( 0 );
+		$small = self::measure( static fn() => \CourseCaptain\Ops\Metrics::collect( $db ) );
+
+		$now  = $db->now();
+		$rows = array();
+		for ( $u = 1; $u <= 12000; $u++ ) {
+			$status = 0 === $u % 50 ? 'pending_confirmation' : 'active';
+			$rows[] = $db->prepare( '(%s, %d, %d, %s, %s, %s, %s, %s)', $db->uuid(), 300000 + $u, $c['course'], $status, 'perf', 'src-' . $u, $db->now( - ( $u % 900 ) * 3600 ), $now );
+		}
+		foreach ( array_chunk( $rows, 1000 ) as $chunk ) {
+			$db->execute( 'INSERT INTO `' . $db->table( 'ccap_grant' ) . '` (uid, user_id, course_id, status, source_type, source_id, created_at, updated_at) VALUES ' . implode( ',', $chunk ) );
+		}
+		$db->execute( 'INSERT INTO `' . $db->table( 'ccap_grant_event' ) . "` (grant_id, event_type, from_status, to_status, occurred_at, created_at) SELECT id, 'created', NULL, 'active', created_at, created_at FROM `" . $db->table( 'ccap_grant' ) . "` WHERE status = 'active'" );
+		$audit = array();
+		for ( $i = 1; $i <= 11000; $i++ ) {
+			$audit[] = $db->prepare( '(%s, %s, %s, %s, %s)', 0 === $i % 10 ? 'job_retried' : 'question_saved', 'perf', (string) $i, str_repeat( 'a', 64 ), $db->now( - ( $i % 20 ) * DAY_IN_SECONDS ) );
+		}
+		foreach ( array_chunk( $audit, 1000 ) as $chunk ) {
+			$db->execute( 'INSERT INTO `' . $db->table( 'ccap_audit_log' ) . '` (action, object_type, object_id, row_hash, created_at) VALUES ' . implode( ',', $chunk ) );
+		}
+		for ( $i = 0; $i < 1500; $i++ ) {
+			Outbox::record( $db, 'perf.tick', 'perf', 'm' . $i, 1, array() );
+		}
+		$db->execute( 'ANALYZE TABLE `' . $db->table( 'ccap_grant' ) . '`, `' . $db->table( 'ccap_grant_event' ) . '`, `' . $db->table( 'ccap_audit_log' ) . '`, `' . $db->table( 'ccap_outbox_delivery' ) . '`' );
+
+		$large  = self::measure( static fn() => \CourseCaptain\Ops\Metrics::collect( $db ) );
+		$report = \CourseCaptain\Ops\Metrics::collect( $db );
+		$tables = array( $db->table( 'ccap_grant' ), $db->table( 'ccap_grant_event' ), $db->table( 'ccap_audit_log' ), $db->table( 'ccap_outbox_delivery' ) );
+		$scans  = array();
+		foreach ( array_unique( $large['selects'] ) as $sql ) {
+			foreach ( $db->rows( 'EXPLAIN ' . $sql ) as $plan ) {
+				if ( 'ALL' === strtoupper( (string) ( $plan['type'] ?? '' ) ) && in_array( (string) $plan['table'], $tables, true ) ) {
+					$scans[] = $plan['table'] . ': ' . substr( $sql, 0, 160 );
+				}
+			}
+		}
+		self::report(
+			'SEAM-109',
+			array(
+				'own_empty' => $small['own'],
+				'own_ci'    => $large['own'],
+				'ms_ci'     => $large['ms'],
+				'scans'     => $scans,
+			)
+		);
+		self::assertLessThanOrEqual( \CourseCaptain\Ops\Metrics::QUERY_BUDGET, $large['own'], 'metrics query budget' );
+		self::assertSame( $small['own'] + 2, $large['own'], 'independent of the volume: only the activation lookup (grants in the window) and the orphan ID list (orphans exist) are added' );
+		self::assertSame( array(), $scans, 'no full table scans of seeded tables' );
+		self::assertLessThanOrEqual( \CourseCaptain\Ops\Metrics::SAMPLE_GRANTS, $report['metrics'][0]['value']['count'] + $report['metrics'][5]['value']['waiting'], 'bounded sample of the newest grants' );
+		self::assertGreaterThan( 0, $report['metrics'][0]['value']['count'] );
+		self::assertSame( 'warn', $report['metrics'][1]['status'], 'pending grants older than 27 h are orphaned' );
+	}
 }

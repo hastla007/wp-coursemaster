@@ -42,6 +42,8 @@ final class HealthChecks {
 		add_action( 'admin_init', array( self::class, 'heal' ) );
 		// R3-10: connector alerting (admin notice, bundled mail).
 		ConnectorAlerts::register();
+		// SEAM-109: operating metrics and their warnings (E-840…E-845).
+		Metrics::register();
 		add_action(
 			'wp_loaded',
 			static function (): void {
