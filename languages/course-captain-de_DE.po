@@ -8,7 +8,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-23T20:44:12+00:00\n"
-"PO-Revision-Date: 2026-12-07T14:32:17+00:00\n"
+"PO-Revision-Date: 2026-12-07T15:16:39+00:00\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Generator: WP-CLI 2.12.0\n"
@@ -25,9 +25,9 @@ msgstr ""
 #: src/Ops/ConnectorScreen.php:280
 #: src/Ops/HealthChecks.php:338
 #: src/Ops/StorageSelfTest.php:200
-#: src/Privacy/PrivacyService.php:204
-#: src/Privacy/PrivacyService.php:214
-#: src/Privacy/PrivacyService.php:640
+#: src/Privacy/PrivacyService.php:206
+#: src/Privacy/PrivacyService.php:216
+#: src/Privacy/PrivacyService.php:642
 msgid "Course Captain"
 msgstr "Course Captain"
 
@@ -14659,25 +14659,65 @@ msgstr "Geschützte Kursdateien liegen außerhalb des Webroots (privat)."
 msgid "Direct access to the protected folders is blocked."
 msgstr "Der Direktzugriff auf die geschützten Ordner ist gesperrt."
 
-#: src/Privacy/PrivacyService.php:307
+#: src/Privacy/PrivacyService.php:309
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr "Course Captain behält das Protokoll (Manipulationsschutz) und die Kursinhalte."
 
-#. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:652
-#, php-format
-msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
-msgstr "Course Captain speichert Lernfortschritt, Antworten, Prüfungsversuche, Zertifikate, Kurszugänge und Gruppenmitgliedschaften angemeldeter Lernender. Lernantworten werden %1$d Jahre nach Kursende aufbewahrt, Prüfungsversuche und Zertifikate %2$d Jahre, beendete Zugänge %2$d Jahre, das Protokoll %3$d Jahre und das Benachrichtigungsprotokoll %4$d Tage. Personenbezogene Daten lassen sich mit den Datenschutz-Werkzeugen von WordPress exportieren und löschen; angemeldete Lernende können einen Export oder eine Löschung selbst beantragen."
-
+#. translators: 1: years learning answers are kept (e.g. "2 years"), 2: years exam attempts are kept, 3: years certificates are kept, 4: years ended access records are kept, 5: years of the audit log, 6: days of the notification log (e.g. "90 days")
 #: src/Privacy/PrivacyService.php:659
+#, php-format
+msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$s after the end of a course, exam attempts for %2$s, certificates for %3$s, ended access records for %4$s, the audit log for %5$s and the notification log for %6$s. An exam attempt on which a certificate is based is kept as long as the certificate. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
+msgstr "Course Captain speichert Lernfortschritt, Antworten, Prüfungsversuche, Zertifikate, Kurszugänge und Gruppenmitgliedschaften angemeldeter Lernender. Lernantworten werden %1$s nach Kursende aufbewahrt, Prüfungsversuche %2$s, Zertifikate %3$s, beendete Zugänge %4$s, das Protokoll %5$s und das Benachrichtigungsprotokoll %6$s. Ein Prüfungsversuch, auf dem ein Zertifikat beruht, wird so lange aufbewahrt wie das Zertifikat. Personenbezogene Daten lassen sich mit den Datenschutz-Werkzeugen von WordPress exportieren und löschen; angemeldete Lernende können einen Export oder eine Löschung selbst beantragen."
+
+#: src/Privacy/PrivacyService.php:668
 msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
 msgstr "Lernende können private Notizen zu Lektionen schreiben. Nur die Person, die eine Notiz geschrieben hat, kann sie lesen; Administratoren und Trainer/innen sehen Notizen in Course Captain nicht. Notizen bleiben gespeichert, bis die lernende Person sie löscht oder das Konto gelöscht wird, und sind Teil des Exports personenbezogener Daten."
 
-#. translators: %d: years assignment submissions are kept after the end of a course
-#: src/Privacy/PrivacyService.php:663
+#. translators: %s: years assignment submissions are kept after the end of a course (e.g. "2 years")
+#: src/Privacy/PrivacyService.php:672
 #, php-format
-msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
-msgstr "Lernende können Aufgaben als Text oder Datei abgeben. Eine Abgabe, ihre Dateien, Rückmeldung und Bewertung sehen die lernende Person sowie die Trainer/innen, Autor/innen und Kursmanager/innen des Kurses, die sie bewerten. Abgaben und ihre Dateien werden %d Jahre nach dem Ende eines Kurses aufbewahrt und sind Teil von Export und Löschung personenbezogener Daten."
+msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %s after the end of a course and are part of the personal data export and erasure."
+msgstr "Lernende können Aufgaben als Text oder Datei abgeben. Eine Abgabe, ihre Dateien, Rückmeldung und Bewertung sehen die lernende Person sowie die Trainer/innen, Autor/innen und Kursmanager/innen des Kurses, die sie bewerten. Abgaben und ihre Dateien werden %s nach dem Ende eines Kurses aufbewahrt und sind Teil von Export und Löschung personenbezogener Daten."
+
+#. translators: %s: days an invitation address is kept after the invitation expired (e.g. "30 days")
+#: src/Privacy/PrivacyService.php:680
+#, php-format
+msgid "Learners can be invited to a group by email address. Course Captain stores the invitation address with the invitation; the invitation link itself is stored only as a hash value. The address is deleted when the invitation is accepted or withdrawn, and %s after an invitation that was not accepted has expired. Invitations for addresses without an account are part of the personal data export and erasure."
+msgstr "Lernende können per E-Mail-Adresse in eine Gruppe eingeladen werden. Course Captain speichert die Einladungsadresse zusammen mit der Einladung; der Einladungslink selbst wird nur als Hashwert gespeichert. Die Adresse wird gelöscht, sobald die Einladung angenommen oder zurückgezogen wird, und %s nach Ablauf einer nicht angenommenen Einladung. Einladungen an Adressen ohne Konto sind Teil von Export und Löschung personenbezogener Daten."
+
+#. translators: 1: days a freed place is kept (e.g. "365 days"), 2: years an ended group is kept (e.g. "3 years")
+#: src/Privacy/PrivacyService.php:685
+#, php-format
+msgid "A group has an owner who manages its places, invitations and group link. Course Captain stores which person holds which place and when the place was assigned or freed. The owner sees the members of the group with shortened email addresses and the status of their places, but never their learning progress or results. Freed places are kept for %1$s, ended groups for %2$s."
+msgstr "Eine Gruppe hat eine verantwortliche Person, die ihre Plätze, Einladungen und den Gruppenlink verwaltet. Course Captain speichert, welche Person welchen Platz belegt und wann der Platz vergeben oder freigegeben wurde. Die verantwortliche Person sieht die Mitglieder der Gruppe mit gekürzten E-Mail-Adressen und den Status ihrer Plätze, nie aber ihren Lernfortschritt oder ihre Ergebnisse. Freigegebene Plätze werden %1$s aufbewahrt, beendete Gruppen %2$s."
+
+#: src/Privacy/PrivacyService.php:701
+msgid "Lessons can refer to videos of external services such as YouTube or Vimeo. They are shown only as links; a connection to the video service is made only when a learner opens such a link."
+msgstr "Lektionen können auf Videos externer Dienste wie YouTube oder Vimeo verweisen. Sie werden nur als Link angezeigt; eine Verbindung zum Videodienst entsteht erst, wenn Lernende einen solchen Link öffnen."
+
+#: src/Privacy/PrivacyService.php:704
+msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded only after the learner clicks on it or has agreed in the consent tool of the website; only then does the browser transfer at least the IP address to the video service. If learners choose to always load videos of a service, this choice is stored in their browser without personal data. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
+msgstr "Lektionen können Videos externer Dienste wie YouTube oder Vimeo enthalten. Ein solches Video wird erst geladen, nachdem die lernende Person darauf geklickt oder im Consent-Tool der Website zugestimmt hat; erst dann überträgt der Browser mindestens die IP-Adresse an den Videodienst. Wählen Lernende, Videos eines Dienstes immer zu laden, wird diese Wahl ohne personenbezogene Daten in ihrem Browser gespeichert. YouTube-Videos werden im erweiterten Datenschutzmodus eingebunden, Vimeo-Videos mit der Option „Do Not Track“."
+
+#: src/Privacy/PrivacyService.php:706
+msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded as soon as the lesson is opened; the browser of the learner then transfers at least the IP address to the video service without prior consent. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
+msgstr "Lektionen können Videos externer Dienste wie YouTube oder Vimeo enthalten. Ein solches Video wird geladen, sobald die Lektion geöffnet wird; der Browser der lernenden Person überträgt dann ohne vorherige Einwilligung mindestens die IP-Adresse an den Videodienst. YouTube-Videos werden im erweiterten Datenschutzmodus eingebunden, Vimeo-Videos mit der Option „Do Not Track“."
+
+#. translators: %d: number of years
+#: src/Privacy/PrivacyService.php:735
+#, php-format
+msgid "%d year"
+msgid_plural "%d years"
+msgstr[0] "%d Jahr"
+msgstr[1] "%d Jahre"
+
+#. translators: %d: number of days
+#: src/Privacy/PrivacyService.php:747
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d Tag"
+msgstr[1] "%d Tage"
 
 #: src/Privacy/SelfService.php:184
 #: src/Privacy/SelfService.php:228

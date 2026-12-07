@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-07T14:32:11+00:00\n"
+"POT-Creation-Date: 2026-12-07T15:16:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -25,9 +25,9 @@ msgstr ""
 #: src/Ops/ConnectorScreen.php:280
 #: src/Ops/HealthChecks.php:338
 #: src/Ops/StorageSelfTest.php:200
-#: src/Privacy/PrivacyService.php:204
-#: src/Privacy/PrivacyService.php:214
-#: src/Privacy/PrivacyService.php:640
+#: src/Privacy/PrivacyService.php:206
+#: src/Privacy/PrivacyService.php:216
+#: src/Privacy/PrivacyService.php:642
 msgid "Course Captain"
 msgstr ""
 
@@ -14659,25 +14659,65 @@ msgstr ""
 msgid "Direct access to the protected folders is blocked."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:307
+#: src/Privacy/PrivacyService.php:309
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr ""
 
-#. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:652
+#. translators: 1: years learning answers are kept (e.g. "2 years"), 2: years exam attempts are kept, 3: years certificates are kept, 4: years ended access records are kept, 5: years of the audit log, 6: days of the notification log (e.g. "90 days")
+#: src/Privacy/PrivacyService.php:659
 #, php-format
-msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
+msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$s after the end of a course, exam attempts for %2$s, certificates for %3$s, ended access records for %4$s, the audit log for %5$s and the notification log for %6$s. An exam attempt on which a certificate is based is kept as long as the certificate. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
 msgstr ""
 
-#: src/Privacy/PrivacyService.php:659
+#: src/Privacy/PrivacyService.php:668
 msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
 msgstr ""
 
-#. translators: %d: years assignment submissions are kept after the end of a course
-#: src/Privacy/PrivacyService.php:663
+#. translators: %s: years assignment submissions are kept after the end of a course (e.g. "2 years")
+#: src/Privacy/PrivacyService.php:672
 #, php-format
-msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
+msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %s after the end of a course and are part of the personal data export and erasure."
 msgstr ""
+
+#. translators: %s: days an invitation address is kept after the invitation expired (e.g. "30 days")
+#: src/Privacy/PrivacyService.php:680
+#, php-format
+msgid "Learners can be invited to a group by email address. Course Captain stores the invitation address with the invitation; the invitation link itself is stored only as a hash value. The address is deleted when the invitation is accepted or withdrawn, and %s after an invitation that was not accepted has expired. Invitations for addresses without an account are part of the personal data export and erasure."
+msgstr ""
+
+#. translators: 1: days a freed place is kept (e.g. "365 days"), 2: years an ended group is kept (e.g. "3 years")
+#: src/Privacy/PrivacyService.php:685
+#, php-format
+msgid "A group has an owner who manages its places, invitations and group link. Course Captain stores which person holds which place and when the place was assigned or freed. The owner sees the members of the group with shortened email addresses and the status of their places, but never their learning progress or results. Freed places are kept for %1$s, ended groups for %2$s."
+msgstr ""
+
+#: src/Privacy/PrivacyService.php:701
+msgid "Lessons can refer to videos of external services such as YouTube or Vimeo. They are shown only as links; a connection to the video service is made only when a learner opens such a link."
+msgstr ""
+
+#: src/Privacy/PrivacyService.php:704
+msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded only after the learner clicks on it or has agreed in the consent tool of the website; only then does the browser transfer at least the IP address to the video service. If learners choose to always load videos of a service, this choice is stored in their browser without personal data. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
+msgstr ""
+
+#: src/Privacy/PrivacyService.php:706
+msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded as soon as the lesson is opened; the browser of the learner then transfers at least the IP address to the video service without prior consent. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
+msgstr ""
+
+#. translators: %d: number of years
+#: src/Privacy/PrivacyService.php:735
+#, php-format
+msgid "%d year"
+msgid_plural "%d years"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days
+#: src/Privacy/PrivacyService.php:747
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Privacy/SelfService.php:184
 #: src/Privacy/SelfService.php:228
