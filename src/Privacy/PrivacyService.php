@@ -10,11 +10,13 @@ declare(strict_types=1);
 
 namespace CourseCaptain\Privacy;
 
+use CourseCaptain\Activity\ExternalMedia;
 use CourseCaptain\Assignment\AssignmentService;
 use CourseCaptain\Certificate\CertificateService;
 use CourseCaptain\Event\AuditIdentity;
 use CourseCaptain\Event\AuditLog;
 use CourseCaptain\Policy\Actor;
+use CourseCaptain\Settings\Settings;
 use CourseCaptain\Storage\Database;
 
 defined( 'ABSPATH' ) || exit;
@@ -121,6 +123,8 @@ final class PrivacyService {
 		'ccap_notification'          => 'personal',
 		'ccap_reset_journal'         => 'personal',
 		'ccap_note'                  => 'personal',
+		'ccap_counter'               => 'system',
+		'ccap_certificate_number'    => 'system',
 	);
 
 	/**
@@ -639,28 +643,107 @@ final class PrivacyService {
 	}
 
 	/**
-	 * Policy text (GM-176): the periods come from `privacy.retention` (SET-CC-02), no links.
+	 * Policy text (GM-176, J-15/E-880): every period comes from the effective
+	 * `privacy.retention` value of its own sub-key (SET-CC-02), no links.
+	 * Sections for external videos follow `privacy.external_media_mode`;
+	 * invitation addresses and groups only appear while groups are relevant
+	 * ({@see self::groups_relevant()}). A text proposal that the operator
+	 * still has to have checked legally (NR1-01 J-15).
 	 *
 	 * @return string
 	 */
 	public static function policy_html(): string {
 		$p    = RetentionPolicy::effective();
 		$text = sprintf(
-			/* translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log */
-			__( 'Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves.', 'course-captain' ),
-			(int) $p['raw_answers_years_after_course_end'],
-			(int) $p['certificates_years'],
-			(int) $p['audit_log_years'],
-			(int) $p['notification_log_days']
+			/* translators: 1: years learning answers are kept (e.g. "2 years"), 2: years exam attempts are kept, 3: years certificates are kept, 4: years ended access records are kept, 5: years of the audit log, 6: days of the notification log (e.g. "90 days") */
+			__( 'Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$s after the end of a course, exam attempts for %2$s, certificates for %3$s, ended access records for %4$s, the audit log for %5$s and the notification log for %6$s. An exam attempt on which a certificate is based is kept as long as the certificate. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves.', 'course-captain' ),
+			self::years( $p['raw_answers_years_after_course_end'] ),
+			self::years( $p['exam_attempts_years'] ),
+			self::years( $p['certificates_years'] ),
+			self::years( $p['ended_grants_years'] ),
+			self::years( $p['audit_log_years'] ),
+			self::days( $p['notification_log_days'] )
 		);
 		// R2-01 (E-397): notes are private to their author.
 		$notes = __( 'Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export.', 'course-captain' );
 		// R1-46 / R2-06 (RT-45, E-289): assignment submissions with their files.
 		$assignments = sprintf(
-			/* translators: %d: years assignment submissions are kept after the end of a course */
-			__( 'Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure.', 'course-captain' ),
-			(int) $p['raw_answers_years_after_course_end']
+			/* translators: %s: years assignment submissions are kept after the end of a course (e.g. "2 years") */
+			__( 'Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %s after the end of a course and are part of the personal data export and erasure.', 'course-captain' ),
+			self::years( $p['raw_answers_years_after_course_end'] )
 		);
-		return '<p>' . esc_html( $text ) . '</p><p>' . esc_html( $assignments ) . '</p><p>' . esc_html( $notes ) . '</p>';
+		$parts = array( $text, $assignments, $notes, self::media_text() );
+		if ( self::groups_relevant() ) {
+			// GM-103 / RT-15: invitation addresses; RT-17 / RT-18, GR-7, E-81: group owner and seats.
+			$parts[] = sprintf(
+				/* translators: %s: days an invitation address is kept after the invitation expired (e.g. "30 days") */
+				__( 'Learners can be invited to a group by email address. Course Captain stores the invitation address with the invitation; the invitation link itself is stored only as a hash value. The address is deleted when the invitation is accepted or withdrawn, and %s after an invitation that was not accepted has expired. Invitations for addresses without an account are part of the personal data export and erasure.', 'course-captain' ),
+				self::days( $p['invite_email_days_after_expiry'] )
+			);
+			$parts[] = sprintf(
+				/* translators: 1: days a freed place is kept (e.g. "365 days"), 2: years an ended group is kept (e.g. "3 years") */
+				__( 'A group has an owner who manages its places, invitations and group link. Course Captain stores which person holds which place and when the place was assigned or freed. The owner sees the members of the group with shortened email addresses and the status of their places, but never their learning progress or results. Freed places are kept for %1$s, ended groups for %2$s.', 'course-captain' ),
+				self::days( $p['removed_seats_days'] ),
+				self::years( $p['closed_groups_years'] )
+			);
+		}
+		return implode( '', array_map( static fn( string $part ): string => '<p>' . esc_html( $part ) . '</p>', $parts ) );
+	}
+
+	/**
+	 * Section on external videos for the current `privacy.external_media_mode` (MC-1…MC-5).
+	 *
+	 * @return string
+	 */
+	private static function media_text(): string {
+		$mode = ExternalMedia::mode();
+		if ( ExternalMedia::LINK_ONLY === $mode ) {
+			return __( 'Lessons can refer to videos of external services such as YouTube or Vimeo. They are shown only as links; a connection to the video service is made only when a learner opens such a link.', 'course-captain' );
+		}
+		if ( ExternalMedia::CLICK_TO_LOAD === $mode ) {
+			return __( 'Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded only after the learner clicks on it or has agreed in the consent tool of the website; only then does the browser transfer at least the IP address to the video service. If learners choose to always load videos of a service, this choice is stored in their browser without personal data. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option.', 'course-captain' );
+		}
+		return __( 'Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded as soon as the lesson is opened; the browser of the learner then transfers at least the IP address to the video service without prior consent. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option.', 'course-captain' );
+	}
+
+	/**
+	 * Whether groups are relevant: switched on for the site or at least one group exists (course overrides, purchases).
+	 *
+	 * @return bool
+	 */
+	private static function groups_relevant(): bool {
+		try {
+			if ( true === Settings::get( 'enrollment.groups_enabled' ) ) {
+				return true;
+			}
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+		$db = Database::current();
+		return null !== $db->scalar( 'SELECT 1 FROM `' . $db->table( 'ccap_group' ) . '` LIMIT 1' );
+	}
+
+	/**
+	 * "n years" in the current language.
+	 *
+	 * @param int|string|null $value Years.
+	 * @return string
+	 */
+	private static function years( int|string|null $value ): string {
+		$n = (int) $value;
+		/* translators: %d: number of years */
+		return sprintf( _n( '%d year', '%d years', $n, 'course-captain' ), $n );
+	}
+
+	/**
+	 * "n days" in the current language.
+	 *
+	 * @param int|string|null $value Days.
+	 * @return string
+	 */
+	private static function days( int|string|null $value ): string {
+		$n = (int) $value;
+		/* translators: %d: number of days */
+		return sprintf( _n( '%d day', '%d days', $n, 'course-captain' ), $n );
 	}
 }

@@ -172,6 +172,7 @@ final class SettingsRegisterAuditTest extends SchemaTestCase {
 			'advanced.report_csv_columns'    => array( 'user_id', 'status' ),
 			// SET-CC-08: a fixed certificate language must be installed.
 			'certificates.fixed_locale'      => 'en_US',
+			'certificates.number_scheme'     => 'CERT-{YEAR}-{SEQ:4}',
 		);
 		if ( array_key_exists( $key, $special ) ) {
 			return $special[ $key ];

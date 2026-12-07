@@ -29,7 +29,7 @@ final class EventContractTest extends TestCase {
 		return array(
 			'event_id'         => '8c1f0a8e-5b5e-4c8e-9a43-2f1d8b7c6e11',
 			'event_type'       => 'grant.activated',
-			'schema_version'   => '1.0',
+			'schema_version'   => '1.1',
 			'contract_version' => '0.1.0',
 			'source_plugin'    => 'course-captain',
 			'source_version'   => '0.1.0',
@@ -53,6 +53,8 @@ final class EventContractTest extends TestCase {
 				'valid_until'     => null,
 				'source_type'     => 'fake',
 				'source_revision' => 1,
+				'course_uid'      => null,
+				'reason'          => 'paid',
 			),
 		);
 	}
@@ -221,5 +223,51 @@ final class EventContractTest extends TestCase {
 		// Signing reproduces the valid single-secret vector byte for byte.
 		$first = $doc['vectors'][0];
 		self::assertSame( $first['header'], WebhookSignatureReference::sign( $first['secrets'], $first['timestamp'], $first['body'] ) );
+	}
+
+	/**
+	 * E-830 (R3-07 follow-up of Course Pro): catalogue 1.1 – every `grant.*`
+	 * type is 1.1 with `course_uid` and `reason`; against the frozen 1.0
+	 * catalogue (`tests/unit/fixtures/events/events-1.0.json`) the change is
+	 * additive (no breaking and no undeclared finding), nothing else changed.
+	 *
+	 * @group EVU-003
+	 * @group P2
+	 */
+	public function test_EVU_003_grant_events_1_1_are_additive(): void {
+		$old = json_decode( (string) file_get_contents( __DIR__ . '/fixtures/events/events-1.0.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Fixture.
+		self::assertIsArray( $old );
+		self::assertSame( '1.0', $old['catalog_version'] );
+		self::assertSame( '1.1', EventCatalog::VERSION );
+		self::assertSame( array(), EventCatalog::evolution( $old, EventCatalog::export() ) );
+		foreach ( EventCatalog::types() as $type => $entry ) {
+			$before = $old['events'][ $type ];
+			if ( str_starts_with( $type, 'grant.' ) ) {
+				self::assertSame( '1.1', $entry['schema_version'], $type );
+				self::assertSame( array_merge( $before['payload'], array( 'course_uid', 'reason' ) ), $entry['payload'], $type );
+				self::assertSame( $before['privacy_tags'], $entry['privacy_tags'], $type . ': no new privacy class' );
+				continue;
+			}
+			self::assertSame( $before, $entry, $type . ' unchanged' );
+		}
+		$envelope                   = self::envelope();
+		$envelope['event_type']     = 'grant.revoked';
+		$envelope['object_type']    = 'grant';
+		$envelope['schema_version'] = '1.1';
+		$envelope['privacy_tags']   = array( 'personal_ref', 'access_state' );
+		$envelope['payload']        = array(
+			'status'          => 'revoked',
+			'scopes'          => 'learn,exam',
+			'module_id'       => 0,
+			'valid_until'     => null,
+			'source_type'     => 'manual',
+			'source_revision' => 1,
+		);
+		self::assertSame( array( 'payload_missing:course_uid', 'payload_missing:reason' ), EventCatalog::validate( $envelope ) );
+		$envelope['payload'] += array(
+			'course_uid' => '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+			'reason'     => 'manual_revoked',
+		);
+		self::assertSame( array(), EventCatalog::validate( $envelope ) );
 	}
 }

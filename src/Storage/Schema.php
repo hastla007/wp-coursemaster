@@ -33,9 +33,10 @@ final class Schema {
 	 *
 	 * 1.0.0 = R1 release (E-396); 1.1.0 = R2-01 learning notes (`ccap_note`, additive);
 	 * 1.2.0 = R3-01 connector contract (`ccap_integration`, command columns in
-	 * `ccap_inbox_event`, additive).
+	 * `ccap_inbox_event`, additive); 1.3.0 = SET-CC-08 certificate number scheme
+	 * (`ccap_counter`, `ccap_certificate_number`, additive, E-822).
 	 */
-	public const VERSION = '1.2.0';
+	public const VERSION = '1.3.0';
 
 	/**
 	 * Lowest code version that can work with this schema (E-90, R0-37 §6.2).
@@ -1359,6 +1360,39 @@ final class Schema {
 					'KEY user_updated (user_id,updated_at)',
 					'KEY user_course (user_id,course_id)',
 					'KEY lesson_id (lesson_id)',
+				),
+			),
+
+			// SET-CC-08 (schema 1.3.0, E-822): named counters, incremented inside the business
+			// transaction (row lock = serialised, rollback = no gap). No personal data.
+			'ccap_counter'               => array(
+				'columns' => array(
+					'name'       => 'varchar(64) NOT NULL',
+					'value'      => 'bigint(20) unsigned NOT NULL DEFAULT 0',
+					'updated_at' => self::DT,
+				),
+				'keys'    => array(
+					'PRIMARY KEY  (name)',
+				),
+			),
+			// SET-CC-08 (schema 1.3.0, E-822): certificate numbers from the number scheme; the
+			// unique keys make a number unique per site and one number per certificate. Rows
+			// stay when a certificate is erased, so a number is never given out twice.
+			'ccap_certificate_number'    => array(
+				'columns' => array(
+					'id'              => self::ID,
+					'certificate_no'  => 'varchar(64) NOT NULL',
+					'certificate_uid' => self::UID,
+					'counter'         => 'varchar(64) NOT NULL',
+					'seq'             => 'bigint(20) unsigned NOT NULL',
+					'scheme'          => 'varchar(64) NOT NULL',
+					'created_at'      => self::DT,
+				),
+				'keys'    => array(
+					'PRIMARY KEY  (id)',
+					'UNIQUE KEY certificate_no (certificate_no)',
+					'UNIQUE KEY certificate_uid (certificate_uid)',
+					'UNIQUE KEY counter_seq (counter,seq)',
 				),
 			),
 		);

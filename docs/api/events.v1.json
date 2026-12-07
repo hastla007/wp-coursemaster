@@ -1,5 +1,5 @@
 {
-    "catalog_version": "1.0",
+    "catalog_version": "1.1",
     "envelope": {
         "event_id": {
             "type": "string",
@@ -226,7 +226,7 @@
             "optional": []
         },
         "grant.activated": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -238,13 +238,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.created": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -256,13 +258,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.expired": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -274,13 +278,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.extended": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -292,13 +298,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.failed": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -310,13 +318,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.rescheduled": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -328,13 +338,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.resumed": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -346,13 +358,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.retried": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -364,13 +378,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.revoked": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -382,13 +398,15 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"
         },
         "grant.suspended": {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "object_type": "grant",
             "privacy_tags": [
                 "personal_ref",
@@ -400,7 +418,9 @@
                 "module_id",
                 "valid_until",
                 "source_type",
-                "source_revision"
+                "source_revision",
+                "course_uid",
+                "reason"
             ],
             "optional": [],
             "stability": "stable"

@@ -32,7 +32,11 @@ defined( 'ABSPATH' ) || exit;
  */
 final class EventCatalog {
 
-	public const VERSION = '1.0';
+	/**
+	 * Catalogue version: 1.1 = `grant.*` 1.1 with `course_uid` and `reason`
+	 * (R3-07 follow-up of Course Pro, E-830; additive).
+	 */
+	public const VERSION = '1.1';
 
 	/** Privacy tags of R0-19 §5.1. */
 	public const PRIVACY_TAGS = array( 'personal_ref', 'access_state', 'learning_progress', 'assessment_result', 'certificate' );
@@ -82,11 +86,12 @@ final class EventCatalog {
 	 * @return array<string, array{schema_version: string, object_type: string, privacy_tags: list<string>, payload: list<string>, optional: list<string>, stability: string}>
 	 */
 	public static function types(): array {
+		// 1.1 (E-830): `course_uid` (UUID or null) and `reason` (reason code of the transition or null) added.
 		$grant = array(
-			'schema_version' => '1.0',
+			'schema_version' => '1.1',
 			'object_type'    => 'grant',
 			'privacy_tags'   => array( 'personal_ref', 'access_state' ),
-			'payload'        => array( 'status', 'scopes', 'module_id', 'valid_until', 'source_type', 'source_revision' ),
+			'payload'        => array( 'status', 'scopes', 'module_id', 'valid_until', 'source_type', 'source_revision', 'course_uid', 'reason' ),
 			'optional'       => array(),
 			'stability'      => 'stable',
 		);

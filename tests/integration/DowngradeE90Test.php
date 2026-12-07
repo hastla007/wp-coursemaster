@@ -29,7 +29,7 @@ use CourseCaptain\Storage\StepLog;
 
 /**
  * The plugin files go back one minor (code = `Schema::VERSION`) while the
- * database keeps the newer schema 1.3.0 (one more table, one more nullable
+ * database keeps the newer schema 1.4.0 (one more table, one more nullable
  * column, an unknown running backfill). Real tables.
  *
  * @group R3-11
@@ -128,10 +128,10 @@ final class DowngradeE90Test extends SchemaTestCase {
 	 */
 	public function test_E90_002_refusal_names_schema_newer(): void {
 		$cases = array(
-			'(b) contract step' => array( '1.3.0', '1.3.0' ),
-			'(c) two minors'    => array( '1.4.0', '1.3.0' ),
-			'mark missing'      => array( '1.3.0', null ),
-			'mark malformed'    => array( '1.3.0', 'latest' ),
+			'(b) contract step' => array( '1.4.0', '1.4.0' ),
+			'(c) two minors'    => array( '1.5.0', '1.4.0' ),
+			'mark missing'      => array( '1.4.0', null ),
+			'mark malformed'    => array( '1.4.0', 'latest' ),
 		);
 		foreach ( $cases as $name => [ $version, $compat ] ) {
 			self::leave_newer_schema( $version, (string) $compat );
