@@ -397,7 +397,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -426,7 +428,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -455,7 +459,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -484,7 +490,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -513,7 +521,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -542,7 +552,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -571,7 +583,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -600,7 +614,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -629,7 +645,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }
@@ -658,7 +676,9 @@
                             "module_id",
                             "valid_until",
                             "source_type",
-                            "source_revision"
+                            "source_revision",
+                            "course_uid",
+                            "reason"
                         ]
                     }
                 }

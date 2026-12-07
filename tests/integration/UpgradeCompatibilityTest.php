@@ -509,8 +509,8 @@ final class UpgradeCompatibilityTest extends SchemaTestCase {
 		$this->manual_grant();
 		$this->write_note( 'Written by the newer release' );
 		$cases = array(
-			'(b) contract step' => array( '1.3.0', '1.3.0' ),
-			'(c) two minors'    => array( '1.4.0', '1.3.0' ),
+			'(b) contract step' => array( '1.4.0', '1.4.0' ),
+			'(c) two minors'    => array( '1.5.0', '1.4.0' ),
 		);
 		foreach ( $cases as $name => [ $version, $compat ] ) {
 			self::leave_newer_schema( $version, $compat );

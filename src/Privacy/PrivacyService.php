@@ -123,6 +123,8 @@ final class PrivacyService {
 		'ccap_notification'          => 'personal',
 		'ccap_reset_journal'         => 'personal',
 		'ccap_note'                  => 'personal',
+		'ccap_counter'               => 'system',
+		'ccap_certificate_number'    => 'system',
 	);
 
 	/**

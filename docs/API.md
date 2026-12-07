@@ -120,6 +120,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 |---|---|
 | `course_captain_account_deletion_protected` | filter |
 | `course_captain_activity_progress_changed` | action |
+| `course_captain_admin_menu_built_v1` | action |
 | `course_captain_allow_unmoved_protected_file` | filter |
 | `course_captain_assignment_file_scan` | filter |
 | `course_captain_business_rule` | filter |
@@ -127,6 +128,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 | `course_captain_can_access` | filter |
 | `course_captain_certificate_fallback_rendered` | action |
 | `course_captain_certificate_renderers` | filter |
+| `course_captain_certificate_template_v1` | filter |
 | `course_captain_connector_health_thresholds` | filter |
 | `course_captain_connector_status_changed` | action |
 | `course_captain_country_profiles` | filter |
@@ -220,3 +222,65 @@ Einstellungen SET-CC-06/-08 (Register `SettingsSchema`, keine REST-Routen, keine
 - WP-CLI `wp course-captain …`
 - PHP-API `course_captain_<verb>_<objekt>_v1()`
 - öffentliche Event-Hooks `course_captain_event_v1`, Pull-API und Webhook-Transport (Pro, E-38, E-580); Katalog, Evolutionsregeln, Zustellkontext und Signaturvertrag (R3-12) sowie der Connector-Vertrag v1 (R3-01) sind oben beschrieben
+
+## 7. Erweiterungsnähte P2 (Zertifikatsnummern, Zertifikatsvorlagen, Ergebnisse, Grant-Ereignisse 1.1, Admin-Menü)
+
+Neutrale Andockpunkte des Kerns für Erweiterungen (z. B. Notenbuch K-05 und Zertifikatsdesigner K-06 von Course Pro). Der Kern enthält keine Pro-Funktion; ohne Erweiterung ändert sich nichts. Entscheidungen E-820…E-834 (`docs/r0/ENTSCHEIDUNGEN.md`), Nachweis `docs/r3/P2-pro-seams-nachweis.md`. Der Vertrag bleibt `0.1.0` (Vorabversion); jede Naht ist über `Api::supports( $merkmal )` abfragbar (E-833):
+
+| Merkmal | Naht |
+|---|---|
+| `certificates.number_scheme.v1` | Einstellung `certificates.number_scheme`, Klasse `CertificateNumber` |
+| `certificates.template.v1` | Filter `course_captain_certificate_template_v1`, Klasse `CertificateTemplate` |
+| `results.v1` | `Api::results()` → `CourseCaptain\Contract\Results` |
+| `events.catalog.1_1` | Ereigniskatalog 1.1 (`grant.*` mit `course_uid`, `reason`) |
+| `connectors.grant_query.v1` | Connector-Abfrage `grant` |
+| `admin.menu_built.v1` | Action `course_captain_admin_menu_built_v1` |
+
+### 7.1 Zertifikatsnummern (SET-CC-08, E-384)
+
+Einstellung `certificates.number_scheme` (Zeichenkette, höchstens 40 Zeichen, Standard leer). Leer = bisherige Nummer `CC-XXXX-XXXX` aus der Zertifikats-UID. Platzhalter: `{SEQ}` genau einmal (laufende Nummer), `{SEQ:n}` mit n = 1…9 füllt mit Nullen auf mindestens n Stellen auf (längere Nummern werden nie gekürzt), `{YEAR}` höchstens einmal (Ausstellungsjahr in der Zeitzone der Website; mit `{YEAR}` beginnt die laufende Nummer jedes Jahr bei 1). Übrige Zeichen nur `A–Z a–z 0–9 . _ / # -`. Ungültige Muster lehnt das Speichern mit Regel `number_scheme` ab.
+
+- Vergabe in der Ausstelltransaktion: Zählerzeile `ccap_counter` (`certificate_no` bzw. `certificate_no:<Jahr>`) wird zuerst gesperrt (`SELECT … FOR UPDATE`) und erhöht; parallele Ausstellungen warten, ein Rollback gibt die Nummer zurück (keine Lücken durch Fehler). `ccap_certificate_number` hält Nummer ↔ Zertifikat mit eindeutigen Schlüsseln (Nummer, Zertifikat, Zähler+Folgenummer). Vorhandene Nummern (z. B. nach Musterwechsel) und Nummern im alten Format `CC-XXXX-XXXX` werden übersprungen.
+- Die Nummer steht im versiegelten Snapshot (`display_id`); Korrekturen übernehmen sie, Widerruf und Löschung geben sie nie frei. Bereits ausgestellte Zertifikate behalten ihre Nummer; Prüfung (Token/UID) unverändert.
+- PHP: `CertificateNumber::valid( $schema )`, `format( $schema, $jahr, $folge )`, `example( $schema )`, `uid_of( Database, $nummer )` (stabil ab Merkmal `certificates.number_scheme.v1`).
+
+### 7.2 Zertifikatsvorlagen-Naht (K-05/K-06)
+
+Filter `course_captain_certificate_template_v1( ?array $vorlage, array $kontext )` (stabil). Kontext: `course_id`, `course_uid`, `evidence_type`, `locale` (keine Personendaten). Gefragt wird nur bei der Erstausstellung, vor der Transaktion; Korrektur, Prüfung, Widerruf und alte Zertifikate fragen nie (sie behalten `template_uid`, `version`, `kind`, `definition_hash` und Spalte `template_version`).
+
+Antwort (sonst `null` = Basisvorlage des Kerns):
+
+| Schlüssel | Pflicht | Regel |
+|---|---|---|
+| `template_uid` | ja | UUID (klein) |
+| `version` | ja | int ≥ 1 |
+| `kind` | ja | `^[a-z][a-z0-9_-]{1,31}$`, nicht `base`; zugleich Schlüssel im Renderer-Slot `course_captain_certificate_renderers` |
+| `definition` | ja | Array, kanonisches JSON ≤ 64 KiB; der Kern speichert nur `definition_hash` = `sha256:` + SHA-256 des kanonischen JSON |
+| `definition_hash` | nein | wenn angegeben, muss es dem berechneten Wert entsprechen |
+| `fields` | nein | Liste ≤ 20 `{key, label}`; `key` nur aus der Whitelist, `label` ≤ 80 Zeichen |
+| `issuer_name`, `footer_text`, `signature_label` | nein | Text ≤ 120 / 500 / 120 Zeichen (leerer Aussteller = Basisvorlage) |
+| `logo_id`, `signature_image_id` | nein | Medien-ID ≥ 0 |
+
+Whitelist dynamischer Felder (`CertificateTemplate::FIELDS`): `holder_name`, `course_title`, `issuer_name`, `issued_on`, `valid_until`, `certificate_number`, `evaluated_on`, `score`, `score_percent`, `course_language`. Werte löst der Kern aus dem Snapshot auf (Ausstellung und jede Korrektur) und speichert sie als `fields[] {key, label, value}` im Snapshot. Logo und Unterschriftsbild werden beim Ausstellen eingefroren (`issuer.logo` bzw. `assets[] {role: "signature"}` mit `attachment_id`, `sha256` der Datei, `alt`); ein Renderer zeigt ein Bild nur, solange die Datei zum Hash passt. Eine ungültige Antwort, eine Ausnahme oder `null` ergeben die Basisvorlage; die Ausstellung scheitert nie am Filter. Ohne Renderer der `kind` zeigt der Kern denselben Snapshot im Standardlayout mit Hinweis.
+
+### 7.3 Ergebnisse lesen (`Api::results()`, K-05)
+
+`Results::page( Actor $betrachter, int $kurs, string $art, int $nach = 0, int $je_seite = 50 )` – nur lesend, keine Kopie. `$art` ∈ `quiz`, `exam`, `assignment`; Seiten 1…100, Keyset über `next_cursor` (älteste zuerst). Antwort `{schema_version: "1.0", course_id, course_uid, kind, items[], next_cursor}`.
+
+- `quiz`: `{kind, result_id, lesson_id, user_ref, status, answered, correct, total, completed_at, last_activity_at}`
+- `exam` (nur ausgewertete Sitzungen): `{kind, result_id, session_uid, rule_uid, user_ref, mode, evaluation_no, points_milli, max_points_milli, passed, submitted_at, evaluated_at}`
+- `assignment` (eingereicht, zurückgegeben, bewertet; aktuelle Bewertung): `{kind, result_id, submission_uid, lesson_id, user_ref, submission_no, status, submitted_at, returned_at, graded_at, evaluation_no, points_milli, max_points_milli, passed}`
+
+Rechte je Aufruf und Kurs: `ccap_view_reports` und nicht gesperrt; Personal mit websiteweitem Lernendenbereich sieht alle, zugewiesene Trainer nur Lernende ihrer Gruppen (Zuweisung für den ganzen Kurs = alle); sonst `ccap_forbidden` (403). Unbekannter Kurs `ccap_not_found` (404), ungültige Parameter `ccap_invalid_param` (422); Fehler als `CourseException`. Personenbezug nur `user_ref` (`user:<id>`); keine Namen, E-Mail-Adressen, Antworten, Texte, Dateien, Rückmeldungen oder Bewertenden. Zeiten UTC, Punkte in Tausendsteln.
+
+Manuelle Bewertung: keine neue Naht (E-829). Erweiterungen nutzen die vorhandenen, richtliniengeprüften Dienste `AssignmentService::queue()/detail()/grade()` (M-10a, Idempotenzschlüssel, Audit) und `ExamSessions::regrade()` (E-74).
+
+### 7.4 Grant-Ereignisse 1.1 und Abfrage `grant` (R3-07-Folge)
+
+Ereigniskatalog `1.1` (`docs/api/events.v1.json`): `grant.*` mit `schema_version` `1.1`, Payload zusätzlich `course_uid` (UUID oder `null`) und `reason` (Grundcode des Übergangs oder `null`; nur Maschinencodes `[a-z][a-z0-9_.-]{0,63}`, Freitext wird zu `other`). Das Envelope trägt `course_uid` ebenfalls. Additiv nach den Evolutionsregeln; Abonnenten von `grant.*` = `1` erhalten die neuen Felder.
+
+Connector-Abfrage `grant` (`ConnectorClient::query( 'grant', array( 'grant_uid' => $uid ) )`, Schema `1.0`): `{schema_version, grant: {grant_uid, status, course_uid, course_id, module_id, scopes, valid_from, valid_until, source_type, source_revision, reason, user_ref[, source_reference, source_line]}}`. Erlaubt für die eigene Quelle (Fähigkeit `grant_source` mit gleichem `source_type`; dann mit `source_reference`/`source_line`) und für Connectoren, denen `grant.*`-Ereignisse zugestellt würden (ohne Quellreferenz). Sonst dieselbe Antwort wie bei unbekannter UID: `ccap_not_found` (404, kein Orakel). Ohne gültige UID `ccap_validation_failed` (422); nicht freigegeben `ccap_feature_unavailable`.
+
+### 7.5 Action `course_captain_admin_menu_built_v1` (stabil)
+
+`do_action( 'course_captain_admin_menu_built_v1', string $eltern_slug )` auf `admin_menu` mit Priorität 100 (nach allen eigenen Untermenüs, diese ≤ 21), einmal je Menüaufbau und nur, wenn das Course-Captain-Menü für die angemeldete Person einen zugänglichen Eintrag hat. Erweiterungen hängen Seiten mit `add_submenu_page( $eltern_slug, … )` und eigener Capability an. Der Kern fügt dort nichts hinzu.

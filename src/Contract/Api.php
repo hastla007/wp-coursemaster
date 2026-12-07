@@ -19,6 +19,15 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Api {
 
+	/**
+	 * Neutral seams for extensions (P2, E-833), additive to {@see self::features()}:
+	 * certificate number scheme (SET-CC-08), certificate template filter
+	 * `course_captain_certificate_template_v1`, results read API
+	 * ({@see self::results()}), event catalogue 1.1 (`grant.*` with
+	 * `course_uid`/`reason`), connector query `grant`, admin menu action
+	 * `course_captain_admin_menu_built_v1`.
+	 */
+	private const SEAM_FEATURES = array( 'certificates.number_scheme.v1', 'certificates.template.v1', 'results.v1', 'events.catalog.1_1', 'connectors.grant_query.v1', 'admin.menu_built.v1' );
 
 	/**
 	 * Contract version (SemVer, not the plugin version; R0-19 §1.1 V-01).
@@ -36,7 +45,17 @@ final class Api {
 	 * @return bool
 	 */
 	public function supports( string $feature ): bool {
-		return in_array( $feature, self::features(), true );
+		return in_array( $feature, self::features(), true ) || in_array( $feature, self::SEAM_FEATURES, true );
+	}
+
+	/**
+	 * Read-only results of a course for extensions (Pro gradebook K-05,
+	 * feature `results.v1`, E-828). Rights are checked per course and call.
+	 *
+	 * @return Results
+	 */
+	public function results(): Results {
+		return Results::current();
 	}
 
 	/**

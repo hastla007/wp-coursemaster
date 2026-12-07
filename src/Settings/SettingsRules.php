@@ -165,6 +165,10 @@ final class SettingsRules {
 				$errors['fixed_locale'] = 'locale';
 			}
 		}
+		// SET-CC-08 (E-384, E-820): `{SEQ}` exactly once, `{YEAR}` at most once, only safe characters.
+		if ( 'certificates' === $tab && $check( 'number_scheme' ) && ! \CourseCaptain\Certificate\CertificateNumber::valid( (string) $candidate['number_scheme'] ) ) {
+			$errors['number_scheme'] = 'number_scheme';
+		}
 		/**
 		 * Further semantic rules of a tab (`field => rule`).
 		 *

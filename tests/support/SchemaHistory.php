@@ -16,7 +16,8 @@ use CourseCaptain\Storage\Schema;
 /**
  * Every released schema version with what it added on top of the previous
  * one (taken from the history of `src/Storage/Schema.php`: 1.1.0 = R2-01
- * notes, a176d6c; 1.2.0 = R3-01 connector contract, 625a9c6). The current
+ * notes, a176d6c; 1.2.0 = R3-01 connector contract, 625a9c6; 1.3.0 = SET-CC-08 certificate
+ * number scheme, P2). The current
  * schema minus the newer deltas is exactly the structure the older release
  * left behind, so the tests can rewind a fresh installation to any released
  * version and upgrade it with the current code.
@@ -48,6 +49,12 @@ final class SchemaHistory {
 			'tables'     => array( 'ccap_integration' ),
 			'columns'    => array( 'ccap_inbox_event' => array( 'causation_id', 'object_ref', 'object_version', 'error_class', 'result' ) ),
 			'keys'       => array( 'ccap_inbox_event' => array( 'connector_object', 'connector_received' ) ),
+			'compat_min' => '1.0.0',
+		),
+		'1.3.0' => array(
+			'tables'     => array( 'ccap_counter', 'ccap_certificate_number' ),
+			'columns'    => array(),
+			'keys'       => array(),
 			'compat_min' => '1.0.0',
 		),
 	);

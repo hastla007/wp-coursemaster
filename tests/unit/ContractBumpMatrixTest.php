@@ -104,6 +104,6 @@ final class ContractBumpMatrixTest extends TestCase {
 			}
 			$previous = (string) $version;
 		}
-		self::assertSame( array( '1.0.0', '1.1.0', '1.2.0' ), SchemaHistory::versions() );
+		self::assertSame( array( '1.0.0', '1.1.0', '1.2.0', '1.3.0' ), SchemaHistory::versions() );
 	}
 }
