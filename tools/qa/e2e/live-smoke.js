@@ -1,5 +1,7 @@
 // R1-18 live E2E smoke against a running site (started by tools/qa/e2e/live-smoke.sh).
-// R0-11 Flow 2. CCAP_E2E_LEARNER picks the account (default U-L1 `cc_fx_lea`), CCAP_E2E_DEVICE=mobile
+// R0-11 Flow 2 (E-730: the exam first checks that Q-A3-010 with rights status `unknown` is held back
+// from the draw, cancels that attempt, releases the rights via live-setup.php and then takes the full
+// exam; the question count always comes from the drawn session). CCAP_E2E_LEARNER picks the account (default U-L1 `cc_fx_lea`), CCAP_E2E_DEVICE=mobile
 // runs it in phone emulation (lib.js phone(): 390 px, touch, mobile UA; every page without horizontal
 // scrolling) – live-flows.sh uses `cc_e2e_mia` for that. Learner: login → My learning → course room C-A → lesson L-A-01
 // completed → learning question answered → exam ER-A started, answered, reloaded,
@@ -43,6 +45,28 @@ function correctLetters( key, multi ) {
 		return [ 'A', 'B', 'C', 'D', 'E' ];
 	}
 	return [ 'A', 'B', 'C' ].slice( 0, 2 + ( parseInt( key.slice( -1 ), 10 ) % 2 ) );
+}
+
+// E-730: draw state of ER-A from live-setup.php (`exam-pool` / `release-rights`).
+function examPool( command ) {
+	return JSON.parse( execSync( process.env.CCAP_E2E_CLI + ' ' + command + ' ' + SETUP.rule_er_a ).toString() );
+}
+
+// Questions of the running attempt (session API): as many as `pool.expected`, none of the withheld
+// ones, and the exam room shows exactly these. Returns their number.
+async function drawnQuestions( page, nonce, session, pool ) {
+	const view = await api( page, nonce, 'GET', '/exam-sessions/' + session );
+	assert( view.status === 200 && Array.isArray( view.data.questions ), 'exam session ' + view.status );
+	const drawn = view.data.questions.length;
+	assert( drawn > 0 && drawn === pool.expected, 'drawn ' + drawn + ' questions, expected ' + pool.expected + ' (planned ' + pool.planned + ', withheld ' + JSON.stringify( pool.withheld ) + ')' );
+	const keys = view.data.questions.map( ( q ) => ( String( q.question.text ).match( /([AB]\d-\d{3})/ ) || [] )[ 1 ] );
+	const leaked = keys.filter( ( k ) => k && Object.prototype.hasOwnProperty.call( pool.withheld, k ) );
+	assert( leaked.length === 0, 'no withheld question drawn: ' + leaked.join( ',' ) );
+	const sections = page.locator( 'section.ccap-question' );
+	assert( ( await sections.count() ) === drawn, drawn + ' questions in the exam room, got ' + ( await sections.count() ) );
+	const texts = await sections.locator( '.ccap-qtext' ).allInnerTexts();
+	assert( ! texts.some( ( t ) => Object.keys( pool.withheld ).some( ( k ) => t.includes( k ) ) ), 'no withheld question shown in the exam room' );
+	return drawn;
 }
 
 async function api( page, nonce, method, path, body ) {
@@ -121,6 +145,32 @@ async function api( page, nonce, method, path, body ) {
 			assert( a.status === 200 && a.data.correct === true, 'answer evaluated as correct: ' + a.status + ' ' + JSON.stringify( a.data ) );
 		} );
 
+		// E-730 / R0-10 §2.2: the fixture imports Q-A3-010 with rights status `unknown`; the core holds
+		// it back, so the draw of ER-A is one question short (reduced, never evidence, R0-08 §4.1).
+		// The first run (U-L1) checks that against the drawn session, cancels the attempt and releases
+		// the rights (as the delivery golden masters do); then the full exam can lead to the certificate.
+		const released = MOBILE && Object.keys( examPool( 'exam-pool' ).withheld ).length === 0;
+		if ( released ) {
+			results.push( 'skip exam draw hold-back: rights already released by the desktop run (U-L1)' );
+		}
+		await step( released ? 'rights of the fixture already released' : 'exam draw holds back the question with unclear rights, then rights released', async () => {
+			if ( released ) {
+				return;
+			}
+			let pool = examPool( 'exam-pool' );
+			assert( pool.withheld[ 'A3-010' ] === 'unknown', 'fixture: Q-A3-010 withheld with rights status unknown: ' + JSON.stringify( pool ) );
+			assert( pool.expected < pool.planned, 'draw shorter than the blueprint: ' + JSON.stringify( pool ) );
+			await page.goto( area( 'kurs/' + SETUP.course_a_uid ) );
+			await Promise.all( [ page.waitForNavigation(), page.click( 'form button:has-text("Start exam")' ) ] );
+			const held = ( page.url().match( /pruefung%2F(\d+)|pruefung\/(\d+)/ ) || [] ).slice( 1 ).find( Boolean );
+			assert( held, 'redirected to the exam room: ' + page.url() );
+			await drawnQuestions( page, nonce, held, pool );
+			const abort = await api( page, nonce, 'POST', '/exam-sessions/' + held + '/abort' );
+			assert( abort.status === 200 && abort.data.status === 'cancelled', 'attempt cancelled: ' + abort.status + ' ' + JSON.stringify( abort.data ) );
+			pool = examPool( 'release-rights' );
+			assert( Object.keys( pool.withheld ).length === 0 && pool.expected === pool.planned, 'after the release the full blueprint is deliverable: ' + JSON.stringify( pool ) );
+		} );
+
 		// @group GM-027
 		// @group GM-028
 		await step( 'exam started, answered, reloaded and submitted', async () => {
@@ -128,11 +178,15 @@ async function api( page, nonce, method, path, body ) {
 			await Promise.all( [ page.waitForNavigation(), page.click( 'form button:has-text("Start exam")' ) ] );
 			session = ( page.url().match( /pruefung%2F(\d+)|pruefung\/(\d+)/ ) || [] ).slice( 1 ).find( Boolean );
 			assert( session, 'redirected to the exam room: ' + page.url() );
+			// E-730: the number of questions comes from the drawn session and the pool state, not a
+			// constant (exam held back Q-A3-010 before; rights are released in the step above).
+			const pool = examPool( 'exam-pool' );
+			assert( Object.keys( pool.withheld ).length === 0 && pool.expected === pool.planned, 'rights released, full draw expected: ' + JSON.stringify( pool ) );
+			const drawn = await drawnQuestions( page, nonce, session, pool );
 			const sections = page.locator( 'section.ccap-question' );
-			assert( ( await sections.count() ) === 30, '30 questions' );
 			assert( ( await page.locator( '.ccap-feedback, .ccap-correct, .ccap-wrong' ).count() ) === 0, 'no feedback while running (GM-028)' );
 			const open = [];
-			for ( let i = 0; i < 30; i++ ) {
+			for ( let i = 0; i < drawn; i++ ) {
 				const s = sections.nth( i );
 				const key = ( ( await s.locator( '.ccap-qtext' ).innerText() ).match( /([AB]\d-\d{3})/ ) || [] )[ 1 ];
 				const boxes = s.locator( 'input[type=checkbox][name^="answer"], input[type=radio]' );
@@ -161,7 +215,7 @@ async function api( page, nonce, method, path, body ) {
 				await Promise.all( [ page.waitForNavigation(), page.click( 'button.ccap-button[name=ccap_do][value=save]' ) ] );
 			}
 			const state = await api( page, nonce, 'GET', '/exam-sessions/' + session );
-			assert( state.data.questions.every( ( q ) => q.answered ), 'all 30 questions answered: ' + state.data.questions.filter( ( q ) => ! q.answered ).map( ( q ) => q.position ).join( ',' ) );
+			assert( state.data.questions.every( ( q ) => q.answered ), 'all ' + drawn + ' questions answered: ' + state.data.questions.filter( ( q ) => ! q.answered ).map( ( q ) => q.position ).join( ',' ) );
 			await page.check( '#ccap-confirm' );
 			await Promise.all( [ page.waitForNavigation(), page.click( 'button.ccap-button[name=ccap_do][value=submit]' ) ] );
 			const result = await page.locator( 'main h2' ).allInnerTexts();
