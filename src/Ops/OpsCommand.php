@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI `wp course-captain status|cache flush|outbox|integrations|diagnostics|audit verify`
+ * WP-CLI `wp course-captain status|cache flush|outbox|integrations|diagnostics [--integration=<id>]|audit verify`
  * (R0-19 §4.7; R0-21 §3.7; R0-13 §2.1, §2.2).
  *
  * @package CourseCaptain
@@ -209,7 +209,8 @@ final class OpsCommand {
 					$lines[] = 'user IDs left in pseudonymised entries: ' . $report['personal_refs'];
 					return self::out( $report['ok'] ? 0 : 1, $json, $report, $lines );
 				case 'diagnostics':
-					$package = Diagnostics::current()->export( $actor );
+					// SUITE-109 (R0-34 §5): `--integration=<id>` limits the package to one integration.
+					$package = isset( $assoc['integration'] ) ? Diagnostics::current()->export_integration( $actor, sanitize_key( (string) $assoc['integration'] ) ) : Diagnostics::current()->export( $actor );
 					if ( isset( $assoc['output'] ) && '' !== $assoc['output'] ) {
 						Diagnostics::write_file( (string) $assoc['output'], $package['body'] );
 						return array(
@@ -257,6 +258,16 @@ final class OpsCommand {
 					sprintf( 'Failures in a row: %d/%d, failed tests in a row: %d/%d', $health['streak'], $health['thresholds']['consecutive_failures'], $health['test_streak'], $health['thresholds']['failed_tests'] ),
 					sprintf( 'Failed events: %d (new in window: %d/%d), waiting: %d, retry wait: %d', (int) ( $m['dead_letters'] ?? 0 ), (int) ( $m['fresh_dead_letters'] ?? 0 ), $health['thresholds']['dead_letters_per_hour'], (int) ( $m['pending'] ?? 0 ), (int) ( $m['retry_wait'] ?? 0 ) ),
 				);
+				// SEAM-105: the same plain-language help as the admin page.
+				if ( is_array( $health['last_failure'] ) && ! empty( $health['last_failure']['error_class'] ) ) {
+					$help    = IntegrationHelp::error( (string) $health['last_failure']['error_class'] );
+					$lines[] = sprintf( 'Last error: %s (%s) at %s, correlation %s, retry: %s', $help['label'], $help['class'], (string) ( $health['last_failure']['at'] ?? '-' ), (string) ( $health['last_failure']['correlation_id'] ?? '-' ), $help['retry'] );
+					$lines[] = 'What to do: ' . $help['next_step'];
+				}
+				$next = IntegrationHelp::next_step( (string) $health['state'], (string) $health['state_reason'] );
+				if ( null !== $next ) {
+					$lines[] = 'Next step: ' . $next;
+				}
 				return self::out( 0, $json, $health, $lines );
 			case 'integrations failures':
 				$list  = $service->failures( $actor, $id, max( 1, absint( $assoc['page'] ?? 1 ) ) );

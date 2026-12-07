@@ -15520,3 +15520,175 @@ msgstr "Link zum Lernbereich"
 msgctxt "block description"
 msgid "Button to the learning area."
 msgstr "Schaltfläche zum Lernbereich."
+
+msgid "Connector connection tested"
+msgstr "Verbindung des Connectors getestet"
+
+msgid "Next step:"
+msgstr "Nächster Schritt:"
+
+msgid "Support export"
+msgstr "Supportexport"
+
+msgid "Temporary error: Course Captain retries automatically; a manual retry can help now."
+msgstr "Vorübergehender Fehler: Course Captain wiederholt automatisch; eine manuelle Wiederholung kann jetzt helfen."
+
+msgid "A retry only helps after the cause was fixed."
+msgstr "Eine Wiederholung hilft erst, wenn die Ursache behoben ist."
+
+msgid "A retry of the same event gives the same result."
+msgstr "Eine Wiederholung desselben Ereignisses führt zum selben Ergebnis."
+
+msgid "What to do:"
+msgstr "Was ist zu tun:"
+
+#, php-format
+msgid "At %1$s, code %2$s, error ID %3$s, correlation ID %4$s. Give the support the error ID or the correlation ID."
+msgstr "Am %1$s, Code %2$s, Fehler-ID %3$s, Correlation-ID %4$s. Gib dem Support die Fehler-ID oder die Correlation-ID."
+
+msgid "Timeout"
+msgstr "Zeitüberschreitung"
+
+msgid "The partner did not answer in time."
+msgstr "Der Partner hat nicht rechtzeitig geantwortet."
+
+msgid "Course Captain retries automatically. If this happens often, check the load of the partner system."
+msgstr "Course Captain wiederholt automatisch. Wenn das oft vorkommt, prüfe die Auslastung des Partnersystems."
+
+msgid "Network error"
+msgstr "Netzwerkfehler"
+
+msgid "The connection to the partner could not be established."
+msgstr "Die Verbindung zum Partner konnte nicht hergestellt werden."
+
+msgid "Course Captain retries automatically. If it lasts, check that the partner system is reachable."
+msgstr "Course Captain wiederholt automatisch. Hält es an, prüfe, ob das Partnersystem erreichbar ist."
+
+msgid "The partner temporarily accepts no further requests."
+msgstr "Der Partner nimmt vorübergehend keine weiteren Anfragen an."
+
+msgid "Wait; Course Captain retries automatically later. No action is needed."
+msgstr "Warte ab; Course Captain wiederholt später automatisch. Du musst nichts tun."
+
+msgid "Partner reports an error"
+msgstr "Partner meldet Fehler"
+
+msgid "The partner plugin or the connector reported an error while processing."
+msgstr "Das Partner-Plugin oder der Connector hat bei der Verarbeitung einen Fehler gemeldet."
+
+msgid "Look for the correlation ID in the log of the partner plugin. After fixing the cause, retry the failed events."
+msgstr "Suche die Correlation-ID im Protokoll des Partner-Plugins. Stelle die fehlgeschlagenen Ereignisse erneut zu, nachdem du die Ursache behoben hast."
+
+msgid "Held back"
+msgstr "Zurückgehalten"
+
+msgid "Outgoing messages are held for the whole site (hold mode)."
+msgstr "Ausgehende Nachrichten werden für die ganze Website zurückgehalten (Haltemodus)."
+
+msgid "Check the site identity under System status and release the held messages. The events wait until then."
+msgstr "Prüfe die Website-Identität unter Systemstatus und gib die zurückgehaltenen Nachrichten frei. Bis dahin warten die Ereignisse."
+
+msgid "Login failed"
+msgstr "Anmeldung fehlgeschlagen"
+
+msgid "The partner rejected the login or the key of the connector."
+msgstr "Der Partner hat die Anmeldung oder den Schlüssel des Connectors abgelehnt."
+
+msgid "Check or renew the key in the settings of the connector, then run the connection test."
+msgstr "Prüfe oder erneuere den Schlüssel in den Einstellungen des Connectors und teste danach die Verbindung."
+
+msgid "Setup incomplete"
+msgstr "Einrichtung unvollständig"
+
+msgid "The connector is missing settings it needs for the exchange."
+msgstr "Dem Connector fehlen Einstellungen, die er für den Austausch braucht."
+
+msgid "Complete the settings of the connector, then run the connection test."
+msgstr "Ergänze die Einstellungen des Connectors und teste danach die Verbindung."
+
+msgid "The versions of Course Captain, connector and partner plugin do not fit together."
+msgstr "Die Versionen von Course Captain, Connector und Partner-Plugin passen nicht zusammen."
+
+msgid "Update the partner plugin or the connector to a compatible version, then run the connection test. Waiting events are kept."
+msgstr "Aktualisiere das Partner-Plugin oder den Connector auf eine kompatible Version und teste danach die Verbindung. Wartende Ereignisse bleiben erhalten."
+
+msgid "Data rejected"
+msgstr "Daten abgelehnt"
+
+msgid "The partner rejected the data of this event as not valid."
+msgstr "Der Partner hat die Daten dieses Ereignisses als ungültig abgelehnt."
+
+msgid "A retry without a change gives the same result. Clarify the cause with the support of the partner plugin, then retry or discard the events."
+msgstr "Eine Wiederholung ohne Änderung führt zum selben Ergebnis. Kläre die Ursache mit dem Support des Partner-Plugins und stelle die Ereignisse danach erneut zu oder verwirf sie."
+
+msgid "Conflict"
+msgstr "Konflikt"
+
+msgid "The partner has a different state for this object than Course Captain."
+msgstr "Der Partner hat für dieses Objekt einen anderen Stand als Course Captain."
+
+msgid "Run the reconcile with the source, then retry the failed events."
+msgstr "Gleiche mit der Quelle ab und stelle danach die fehlgeschlagenen Ereignisse erneut zu."
+
+msgid "The partner does not allow this action for the connector."
+msgstr "Der Partner erlaubt diese Aktion für den Connector nicht."
+
+msgid "Check the rights of the connector in the partner plugin, then retry the failed events."
+msgstr "Prüfe die Rechte des Connectors im Partner-Plugin und stelle danach die fehlgeschlagenen Ereignisse erneut zu."
+
+msgid "Waited too long"
+msgstr "Zu lange gewartet"
+
+msgid "The event waited longer than the retention period and was not delivered."
+msgstr "Das Ereignis hat länger als die Aufbewahrungsfrist gewartet und wurde nicht zugestellt."
+
+msgid "A retry is not useful. Discard the event; if it is still in the log, a replay from its date delivers it again."
+msgstr "Eine Wiederholung ist nicht sinnvoll. Verwirf das Ereignis; steht es noch im Protokoll, stellt ein Replay ab seinem Datum es erneut zu."
+
+msgid "Internal error"
+msgstr "Interner Fehler"
+
+msgid "An unexpected error occurred in Course Captain or in the connector."
+msgstr "In Course Captain oder im Connector ist ein unerwarteter Fehler aufgetreten."
+
+msgid "Download the support export of this integration and give it to the support together with the correlation ID."
+msgstr "Lade den Supportexport dieser Integration herunter und gib ihn zusammen mit der Correlation-ID an den Support."
+
+msgid "To exchange data again, activate the plugin under Plugins."
+msgstr "Um wieder Daten auszutauschen, aktiviere das Plugin unter Plugins."
+
+msgid "Update the plugin to the required version, then run the connection test."
+msgstr "Aktualisiere das Plugin auf die benötigte Version und teste danach die Verbindung."
+
+msgid "Update Course Captain or the connector to a version that supports this plugin version."
+msgstr "Aktualisiere Course Captain oder den Connector auf eine Version, die diese Plugin-Version unterstützt."
+
+msgid "Update the connector or Course Captain so that the contract versions fit. Waiting events are kept."
+msgstr "Aktualisiere den Connector oder Course Captain, damit die Vertragsversionen zusammenpassen. Wartende Ereignisse bleiben erhalten."
+
+msgid "Check the privacy class and the events, then enable the connector."
+msgstr "Prüfe die Datenschutzklasse und die Ereignisse und schalte danach den Connector frei."
+
+msgid "Course Captain retries automatically. Act only if this lasts longer."
+msgstr "Course Captain wiederholt automatisch. Greif nur ein, wenn das länger anhält."
+
+msgid "Check that the WordPress scheduled tasks (WP-Cron or a server cron job) run regularly."
+msgstr "Prüfe, ob die geplanten Aufgaben von WordPress (WP-Cron oder ein Server-Cronjob) regelmäßig laufen."
+
+msgid "Fix the cause (see the error class of the failed events), then retry or discard the failed events."
+msgstr "Behebe die Ursache (siehe die Fehlerklasse der fehlgeschlagenen Ereignisse) und stelle die fehlgeschlagenen Ereignisse danach erneut zu oder verwirf sie."
+
+msgid "Resume the delivery as soon as possible; waiting events are discarded after 30 days."
+msgstr "Setze die Zustellung so bald wie möglich fort; wartende Ereignisse werden nach 30 Tagen verworfen."
+
+msgid "Fix the cause, then run the connection test; a successful test restarts the delivery. If you need help, give the support the error ID or the support export of this integration."
+msgstr "Behebe die Ursache und teste danach die Verbindung; ein erfolgreicher Test startet die Zustellung wieder. Wenn du Hilfe brauchst, gib dem Support die Fehler-ID oder den Supportexport dieser Integration."
+
+msgid "The integration was not found."
+msgstr "Die Integration wurde nicht gefunden."
+
+msgid "A JSON file for the support with versions, state, contract, the newest failed events and the action history of this integration. It contains no names, email addresses, user IDs, event contents, reasons or secrets. The download is recorded in the audit log."
+msgstr "Eine JSON-Datei für den Support mit Versionen, Zustand, Vertrag, den neuesten fehlgeschlagenen Ereignissen und dem Aktionsverlauf dieser Integration. Sie enthält keine Namen, E-Mail-Adressen, Benutzer-IDs, Ereignisinhalte, Begründungen oder Geheimnisse. Der Download wird im Änderungsprotokoll vermerkt."
+
+msgid "Download support export"
+msgstr "Supportexport herunterladen"

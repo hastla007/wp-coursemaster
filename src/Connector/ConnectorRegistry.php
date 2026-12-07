@@ -474,9 +474,13 @@ final class ConnectorRegistry {
 		}
 		if ( self::ACTIVE_COMPATIBLE !== $this->handshake( $id )['state'] ) {
 			$this->status( $id );
-			return array(
-				'ok'          => false,
-				'error_class' => $this->handshake( $id )['error_class'] ?? 'not_configured',
+			return self::tested(
+				$actor,
+				$id,
+				array(
+					'ok'          => false,
+					'error_class' => $this->handshake( $id )['error_class'] ?? 'not_configured',
+				)
 			);
 		}
 		$connector = $this->connectors[ $id ];
@@ -497,10 +501,40 @@ final class ConnectorRegistry {
 		} else {
 			$this->record_failure( $id, (string) $class, 'ccap_temporarily_unavailable', 'health_check', null );
 		}
-		return array(
-			'ok'          => $ok,
-			'error_class' => $class,
+		return self::tested(
+			$actor,
+			$id,
+			array(
+				'ok'          => $ok,
+				'error_class' => $class,
+			)
 		);
+	}
+
+	/**
+	 * Audit entry of a connection test (IA-02 `integration_tested`, R0-34
+	 * §4.3; SUITE-109): result and error class only, written after the
+	 * external call (ID-6).
+	 *
+	 * @param Actor                                 $actor  Actor.
+	 * @param string                                $id     Connector ID.
+	 * @param array{ok: bool, error_class: ?string} $result Test result.
+	 * @return array{ok: bool, error_class: ?string}
+	 */
+	private static function tested( Actor $actor, string $id, array $result ): array {
+		AuditLog::write(
+			Database::current(),
+			$actor,
+			'integration_tested',
+			'integration',
+			$id,
+			null,
+			array(
+				'ok'          => $result['ok'],
+				'error_class' => $result['error_class'],
+			)
+		);
+		return $result;
 	}
 
 	/**
