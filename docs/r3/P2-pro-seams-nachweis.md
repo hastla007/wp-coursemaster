@@ -47,7 +47,14 @@ Der Kern vergibt Zertifikatsnummern nach einem frei einstellbaren Schema (eindeu
 
 ## 5. Prüfläufe (PHP 8.5, MariaDB)
 
-Siehe Abschnitt 7 (Ergebnisse des Abschlusslaufs).
+| Lauf | Ergebnis |
+|---|---|
+| Unit (`phpunit.xml.dist`) | 294 Tests, 4007 Assertions, grün (2 übersprungen, Bestand) |
+| Integration Single-Site, volle Suite (einmal) | 960 Tests, 4 Fehlschläge – alle Folgen der gewollten Versionssprünge: `ProviderStatusTest` PST-001 (Grant-Envelope jetzt `1.1`), `UpgradeCompatibilityTest` UPG-005 und `DowngradeE90Test` E90-002 (simuliertes „neueres Schema“ war 1.3.0 = jetzt aktuell, angehoben auf 1.4.0/1.5.0, Prüfaussage unverändert), `SettingsDockingPointsTest` P6 (neue Hooks in der Hook-Tabelle von `docs/API.md`). Nach den Korrekturen diese vier Dateien und `CertificateNumberTest` einzeln grün; 64 übersprungen (pcntl u. a., Bestand plus `test_parallel_issuance_unique_numbers`) |
+| Integration Multisite (betroffene Dateien) | `CertificateNumberTest`, `CertificateTemplateSeamTest`, `CertificateTest`, `ResultsApiTest`, `GrantSeamTest`, `AdminMenuSeamTest`, `ConnectorContractTest`, `ProviderStatusTest`, `SchemaMultisiteTest`, `SettingsRegisterAuditTest`, `UpgradeCompatibilityTest`, `DowngradeE90Test`, `ApiContractTest`, `SettingsDockingPointsTest` grün |
+| PHPCS (geänderte Dateien), PHPStan Level 8 | grün |
+| Free-Guard (+ Selbsttest), Textdomain-Lint (I18N-005 u. a.) | 0 Befunde |
+| i18n | POT neu erzeugt (4 neue Texte), de_DE (du) und de_DE_formal (Sie) vollständig, `.mo` neu |
 
 ## 6. Offen
 

@@ -120,6 +120,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 |---|---|
 | `course_captain_account_deletion_protected` | filter |
 | `course_captain_activity_progress_changed` | action |
+| `course_captain_admin_menu_built_v1` | action |
 | `course_captain_allow_unmoved_protected_file` | filter |
 | `course_captain_assignment_file_scan` | filter |
 | `course_captain_business_rule` | filter |
@@ -127,6 +128,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 | `course_captain_can_access` | filter |
 | `course_captain_certificate_fallback_rendered` | action |
 | `course_captain_certificate_renderers` | filter |
+| `course_captain_certificate_template_v1` | filter |
 | `course_captain_connector_health_thresholds` | filter |
 | `course_captain_connector_status_changed` | action |
 | `course_captain_country_profiles` | filter |
