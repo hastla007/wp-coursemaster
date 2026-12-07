@@ -292,9 +292,9 @@ final class Metrics {
 		);
 		$sql    = $db->prepare( 'SELECT s.status, s.attempts > 1 AS retried, COUNT(*) AS n FROM (SELECT status, attempts FROM `' . $db->table( 'ccap_outbox_delivery' ) . '` ORDER BY id DESC LIMIT %d) s GROUP BY s.status, retried', self::SAMPLE_DELIVERIES );
 		foreach ( $db->rows( $sql ) as $row ) {
-			$n                 = (int) $row['n'];
-			$retried           = '1' === (string) $row['retried'];
-			$counts['sample'] += $n;
+			$n                  = (int) $row['n'];
+			$retried            = '1' === (string) $row['retried'];
+			$counts['sample']  += $n;
 			$counts['retried'] += $retried ? $n : 0;
 			switch ( (string) $row['status'] ) {
 				case 'delivered':
@@ -455,7 +455,7 @@ final class Metrics {
 	 * @param array<string, mixed> $value     Values.
 	 * @param string               $threshold Threshold text.
 	 * @param string               $basis     Source of the threshold.
-	 * @param list<string>         $ids       Object IDs (UIDs only).
+	 * @param string[]             $ids       Object IDs (UIDs only).
 	 * @return array{id: string, key: string, status: string, label: string, value: array<string, mixed>, threshold: string, basis: string, ids: list<string>}
 	 */
 	private static function metric( string $id, string $key, string $status, string $label, array $value, string $threshold, string $basis, array $ids ): array {
@@ -467,15 +467,15 @@ final class Metrics {
 			'value'     => $value,
 			'threshold' => $threshold,
 			'basis'     => $basis,
-			'ids'       => $ids,
+			'ids'       => array_values( $ids ),
 		);
 	}
 
 	/**
 	 * Nearest-rank percentile of sorted values.
 	 *
-	 * @param list<int> $sorted Sorted values.
-	 * @param int       $p      Percentile.
+	 * @param int[] $sorted Sorted values, a list.
+	 * @param int   $p      Percentile.
 	 * @return int|null
 	 */
 	private static function percentile( array $sorted, int $p ): ?int {
