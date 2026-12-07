@@ -552,7 +552,7 @@ final class SettingsForm {
 			return array() === $labels ? __( 'none', 'course-captain' ) : implode( ', ', $labels );
 		}
 		if ( '' === $value ) {
-			if ( 'url' === $ui['element'] && '' !== $ui['none'] ) {
+			if ( in_array( $ui['element'], array( 'url', 'text' ), true ) && '' !== $ui['none'] ) {
 				return (string) $ui['none'];
 			}
 			return __( 'empty', 'course-captain' );

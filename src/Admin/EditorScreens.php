@@ -31,6 +31,18 @@ final class EditorScreens {
 	public const MENU = 'course-captain';
 
 	/**
+	 * Action fired once the plugin's own admin menu is complete (R0-19 §4.2,
+	 * stable, E-832): extensions add their screens there with
+	 * `add_submenu_page( $parent_slug, … )` (e.g. the Pro gradebook, R0-11 A-18).
+	 */
+	public const MENU_BUILT_ACTION = 'course_captain_admin_menu_built_v1';
+
+	/**
+	 * `admin_menu` priority of that action: after every own submenu (≤ 21).
+	 */
+	public const MENU_BUILT_PRIORITY = 100;
+
+	/**
 	 * A course save of this request is running (nested `save_post` from publishing).
 	 *
 	 * @var bool
@@ -44,6 +56,7 @@ final class EditorScreens {
 	 */
 	public static function register(): void {
 		add_action( 'admin_menu', array( self::class, 'menu' ) );
+		add_action( 'admin_menu', array( self::class, 'menu_built' ), self::MENU_BUILT_PRIORITY );
 		add_action( 'add_meta_boxes', array( self::class, 'meta_boxes' ) );
 		add_action( 'save_post_' . Relations::COURSE_TYPE, array( self::class, 'save_course' ), 20, 2 );
 		add_action( 'save_post_' . Relations::LESSON_TYPE, array( self::class, 'save_lesson' ), 20, 2 );
@@ -77,6 +90,36 @@ final class EditorScreens {
 			}
 		}
 		remove_submenu_page( self::MENU, self::MENU );
+	}
+
+	/**
+	 * Docking point for screens of extensions. Fired once per menu build,
+	 * only when the Course Captain menu exists for the current user; the core
+	 * adds nothing here, so without an extension the menu is unchanged
+	 * (R0-39 FG-05).
+	 *
+	 * @return void
+	 */
+	public static function menu_built(): void {
+		global $admin_page_hooks, $submenu;
+		if ( ! isset( $admin_page_hooks[ self::MENU ] ) ) {
+			return;
+		}
+		// WordPress filters the menu by capability only after `admin_menu`: the menu exists for this user when one entry is open to them.
+		$visible = current_user_can( 'ccap_edit_courses' );
+		foreach ( (array) ( $submenu[ self::MENU ] ?? array() ) as $item ) {
+			$visible = $visible || ( is_array( $item ) && isset( $item[1] ) && current_user_can( (string) $item[1] ) );
+		}
+		if ( ! $visible ) {
+			return;
+		}
+		/**
+		 * The Course Captain admin menu is complete (stable).
+		 *
+		 * @since 0.1.0
+		 * @param string $parent_slug Slug of the Course Captain menu for `add_submenu_page()`.
+		 */
+		do_action( 'course_captain_admin_menu_built_v1', self::MENU );
 	}
 
 	/**

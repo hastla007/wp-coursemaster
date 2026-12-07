@@ -126,7 +126,7 @@ final class SettingsFields {
 			case 'certificates':
 				return array(
 					array( __( 'Issuing', 'course-captain' ), array( 'enabled', 'auto_issue', 'holder_name_policy' ) ),
-					array( __( 'Defaults for new certificates', 'course-captain' ), array( 'default_validity_days', 'expiry_notice_days', 'paper_format', 'language', 'fixed_locale' ) ),
+					array( __( 'Defaults for new certificates', 'course-captain' ), array( 'default_validity_days', 'expiry_notice_days', 'paper_format', 'language', 'fixed_locale', 'number_scheme' ) ),
 				);
 			case 'emails':
 				return array(
@@ -332,6 +332,8 @@ final class SettingsFields {
 				return sprintf( __( 'Error: %s: enter a complete address starting with https:// or http://, for example https://example.org/imprint, or leave the field empty.', 'course-captain' ), $label );
 			case 'locale':
 				return __( 'Error: certificate language: choose one of the languages installed on this website.', 'course-captain' );
+			case 'number_scheme':
+				return __( 'Error: number scheme: use {SEQ} exactly once (or {SEQ:4} for at least 4 digits), {YEAR} at most once, and otherwise only letters, digits and . _ / # - (no spaces, at most 40 characters). Leave it empty for the standard number.', 'course-captain' );
 		}
 		/* translators: %s: field label */
 		return sprintf( __( 'Error: %s: check the value.', 'course-captain' ), $label );
@@ -897,6 +899,11 @@ final class SettingsFields {
 						'learner' => __( 'Profile language of the learner', 'course-captain' ),
 						'fixed'   => __( 'Always this language:', 'course-captain' ),
 					),
+				),
+				'number_scheme'                 => array(
+					'label' => __( 'Number scheme of new certificates', 'course-captain' ),
+					'help'  => __( 'Placeholders: {YEAR} = year of issue, {SEQ} = running number, {SEQ:4} = running number with at least 4 digits. With {YEAR} the running number starts at 1 every year. Example: CERT-{YEAR}-{SEQ:4} gives CERT-2027-0001. Empty = standard number such as CC-7F3A-91D2. Numbers are never given out twice; issued certificates keep their number.', 'course-captain' ),
+					'none'  => __( 'Standard number', 'course-captain' ),
 				),
 				'fixed_locale'                  => array(
 					'label'   => __( 'Fixed certificate language', 'course-captain' ),

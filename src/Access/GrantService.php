@@ -852,6 +852,9 @@ final class GrantService {
 	 */
 	private function outbox( int $grant_id, string $type, Actor $actor ): void {
 		$row = (array) $this->relations->row( 'ccap_grant', $grant_id );
+		// Event catalogue 1.1 (R3-07 follow-up, E-830): course UID and the reason code of the grant event just written.
+		$course_uid = self::course_uid( $this->db, (int) $row['course_id'] );
+		$reason     = $this->db->scalar( $this->db->prepare( 'SELECT reason_code FROM `' . $this->db->table( 'ccap_grant_event' ) . '` WHERE grant_id = %d ORDER BY id DESC LIMIT 1', $grant_id ) );
 		Outbox::record(
 			$this->db,
 			$type,
@@ -865,13 +868,44 @@ final class GrantService {
 				'valid_until'     => $row['valid_until'],
 				'source_type'     => $row['source_type'],
 				'source_revision' => (int) $row['source_revision'],
+				'course_uid'      => $course_uid,
+				'reason'          => self::public_reason( $reason ),
 			),
 			array(
 				'user_id'      => (int) ( $row['user_id'] ?? 0 ),
+				'course_uid'   => $course_uid,
 				'actor_type'   => $actor->is_system() ? ( Actor::CONNECTOR === $actor->type ? 'connector' : 'system' ) : 'user',
 				'actor_ref'    => $actor->key(),
 				'privacy_tags' => array( 'personal_ref', 'access_state' ),
 			)
 		);
+	}
+
+	/**
+	 * Public UID of a course (event payloads and connector queries), or null.
+	 *
+	 * @param Database $db        Database.
+	 * @param int      $course_id Course.
+	 * @return string|null
+	 */
+	public static function course_uid( Database $db, int $course_id ): ?string {
+		$uid = $course_id > 0 ? ( new \CourseCaptain\Course\ObjectIdentity( $db ) )->uid_of( 'course', $course_id ) : null;
+		return null === $uid || '' === $uid ? null : $uid;
+	}
+
+	/**
+	 * Reason code as published in `grant.*` events and the `grant` query
+	 * (E-830): only machine codes (`[a-z][a-z0-9_.-]*`, at most 64
+	 * characters) leave the core; anything else becomes `other`, nothing
+	 * becomes null. Free text (admin justifications) is never published.
+	 *
+	 * @param mixed $code Stored reason code.
+	 * @return string|null
+	 */
+	public static function public_reason( $code ): ?string {
+		if ( null === $code || '' === $code ) {
+			return null;
+		}
+		return is_string( $code ) && 1 === preg_match( '/^[a-z][a-z0-9_.-]{0,63}$/', $code ) ? $code : 'other';
 	}
 }

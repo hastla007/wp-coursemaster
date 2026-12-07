@@ -1,0 +1,500 @@
+{
+    "catalog_version": "1.0",
+    "envelope": {
+        "event_id": {
+            "type": "string",
+            "nullable": false
+        },
+        "event_type": {
+            "type": "string",
+            "nullable": false
+        },
+        "schema_version": {
+            "type": "string",
+            "nullable": false
+        },
+        "contract_version": {
+            "type": "string",
+            "nullable": false
+        },
+        "source_plugin": {
+            "type": "string",
+            "nullable": false
+        },
+        "source_version": {
+            "type": "string",
+            "nullable": false
+        },
+        "site_id": {
+            "type": "integer",
+            "nullable": false
+        },
+        "occurred_at": {
+            "type": "string",
+            "nullable": false
+        },
+        "object_type": {
+            "type": "string",
+            "nullable": false
+        },
+        "object_id": {
+            "type": "string",
+            "nullable": false
+        },
+        "object_version": {
+            "type": "integer",
+            "nullable": false
+        },
+        "course_uid": {
+            "type": "string",
+            "nullable": true
+        },
+        "user_ref": {
+            "type": "string",
+            "nullable": true
+        },
+        "actor_type": {
+            "type": "string",
+            "nullable": false
+        },
+        "actor_ref": {
+            "type": "string",
+            "nullable": true
+        },
+        "correlation_id": {
+            "type": "string",
+            "nullable": false
+        },
+        "causation_id": {
+            "type": "string",
+            "nullable": true
+        },
+        "idempotency_key": {
+            "type": "string",
+            "nullable": false
+        },
+        "privacy_tags": {
+            "type": "array",
+            "nullable": false
+        },
+        "payload": {
+            "type": "object",
+            "nullable": false
+        }
+    },
+    "privacy_tags": [
+        "personal_ref",
+        "access_state",
+        "learning_progress",
+        "assessment_result",
+        "certificate"
+    ],
+    "internal_types": [
+        "assignment.submitted",
+        "assignment.returned",
+        "assignment.graded"
+    ],
+    "events": {
+        "access.changed": {
+            "schema_version": "1.0",
+            "object_type": "course",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "has_access"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "certificate.corrected": {
+            "schema_version": "1.0",
+            "object_type": "certificate",
+            "privacy_tags": [
+                "personal_ref",
+                "certificate"
+            ],
+            "optional": [],
+            "stability": "stable",
+            "payload": [
+                "revision_no",
+                "supersedes_revision_no"
+            ]
+        },
+        "certificate.issued": {
+            "schema_version": "1.0",
+            "object_type": "certificate",
+            "privacy_tags": [
+                "personal_ref",
+                "certificate"
+            ],
+            "optional": [],
+            "stability": "stable",
+            "payload": [
+                "certificate_uid",
+                "revision_no",
+                "evidence_type",
+                "evidence_ref",
+                "valid_until"
+            ]
+        },
+        "certificate.revoked": {
+            "schema_version": "1.0",
+            "object_type": "certificate",
+            "privacy_tags": [
+                "personal_ref",
+                "certificate"
+            ],
+            "optional": [],
+            "stability": "stable",
+            "payload": [
+                "reason"
+            ]
+        },
+        "course.completed": {
+            "schema_version": "1.0",
+            "object_type": "course_completion",
+            "privacy_tags": [
+                "personal_ref",
+                "learning_progress"
+            ],
+            "payload": [
+                "completed_at",
+                "course_revision_no",
+                "rule_version",
+                "reason_code",
+                "evidence"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "exam.failed": {
+            "schema_version": "1.0",
+            "object_type": "exam_session",
+            "privacy_tags": [
+                "personal_ref",
+                "assessment_result"
+            ],
+            "payload": [
+                "session_uid",
+                "mode",
+                "points_milli",
+                "max_points_milli",
+                "evaluation_no",
+                "evidence_eligible"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "exam.passed": {
+            "schema_version": "1.0",
+            "object_type": "exam_session",
+            "privacy_tags": [
+                "personal_ref",
+                "assessment_result"
+            ],
+            "payload": [
+                "session_uid",
+                "mode",
+                "points_milli",
+                "max_points_milli",
+                "evaluation_no",
+                "evidence_eligible"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "exam.reevaluated": {
+            "payload": [
+                "session_uid",
+                "mode",
+                "points_milli",
+                "max_points_milli",
+                "evaluation_no",
+                "evidence_eligible",
+                "passed_old",
+                "passed"
+            ],
+            "stability": "experimental",
+            "schema_version": "1.0",
+            "object_type": "exam_session",
+            "privacy_tags": [
+                "personal_ref",
+                "assessment_result"
+            ],
+            "optional": []
+        },
+        "grant.activated": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.created": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.expired": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.extended": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.failed": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.rescheduled": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.resumed": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.retried": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.revoked": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "grant.suspended": {
+            "schema_version": "1.0",
+            "object_type": "grant",
+            "privacy_tags": [
+                "personal_ref",
+                "access_state"
+            ],
+            "payload": [
+                "status",
+                "scopes",
+                "module_id",
+                "valid_until",
+                "source_type",
+                "source_revision"
+            ],
+            "optional": [],
+            "stability": "stable"
+        },
+        "group.created": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [],
+            "payload": [
+                "status",
+                "seats"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "group.owner_changed": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [],
+            "payload": [
+                "status",
+                "seats"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "group.reinstated": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [],
+            "payload": [
+                "status",
+                "seats"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "group.seats_changed": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [],
+            "payload": [
+                "status",
+                "seats"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "group.status_changed": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [],
+            "payload": [
+                "status",
+                "seats"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "seat.claimed": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [
+                "personal_ref"
+            ],
+            "payload": [
+                "seat_id"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "seat.invited": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [
+                "personal_ref"
+            ],
+            "payload": [
+                "seat_id"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        },
+        "seat.removed": {
+            "schema_version": "1.0",
+            "object_type": "seat",
+            "privacy_tags": [
+                "personal_ref"
+            ],
+            "payload": [
+                "seat_id"
+            ],
+            "optional": [],
+            "stability": "experimental"
+        }
+    }
+}
