@@ -224,14 +224,76 @@ jobs:
           path: ${{ runner.temp }}/junit-unit.xml
           retention-days: 14
 
-  integration:
-    name: J-12 integration ${{ matrix.row }} (PHP ${{ matrix.php }}, WP ${{ matrix.wp }}, ${{ matrix.db_image }})
-    # Rows on every run (R0-18 §1.3, MINVER-1): M-Z (PHP 8.5/WP 7.1/MariaDB 12.3), M-U (PHP 8.5/WP 7.0/MariaDB 12.3), M-M9 (MySQL 9.7), M-M (MySQL 8.4, best effort); M-MS runs as its own job (integration-multisite).
+  # J-12 sharding (E-720…E-726, R0-18 §1.6): every DB row runs the integration suite in
+  # CCAP_J12_SHARDS shards of whole test files (tools/ci/shard-tests.php; deterministic,
+  # weighted by tools/ci/integration-weights.json). integration-shard-check proves with
+  # `phpunit --list-tests` that the shards together are exactly the full suite (nothing
+  # missing, nothing twice; new test files are picked up automatically). The job
+  # "J-12 integration" (id: integration) is the stable check to require: it is green only
+  # if the check and every shard of every row are green. To change the number of shards,
+  # change CCAP_J12_SHARDS and both `shard:` lists below together; the check job and the
+  # aggregator fail on a mismatch.
+  integration-shard-check:
+    name: J-12 integration shard check
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CCAP_J12_SHARDS: '3'
+      WP_TESTS_DB_NAME: ccap_test
+      WP_TESTS_DB_USER: ccap
+      WP_TESTS_DB_PASSWORD: ccap
+      WP_TESTS_DB_HOST: 127.0.0.1:3306
+    services:
+      database:
+        image: 'mariadb:12.3'
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: ccap_test
+          MARIADB_USER: ccap
+          MARIADB_PASSWORD: ccap
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          extensions: mysqli
+          coverage: none
+          tools: none
+      - run: composer install --no-progress
+      - name: Shard plan (single site)
+        run: php tools/ci/shard-tests.php plan --config=phpunit-integration.xml.dist --shards="$CCAP_J12_SHARDS"
+      - name: Shards = full suite (single site; --list-tests, missing/duplicate/unknown = red)
+        run: php tools/ci/shard-tests.php verify --config=phpunit-integration.xml.dist --shards="$CCAP_J12_SHARDS" --work="$RUNNER_TEMP/shards"
+      - name: Shards = full suite (multisite)
+        run: php tools/ci/shard-tests.php verify --config=phpunit-integration-multisite.xml.dist --shards="$CCAP_J12_SHARDS" --work="$RUNNER_TEMP/shards"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: j12-shard-configs
+          path: ${{ runner.temp }}/shards/
+          retention-days: 14
+
+  integration-shard:
+    name: J-12 integration ${{ matrix.row }} shard ${{ matrix.shard }} (PHP ${{ matrix.php }}, WP ${{ matrix.wp }}, ${{ matrix.db_image }})
+    # Rows on every run (R0-18 §1.3, MINVER-1): M-Z (PHP 8.5/WP 7.1/MariaDB 12.3), M-U (PHP 8.5/WP 7.0/MariaDB 12.3), M-M9 (MySQL 9.7), M-M (MySQL 8.4, best effort); M-MS runs as its own job (integration-multisite).
+    # Each row × shard runs on its own runner with its own database service (unchanged server options).
+    runs-on: ubuntu-24.04
+    # E-723: limit per shard unchanged (not raised); the target is < 25 min per shard on M-M (warning in "J-12 integration").
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
+        row: [M-Z, M-U, M-M, M-M9]
+        shard: [1, 2, 3] # = 1..CCAP_J12_SHARDS
         include:
           - row: M-Z
             php: '8.5'
@@ -280,6 +342,8 @@ jobs:
           --health-timeout=5s
           --health-retries=30
     env:
+      CCAP_J12_SHARDS: '3'
+      SHARD: ${{ matrix.shard }}
       WP_TESTS_DB_NAME: ccap_test
       WP_TESTS_DB_USER: ccap
       WP_TESTS_DB_PASSWORD: ccap
@@ -301,22 +365,32 @@ jobs:
           WP_VERSION: ${{ matrix.wp }}
           WP_PHPUNIT_VERSION: ${{ matrix.wp_phpunit }}
         run: composer require --dev --no-progress -W "roots/wordpress-no-content:${WP_VERSION}" "wp-phpunit/wp-phpunit:${WP_PHPUNIT_VERSION}"
-      - name: PHPUnit with the WordPress test suite
-        run: vendor/bin/phpunit --configuration phpunit-integration.xml.dist --log-junit "$RUNNER_TEMP/junit-integration.xml"
+      - name: Shard configuration (tools/ci/shard-tests.php)
+        run: php tools/ci/shard-tests.php write --config=phpunit-integration.xml.dist --shards="$CCAP_J12_SHARDS" --shard="$SHARD" --out="$RUNNER_TEMP/phpunit-shard.xml"
+      - name: PHPUnit with the WordPress test suite (shard ${{ matrix.shard }})
+        run: vendor/bin/phpunit --configuration "$RUNNER_TEMP/phpunit-shard.xml" --log-junit "$RUNNER_TEMP/junit-integration.xml"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:
-          name: junit-integration-${{ matrix.row }}
-          path: ${{ runner.temp }}/junit-integration.xml
+          name: junit-integration-${{ matrix.row }}-shard${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/junit-integration.xml
+            ${{ runner.temp }}/phpunit-shard.xml
           retention-days: 14
 
   integration-multisite:
-    name: J-12 integration M-MS (PHP 8.5, WP 7.1.4, mariadb:12.3, multisite)
+    name: J-12 integration M-MS shard ${{ matrix.shard }} (PHP 8.5, WP 7.1.4, mariadb:12.3, multisite)
     # O-6: own job so PR runs do not start a database service for a skipped row;
     # runs nightly, manually and in the release lane only (R0-18 §1.3, KOMP-001/002).
+    # E-725: sharded like the single-site rows; MS-002 needs the multisite install of the
+    # PHPUnit run and runs once, after the PHPUnit run of shard 1.
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3] # = 1..CCAP_J12_SHARDS
     services:
       database:
         image: 'mariadb:12.3'
@@ -333,6 +407,8 @@ jobs:
           --health-timeout=5s
           --health-retries=30
     env:
+      CCAP_J12_SHARDS: '3'
+      SHARD: ${{ matrix.shard }}
       WP_TESTS_DB_NAME: ccap_test
       WP_TESTS_DB_USER: ccap
       WP_TESTS_DB_PASSWORD: ccap
@@ -348,15 +424,155 @@ jobs:
           coverage: none
           tools: none
       - run: composer install --no-progress
-      - name: PHPUnit with the WordPress test suite (multisite)
-        run: vendor/bin/phpunit --configuration phpunit-integration-multisite.xml.dist --log-junit "$RUNNER_TEMP/junit-integration.xml"
+      - name: Shard configuration (tools/ci/shard-tests.php)
+        run: php tools/ci/shard-tests.php write --config=phpunit-integration-multisite.xml.dist --shards="$CCAP_J12_SHARDS" --shard="$SHARD" --out="$RUNNER_TEMP/phpunit-shard.xml"
+      - name: PHPUnit with the WordPress test suite (multisite, shard ${{ matrix.shard }})
+        run: vendor/bin/phpunit --configuration "$RUNNER_TEMP/phpunit-shard.xml" --log-junit "$RUNNER_TEMP/junit-integration.xml"
       - name: MS-002 network activation via WP-CLI
+        if: ${{ matrix.shard == 1 }}
         run: bash tests/integration/cli/ms-002-network-activate.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:
+          name: junit-integration-M-MS-shard${{ matrix.shard }}
+          path: |
+            ${{ runner.temp }}/junit-integration.xml
+            ${{ runner.temp }}/phpunit-shard.xml
+          retention-days: 14
+
+  integration:
+    name: J-12 integration
+    # E-724: stable aggregate check over the shard check and all shards of all rows (M-MS only
+    # where it runs). Besides the job results it reads the jobs of this run and requires
+    # shards 1..CCAP_J12_SHARDS of every row to be present and green, so a shard missing from
+    # a matrix list cannot go unnoticed. Shard durations go to the job summary; a shard over
+    # 25 min gives a warning (target E-723).
+    if: ${{ always() }}
+    needs: [integration-shard-check, integration-shard, integration-multisite]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    env:
+      CCAP_J12_SHARDS: '3'
+      CHECK_RESULT: ${{ needs.integration-shard-check.result }}
+      SHARD_RESULT: ${{ needs.integration-shard.result }}
+      MS_RESULT: ${{ needs.integration-multisite.result }}
+      MS_EXPECTED: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: All shards present and green
+        run: |
+          fail=0
+          echo "shard check: $CHECK_RESULT, shards: $SHARD_RESULT, multisite: $MS_RESULT (expected: $MS_EXPECTED)"
+          [ "$CHECK_RESULT" = success ] || { echo "::error::J-12 integration shard check: $CHECK_RESULT"; fail=1; }
+          [ "$SHARD_RESULT" = success ] || { echo "::error::J-12 integration shards: $SHARD_RESULT"; fail=1; }
+          rows="M-Z M-U M-M M-M9"
+          if [ "$MS_EXPECTED" = true ]; then
+            [ "$MS_RESULT" = success ] || { echo "::error::J-12 integration M-MS shards: $MS_RESULT"; fail=1; }
+            rows="$rows M-MS"
+          else
+            [ "$MS_RESULT" = skipped ] || { echo "::error::J-12 integration M-MS: $MS_RESULT"; fail=1; }
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" \
+            --jq '.jobs[] | [.name, (.conclusion // "none"), (.started_at // ""), (.completed_at // "")] | @tsv' > jobs.tsv
+          {
+            echo "### J-12 integration shards"
+            echo
+            echo "| Row | Shard | Result | Minutes |"
+            echo "|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for row in $rows; do
+            for shard in $(seq 1 "$CCAP_J12_SHARDS"); do
+              # Job names may carry a caller prefix ("caller / J-12 …") under workflow_call.
+              line=$(grep -F "J-12 integration $row shard $shard (" jobs.tsv | tail -n 1 || true)
+              if [ -z "$line" ]; then
+                echo "::error::J-12 integration $row shard $shard/$CCAP_J12_SHARDS did not run (matrix list and CCAP_J12_SHARDS differ?)"
+                echo "| $row | $shard | missing | – |" >> "$GITHUB_STEP_SUMMARY"
+                fail=1
+                continue
+              fi
+              conclusion=$(cut -f2 <<<"$line")
+              started=$(cut -f3 <<<"$line")
+              completed=$(cut -f4 <<<"$line")
+              minutes="–"
+              if [ -n "$started" ] && [ -n "$completed" ]; then
+                minutes=$(( ($(date -d "$completed" +%s) - $(date -d "$started" +%s) + 59) / 60 ))
+                [ "$minutes" -le 25 ] || echo "::warning::J-12 integration $row shard $shard took $minutes min (target < 25, E-723)"
+              fi
+              echo "| $row | $shard | $conclusion | $minutes |" >> "$GITHUB_STEP_SUMMARY"
+              [ "$conclusion" = success ] || { echo "::error::J-12 integration $row shard $shard: $conclusion"; fail=1; }
+            done
+            extra=$(grep -cE "J-12 integration $row shard ([0-9]+) \(" jobs.tsv || true)
+            [ "$extra" -le "$CCAP_J12_SHARDS" ] || { echo "::error::$row has $extra shard jobs, CCAP_J12_SHARDS is $CCAP_J12_SHARDS"; fail=1; }
+          done
+          exit "$fail"
+      # One JUnit log per row under the previous artifact name (junit-integration-<row>), merged
+      # from the shard logs; the shard artifacts stay the primary record (E-724).
+      - name: Merge the shard JUnit logs per row
+        if: ${{ always() }}
+        continue-on-error: true
+        run: |
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --pattern 'junit-integration-*-shard*' --dir shards
+          python3 - <<'PY'
+          import glob, os, re, xml.etree.ElementTree as ET
+          rows = {}
+          for path in sorted(glob.glob('shards/junit-integration-*-shard*/junit-integration.xml')):
+              row = re.match(r'shards/junit-integration-(.+)-shard\d+/', path).group(1)
+              rows.setdefault(row, []).append(path)
+          summary = open(os.environ['GITHUB_STEP_SUMMARY'], 'a')
+          summary.write('\n| Row | Shards | Tests | Failures | Errors | Skipped |\n|---|---|---|---|---|---|\n')
+          for row, paths in rows.items():
+              merged = ET.Element('testsuite', name='integration ' + row)
+              keys = ('tests', 'assertions', 'errors', 'warnings', 'failures', 'skipped')
+              total = dict.fromkeys(keys, 0)
+              time = 0.0
+              for path in paths:
+                  for suite in ET.parse(path).getroot().findall('testsuite'):
+                      for k in keys:
+                          total[k] += int(suite.get(k, 0))
+                      time += float(suite.get('time', 0))
+                      merged.append(suite)
+              for k in keys:
+                  merged.set(k, str(total[k]))
+              merged.set('time', '%.6f' % time)
+              root = ET.Element('testsuites')
+              root.append(merged)
+              os.makedirs('merged/' + row, exist_ok=True)
+              ET.ElementTree(root).write('merged/%s/junit-integration.xml' % row, encoding='UTF-8', xml_declaration=True)
+              summary.write('| %s | %d | %d | %d | %d | %d |\n' % (row, len(paths), total['tests'], total['failures'], total['errors'], total['skipped']))
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && hashFiles('merged/M-Z/junit-integration.xml') != '' }}
+        with:
+          name: junit-integration-M-Z
+          path: merged/M-Z/junit-integration.xml
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && hashFiles('merged/M-U/junit-integration.xml') != '' }}
+        with:
+          name: junit-integration-M-U
+          path: merged/M-U/junit-integration.xml
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && hashFiles('merged/M-M/junit-integration.xml') != '' }}
+        with:
+          name: junit-integration-M-M
+          path: merged/M-M/junit-integration.xml
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && hashFiles('merged/M-M9/junit-integration.xml') != '' }}
+        with:
+          name: junit-integration-M-M9
+          path: merged/M-M9/junit-integration.xml
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && hashFiles('merged/M-MS/junit-integration.xml') != '' }}
+        with:
           name: junit-integration-M-MS
-          path: ${{ runner.temp }}/junit-integration.xml
+          path: merged/M-MS/junit-integration.xml
           retention-days: 14
 
   old-runtime:
