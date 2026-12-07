@@ -781,7 +781,7 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 - [ ] **SUITE-106 Affiliate Captain:** versionierter Verkaufs-/Refund-Adapter gemäß `docs/CONTRACT.md`, Autoritätsquelle je Verkauf, Doppelprovisionsschutz, Rückbuchungen.
 - [ ] **SUITE-107 License Captain:** Pro-Client/Updater, Status-/Grace-Regeln, signierte Updates, Lizenzserver-Ausfall, Free-Unabhängigkeit und Release-Nachweis.
 - [ ] **SUITE-108 Captain Pro:** separates Course-Captain-Pro-Add-on, Feature-Registry, Paketierung, Produktschlüssel, Lizenz-/Upgrade- und Deaktivierungstests.
-- [ ] **SUITE-109 Admin-Diagnose:** Integrationsübersicht mit Zustand, Version, Vertrag, Test, Fehlerprotokoll, sicherem Retry und Supportexport.
+- [ ] **SUITE-109 Admin-Diagnose:** Integrationsübersicht mit Zustand, Version, Vertrag, Test, Fehlerprotokoll, sicherem Retry und Supportexport. — *Teilstand 07.12.2026 (Kern):* Zustand, Version, Vertrag, Test, Fehlerprotokoll und sicherer Retry vorhanden (R3-10/R3-16/R3-19); ergänzt: Supportexport je Integration nach R0-34 §5 (Admin + `diagnostics --integration`), Audit des Verbindungstests, Fehlerklassen im Klartext mit nächstem Schritt (E-740…E-744). Nachweis `docs/r3/SUITE-109-SEAM-105-nachweis.md`, Tests `IntegrationDiagnosticsTest` DIA-001…008. Offen (Inhaber): Suite-Dashboard FLOW-006, Retry-Sperre je Fehlerklasse (E-741), Pro-Teil.
 - [ ] **SUITE-110 Rezeptvorlagen:** Lernen→Workflow, Kurs→Form, Abschluss→Review, Voucher→Kurs, Pass→Kurs, Affiliate→Verkauf, Pro→Lizenz als reproduzierbare E2E-Tests.
 - [ ] **SUITE-111 Dokumentationspaket:** SDK, Beispiel-Connector, API-Referenz, Datenfluss, Fehlerkatalog, Migration, Deinstallation, Datenschutz, Betriebsanleitung und CI-Matrix.
 
@@ -811,7 +811,7 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 - [ ] **SEAM-102** Gutschein-/Verkaufs-/Ticket-Prozesse mit idempotenten Commands, Bestätigung, Kompensation, Storno und Refund-End-to-End testen.
 - [ ] **SEAM-103** Completion→Workflow/Review mit Outbox, Deduplizierung, Consent, Zertifikatsrevision und sicheren Retries testen.
 - [ ] **SEAM-104** Kontextgebundene Formulare mit scoped Lernenden-/Kursreferenz und IDOR-/Datenschutztests integrieren.
-- [ ] **SEAM-105** Admin-Integrationsübersicht mit Partnerstatus, Kompatibilität, Diagnose, Wiederholung, Supportexport und hilfreichen Fehlermeldungen.
+- [ ] **SEAM-105** Admin-Integrationsübersicht mit Partnerstatus, Kompatibilität, Diagnose, Wiederholung, Supportexport und hilfreichen Fehlermeldungen. — *Teilstand 07.12.2026 (Kern):* Partnerstatus, Kompatibilität, Diagnose und Wiederholung vorhanden (R3-10/R3-16/R3-19); ergänzt: hilfreiche Fehlermeldungen je Fehlerklasse und Zustand (du/Sie, Admin und CLI) und Supportexport je Integration (E-740, E-742). Nachweis `docs/r3/SUITE-109-SEAM-105-nachweis.md`. Offen: `partner_reported` aus Partner-APIs und Suite-Übersicht über Plugin-Grenzen (Inhaber, FLOW-006/E-202), Kompatibilitätsmatrix in CI (SEAM-108).
 - [ ] **SEAM-106** Lernenden-UX Kauf/Einlösung→Mein Lernen→Prüfung→Nachweis inklusive Pending-, Offline-, Refund- und Wiederaufnahmezuständen testen.
 - [ ] **SEAM-107** Trainer-UX Kurs→Zugangsquelle→Einschreibung→Ergebnis→Automation/Review mit Rollenrechten und Accessibility prüfen.
 - [ ] **SEAM-108** Kompatibilitätsmatrix, Upgrade/Downgrade, Partner-Deaktivierung, Lizenzserver-Ausfall, parallele Refunds und Backup-Restore in CI nachweisen.
