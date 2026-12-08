@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T19:41:58+00:00\n"
+"POT-Creation-Date: 2026-12-08T20:22:09+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -147,7 +147,7 @@ msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:187
 #: src/Admin/CourseTeamScreen.php:234
-#: src/Admin/GroupsScreen.php:435
+#: src/Admin/GroupsScreen.php:485
 #: src/Admin/LearnersScreen.php:516
 #: src/Admin/QuestionsScreen.php:1145
 #: src/Learner/GroupsView.php:280
@@ -317,7 +317,7 @@ msgstr ""
 #: src/Admin/AdminUi.php:132
 #: src/Admin/CertificatesScreen.php:396
 #: src/Admin/CountryProfilePanel.php:231
-#: src/Admin/GroupsScreen.php:562
+#: src/Admin/GroupsScreen.php:612
 #: src/Admin/MailTextsScreen.php:347
 #: src/Admin/RoleSettings.php:388
 #: src/Admin/SettingLocksScreen.php:330
@@ -332,7 +332,7 @@ msgstr ""
 
 #: src/Admin/AdminUi.php:133
 #: src/Admin/CertificatesScreen.php:397
-#: src/Admin/GroupsScreen.php:563
+#: src/Admin/GroupsScreen.php:613
 #: src/Ops/OpsScreen.php:352
 msgid "You are not allowed to run this action."
 msgstr ""
@@ -352,7 +352,7 @@ msgstr ""
 #. translators: %s: error code
 #: src/Admin/AdminUi.php:142
 #: src/Admin/CertificatesScreen.php:405
-#: src/Admin/GroupsScreen.php:584
+#: src/Admin/GroupsScreen.php:634
 #, php-format
 msgid "The action failed (%s)."
 msgstr ""
@@ -490,10 +490,10 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:293
 #: src/Admin/CountryProfilePanel.php:195
 #: src/Admin/ExamsScreen.php:531
-#: src/Admin/GroupsScreen.php:386
-#: src/Admin/GroupsScreen.php:423
-#: src/Admin/GroupsScreen.php:435
-#: src/Admin/GroupsScreen.php:464
+#: src/Admin/GroupsScreen.php:390
+#: src/Admin/GroupsScreen.php:473
+#: src/Admin/GroupsScreen.php:485
+#: src/Admin/GroupsScreen.php:514
 #: src/Admin/ImportScreen.php:345
 #: src/Admin/LearnersScreen.php:516
 #: src/Admin/LearnersScreen.php:629
@@ -558,8 +558,8 @@ msgstr ""
 
 #. translators: 1: used, 2: total, 3: open invitations
 #: src/Admin/CertificatesScreen.php:240
-#: src/Admin/GroupsScreen.php:386
-#: src/Admin/GroupsScreen.php:427
+#: src/Admin/GroupsScreen.php:390
+#: src/Admin/GroupsScreen.php:477
 #: src/Certificate/CertificatePages.php:262
 #: src/Certificate/CertificatePages.php:321
 msgid "Valid until"
@@ -576,13 +576,11 @@ msgstr ""
 msgid "No certificates match the filter."
 msgstr ""
 
-#. translators: 1: used, 2: total, 3: open invitations
 #. translators: %s: module
 #: src/Admin/CertificatesScreen.php:255
 #: src/Admin/ExamsScreen.php:480
 #: src/Admin/ExamsScreen.php:687
-#: src/Admin/GroupsScreen.php:401
-#: src/Admin/GroupsScreen.php:427
+#: src/Admin/GroupsScreen.php:419
 #: src/Admin/LearnersScreen.php:540
 #: src/Admin/LearnersScreen.php:841
 #: src/Certificate/CertificatePages.php:321
@@ -590,7 +588,9 @@ msgid "unlimited"
 msgstr ""
 
 #. translators: 1: page, 2: pages
+#. translators: 1: current page, 2: number of pages
 #: src/Admin/CertificatesScreen.php:259
+#: src/Admin/GroupsScreen.php:452
 #: src/Ops/AuditScreen.php:138
 #: src/Ops/AuditScreen.php:168
 #, php-format
@@ -598,6 +598,7 @@ msgid "Page %1$d of %2$d"
 msgstr ""
 
 #: src/Admin/CertificatesScreen.php:261
+#: src/Admin/GroupsScreen.php:448
 #: src/Learner/NotesView.php:396
 msgid "Next page"
 msgstr ""
@@ -639,7 +640,7 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:272
 #: src/Admin/CertificatesScreen.php:314
 #: src/Admin/CertificatesScreen.php:326
-#: src/Admin/GroupsScreen.php:465
+#: src/Admin/GroupsScreen.php:515
 #: src/Admin/ImportScreen.php:515
 #: src/Admin/RightsArea.php:306
 msgid "Reason (required)"
@@ -1374,10 +1375,10 @@ msgid "You may view the team but not change it."
 msgstr ""
 
 #: src/Admin/CourseTeamScreen.php:234
-#: src/Admin/GroupsScreen.php:386
-#: src/Admin/GroupsScreen.php:435
-#: src/Admin/GroupsScreen.php:467
-#: src/Admin/GroupsScreen.php:518
+#: src/Admin/GroupsScreen.php:390
+#: src/Admin/GroupsScreen.php:485
+#: src/Admin/GroupsScreen.php:517
+#: src/Admin/GroupsScreen.php:568
 #: src/Certificate/CertificatePages.php:326
 #: src/Ops/OpsScreen.php:551
 #: src/Progress/CourseReport.php:116
@@ -1407,7 +1408,7 @@ msgstr ""
 
 #: src/Admin/CourseTeamScreen.php:242
 #: src/Admin/EditorScreens.php:154
-#: src/Admin/GroupsScreen.php:443
+#: src/Admin/GroupsScreen.php:493
 #: src/Admin/LessonQuestions.php:304
 msgid "Remove"
 msgstr ""
@@ -2300,8 +2301,8 @@ msgid "There is no course you may export."
 msgstr ""
 
 #: src/Admin/ExportArea.php:184
-#: src/Admin/GroupsScreen.php:425
-#: src/Admin/GroupsScreen.php:521
+#: src/Admin/GroupsScreen.php:475
+#: src/Admin/GroupsScreen.php:571
 #: src/Admin/ImportScreen.php:601
 #: src/Admin/SettingsFields.php:108
 #: src/Admin/SetupWizard.php:460
@@ -2545,301 +2546,310 @@ msgstr ""
 msgid "You are not allowed to manage groups."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:385
+#: src/Admin/GroupsScreen.php:389
 msgid "All groups"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:386
-#: src/Admin/GroupsScreen.php:424
+#: src/Admin/GroupsScreen.php:390
+#: src/Admin/GroupsScreen.php:474
 msgid "Owner"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:386
+#: src/Admin/GroupsScreen.php:390
 msgid "Seats used / total"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:386
+#: src/Admin/GroupsScreen.php:390
 msgid "Open invitations"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:386
+#: src/Admin/GroupsScreen.php:390
 msgid "Seats freed so far"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:391
+#: src/Admin/GroupsScreen.php:395
 msgid "No groups yet."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:417
+#: src/Admin/GroupsScreen.php:447
+#: src/Learner/NotesView.php:378
+msgid "Previous page"
+msgstr ""
+
+#: src/Admin/GroupsScreen.php:453
+msgid "Group pages"
+msgstr ""
+
+#: src/Admin/GroupsScreen.php:468
 msgid "This group does not exist."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:426
-#: src/Admin/GroupsScreen.php:520
+#: src/Admin/GroupsScreen.php:476
+#: src/Admin/GroupsScreen.php:570
 msgid "Seats"
 msgstr ""
 
 #. translators: 1: used, 2: total, 3: open invitations
-#: src/Admin/GroupsScreen.php:426
+#: src/Admin/GroupsScreen.php:476
 #, php-format
 msgid "%1$d of %2$d used (%3$d open invitations)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:428
-#: src/Admin/GroupsScreen.php:466
-#: src/Admin/GroupsScreen.php:530
+#: src/Admin/GroupsScreen.php:478
+#: src/Admin/GroupsScreen.php:516
+#: src/Admin/GroupsScreen.php:580
 #: src/Settings/EffectiveSettings.php:88
 msgid "Who may redeem an invitation"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:428
-#: src/Admin/GroupsScreen.php:530
+#: src/Admin/GroupsScreen.php:478
+#: src/Admin/GroupsScreen.php:580
 msgid "only the invited address"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:428
-#: src/Admin/GroupsScreen.php:466
-#: src/Admin/GroupsScreen.php:530
+#: src/Admin/GroupsScreen.php:478
+#: src/Admin/GroupsScreen.php:516
+#: src/Admin/GroupsScreen.php:580
 msgid "anyone with the link"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:433
+#: src/Admin/GroupsScreen.php:483
 msgid "New group link (shown only now, copy it):"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:435
+#: src/Admin/GroupsScreen.php:485
 #: src/Learner/GroupsView.php:276
 msgid "Members and invitations"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:435
+#: src/Admin/GroupsScreen.php:485
 msgid "Address"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:435
+#: src/Admin/GroupsScreen.php:485
 #: src/Learner/GroupsView.php:280
 msgid "Since"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:440
+#: src/Admin/GroupsScreen.php:490
 msgid "Send again"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:443
+#: src/Admin/GroupsScreen.php:493
 msgid "Confirm: remove member (their learning history stays)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:443
+#: src/Admin/GroupsScreen.php:493
 msgid "Confirm: withdraw invitation"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:443
+#: src/Admin/GroupsScreen.php:493
 msgid "Withdraw"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:449
+#: src/Admin/GroupsScreen.php:499
 msgid "This group has ended and can only be viewed."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:452
+#: src/Admin/GroupsScreen.php:502
 msgid "Reinstate the group"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:453
+#: src/Admin/GroupsScreen.php:503
 msgid "The group becomes active again. Members get their access back only while the group and their access are still valid; removed seats stay removed."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:454
+#: src/Admin/GroupsScreen.php:504
 msgid "Reason for reinstating (required)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:454
+#: src/Admin/GroupsScreen.php:504
 msgid "Reinstate group"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:459
+#: src/Admin/GroupsScreen.php:509
 msgid "Change the group"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:460
+#: src/Admin/GroupsScreen.php:510
 msgid "Email addresses (one per line, at most 200)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:460
+#: src/Admin/GroupsScreen.php:510
 msgid "Invite"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:461
+#: src/Admin/GroupsScreen.php:511
 msgid "Number of seats"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:461
+#: src/Admin/GroupsScreen.php:511
 msgid "Save seats"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:462
+#: src/Admin/GroupsScreen.php:512
 msgid "Preview a reduction to"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:462
+#: src/Admin/GroupsScreen.php:512
 msgid "Show affected seats"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:463
-#: src/Admin/GroupsScreen.php:528
+#: src/Admin/GroupsScreen.php:513
+#: src/Admin/GroupsScreen.php:578
 #: src/Admin/LearnersScreen.php:671
 msgid "Valid until (date, empty = unlimited)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:463
-#: src/Admin/GroupsScreen.php:528
+#: src/Admin/GroupsScreen.php:513
+#: src/Admin/GroupsScreen.php:578
 msgid "Confirm: unlimited"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:463
+#: src/Admin/GroupsScreen.php:513
 msgid "Save validity"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:464
-#: src/Admin/GroupsScreen.php:598
+#: src/Admin/GroupsScreen.php:514
+#: src/Admin/GroupsScreen.php:648
 #: src/Admin/LearnersScreen.php:868
 msgid "active"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:464
-#: src/Admin/GroupsScreen.php:599
+#: src/Admin/GroupsScreen.php:514
+#: src/Admin/GroupsScreen.php:649
 #: src/Admin/LearnersScreen.php:869
 msgid "suspended"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:464
+#: src/Admin/GroupsScreen.php:514
 msgid "ended (final)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:464
+#: src/Admin/GroupsScreen.php:514
 msgid "Confirm: ending is final and removes access of all members"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:464
+#: src/Admin/GroupsScreen.php:514
 msgid "Save status"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:465
+#: src/Admin/GroupsScreen.php:515
 msgid "New owner (user name, email or ID)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:465
+#: src/Admin/GroupsScreen.php:515
 msgid "Change owner"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:466
+#: src/Admin/GroupsScreen.php:516
 msgid "only the invited address (disables the group link)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:466
+#: src/Admin/GroupsScreen.php:516
 #: src/Admin/MailTextsScreen.php:481
 #: src/Learner/GroupsView.php:409
 #: src/Notification/NotificationPrefs.php:225
 msgid "Save"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:467
+#: src/Admin/GroupsScreen.php:517
 #: src/Learner/GroupsView.php:422
 msgid "Rename"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:469
+#: src/Admin/GroupsScreen.php:519
 msgid "A new link replaces the old one at once."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:469
+#: src/Admin/GroupsScreen.php:519
 msgid "Create new group link"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:492
+#: src/Admin/GroupsScreen.php:542
 msgid "No member or invitation is affected."
 msgstr ""
 
 #. translators: %d: affected seats
-#: src/Admin/GroupsScreen.php:495
+#: src/Admin/GroupsScreen.php:545
 #, php-format
 msgid "This affects %d seat:"
 msgid_plural "This affects %d seats:"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/GroupsScreen.php:500
+#: src/Admin/GroupsScreen.php:550
 msgid "Confirm: remove these seats"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:519
+#: src/Admin/GroupsScreen.php:569
 msgid "Owner (user name, email or ID)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:531
+#: src/Admin/GroupsScreen.php:581
 msgid "Note (optional, for example the order number)"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:533
+#: src/Admin/GroupsScreen.php:583
 msgid "Create group"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:564
+#: src/Admin/GroupsScreen.php:614
 msgid "The group, seat or account was not found."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:565
+#: src/Admin/GroupsScreen.php:615
 msgid "Please check the entries: name, owner, seats (at least 1), courses and date are required."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:567
+#: src/Admin/GroupsScreen.php:617
 msgid "Groups are switched off. Switch them on in the settings (Enrollment) or for the course."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:568
+#: src/Admin/GroupsScreen.php:618
 msgid "The group is busy. Please try again in a moment."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:569
+#: src/Admin/GroupsScreen.php:619
 msgid "The group was changed in the meantime or has ended. Reload the page."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:570
+#: src/Admin/GroupsScreen.php:620
 msgid "This invitation was already sent again three times."
 msgstr ""
 
 #. translators: %d: affected seats
-#: src/Admin/GroupsScreen.php:572
+#: src/Admin/GroupsScreen.php:622
 #, php-format
 msgid "Please confirm the change (tick the confirmation box). Affected seats: %d."
 msgstr ""
 
 #. translators: %d: affected entries
-#: src/Admin/GroupsScreen.php:576
+#: src/Admin/GroupsScreen.php:626
 #, php-format
 msgid "Saved. Affected entries: %d."
 msgstr ""
 
 #. translators: 1: invited, 2: invalid addresses, 3: no free seat
-#: src/Admin/GroupsScreen.php:580
+#: src/Admin/GroupsScreen.php:630
 #, php-format
 msgid "Invited: %1$d. Invalid addresses: %2$d. Without a free seat: %3$d."
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:600
+#: src/Admin/GroupsScreen.php:650
 #: src/Admin/LearnersScreen.php:873
 msgid "ended"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:613
+#: src/Admin/GroupsScreen.php:663
 msgid "member"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:614
+#: src/Admin/GroupsScreen.php:664
 msgid "invited"
 msgstr ""
 
-#: src/Admin/GroupsScreen.php:615
+#: src/Admin/GroupsScreen.php:665
 msgid "invitation expired"
 msgstr ""
 
@@ -11790,10 +11800,6 @@ msgstr ""
 #: src/Learner/NotesView.php:351
 #, php-format
 msgid "At least %s characters. Leave the field empty to see all notes."
-msgstr ""
-
-#: src/Learner/NotesView.php:378
-msgid "Previous page"
 msgstr ""
 
 #. translators: 1: current page, 2: number of pages
