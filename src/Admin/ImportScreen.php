@@ -471,7 +471,7 @@ final class ImportScreen {
 		if ( array() !== $top ) {
 			$html .= '<h3>' . esc_html__( 'Most frequent problems', 'course-captain' ) . '</h3><ul>';
 			foreach ( $top as $rule => $count ) {
-				$html .= '<li>' . esc_html( sprintf( /* translators: 1: rule, 2: count */ __( '%1$s: %2$d times', 'course-captain' ), (string) $rule, (int) $count ) ) . '</li>';
+				$html .= '<li>' . esc_html( sprintf( /* translators: 1: rule, 2: count (PB-RV3-24) */ _n( '%1$s: %2$s time', '%1$s: %2$s times', (int) $count, 'course-captain' ), (string) $rule, number_format_i18n( (int) $count ) ) ) . '</li>';
 			}
 			$html .= '</ul>';
 		}

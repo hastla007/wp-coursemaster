@@ -159,11 +159,12 @@ final class UninstallManifest {
 	);
 
 	/**
-	 * Exact transient names: the cached storage self test (R0-10 §4.4).
+	 * Exact transient names: the cached storage self test (R0-10 §4.4) and the
+	 * cached connector notices (PB-RV3-09).
 	 *
 	 * @var list<string>
 	 */
-	public const TRANSIENTS = array( 'course_captain_storage_selftest' );
+	public const TRANSIENTS = array( 'course_captain_storage_selftest', 'course_captain_connector_notices' );
 
 	/**
 	 * Network-wide user meta keys: only the legacy keys written before

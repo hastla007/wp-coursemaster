@@ -401,12 +401,26 @@ final class EffectiveSettings {
 	 * @return array<string, mixed>|null
 	 */
 	public static function revision_settings( int $course ): ?array {
-		$row = CoursePublisher::current()->current_revision( $course );
-		if ( null === $row ) {
+		if ( $course <= 0 ) {
 			return null;
 		}
-		$structure = json_decode( (string) $row['structure'], true );
-		return is_array( $structure ) && is_array( $structure['settings'] ?? null ) ? $structure['settings'] : array();
+		// PB-RV3-08 (R0-21 §3.1): "current published revision per course" is K1g. Publishing,
+		// archiving and repairs bump the course generation, so a hit is never stale; with a
+		// non-persistent object cache this is still the per-request memo.
+		// Inside a transaction the revision may still roll back: read without caching.
+		$load  = static function () use ( $course ): array {
+			$json = CoursePublisher::current()->current_structure( $course );
+			if ( null === $json ) {
+				return array( 'none' => true );
+			}
+			$structure = json_decode( $json, true );
+			return array( 'settings' => is_array( $structure ) && is_array( $structure['settings'] ?? null ) ? $structure['settings'] : array() );
+		};
+		$value = Database::current()->in_transaction() ? $load() : \CourseCaptain\Cache\CacheStore::shared( 'revset:' . $course, $load, $course );
+		if ( ! is_array( $value ) || isset( $value['none'] ) ) {
+			return null;
+		}
+		return is_array( $value['settings'] ?? null ) ? $value['settings'] : array();
 	}
 
 	/**

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T20:27:15+00:00\n"
+"POT-Creation-Date: 2026-12-08T21:39:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -20,7 +20,7 @@ msgstr ""
 #: course-captain.php:9
 #: src/Admin/EditorScreens.php:79
 #: src/Admin/Notices.php:121
-#: src/Notification/NotificationService.php:1263
+#: src/Notification/NotificationService.php:1267
 #: src/Ops/Compatibility.php:571
 #: src/Ops/ConnectorScreen.php:418
 #: src/Ops/HealthChecks.php:340
@@ -207,7 +207,7 @@ msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:227
 #: src/Admin/EditorScreens.php:154
-#: src/Admin/EditorScreens.php:342
+#: src/Admin/EditorScreens.php:346
 #: src/Admin/ExamsScreen.php:686
 #: src/Admin/ExamsScreen.php:923
 #: src/Admin/ImportScreen.php:583
@@ -314,7 +314,7 @@ msgstr ""
 msgid "%1$s to %2$s"
 msgstr ""
 
-#: src/Admin/AdminUi.php:132
+#: src/Admin/AdminUi.php:133
 #: src/Admin/CertificatesScreen.php:390
 #: src/Admin/CountryProfilePanel.php:231
 #: src/Admin/GroupsScreen.php:562
@@ -330,31 +330,29 @@ msgstr ""
 msgid "The form has expired. Reload the page and try again."
 msgstr ""
 
-#: src/Admin/AdminUi.php:133
+#: src/Admin/AdminUi.php:134
 #: src/Admin/CertificatesScreen.php:391
 #: src/Admin/GroupsScreen.php:563
 #: src/Ops/OpsScreen.php:352
 msgid "You are not allowed to run this action."
 msgstr ""
 
-#: src/Admin/AdminUi.php:134
+#: src/Admin/AdminUi.php:135
 msgid "The item was not found. It may have been removed."
 msgstr ""
 
-#: src/Admin/AdminUi.php:135
+#: src/Admin/AdminUi.php:136
 msgid "Not saved: please correct the marked entries."
 msgstr ""
 
-#: src/Admin/AdminUi.php:136
+#: src/Admin/AdminUi.php:137
 msgid "Not saved: please check the entries."
 msgstr ""
 
-#. translators: %s: error code
-#: src/Admin/AdminUi.php:142
-#: src/Admin/CertificatesScreen.php:399
-#: src/Admin/GroupsScreen.php:584
+#. translators: %s: error code, e.g. ccap_db_busy
+#: src/Admin/AdminUi.php:156
 #, php-format
-msgid "The action failed (%s)."
+msgid "(Support reference: %s)"
 msgstr ""
 
 #: src/Admin/AuthoringRoutes.php:173
@@ -404,7 +402,7 @@ msgid "%s is already in the last position."
 msgstr ""
 
 #: src/Admin/BuilderUi.php:118
-#: src/Admin/EditorScreens.php:197
+#: src/Admin/EditorScreens.php:198
 #: src/Admin/PreviewScreen.php:52
 #: src/Admin/PreviewScreen.php:85
 #: src/Admin/PreviewScreen.php:98
@@ -807,6 +805,13 @@ msgstr ""
 msgid "The certificate or evidence was not found."
 msgstr ""
 
+#. translators: %s: error code
+#: src/Admin/CertificatesScreen.php:399
+#: src/Admin/GroupsScreen.php:584
+#, php-format
+msgid "The action failed (%s)."
+msgstr ""
+
 #: src/Admin/CountryProfilePanel.php:58
 msgid "Website language (WordPress; also sets number and date formats)"
 msgstr ""
@@ -1025,7 +1030,7 @@ msgid "Published (UTC)"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:45
-#: src/Admin/EditorScreens.php:200
+#: src/Admin/EditorScreens.php:201
 #: src/Admin/QuestionsScreen.php:1105
 #: src/Admin/QuestionsScreen.php:1286
 msgid "Kind of change"
@@ -1037,7 +1042,7 @@ msgid "Correction"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:48
-#: src/Admin/EditorScreens.php:202
+#: src/Admin/EditorScreens.php:203
 msgid "Content change"
 msgstr ""
 
@@ -1493,193 +1498,226 @@ msgstr ""
 msgid "Modules of this course"
 msgstr ""
 
-#. translators: %d: lesson count
 #: src/Admin/EditorScreens.php:154
-#: src/Admin/EditorScreens.php:161
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/ModuleLessons.php:68
 msgid "Position"
 msgstr ""
 
+#. translators: %s: title of the question or lesson
 #: src/Admin/EditorScreens.php:154
-#: src/Admin/EditorScreens.php:162
+#: src/Admin/EditorScreens.php:163
 msgid "Required"
 msgstr ""
 
 #. translators: %d: lesson count
-#: src/Admin/EditorScreens.php:160
+#: src/Admin/EditorScreens.php:161
 #, php-format
 msgid "%d lesson"
 msgid_plural "%d lessons"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/EditorScreens.php:163
+#. translators: %s: title of the question or lesson
+#: src/Admin/EditorScreens.php:162
+#: src/Admin/LessonQuestions.php:323
+#: src/Admin/ModuleLessons.php:79
+#, php-format
+msgid "Position of %s"
+msgstr ""
+
+#: src/Admin/EditorScreens.php:164
 msgid "Remove from course"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:178
+#: src/Admin/EditorScreens.php:179
 #: src/Course/PostTypes.php:73
 msgid "Add module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:178
-#: src/Admin/EditorScreens.php:342
+#: src/Admin/EditorScreens.php:179
+#: src/Admin/EditorScreens.php:346
 #: src/Admin/LessonQuestions.php:366
 msgid "— none —"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:184
+#: src/Admin/EditorScreens.php:185
 msgid "Changes apply to the draft. Learners keep their published revision until you publish again."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:195
+#: src/Admin/EditorScreens.php:196
 msgid "Not published yet."
 msgstr ""
 
 #. translators: %d: revision number
-#: src/Admin/EditorScreens.php:195
+#: src/Admin/EditorScreens.php:196
 #, php-format
 msgid "Published revision: %d"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:201
+#: src/Admin/EditorScreens.php:202
 msgid "Correction (no effect on progress)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:203
+#: src/Admin/EditorScreens.php:204
 msgid "Note for learners (optional)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:208
+#: src/Admin/EditorScreens.php:209
 msgid "Publish a new revision when saving"
 msgstr ""
 
-#. translators: 1: blockers, 2: warnings, 3: notices
-#: src/Admin/EditorScreens.php:254
+#. translators: %s: number of blockers
+#: src/Admin/EditorScreens.php:256
+#: src/Admin/SetupWizard.php:953
 #, php-format
-msgid "Check: %1$d blockers, %2$d warnings, %3$d notes"
+msgid "%s blocker"
+msgid_plural "%s blockers"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of warnings
+#: src/Admin/EditorScreens.php:258
+#: src/Admin/SetupWizard.php:955
+#, php-format
+msgid "%s warning"
+msgid_plural "%s warnings"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of notes
+#: src/Admin/EditorScreens.php:260
+#, php-format
+msgid "%s note"
+msgid_plural "%s notes"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 0 notes"
+#: src/Admin/EditorScreens.php:263
+#, php-format
+msgid "Check: %s"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:261
+#: src/Admin/EditorScreens.php:265
 msgid "Blocker"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:262
+#: src/Admin/EditorScreens.php:266
 #: src/Admin/Notices.php:149
 #: src/Ops/OpsStatus.php:154
 msgid "Warning"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:263
+#: src/Admin/EditorScreens.php:267
 #: src/Admin/Notices.php:149
 msgid "Note"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:268
+#: src/Admin/EditorScreens.php:272
 msgid "Read:"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:301
+#: src/Admin/EditorScreens.php:305
 msgid "Check rights"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:303
+#: src/Admin/EditorScreens.php:307
 msgid "Please inform the course administration."
 msgstr ""
 
 #. translators: %s: module or lesson title
-#: src/Admin/EditorScreens.php:316
+#: src/Admin/EditorScreens.php:320
 #, php-format
 msgid "Edit \"%s\""
 msgstr ""
 
 #. translators: %d: module ID
-#: src/Admin/EditorScreens.php:345
+#: src/Admin/EditorScreens.php:349
 #, php-format
 msgid "Module without title (#%d)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:349
+#: src/Admin/EditorScreens.php:353
 #: src/Admin/ModuleLessons.php:68
 msgid "Activity type"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:354
+#: src/Admin/EditorScreens.php:358
 msgid "Settings (JSON)"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:356
+#: src/Admin/EditorScreens.php:360
 msgid "Completion rule"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:356
+#: src/Admin/EditorScreens.php:360
 msgid "Leave empty for the default rule of the type."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:357
+#: src/Admin/EditorScreens.php:361
 msgid "The order of lessons in a module follows the \"Order\" field in the page attributes. Use \"Preview\" to see the lesson as a learner."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:406
+#: src/Admin/EditorScreens.php:410
 msgid "The module list was changed by an earlier save. Only an added module was saved; reload the page to change positions or remove modules."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:437
+#: src/Admin/EditorScreens.php:441
 msgid "Not published again: this revision was already published by an earlier save. Tick \"Publish a new revision when saving\" again to publish another revision."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:516
+#: src/Admin/EditorScreens.php:520
 msgid "Preview: put the lesson into a module of a course first."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:516
+#: src/Admin/EditorScreens.php:520
 msgid "Preview: add the module to a course first."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:522
+#: src/Admin/EditorScreens.php:526
 msgid "Add another lesson to this module"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:526
+#: src/Admin/EditorScreens.php:530
 msgid "Compare or restore earlier text versions"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Admin/EditorScreens.php:559
+#: src/Admin/EditorScreens.php:563
 #, php-format
 msgid "Duplicate the course \"%s\" as a draft"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:560
 #: src/Admin/EditorScreens.php:564
+#: src/Admin/EditorScreens.php:568
 #: src/Admin/QuestionsScreen.php:1117
 msgid "Duplicate"
 msgstr ""
 
-#: src/Admin/EditorScreens.php:581
+#: src/Admin/EditorScreens.php:585
 msgid "The item could not be duplicated."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:600
+#: src/Admin/EditorScreens.php:604
 #: src/Rest/RestContract.php:290
 msgid "The course contains imported content from another source. Such courses cannot be duplicated, because the copy would lose the rights check of that content."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:601
+#: src/Admin/EditorScreens.php:605
 msgid "The course could not be duplicated."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:636
+#: src/Admin/EditorScreens.php:640
 msgid "The course was duplicated as a draft. Learners, access and progress were not copied."
 msgstr ""
 
-#: src/Admin/EditorScreens.php:639
+#: src/Admin/EditorScreens.php:643
 msgid "The course was created from the template as a draft. Replace the placeholder texts before you publish it."
 msgstr ""
 
 #. translators: %s: error details
-#: src/Admin/EditorScreens.php:773
+#: src/Admin/EditorScreens.php:777
 #, php-format
 msgid "Not saved: %s"
 msgstr ""
@@ -3172,11 +3210,13 @@ msgstr ""
 msgid "Most frequent problems"
 msgstr ""
 
-#. translators: 1: rule, 2: count
+#. translators: 1: rule, 2: count (PB-RV3-24)
 #: src/Admin/ImportScreen.php:474
 #, php-format
-msgid "%1$s: %2$d times"
-msgstr ""
+msgid "%1$s: %2$s time"
+msgid_plural "%1$s: %2$s times"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Admin/ImportScreen.php:481
 msgid "Error report:"
@@ -3680,14 +3720,14 @@ msgstr ""
 
 #: src/Admin/LearnersScreen.php:803
 #: src/Admin/LearnersScreen.php:987
-#: src/Learner/LearningArea.php:932
+#: src/Learner/LearningArea.php:999
 #: src/Progress/ProgressDimensions.php:324
 msgid "completed"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:803
 #: src/Admin/LearnersScreen.php:986
-#: src/Learner/LearningArea.php:932
+#: src/Learner/LearningArea.php:999
 #: src/Progress/ProgressDimensions.php:323
 msgid "in progress"
 msgstr ""
@@ -3839,7 +3879,7 @@ msgid "group"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:985
-#: src/Learner/LearningArea.php:932
+#: src/Learner/LearningArea.php:999
 #: src/Progress/ProgressDimensions.php:322
 msgid "not started"
 msgstr ""
@@ -3903,13 +3943,6 @@ msgstr ""
 
 #: src/Admin/LessonQuestions.php:320
 msgid "learners do not see it yet"
-msgstr ""
-
-#. translators: %s: title of the question or lesson
-#: src/Admin/LessonQuestions.php:323
-#: src/Admin/ModuleLessons.php:79
-#, php-format
-msgid "Position of %s"
 msgstr ""
 
 #. translators: %s: title of the question or lesson
@@ -4012,7 +4045,7 @@ msgid "Back to the email settings"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:276
-#: src/Learner/LearningArea.php:357
+#: src/Learner/LearningArea.php:359
 msgid "Group invitation"
 msgstr ""
 
@@ -4491,7 +4524,7 @@ msgid "Back to the course editor"
 msgstr ""
 
 #: src/Admin/PreviewScreen.php:129
-#: src/Learner/LearningArea.php:725
+#: src/Learner/LearningArea.php:727
 msgid "Course contents"
 msgstr ""
 
@@ -6569,7 +6602,7 @@ msgstr[1] ""
 #: src/Admin/SettingsScreen.php:614
 #: src/Admin/SettingsScreen.php:841
 #: src/Admin/SetupWizard.php:724
-#: src/Admin/SetupWizard.php:992
+#: src/Admin/SetupWizard.php:996
 msgid "This change needs a confirmation. Save again and confirm the dialog."
 msgstr ""
 
@@ -6623,7 +6656,7 @@ msgstr ""
 
 #. translators: %s: reason given for the lock
 #: src/Admin/SettingLocksScreen.php:186
-#: src/Learner/LearningArea.php:922
+#: src/Learner/LearningArea.php:989
 msgid "Locked"
 msgstr ""
 
@@ -7634,7 +7667,7 @@ msgid "The course check always reports videos without a transcript. With this bo
 msgstr ""
 
 #: src/Admin/SettingsFields.php:539
-#: src/Learner/LearningArea.php:495
+#: src/Learner/LearningArea.php:497
 msgid "Accessibility statement"
 msgstr ""
 
@@ -7926,7 +7959,7 @@ msgstr ""
 
 #: src/Admin/SettingsFields.php:716
 #: src/Course/CourseTemplates.php:228
-#: src/Learner/LearningArea.php:705
+#: src/Learner/LearningArea.php:707
 #: src/Learner/LessonView.php:339
 #: src/Learner/TrainerView.php:441
 msgid "Practice"
@@ -9391,41 +9424,49 @@ msgstr ""
 msgid "Course title (required for the skeleton)"
 msgstr ""
 
-#. translators: 1: blockers, 2: warnings, 3: OK checks
-#: src/Admin/SetupWizard.php:952
+#. translators: %s: number of passed checks
+#: src/Admin/SetupWizard.php:957
 #, php-format
-msgid "Check finished: %1$d blockers, %2$d warnings, %3$d OK."
+msgid "%s check OK"
+msgid_plural "%s checks OK"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 5 checks OK"
+#: src/Admin/SetupWizard.php:960
+#, php-format
+msgid "Check finished: %s."
 msgstr ""
 
-#: src/Admin/SetupWizard.php:959
+#: src/Admin/SetupWizard.php:963
 msgid "Blockers"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:960
+#: src/Admin/SetupWizard.php:964
 msgid "Warnings"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:961
+#: src/Admin/SetupWizard.php:965
 msgid "Notes"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:962
+#: src/Admin/SetupWizard.php:966
 #: src/Ops/OpsStatus.php:156
 msgid "OK"
 msgstr ""
 
 #. translators: 1: group heading, 2: count
-#: src/Admin/SetupWizard.php:974
+#: src/Admin/SetupWizard.php:978
 #, php-format
 msgid "%1$s (%2$d)"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:977
+#: src/Admin/SetupWizard.php:981
 #: src/Ops/OpsScreen.php:469
 msgid "Check again"
 msgstr ""
 
-#: src/Admin/SetupWizard.php:978
+#: src/Admin/SetupWizard.php:982
 msgid "Finish setup"
 msgstr ""
 
@@ -9469,7 +9510,7 @@ msgstr[1] ""
 
 #. translators: %s: number of lessons
 #: src/Admin/TemplatesScreen.php:141
-#: src/Learner/LearningArea.php:812
+#: src/Learner/LearningArea.php:822
 #, php-format
 msgid "%s lesson"
 msgid_plural "%s lessons"
@@ -10541,65 +10582,65 @@ msgstr ""
 msgid "Submit assignment"
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:99
+#: src/Learner/CodeRedeemView.php:104
 msgid "Enter the access code you received, for example on a voucher or in an order confirmation. Redeeming the code adds the course to your learning area."
 msgstr ""
 
 #. translators: %s: course title
-#: src/Learner/CodeRedeemView.php:102
+#: src/Learner/CodeRedeemView.php:107
 #, php-format
 msgid "The code will be redeemed for the course “%s”."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:116
+#: src/Learner/CodeRedeemView.php:121
 msgid "Access code"
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:118
+#: src/Learner/CodeRedeemView.php:125
 msgid "Spaces at the beginning and at the end are ignored. The code is checked by the connected plugin that issued it."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:119
-#: src/Learner/CodeRedeemView.php:124
-#: src/Learner/LearningArea.php:410
+#: src/Learner/CodeRedeemView.php:126
+#: src/Learner/CodeRedeemView.php:131
+#: src/Learner/LearningArea.php:412
 msgid "Redeem code"
 msgstr ""
 
 #. translators: %s: course title
-#: src/Learner/CodeRedeemView.php:196
+#: src/Learner/CodeRedeemView.php:205
 #, php-format
 msgid "Go to the course “%s”"
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:208
+#: src/Learner/CodeRedeemView.php:217
 msgid "Your code has been redeemed. You now have access to the course."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:209
+#: src/Learner/CodeRedeemView.php:218
 msgid "You have already redeemed this code. Your access stays as it is; nothing was redeemed twice."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:210
+#: src/Learner/CodeRedeemView.php:219
 msgid "Your code has been accepted and is being confirmed. You get access as soon as the confirmation arrives; you do not need to enter the code again. The status is shown on this page and in “My learning”."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:211
+#: src/Learner/CodeRedeemView.php:220
 msgid "Your code is already being redeemed. Please reload this page in a moment to see the result."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:212
+#: src/Learner/CodeRedeemView.php:221
 msgid "Checking your code …"
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:213
+#: src/Learner/CodeRedeemView.php:222
 msgid "The code could not be redeemed. Please try again later."
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:214
+#: src/Learner/CodeRedeemView.php:223
 msgid "Go to the course"
 msgstr ""
 
-#: src/Learner/CodeRedeemView.php:243
+#: src/Learner/CodeRedeemView.php:252
 msgid "Courses unlocked with a code"
 msgstr ""
 
@@ -10991,7 +11032,7 @@ msgid "Courses: %s"
 msgstr ""
 
 #: src/Learner/GroupsView.php:102
-#: src/Learner/LearningArea.php:410
+#: src/Learner/LearningArea.php:412
 msgid "My groups"
 msgstr ""
 
@@ -11330,208 +11371,209 @@ msgstr ""
 msgid "Open the course %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:325
-#: src/Learner/LearningArea.php:373
-#: src/Learner/LearningArea.php:410
+#: src/Learner/LearningArea.php:327
+#: src/Learner/LearningArea.php:375
+#: src/Learner/LearningArea.php:412
 #: src/Learner/LessonView.php:257
 msgid "My learning"
 msgstr ""
 
-#: src/Learner/LearningArea.php:363
+#: src/Learner/LearningArea.php:365
 msgid "This lesson is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:363
+#: src/Learner/LearningArea.php:365
 msgid "This course is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:365
+#: src/Learner/LearningArea.php:367
 msgid "This group is not available."
 msgstr ""
 
-#: src/Learner/LearningArea.php:410
+#: src/Learner/LearningArea.php:412
 msgid "Skip to content"
 msgstr ""
 
-#: src/Learner/LearningArea.php:410
+#: src/Learner/LearningArea.php:412
 #: src/Learner/NotesView.php:88
 #: src/Learner/NotesView.php:410
 msgid "My notes"
 msgstr ""
 
-#: src/Learner/LearningArea.php:500
+#: src/Learner/LearningArea.php:502
 msgid "Legal information"
 msgstr ""
 
-#: src/Learner/LearningArea.php:513
+#: src/Learner/LearningArea.php:515
 msgid "Find courses in the catalogue"
 msgstr ""
 
-#: src/Learner/LearningArea.php:515
+#: src/Learner/LearningArea.php:517
+#: src/Learner/LearningArea.php:792
 msgid "You are not enrolled in any course yet."
 msgstr ""
 
-#: src/Learner/LearningArea.php:521
+#: src/Learner/LearningArea.php:523
 msgid "Progress:"
 msgstr ""
 
-#: src/Learner/LearningArea.php:521
+#: src/Learner/LearningArea.php:523
 msgid "Course progress"
 msgstr ""
 
 #. translators: %s: percentage, e.g. "75 %"
-#: src/Learner/LearningArea.php:521
-#: src/Learner/LearningArea.php:815
+#: src/Learner/LearningArea.php:523
+#: src/Learner/LearningArea.php:825
 #, php-format
 msgid "%s completed"
 msgstr ""
 
 #. translators: %s: lesson title
-#: src/Learner/LearningArea.php:523
+#: src/Learner/LearningArea.php:525
 #, php-format
 msgid "Continue: %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:555
+#: src/Learner/LearningArea.php:557
 msgid "You have joined the group. The group courses are listed below."
 msgstr ""
 
-#: src/Learner/LearningArea.php:569
+#: src/Learner/LearningArea.php:571
 msgid "You are enrolled. You can start learning now."
 msgstr ""
 
-#: src/Learner/LearningArea.php:573
+#: src/Learner/LearningArea.php:575
 msgid "Please tick the required confirmations to enroll."
 msgstr ""
 
-#: src/Learner/LearningArea.php:600
+#: src/Learner/LearningArea.php:602
 msgid "Access to this course"
 msgstr ""
 
-#: src/Learner/LearningArea.php:603
+#: src/Learner/LearningArea.php:605
 msgid "Enrollment for this course is closed. New learners cannot enroll at the moment; people who are already enrolled keep their access."
 msgstr ""
 
-#: src/Learner/LearningArea.php:606
+#: src/Learner/LearningArea.php:608
 msgid "Access to this course is granted by the course administration. Please contact them if you want to take part."
 msgstr ""
 
 #. translators: %s: number of days
-#: src/Learner/LearningArea.php:613
+#: src/Learner/LearningArea.php:615
 #, php-format
 msgid "You can enroll yourself for free and get access at once. The access is valid for %s day."
 msgid_plural "You can enroll yourself for free and get access at once. The access is valid for %s days."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/LearningArea.php:616
+#: src/Learner/LearningArea.php:618
 msgid "You can enroll yourself for free and get access at once."
 msgstr ""
 
-#: src/Learner/LearningArea.php:620
+#: src/Learner/LearningArea.php:622
 msgid "Enroll for free"
 msgstr ""
 
-#: src/Learner/LearningArea.php:636
+#: src/Learner/LearningArea.php:638
 msgid "Required confirmations"
 msgstr ""
 
-#: src/Learner/LearningArea.php:676
+#: src/Learner/LearningArea.php:678
 msgid "Do you have an access code for this course? Redeem it here."
 msgstr ""
 
-#: src/Learner/LearningArea.php:706
+#: src/Learner/LearningArea.php:708
 msgid "Practice overview and learning stages"
 msgstr ""
 
-#: src/Learner/LearningArea.php:707
+#: src/Learner/LearningArea.php:709
 #: src/Learner/TrainerView.php:130
 #: src/Learner/TrainerView.php:436
 msgid "Smart practice"
 msgstr ""
 
-#: src/Learner/LearningArea.php:708
+#: src/Learner/LearningArea.php:710
 #: src/Learner/TrainerView.php:132
 #: src/Learner/TrainerView.php:437
 msgid "Practise mistakes"
 msgstr ""
 
-#: src/Learner/LearningArea.php:709
+#: src/Learner/LearningArea.php:711
 #: src/Learner/TrainerView.php:136
 #: src/Learner/TrainerView.php:438
 #: src/Progress/CourseReport.php:126
 msgid "Due reviews"
 msgstr ""
 
-#: src/Learner/LearningArea.php:710
+#: src/Learner/LearningArea.php:712
 #: src/Learner/TrainerView.php:133
 #: src/Learner/TrainerView.php:439
 msgid "Practise exam mistakes"
 msgstr ""
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:821
+#: src/Learner/LearningArea.php:831
 #, php-format
 msgid "Enroll in %s for free"
 msgstr ""
 
 #. translators: %s: course
-#: src/Learner/LearningArea.php:824
+#: src/Learner/LearningArea.php:834
 #, php-format
 msgid "Open %s in the learning area"
 msgstr ""
 
-#: src/Learner/LearningArea.php:840
+#: src/Learner/LearningArea.php:907
 msgid "Go to the learning area"
 msgstr ""
 
-#: src/Learner/LearningArea.php:893
+#: src/Learner/LearningArea.php:960
 msgid "Access active"
 msgstr ""
 
-#: src/Learner/LearningArea.php:894
+#: src/Learner/LearningArea.php:961
 msgid "Partial access"
 msgstr ""
 
-#: src/Learner/LearningArea.php:895
+#: src/Learner/LearningArea.php:962
 msgid "Access pending"
 msgstr ""
 
-#: src/Learner/LearningArea.php:896
+#: src/Learner/LearningArea.php:963
 msgid "Access suspended"
 msgstr ""
 
-#: src/Learner/LearningArea.php:897
+#: src/Learner/LearningArea.php:964
 msgid "Access expired"
 msgstr ""
 
-#: src/Learner/LearningArea.php:898
+#: src/Learner/LearningArea.php:965
 msgid "No access"
 msgstr ""
 
 #. translators: %s: date
-#: src/Learner/LearningArea.php:913
+#: src/Learner/LearningArea.php:980
 #, php-format
 msgid "Available from %s"
 msgstr ""
 
-#: src/Learner/LearningArea.php:916
+#: src/Learner/LearningArea.php:983
 msgid "Locked: no access"
 msgstr ""
 
-#: src/Learner/LearningArea.php:917
+#: src/Learner/LearningArea.php:984
 msgid "Locked: not part of the preview"
 msgstr ""
 
-#: src/Learner/LearningArea.php:918
+#: src/Learner/LearningArea.php:985
 msgid "Locked: not yet released"
 msgstr ""
 
-#: src/Learner/LearningArea.php:919
+#: src/Learner/LearningArea.php:986
 msgid "Locked: complete the previous steps first"
 msgstr ""
 
-#: src/Learner/LearningArea.php:920
+#: src/Learner/LearningArea.php:987
 msgid "Locked during your running exam"
 msgstr ""
 
@@ -12453,45 +12495,45 @@ msgid "Assignment graded"
 msgstr ""
 
 #. translators: %s: subject of the mail
-#: src/Notification/NotificationService.php:1133
+#: src/Notification/NotificationService.php:1137
 #, php-format
 msgid "[Test] %s"
 msgstr ""
 
-#: src/Notification/NotificationService.php:1227
+#: src/Notification/NotificationService.php:1231
 msgid "Course Captain mail delivery"
 msgstr ""
 
 #. translators: %s: outbound mode on, catch or off
-#: src/Notification/NotificationService.php:1246
+#: src/Notification/NotificationService.php:1250
 #, php-format
 msgid "Course Captain mails are delivered (mode: %s)."
 msgstr ""
 
 #. translators: 1: failed mails, 2: waiting mails
-#: src/Notification/NotificationService.php:1250
+#: src/Notification/NotificationService.php:1254
 #, php-format
 msgid "Course Captain mail delivery has problems: %1$s failed in 24 hours, %2$s waiting longer than one hour."
 msgstr ""
 
-#: src/Notification/NotificationService.php:1253
+#: src/Notification/NotificationService.php:1257
 msgid "The catch address for Course Captain mails is invalid; outbound mails are switched off."
 msgstr ""
 
 #. translators: %s: number of failed mails
-#: src/Notification/NotificationService.php:1255
+#: src/Notification/NotificationService.php:1259
 #, php-format
 msgid "%s Course Captain mail failed in the last 24 hours."
 msgid_plural "%s Course Captain mails failed in the last 24 hours."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Notification/NotificationService.php:1266
+#: src/Notification/NotificationService.php:1270
 msgid "Mails are handed to WordPress (wp_mail); an SMTP plugin stays in charge of delivery."
 msgstr ""
 
 #. translators: %s: number of failed mails
-#: src/Notification/NotificationService.php:1289
+#: src/Notification/NotificationService.php:1293
 #, php-format
 msgid "%s Course Captain message could not be sent in the last 24 hours. Check the mail settings or your SMTP plugin."
 msgid_plural "%s Course Captain messages could not be sent in the last 24 hours. Check the mail settings or your SMTP plugin."
@@ -13285,45 +13327,45 @@ msgid "Without intl, texts are not normalised: certificate checksums and import 
 msgstr ""
 
 #. translators: 1: connector ID, 2: state and reason, 3: error class, 4: error code, 5: correlation ID
-#: src/Ops/ConnectorAlerts.php:132
+#: src/Ops/ConnectorAlerts.php:137
 #, php-format
 msgid "- %1$s: %2$s, error class %3$s, error code %4$s, process %5$s"
 msgstr ""
 
 #. translators: %s: site name
-#: src/Ops/ConnectorAlerts.php:156
+#: src/Ops/ConnectorAlerts.php:161
 #, php-format
 msgid "[%s] Course Captain: a connector needs attention"
 msgstr ""
 
-#: src/Ops/ConnectorAlerts.php:157
+#: src/Ops/ConnectorAlerts.php:162
 msgid "Course Captain stopped delivering events to the following connectors because they failed repeatedly. Course Captain itself keeps working; existing access stays in place."
 msgstr ""
 
 #. translators: %s: link to the system status page
-#: src/Ops/ConnectorAlerts.php:159
+#: src/Ops/ConnectorAlerts.php:164
 #, php-format
 msgid "Details and repair actions: %s"
 msgstr ""
 
-#: src/Ops/ConnectorAlerts.php:160
+#: src/Ops/ConnectorAlerts.php:165
 msgid "This message contains no personal data. Further alerts are bundled and sent at most once a day."
 msgstr ""
 
 #. translators: 1: connector ID, 2: state reason
-#: src/Ops/ConnectorAlerts.php:213
+#: src/Ops/ConnectorAlerts.php:228
 #, php-format
 msgid "The connector %1$s failed (%2$s). Course Captain stopped delivering events to it until the cause is fixed. See System status > Integrations."
 msgstr ""
 
 #. translators: %s: connector ID
-#: src/Ops/ConnectorAlerts.php:221
+#: src/Ops/ConnectorAlerts.php:236
 #, php-format
 msgid "The connector %s has been paused for more than 7 days. Waiting events are discarded after 30 days."
 msgstr ""
 
 #. translators: 1: number of events, 2: connector ID
-#: src/Ops/ConnectorAlerts.php:229
+#: src/Ops/ConnectorAlerts.php:244
 #, php-format
 msgid "%1$s event for the connector %2$s could not be delivered for more than 24 hours. Retry or discard it under System status > Integrations."
 msgid_plural "%1$s events for the connector %2$s could not be delivered for more than 24 hours. Retry or discard them under System status > Integrations."

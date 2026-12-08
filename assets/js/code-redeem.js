@@ -13,6 +13,10 @@
  *   the key (the route released it, a retry is the same request).
  * - A network error, an expired REST nonce or a missing route falls back to
  *   the plain form post, so the learner never ends up without a result.
+ * - A rejected code marks the field `aria-invalid` and links the error text
+ *   through `aria-describedby` before the field gets the focus; the next
+ *   attempt resets both. The result region is the only live region (no
+ *   `role="alert"` inside it, PB-RV3-22).
  */
 ( function () {
 	'use strict';
@@ -25,6 +29,7 @@
 	var field = form.elements.ccap_code;
 	var busy = false;
 	var fallback = false;
+	var ERROR_ID = 'ccap-redeem-error';
 
 	function msg( key ) {
 		return form.getAttribute( 'data-ccap-msg-' + key ) || '';
@@ -44,12 +49,29 @@
 		return h.slice( 0, 8 ) + '-' + h.slice( 8, 12 ) + '-' + h.slice( 12, 16 ) + '-' + h.slice( 16, 20 ) + '-' + h.slice( 20 );
 	}
 
-	function show( cls, text, courseUid, alert ) {
+	var hint = field.getAttribute( 'aria-describedby' ) || '';
+	hint = hint.replace( ERROR_ID, '' ).trim();
+
+	function invalid( on ) {
+		if ( on ) {
+			field.setAttribute( 'aria-invalid', 'true' );
+			field.setAttribute( 'aria-describedby', ( ERROR_ID + ' ' + hint ).trim() );
+			return;
+		}
+		field.removeAttribute( 'aria-invalid' );
+		if ( hint ) {
+			field.setAttribute( 'aria-describedby', hint );
+		} else {
+			field.removeAttribute( 'aria-describedby' );
+		}
+	}
+
+	function show( cls, text, courseUid, error ) {
 		live.textContent = '';
 		var p = document.createElement( 'p' );
 		p.className = cls;
-		if ( alert ) {
-			p.setAttribute( 'role', 'alert' );
+		if ( error ) {
+			p.id = ERROR_ID;
 		}
 		p.textContent = text;
 		live.appendChild( p );
@@ -90,6 +112,7 @@
 			return;
 		}
 		busy = true;
+		invalid( false );
 		// aria-disabled instead of disabled: the button keeps the focus (A11Y-003).
 		button.setAttribute( 'aria-disabled', 'true' );
 		form.setAttribute( 'aria-busy', 'true' );
@@ -134,6 +157,7 @@
 			}
 			var text = 'ccap_request_in_progress' === code_ ? msg( 'progress' ) : String( res.data.message || msg( 'error' ) );
 			show( 'ccap-error', text, '', true );
+			invalid( true );
 			field.focus();
 		} ).catch( plainPost );
 	} );

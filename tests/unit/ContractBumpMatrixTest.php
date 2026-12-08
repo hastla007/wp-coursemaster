@@ -100,10 +100,10 @@ final class ContractBumpMatrixTest extends TestCase {
 			self::assertTrue( version_compare( (string) $version, $previous, '>' ), (string) $version );
 			self::assertTrue( version_compare( $delta['compat_min'], (string) $version, '<=' ), (string) $version );
 			foreach ( array_keys( $delta['keys'] ) as $table ) {
-				self::assertArrayHasKey( $table, $delta['columns'], 'keys only on tables with column deltas' );
+				self::assertNotContains( $table, $delta['tables'], 'keys of a new table come with the table' );
 			}
 			$previous = (string) $version;
 		}
-		self::assertSame( array( '1.0.0', '1.1.0', '1.2.0', '1.3.0' ), SchemaHistory::versions() );
+		self::assertSame( array( '1.0.0', '1.1.0', '1.2.0', '1.3.0', '1.4.0' ), SchemaHistory::versions() );
 	}
 }

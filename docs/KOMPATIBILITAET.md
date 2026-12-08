@@ -16,7 +16,7 @@ Die Tabelle zwischen den Markierungen ist maschinenlesbar und wird von `tests/un
 | mysql_min | 8.0.0 | `Requirements::MIN_MYSQL` | harte Untergrenze (E-08) |
 | mariadb_supported | 12.3.0 | `Requirements::SUPPORTED_MARIADB` | „unterstützt ab“; ältere Server nur mit Warnung (E-58, MINVER-1) |
 | mysql_supported | 9.7.0 | `Requirements::SUPPORTED_MYSQL` | „unterstützt ab“; ältere Server nur mit Warnung (E-58, MINVER-1) |
-| schema | 1.3.0 | `Schema::VERSION` | aktueller Datenbankstand; Pfad 1.0.0 → 1.1.0 → 1.2.0 → 1.3.0 (R3-11 UPG-001; 1.3.0 = Tabellen `ccap_counter` und `ccap_certificate_number`, E-824) |
+| schema | 1.4.0 | `Schema::VERSION` | aktueller Datenbankstand; Pfad 1.0.0 → 1.1.0 → 1.2.0 → 1.3.0 → 1.4.0 (R3-11 UPG-001; 1.3.0 = Tabellen `ccap_counter` und `ccap_certificate_number`, E-824; 1.4.0 = nur neue einfache Indizes auf `ccap_notification` und `ccap_outbox_delivery`, PB-RV3-09/-10/-11) |
 | schema_compat_min | 1.0.0 | `Schema::COMPAT_MIN` | ältester Code, der diesen Datenstand ohne Contract-Schritt lesen darf (E-90, E-520) |
 | contract | 0.1.0 | `COURSE_CAPTAIN_CONTRACT_VERSION` | Connector- und Add-on-Vertrag; mit dem R1-Release `1.0.0` (R0-19 §1.5) |
 | features | certificates, settings.fields.v1, settings.hints.v1, connectors.v1, connectors.flow_owner.v1, connectors.source_groups.v1, connectors.settings.v1, connectors.diagnostics.v1 | `Api::features()` | Merkmale für `course_captain_supports()` |

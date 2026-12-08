@@ -58,6 +58,11 @@ final class CodeRedeemView {
 	private const FLASH = 'code_redeem';
 
 	/**
+	 * ID of the error text the code field points at (PB-RV3-22).
+	 */
+	public const ERROR_ID = 'ccap-redeem-error';
+
+	/**
 	 * Whether the screen is offered: a code redeemer is registered, compatible and enabled.
 	 *
 	 * @return bool
@@ -114,10 +119,12 @@ final class CodeRedeemView {
 		$html .= '<input type="hidden" name="ccap_key" value="' . esc_attr( wp_generate_uuid4() ) . '">';
 		$html .= '<input type="hidden" name="course_uid" value="' . esc_attr( $course_uid ) . '">';
 		$html .= '<p><label for="ccap-code">' . esc_html__( 'Access code', 'course-captain' ) . '</label><br>';
-		$html .= '<input type="text" id="ccap-code" name="ccap_code" required maxlength="300" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="ccap-code-hint"></p>';
-		$html .= '<p id="ccap-code-hint">' . esc_html__( 'Spaces at the beginning and at the end are ignored. The code is checked by the connected plugin that issued it.', 'course-captain' ) . '</p>';
-		$html .= '<p><button type="submit" class="ccap-button">' . esc_html__( 'Redeem code', 'course-captain' ) . '</button></p></form>';
-		$html .= self::unlocked( $actor );
+		// PB-RV3-22: after a rejected code (form post) the field is marked invalid and names the error text.
+		$failed = null !== $flash && self::FLASH === $flash['code'] && isset( $flash['data']['error'] );
+		$html  .= '<input type="text" id="ccap-code" name="ccap_code" required maxlength="300" autocomplete="off" autocapitalize="characters" spellcheck="false"' . ( $failed ? ' aria-invalid="true" aria-describedby="' . self::ERROR_ID . ' ccap-code-hint"' : ' aria-describedby="ccap-code-hint"' ) . '></p>';
+		$html  .= '<p id="ccap-code-hint">' . esc_html__( 'Spaces at the beginning and at the end are ignored. The code is checked by the connected plugin that issued it.', 'course-captain' ) . '</p>';
+		$html  .= '<p><button type="submit" class="ccap-button">' . esc_html__( 'Redeem code', 'course-captain' ) . '</button></p></form>';
+		$html  .= self::unlocked( $actor );
 		self::enqueue();
 		return array(
 			'status'     => 200,
@@ -182,7 +189,9 @@ final class CodeRedeemView {
 		if ( isset( $data['error'] ) ) {
 			$code = (string) $data['error'];
 			$text = 'ccap_request_in_progress' === $code ? $texts['progress'] : RestContract::user_message( $code );
-			return '<p class="ccap-error" role="alert">' . esc_html( $text ) . '</p>';
+			// PB-RV3-22: the result region is already a live region (no role=alert inside it); the
+			// field points at this text with aria-describedby.
+			return '<p id="' . self::ERROR_ID . '" class="ccap-error">' . esc_html( $text ) . '</p>';
 		}
 		$status = (string) ( $data['status'] ?? '' );
 		$course = self::course( (string) ( $data['course_uid'] ?? '' ) );

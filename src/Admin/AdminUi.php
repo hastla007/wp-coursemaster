@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace CourseCaptain\Admin;
 
 use CourseCaptain\Policy\Relations;
+use CourseCaptain\Rest\RestContract;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -138,9 +139,21 @@ final class AdminUi {
 		if ( 'ok' === $code ) {
 			return '<div class="notice notice-success" role="status"><p>' . esc_html( $ok ) . '</p>' . $extra . '</div>';
 		}
-		/* translators: %s: error code */
-		$text = $texts[ $code ] ?? $common[ $code ] ?? sprintf( __( 'The action failed (%s).', 'course-captain' ), $code );
+		$text = $texts[ $code ] ?? $common[ $code ] ?? self::error_text( $code );
 		return '<div class="notice notice-error" role="alert"><p>' . esc_html( $text ) . '</p>' . $extra . '</div>';
+	}
+
+	/**
+	 * Text for an error code the screen has no own text for (PB-RV3-16): the
+	 * translated catalog text of {@see RestContract::user_message()}, with the
+	 * raw code only as a support reference behind it.
+	 *
+	 * @param string $code Error code.
+	 * @return string
+	 */
+	public static function error_text( string $code ): string {
+		/* translators: %s: error code, e.g. ccap_db_busy */
+		return RestContract::user_message( $code ) . ' ' . sprintf( __( '(Support reference: %s)', 'course-captain' ), $code );
 	}
 
 	/**
@@ -150,16 +163,33 @@ final class AdminUi {
 	 * @return list<\WP_Post>
 	 */
 	public static function courses( int $user_id ): array {
-		$posts = get_posts(
-			array(
-				'post_type'   => Relations::COURSE_TYPE,
-				'post_status' => array( 'publish', 'draft', 'pending', 'private' ),
-				'numberposts' => 100,
-				'orderby'     => 'title',
-				'order'       => 'ASC',
+		// PB-RV3-14: no cut-off before the rights filter (a fixed limit of 100 hid every
+		// course after it from all course selects); IDs first, then the posts in one go.
+		$ids = array_map(
+			'intval',
+			get_posts(
+				array(
+					'post_type'        => Relations::COURSE_TYPE,
+					'post_status'      => array( 'publish', 'draft', 'pending', 'private' ),
+					'numberposts'      => -1,
+					'orderby'          => array(
+						'title' => 'ASC',
+						'ID'    => 'ASC',
+					),
+					'fields'           => 'ids',
+					'suppress_filters' => true,
+				)
 			)
 		);
-		return array_values( array_filter( $posts, static fn( $p ): bool => $p instanceof \WP_Post && user_can( $user_id, 'edit_post', $p->ID ) ) );
+		_prime_post_caches( $ids, false, true );
+		$out = array();
+		foreach ( $ids as $id ) {
+			$post = get_post( $id );
+			if ( $post instanceof \WP_Post && user_can( $user_id, 'edit_post', $id ) ) {
+				$out[] = $post;
+			}
+		}
+		return $out;
 	}
 
 	/**
