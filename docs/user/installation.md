@@ -1,6 +1,6 @@
 # Installation und erste Schritte
 
-Geprüft gegen: `course-captain.php`, `readme.txt`, `composer.json`, `src/Kernel/{Requirements,Activator,NetworkGuard,HoldMode,SiteIdentity,Plugin,Uninstaller,UninstallManifest,CronHooks}.php`, `src/Storage/Schema.php`, `src/Admin/SetupWizard.php`, `src/Ops/{Compatibility,MigrateCommand,IdentityCommand,OpsCommand,RestoreCheck}.php` (Stand 07.12.2026).
+Geprüft gegen: `course-captain.php`, `readme.txt`, `composer.json`, `src/Kernel/{Requirements,Activator,NetworkGuard,HoldMode,SiteIdentity,Plugin,Uninstaller,UninstallManifest,CronHooks}.php`, `src/Storage/Schema.php`, `src/Admin/SetupWizard.php`, `src/Ops/{Compatibility,MigrateCommand,IdentityCommand,OpsCommand,RestoreCheck,OpsScreen}.php`, `src/Admin/Readiness.php` (Stand 08.12.2026).
 
 ## 1. Voraussetzungen
 
@@ -12,7 +12,7 @@ Geprüft gegen: `course-captain.php`, `readme.txt`, `composer.json`, `src/Kernel
 | Tabellen-Engine | InnoDB | – | bei Aktivierung |
 | Datenbankfunktionen | `JSON_VALID`, Zeichensatz `utf8mb4` | – | bei Aktivierung |
 | PHP-Erweiterung `intl` | Systemvoraussetzung (E-392) | – | **keine Aktivierungssperre**; Warnung `php_intl` im Systemstatus und im Website-Zustand („Course Captain compatibility“). Ohne `intl` werden Texte nicht nach Unicode NFC normalisiert: Prüfsummen von Zertifikaten, Fingerabdrücke von Importpaketen und Antwortvergleiche können dann von Servern mit `intl` abweichen |
-| Permalinks | sprechende Permalinks (nicht „Einfach“) | – | **keine Prüfung**: Lernbereich, Nachweis- und Abmeldeseiten nutzen Rewrite-Regeln (`/lernen/…`) |
+| Permalinks | – | sprechende Permalinks (nicht „Einfach“) | **keine Aktivierungssperre**: Mit „Einfach“ nutzen Lernbereich, Nachweis-, Abmelde- und Dateilinks Abfrage-Adressen (`?course_captain_app=…`) statt `/lernen/…`. Die Bereitschaftsprüfung des Einrichtungsassistenten meldet das als Blocker, der Systemstatus als Warnung |
 
 Nicht nötig: WooCommerce, andere Plugins, ein Lizenzschlüssel oder ein Konto beim Hersteller. Course Captain sendet keine Telemetrie.
 
@@ -21,7 +21,7 @@ Ist eine harte Grenze verletzt, bricht die Aktivierung mit einer Meldung ab, **b
 ## 2. Installation und Aktivierung
 
 1. ZIP unter „Plugins › Installieren › Plugin hochladen“ hochladen oder den Ordner `course-captain` nach `wp-content/plugins/` kopieren.
-2. Plugin aktivieren. Die Aktivierung läuft in dieser Reihenfolge: Netzwerkblockade, Systemprüfung, Tabellenanlage (56 Tabellen mit Präfix `<wp-präfix>ccap_`), Rollen und Rechte, stündlicher Wartungslauf (`ccap_hourly`), Neuaufbau der Permalinks beim nächsten Seitenaufruf.
+2. Plugin aktivieren. Die Aktivierung läuft in dieser Reihenfolge: Netzwerkblockade, Systemprüfung, Tabellenanlage (58 Tabellen mit Präfix `<wp-präfix>ccap_`), Rollen und Rechte, stündlicher Wartungslauf (`ccap_hourly`), Neuaufbau der Permalinks beim nächsten Seitenaufruf.
 3. Existiert bereits eine gleichnamige Tabelle ohne Course-Captain-Eigentumsmarke, bricht die Aktivierung ab, ohne etwas zu verändern (Schutz vor Kollisionen mit anderen Plugins).
 
 Erneutes Aktivieren ist gefahrlos: Tabellen und Rollen werden nur ergänzt, nichts wird überschrieben.
@@ -40,13 +40,14 @@ Neue Versionen bringen Schemaänderungen über einen eigenen Migrator mit Sperre
 
 ## 4. Erste Schritte nach der Aktivierung
 
-1. **Permalinks prüfen** (Einstellungen › Permalinks, nicht „Einfach“). Der Lernbereich liegt unter `/lernen/`, Kurse öffentlich unter `/kurs/<slug>/`.
-2. **Website-Zustand öffnen** (Werkzeuge › Website-Zustand). Course Captain meldet dort geschützte Ablage, Wartungslauf, Ereigniszustellung und Mailzustellung (siehe [troubleshooting.md](troubleshooting.md) §4).
-3. **Echten System-Cron einrichten**, wenn die Site wenig Besucher hat oder `DISABLE_WP_CRON` gesetzt ist. Mails, Zertifikate, Ablauf von Zugängen und Fristen von Prüfungen hängen am Cron.
-4. **Geschützte Ablage**: Auf nginx eine Regel ergänzen, die den Direktzugriff auf die Ordner `uploads/course-captain/protected-*` und `packages-*` verbietet, oder `COURSE_CAPTAIN_PRIVATE_DIR` in `wp-config.php` auf einen Ordner außerhalb des Webroots setzen. Apache wird über mitgelieferte `.htaccess`-Dateien geschützt.
-5. **Mailversand prüfen**: Außerhalb von `production` (`WP_ENVIRONMENT_TYPE`) gehen Mails standardmäßig an eine Fangadresse (Modus `catch`), siehe [admin.md](admin.md) §5.
-6. **Rollen zuweisen** (Benutzer › Profil): Kursmanager, Autor, Trainer, Support (siehe [admin.md](admin.md) §1).
-7. **Ersten Kurs anlegen**: Course Captain › Courses › Erstellen (siehe [autoren.md](autoren.md)).
+1. **Einrichtungsassistent durchgehen** (Hinweis „Start setup“); der letzte Schritt zeigt die Bereitschaftsprüfung mit Blockern und Warnungen.
+2. **Permalinks prüfen** (Einstellungen › Permalinks, nicht „Einfach“). Der Lernbereich liegt unter `/lernen/`, Kurse öffentlich unter `/kurs/<slug>/` (beides in den Einstellungen änderbar).
+3. **Systemstatus und Website-Zustand öffnen** (Course Captain › System status bzw. Werkzeuge › Website-Zustand). Course Captain meldet dort u. a. geschützte Ablage, Wartungslauf, Datenbank, Ereignis- und Mailzustellung, Site-Identität und Kompatibilität (siehe [troubleshooting.md](troubleshooting.md) §4).
+4. **Echten System-Cron einrichten**, wenn die Site wenig Besucher hat oder `DISABLE_WP_CRON` gesetzt ist. Mails, Zertifikate, Ablauf von Zugängen und Fristen von Prüfungen hängen am Cron.
+5. **Geschützte Ablage**: Auf nginx eine Regel ergänzen, die den Direktzugriff auf die Ordner `uploads/course-captain/protected-*` und `packages-*` verbietet, oder `COURSE_CAPTAIN_PRIVATE_DIR` in `wp-config.php` auf einen Ordner außerhalb des Webroots setzen. Apache wird über mitgelieferte `.htaccess`-Dateien geschützt.
+6. **Mailversand prüfen**: Außerhalb von `production` (`WP_ENVIRONMENT_TYPE`) gehen Mails standardmäßig an eine Fangadresse (Modus `catch`), siehe [admin.md](admin.md) §5.
+7. **Rollen zuweisen** (Benutzer › Profil): Kursmanager, Autor, Trainer, Support (siehe [admin.md](admin.md) §1).
+8. **Ersten Kurs anlegen**: Course Captain › Courses › Erstellen (siehe [autoren.md](autoren.md)).
 
 ## 5. Deaktivierung
 
