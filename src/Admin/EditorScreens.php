@@ -157,10 +157,11 @@ final class EditorScreens {
 			// R2-07 D-2: the module title opens the module editor (as the lessons of the module panel does).
 			$edit = current_user_can( 'edit_post', (int) $row['module_id'] ) ? (string) get_edit_post_link( (int) $row['module_id'], 'raw' ) : '';
 			$name = '' === $edit ? esc_html( $row['title'] ) : '<a href="' . esc_url( $edit ) . '">' . esc_html( $row['title'] ) . '</a>';
-			echo '<tr data-ccap-row data-ccap-title="' . esc_attr( $row['title'] ) . '"><td>' . $name . ' <span class="description">(' . esc_html( sprintf( /* translators: %d: lesson count */ _n( '%d lesson', '%d lessons', $row['lessons'], 'course-captain' ), $row['lessons'] ) ) . ')</span><input type="hidden" name="ccap_modules[' . (int) $i . '][module_id]" value="' . (int) $row['module_id'] . '"></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
-			echo '<td><label class="screen-reader-text" for="' . esc_attr( $id ) . '-sort">' . esc_html__( 'Position', 'course-captain' ) . '</label><input id="' . esc_attr( $id ) . '-sort" type="number" min="0" step="1" class="small-text" data-ccap-pos name="ccap_modules[' . (int) $i . '][sort_order]" value="' . (int) $row['sort_order'] . '"> ' . BuilderUi::move_buttons( $row['title'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
-			echo '<td><input type="hidden" name="ccap_modules[' . (int) $i . '][required]" value="0"><label><input type="checkbox" name="ccap_modules[' . (int) $i . '][required]" value="1"' . checked( $row['required'], true, false ) . '> ' . esc_html__( 'Required', 'course-captain' ) . '</label></td>';
-			echo '<td><label><input type="checkbox" name="ccap_modules[' . (int) $i . '][remove]" value="1"> ' . esc_html__( 'Remove from course', 'course-captain' ) . '</label></td></tr>';
+			// PB-RV3-21: the module title is the row header and every control names its module.
+			echo '<tr data-ccap-row data-ccap-title="' . esc_attr( $row['title'] ) . '"><th scope="row">' . $name . ' <span class="description">(' . esc_html( sprintf( /* translators: %d: lesson count */ _n( '%d lesson', '%d lessons', $row['lessons'], 'course-captain' ), $row['lessons'] ) ) . ')</span><input type="hidden" name="ccap_modules[' . (int) $i . '][module_id]" value="' . (int) $row['module_id'] . '"></th>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
+			echo '<td><label class="screen-reader-text" for="' . esc_attr( $id ) . '-sort">' . esc_html( sprintf( /* translators: %s: title of the question or lesson */ __( 'Position of %s', 'course-captain' ), $row['title'] ) ) . '</label><input id="' . esc_attr( $id ) . '-sort" type="number" min="0" step="1" class="small-text" data-ccap-pos name="ccap_modules[' . (int) $i . '][sort_order]" value="' . (int) $row['sort_order'] . '"> ' . BuilderUi::move_buttons( $row['title'] ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped while building.
+			echo '<td><input type="hidden" name="ccap_modules[' . (int) $i . '][required]" value="0"><label><input type="checkbox" name="ccap_modules[' . (int) $i . '][required]" value="1"' . checked( $row['required'], true, false ) . '> ' . esc_html__( 'Required', 'course-captain' ) . '<span class="screen-reader-text">: ' . esc_html( $row['title'] ) . '</span></label></td>';
+			echo '<td><label><input type="checkbox" name="ccap_modules[' . (int) $i . '][remove]" value="1"> ' . esc_html__( 'Remove from course', 'course-captain' ) . '<span class="screen-reader-text">: ' . esc_html( $row['title'] ) . '</span></label></td></tr>';
 		}
 		echo '</tbody></table></div>';
 		echo '<input type="hidden" name="ccap_structure_rev" value="' . esc_attr( self::structure_rev( $rows ) ) . '">';
@@ -248,15 +249,18 @@ final class EditorScreens {
 	 */
 	public static function validation_panel( int $course_id ): string {
 		$report = CourseValidator::validate( $course_id, 'live' );
-		$html   = '<div class="ccap-validation" role="status" aria-live="polite"><p><strong>' . esc_html(
-			sprintf(
-				/* translators: 1: blockers, 2: warnings, 3: notices */
-				__( 'Check: %1$d blockers, %2$d warnings, %3$d notes', 'course-captain' ),
-				$report['summary']['blocker'],
-				$report['summary']['warning'],
-				$report['summary']['notice']
-			)
-		) . '</strong></p><ul>';
+		$counts = (array) $report['summary'];
+		// PB-RV3-24: one plural form per counter ("1 blocker", not "1 blockers").
+		$parts = array(
+			/* translators: %s: number of blockers */
+			sprintf( _n( '%s blocker', '%s blockers', (int) $counts['blocker'], 'course-captain' ), number_format_i18n( (int) $counts['blocker'] ) ),
+			/* translators: %s: number of warnings */
+			sprintf( _n( '%s warning', '%s warnings', (int) $counts['warning'], 'course-captain' ), number_format_i18n( (int) $counts['warning'] ) ),
+			/* translators: %s: number of notes */
+			sprintf( _n( '%s note', '%s notes', (int) $counts['notice'], 'course-captain' ), number_format_i18n( (int) $counts['notice'] ) ),
+		);
+		/* translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 0 notes" */
+		$html   = '<div class="ccap-validation" role="status" aria-live="polite"><p><strong>' . esc_html( sprintf( __( 'Check: %s', 'course-captain' ), wp_sprintf_l( '%l', $parts ) ) ) . '</strong></p><ul>';
 		$labels = array(
 			'blocker' => __( 'Blocker', 'course-captain' ),
 			'warning' => __( 'Warning', 'course-captain' ),

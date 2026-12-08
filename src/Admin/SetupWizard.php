@@ -947,15 +947,19 @@ final class SetupWizard {
 		foreach ( $rows as $row ) {
 			$groups[ $row['severity'] ][] = $row;
 		}
-		$summary = sprintf(
-			/* translators: 1: blockers, 2: warnings, 3: OK checks */
-			__( 'Check finished: %1$d blockers, %2$d warnings, %3$d OK.', 'course-captain' ),
-			count( $groups['blocker'] ),
-			count( $groups['warning'] ),
-			count( $groups['ok'] )
+		// PB-RV3-24: one plural form per counter.
+		$parts = array(
+			/* translators: %s: number of blockers */
+			sprintf( _n( '%s blocker', '%s blockers', count( $groups['blocker'] ), 'course-captain' ), number_format_i18n( count( $groups['blocker'] ) ) ),
+			/* translators: %s: number of warnings */
+			sprintf( _n( '%s warning', '%s warnings', count( $groups['warning'] ), 'course-captain' ), number_format_i18n( count( $groups['warning'] ) ) ),
+			/* translators: %s: number of passed checks */
+			sprintf( _n( '%s check OK', '%s checks OK', count( $groups['ok'] ), 'course-captain' ), number_format_i18n( count( $groups['ok'] ) ) ),
 		);
-		$html  = '<p role="status">' . esc_html( $summary ) . '</p>';
-		$heads = array(
+		/* translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 5 checks OK" */
+		$summary = sprintf( __( 'Check finished: %s.', 'course-captain' ), wp_sprintf_l( '%l', $parts ) );
+		$html    = '<p role="status">' . esc_html( $summary ) . '</p>';
+		$heads   = array(
 			'blocker' => __( 'Blockers', 'course-captain' ),
 			'warning' => __( 'Warnings', 'course-captain' ),
 			'info'    => __( 'Notes', 'course-captain' ),
