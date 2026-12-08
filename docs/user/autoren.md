@@ -1,8 +1,8 @@
 # Autorenhandbuch
 
-Geprüft gegen: `src/Course/*`, `src/Admin/{EditorScreens,AuthoringService,AuthoringRoutes}.php`, `src/Activity/*`, `src/Question/QuestionTypes.php`, `src/Exam/ExamRules.php`, `src/Publish/{CourseValidator,PublishGuard}.php`.
+Geprüft gegen: `src/Course/*`, `src/Admin/{EditorScreens,AuthoringService,AuthoringRoutes,QuestionsScreen,ExamsScreen,GradingArea,ImportScreen,TemplatesScreen,PreviewScreen,CourseHistory,BuilderUi,LessonQuestions,ModuleLessons}.php`, `src/Activity/*`, `src/Assignment/*`, `src/Question/QuestionTypes.php`, `src/Exam/ExamRules.php`, `src/Progress/CourseProgress.php`, `src/Publish/{CourseValidator,PublishGuard}.php` (Stand 08.12.2026).
 
-> **Stand der Oberfläche:** Kurse, Module und Lektionen bearbeiten Sie im WordPress-Editor mit den Course-Captain-Metaboxen. **Fragen, Prüfungsregeln, Blueprints und Varianten haben noch keinen Editor** (geplant R1-32/R1-33). Heute entstehen sie über den Paketimport (ebenfalls noch ohne Oberfläche, R1-28/R1-36) oder über die PHP-Dienste. Die Regeln in §4 und §5 gelten trotzdem schon, denn der Server prüft sie bei jeder Veröffentlichung.
+> **Oberfläche:** Kurse, Module und Lektionen bearbeiten Sie im WordPress-Editor mit den Course-Captain-Metaboxen. Fragen pflegen Sie unter Course Captain › **Question bank** (oder direkt in der Lektion), Prüfungsregeln mit Blueprint unter **Quizzes & exams**, Aufgaben bewerten Sie dort im Bereich **Grading**. Pakete importieren Sie unter **Import content**, Startvorlagen gibt es unter **Course templates**. Feste Prüfungsvarianten haben noch keinen eigenen Editor; sie entstehen über den Paketimport oder die PHP-Dienste.
 
 ## 1. Aufbau eines Kurses
 
@@ -24,12 +24,18 @@ Kurs (ccap_course, öffentlich unter /kurs/<slug>/)
 
 - Metabox **Modules**: Tabelle der zugeordneten Module mit Positionsfeld, Kästchen *Pflicht* und *Entfernen* sowie Auswahl *Modul hinzufügen*. Ohne JavaScript bedienbar; Reihenfolge über die Positionszahlen.
 - Metabox **Publish revision**: Änderungsklasse *Correction (no effect on progress)* (`patch`) oder *Content change* (`minor`), optionale Notiz, ausdrückliches Kästchen und das Prüfergebnis (§6).
+- Metabox **Settings for this course**: je Einstellung „Use the default“ oder „Set for this course“ (gesperrte Werte nur lesbar) und darunter die wirksamen Einstellungen des Kurses und jeder Prüfung mit Quelle.
+- Seitenbox **Course team** (Kursteam, siehe [admin.md](admin.md) §1). Neben *Publish revision* zeigt der Editor, was der Entwurf gegenüber der veröffentlichten Revision ändert, und die Liste der veröffentlichten Revisionen.
 
-**Lektion bearbeiten** (Course Captain › Lessons): Metabox **Activity** mit Typ, Einstellungen (JSON) und Abschlussregel. Nach der ersten Veröffentlichung lässt sich der Typ nicht mehr ändern (`ccap_activity_type_locked`).
+**Modul bearbeiten** (Course Captain › Modules): Metabox **Lessons of this module**.
 
-**Duplizieren:** Zeilenaktion *Duplizieren* bei Modulen und Lektionen erzeugt einen Entwurf „(copy)“ mit neuer UID und Verweis auf das Original. Kurse lassen sich nicht duplizieren.
+**Lektion bearbeiten** (Course Captain › Lessons): Metabox **Activity** mit Typ, Einstellungen (JSON; bei Videos Transkript als eigene Felder) und Abschlussregel; bei Quiz- und Karteikarten-Lektionen die Metabox **Questions of this lesson** (Fragen direkt anlegen oder zuordnen). Nach der ersten Veröffentlichung lässt sich der Typ nicht mehr ändern (`ccap_activity_type_locked`). Module und Lektionen haben die Seitenbox **Preview and tools**.
 
-Fehler beim Speichern erscheinen gebündelt in einem Hinweiskasten (Fehler zuerst). Sortieren per Ziehen und eine Block-Editor-Seitenleiste: geplant.
+**Duplizieren:** Zeilenaktion *Duplicate* bei Modulen und Lektionen erzeugt einen Entwurf „(copy)“ mit neuer UID und Verweis auf das Original. Kurse dupliziert die Zeilenaktion *Duplicate course* (oder `POST /courses/{id}/duplicate`) als neuen Entwurf mit Modulen, Lektionen, Prüfungsregeln und Varianten; Inhalte, die nicht übernommen werden, nennt der Hinweis danach.
+
+**Vorschau:** *Preview as learner* zeigt den aktuellen Entwurf so, wie Lernende ihn sehen werden (nur lesend, Fragen ohne Lösungsdaten).
+
+Fehler beim Speichern erscheinen gebündelt in einem Hinweiskasten (Fehler zuerst). Reihenfolgen ändern Sie über die Positionsfelder; mit JavaScript gibt es je Zeile zusätzlich *Move up*/*Move down* (bewusst ohne Ziehen, WCAG 2.5.7). Eine Block-Editor-Seitenleiste gibt es nicht.
 
 ## 3. Activity-Typen
 
@@ -38,14 +44,14 @@ Fehler beim Speichern erscheinen gebündelt in einem Hinweiskasten (Fehler zuers
 | `lesson` | Text-Lektion (auch Lektionen ohne gewählten Typ) | `manual_confirm`, `view` |
 | `video` | Video über eine https-Adresse, optional Untertitel (`vtt`, https) | `manual_confirm`, `position_ratio` |
 | `file` | Datei-Download aus der geschützten Ablage | `downloaded`, `manual_confirm` |
-| `quiz` | Lektionsquiz mit eigenen Fragen | `attempted`, `passed`, `all_correct_once` |
+| `quiz` | Lektionsquiz mit festen Fragen oder Ziehung aus dem Modulpool | `attempted`, `passed`, `all_correct_once` |
 | `exam` | Verweis auf eine Prüfung | `passed`, `evaluated` |
-| `flashcard` | Karteikarten (Selbsteinschätzung oder Serie) | `all_known`, `all_streak`, `ratio` |
-| `assignment` | Aufgabe mit Abgabe | Einstellungen vorhanden; Abgabe/Bewertung geplant (R1-46) |
+| `flashcard` | Karteikarten (Selbsteinschätzung oder Serie); im Lernbereich noch ohne Bedienelement, nur über REST nutzbar | `all_known`, `all_streak`, `ratio` |
+| `assignment` | Text- und/oder Dateiaufgabe mit Abgabe im Lernbereich und Bewertung unter Quizzes & exams › Grading (bewerten oder mit Kommentar zur Überarbeitung zurückgeben) | `graded` (Standard), `submitted`, `passed` |
 
 Ein Video als **Platzhalter** zählt nicht für den Abschluss. Videos von fremden Hosts lädt der Lernbereich je nach Datenschutzeinstellung sofort oder erst nach Klick.
 
-**Kursabschluss:** Ein Modul ist fertig, wenn alle Pflicht-Activities fertig sind; der Kurs, wenn alle Pflichtmodule fertig sind. Gerechnet wird gegen die Kursrevision, auf der die Person begonnen hat. Ein späteres Veröffentlichen ändert den Nenner laufender Lernender nicht.
+**Kursabschluss:** Ein Modul ist fertig, wenn alle Pflicht-Activities fertig sind; der Kurs, wenn alle Pflichtmodule fertig sind. Nach einer neuen Veröffentlichung werden laufende Lernende auf die neue Revision umgestellt (Vorwärtsrollen mit Besitzstand, E-103): Abgeschlossene Lektionen bleiben abgeschlossen, entfernte zählen nicht mehr, neue Pflicht-Activities erhöhen den Nenner. Ein erreichter Kursabschluss bleibt bestehen.
 
 ## 4. Fragetypen
 
@@ -73,7 +79,8 @@ Ein Video als **Platzhalter** zählt nicht für den Abschluss. Videos von fremde
 - **Feste Varianten:** vorgegebene Fragen in Positionsreihenfolge.
 - **Einstellungen:** Zweck `evidence` (Nachweis) oder `practice` (Übung, nie nachweisfähig); Versuchsgrenze, Sperrfrist zwischen Versuchen, ob abgebrochene Versuche zählen (Standard ja); Zeitlimit (1 s bis 24 h); Kulanz beim Antworten 5 s nach Fristende; Toleranz für offline gepufferte Antworten 120 s; Mischen der Fragen (`none`, `within_section`, `all`) und Antworten; Feedback (Ergebnis nach Abgabe oder nie, Punkte anzeigen, Lösungen erst nach Bestehen bzw. ohne Restversuch).
 - Status `draft → published → retired`. Veröffentlichte Regeln sind eingefroren (`ccap_rule_frozen`); Änderungen bedeuten eine neue Version. Jeder Versuch friert Regel, Fragen, Punkte und Zeiten in einem Snapshot ein; spätere Änderungen wirken nicht auf laufende oder gewertete Versuche.
-- Nachteilsausgleich: geplant.
+- Nachteilsausgleich (Zeitfaktor oder unbegrenzte Zeit je Person) wird beim Prüfungsstart berücksichtigt, lässt sich aber noch über keine Oberfläche oder API anlegen.
+- Bearbeiten unter Course Captain › Quizzes & exams: Version, Bestehensquote (Prozent), Teilgrenzen über Modulgruppen, Blueprint (Fragen je Modul und Punkte; die Ansicht zeigt den auslieferbaren Pool und „pool too small (n of m)“), Zeitlimit, Versuche, Mischen und Feedback, dann *Publish*.
 
 ## 6. Veröffentlichungsprüfung (Validator)
 
@@ -94,6 +101,7 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-004 | Warnung | keine Pflicht-Activity, Kurs nie abschließbar | Pflicht setzen oder bestätigen |
 | VAL-006 | Hinweis | keine Kursbeschreibung | Beschreibung ergänzen |
 | VAL-008 | Hinweis | nichts geändert seit der letzten Revision | – |
+| VAL-013 | Blocker | Kurs wird nur mit einer Prüfung abgeschlossen, aber kein Pflichtmodul enthält eine Prüfung | Prüfungslektion in ein Pflichtmodul aufnehmen oder Abschlussregel ändern |
 | VAL-020 | Blocker | Modul ohne Lektionen **und** ohne Fragen | Inhalt ergänzen oder Modul entfernen |
 | VAL-021 | Blocker | Modul ohne Titel | Titel eintragen |
 | VAL-023 | Blocker | Lektion ohne Activity-Typ | Typ wählen |
@@ -110,6 +118,7 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-052 | Warnung | alle Optionen einer Mehrfachauswahl richtig | prüfen |
 | VAL-058 | Warnung | Poolfrage ohne veröffentlichte Revision (wird nicht ausgeliefert) | Frage veröffentlichen |
 | VAL-073 / 074 | Blocker | Bestehensregel fehlt / ungültig | Quote setzen |
+| VAL-075 | Blocker | Teilgrenze ungültig (ohne Modul, Quote außerhalb 0–100 %) oder auf ein Modul, aus dem die Prüfung nicht zieht | Teilgrenze korrigieren |
 | VAL-079 | Blocker | Zeitlimit außerhalb 1 s – 24 h | korrigieren |
 | VAL-082 | Blocker | Kulanz/Toleranz außerhalb 0–600 s | korrigieren |
 | VAL-083 | Blocker | Blueprint zieht aus fremdem Modul | Modul zuordnen |
@@ -118,13 +127,28 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-086 / 087 | Blocker / Warnung | zu wenige Fragen im Pool (Nachweis- / Übungsprüfung) | Anzahl senken oder Fragen ergänzen |
 | VAL-089 | Blocker | Variante mit nicht auslieferbarer Frage | Frage ersetzen |
 | VAL-090 | Blocker | Variante leer oder mit Lücken | Positionen korrigieren |
+| VAL-092 | Warnung | Fragen gehören zu keiner Teilgrenze und zählen nur für das Gesamtergebnis | Teilgrenzen ergänzen oder bestätigen |
+| VAL-099 | Warnung | Pool eines Blueprint-Moduls enthält (fast) nur Karteikarten; Karteikarten kommen nie in Prüfungen | bewertbare Fragen ergänzen |
+| VAL-100 | Blocker | importierte Inhalte im Pflichtpfad mit ungeklärten Rechten (werden Lernenden nicht gezeigt) | Rechte freigeben (Import content › Rights & release) |
+| VAL-101 | Warnung | wie VAL-100, aber außerhalb des Pflichtpfads; Lernende sehen „Media not available“ | Rechte freigeben oder bestätigen |
+| VAL-102 | Warnung | eigenes Material als „must not be shown“ markiert, wird aber ausgeliefert | Rechtestatus prüfen |
+| VAL-103 | Hinweis | Rechte eines eigenen Materials nicht dokumentiert | Rechte eintragen |
+| VAL-104 | Warnung | Material noch in der Rechteprüfung | Prüfung abschließen |
+| VAL-105 | Warnung | Lizenz verlangt eine Namensnennung, die fehlt | Namensnennung ergänzen |
 | VAL-120 | Blocker | Voraussetzungen bilden einen Zyklus | Zyklus auflösen |
 | VAL-121 / 127 | Blocker | Voraussetzung zeigt auf fehlende Activity / auf Objekt außerhalb des Kurses | Verweis korrigieren |
+| VAL-140 | Blocker | Bilder in Kurs, Modul oder Lektion ohne Alternativtext | Alternativtext eintragen (oder als dekorativ markieren) |
+| VAL-141 | Blocker | Fragebild, ohne das die Frage nicht lösbar ist, ohne Beschreibung („dekorativ“ reicht nicht) | Alternativtext eintragen |
+| VAL-142 | Hinweis / Blocker | Video ohne Untertitel (Blocker mit `display.require_captions`); bei Videodiensten nur Hinweis, Untertitel dort einschalten | WebVTT-Datei ergänzen |
+| VAL-144 | Hinweis / Blocker | Videolektion ohne Transkript (Blocker mit `display.require_transcripts`) | Transkript als Text oder Link eintragen |
 
-Weitere Regelgruppen (Medienrechte, Barrierefreiheit, Zertifikate, Drip) folgen mit R1-27/R1-34/R1-44/R1-46. Korrekturvorschläge mit Vorschau und Sprung mit Fokus ins Feld: geplant (R1-32/R1-19).
+Jeder Befund im Kasten *Publish revision* hat einen Link zum betroffenen Objekt („Edit …“, bei Rechtebefunden „Check rights“). Korrekturvorschläge mit Vorschau gibt es nicht.
+
+**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), Zertifikatsregeln (VAL-130…137), Barrierefreiheit VAL-143/145 und Aufgabenregeln (VAL-037…039). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
 
 ## 7. Veröffentlichen und Revisionen
 
 - Veröffentlichen erzeugt eine **Kursrevision** mit eingefrorener Struktur (Module, veröffentlichte Lektionen, Activities, Prüfungsregeln, Zugangsregeln). Ist die Struktur unverändert, entsteht keine neue Revision (VAL-008).
-- Die Vorgängerrevision wird `superseded`. Lernende bleiben auf ihrer Revision, neue Lernende starten auf der neuen. Umstellen laufender Lernender (Staging, Vorwärtsrollen): geplant (R1-27).
-- Vorschau: WordPress-Vorschau der Lektion; eine Lernenden-Vorschau ist geplant (R1-27).
+- Die Vorgängerrevision wird `superseded`. Neue Lernende starten auf der neuen Revision; laufende Lernende werden beim nächsten Zugriff bzw. im Hintergrund nach der Veröffentlichung umgestellt (Vorwärtsrollen mit Besitzstand, §3). Laufende Prüfungsversuche bleiben bei ihrem Snapshot. Eine Staging-Stufe gibt es nicht.
+- Vorschau: *Preview as learner* (Seitenbox *Preview and tools* bzw. Kurseditor) zeigt den Entwurf aus Sicht der Lernenden; dazu die WordPress-Vorschau der Lektion.
+- Veröffentlichte Revisionen sind unveränderlich und werden nicht als Ganzes wiederhergestellt; den Text einzelner Lektionen, Module und des Kurses stellen Sie über die WordPress-Revisionen wieder her.
