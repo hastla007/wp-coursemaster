@@ -27,7 +27,7 @@ Fehlerantworten der REST-API `course-captain/v1` enthalten einen stabilen Code `
 | `ccap_auth_required` | 401 | nicht angemeldet | anmelden; bei Cookie-Auth `X-WP-Nonce` mitsenden |
 | `ccap_forbidden` | 403 | Recht fehlt | Rolle/Recht prüfen (§1 in [admin.md](admin.md)) |
 | `ccap_not_found` | 404 | existiert nicht **oder** kein Recht (bewusst gleich) | Kennung prüfen; Rechte prüfen |
-| `ccap_content_locked` | 403 | Inhalt gesperrt; Grund `trial`, `drip`, `prerequisite` oder `exam_running` steht in der Antwort. Ohne Modulzugang kommt statt dessen die Policy-Ablehnung (401/403/404) | Zugang/Drip/Voraussetzung im Kursraum prüfen (RB-SUP-1) |
+| `ccap_content_locked` | 403 | Inhalt gesperrt; das Feld `reason` nennt den Grund (`partial_access`, `scheduled_release`, `prerequisite`, `running_exam`, `not_granted`, `pending`, `suspended`, `expired`, `revoked`, `solution_not_released`), bei Drip/Voraussetzung zusätzlich `details.available_at` bzw. `details.requires`. Ohne Modulzugang kommt statt dessen die Policy-Ablehnung (401/403/404) | Zugang/Drip/Voraussetzung im Kursraum prüfen (RB-SUP-1) |
 | `ccap_account_locked` | 403 | Lernsperre aktiv | Grund im Protokoll; Aufheben unter Lernende › Detail (K-12) |
 | `ccap_invalid_param` | 400/409/422 | Parameter fehlt oder ungültig | Anfrage korrigieren |
 | `ccap_validation_failed` | 422 | Validierung gescheitert (Einstellungen, Veröffentlichung mit Blockern, Zertifikat) | Feld- bzw. VAL-Liste lesen ([autoren.md](autoren.md) §6) |
