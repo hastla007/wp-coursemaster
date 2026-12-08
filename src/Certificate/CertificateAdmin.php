@@ -59,10 +59,17 @@ final class CertificateAdmin {
 	/**
 	 * Filtered list (latest revision per certificate).
 	 *
+	 * PB-RV3-04: filters, count and page run in SQL; the list reads only
+	 * the fields it shows from the snapshot (JSON functions, E-08) and never
+	 * the whole snapshot. Validity (`valid`/`expired`, against the site's
+	 * today) and template kind are SQL conditions on the snapshot. The total
+	 * is the exact number of matching certificates; the CSV export (page 0)
+	 * stops at {@see self::EXPORT_LIMIT} rows and the screen says so.
+	 *
 	 * @param Actor                $actor   Reader.
 	 * @param array<string, mixed> $filters `course`, `status` (valid|expired|corrected|revoked), `from`, `to` (Y-m-d), `kind`.
-	 * @param int                  $page    Page (1-based); 0 = all up to the export limit.
-	 * @return array{items: list<array<string, mixed>>, total: int, pages: int}
+	 * @param int                  $page    Page (1-based, a page beyond the end shows the last page); 0 = all up to the export limit.
+	 * @return array{items: list<array<string, mixed>>, total: int, pages: int, page: int}
 	 * @throws CourseException `ccap_forbidden`.
 	 */
 	public static function query( Actor $actor, array $filters = array(), int $page = 1 ): array {
@@ -71,7 +78,9 @@ final class CertificateAdmin {
 		}
 		$db    = Database::current();
 		$table = $db->table( 'ccap_certificate' );
-		$where = array( "c.revision_no = (SELECT MAX(c2.revision_no) FROM `{$table}` c2 WHERE c2.certificate_uid = c.certificate_uid)" );
+		$until = self::json_text( 'c.snapshot', '$.valid_until' );
+		$kind  = 'COALESCE(' . self::json_text( 'c.snapshot', '$.template.kind' ) . ", 'base')";
+		$where = array( "NOT EXISTS (SELECT 1 FROM `{$table}` c2 WHERE c2.certificate_uid = c.certificate_uid AND c2.revision_no > c.revision_no)" );
 		if ( ! empty( $filters['course'] ) ) {
 			$where[] = $db->prepare( 'c.course_id = %d', (int) $filters['course'] );
 		}
@@ -84,48 +93,67 @@ final class CertificateAdmin {
 			}
 		}
 		$status = (string) ( $filters['status'] ?? '' );
+		$today  = CertificateService::site_today();
 		if ( in_array( $status, array( 'corrected', 'revoked' ), true ) ) {
 			$where[] = $db->prepare( 'c.status = %s', $status );
-		} elseif ( in_array( $status, array( 'valid', 'expired' ), true ) ) {
-			$where[] = "c.status = 'issued'";
+		} elseif ( 'valid' === $status ) {
+			// Same rule as CertificateService::status_of(): issued and not before today.
+			$where[] = $db->prepare( "c.status = 'issued' AND ({$until} IS NULL OR {$until} >= %s)", $today ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed JSON expression.
+		} elseif ( 'expired' === $status ) {
+			$where[] = $db->prepare( "c.status = 'issued' AND {$until} IS NOT NULL AND {$until} < %s", $today ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed JSON expression.
 		}
-		$rows  = $db->rows( "SELECT c.* FROM `{$table}` c WHERE " . implode( ' AND ', $where ) . ' ORDER BY c.issued_at DESC, c.id DESC LIMIT ' . self::EXPORT_LIMIT ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Conditions prepared above.
+		if ( ! empty( $filters['kind'] ) ) {
+			$where[] = $db->prepare( "{$kind} = %s", (string) $filters['kind'] ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed JSON expression.
+		}
+		$from  = " FROM `{$table}` c WHERE " . implode( ' AND ', $where );
+		$total = (int) $db->scalar( 'SELECT COUNT(*)' . $from ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Conditions prepared above.
+		$pages = (int) max( 1, ceil( $total / self::PER_PAGE ) );
+		$page  = $page > 0 ? min( $page, $pages ) : 0;
+		$limit = $page > 0 ? ' LIMIT ' . self::PER_PAGE . ' OFFSET ' . ( ( $page - 1 ) * self::PER_PAGE ) : ' LIMIT ' . self::EXPORT_LIMIT;
+		$rows  = 0 === $total ? array() : $db->rows(
+			'SELECT c.certificate_uid, c.revision_no, c.status, c.user_id, c.course_id, c.issued_at, c.template_version, '
+			. self::json_text( 'c.snapshot', '$.display_id' ) . ' AS display_id, '
+			. self::json_text( 'c.snapshot', '$.holder.display_name' ) . ' AS holder, '
+			. self::json_text( 'c.snapshot', '$.course.title' ) . " AS course_title, {$until} AS valid_until, {$kind} AS template_kind"
+			. $from . ' ORDER BY c.issued_at DESC, c.id DESC' . $limit
+		); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Conditions prepared above, integers.
 		$items = array();
 		foreach ( $rows as $row ) {
-			$snapshot = json_decode( (string) $row['snapshot'], true );
-			$snapshot = is_array( $snapshot ) ? $snapshot : array();
-			$derived  = CertificateService::status_of( $row );
-			if ( in_array( $status, array( 'valid', 'expired' ), true ) && $derived !== $status ) {
-				continue;
-			}
-			$kind = (string) ( $snapshot['template']['kind'] ?? 'base' );
-			if ( ! empty( $filters['kind'] ) && $kind !== $filters['kind'] ) {
-				continue;
-			}
+			$valid   = null === $row['valid_until'] ? '' : (string) $row['valid_until'];
+			$derived = 'issued' !== $row['status'] ? (string) $row['status'] : ( '' !== $valid && $valid < $today ? 'expired' : 'valid' );
 			$items[] = array(
 				'certificate_uid'  => (string) $row['certificate_uid'],
-				'display_id'       => (string) ( $snapshot['display_id'] ?? '' ),
+				'display_id'       => (string) ( $row['display_id'] ?? '' ),
 				'revision_no'      => (int) $row['revision_no'],
 				'status'           => $derived,
-				'holder'           => (string) ( $snapshot['holder']['display_name'] ?? '' ),
+				'holder'           => (string) ( $row['holder'] ?? '' ),
 				'user_id'          => (int) $row['user_id'],
 				'course_id'        => (int) $row['course_id'],
-				'course_title'     => (string) ( $snapshot['course']['title'] ?? '' ),
+				'course_title'     => (string) ( $row['course_title'] ?? '' ),
 				'issued_at'        => (string) $row['issued_at'],
-				'valid_until'      => isset( $snapshot['valid_until'] ) ? (string) $snapshot['valid_until'] : '',
-				'template_kind'    => $kind,
+				'valid_until'      => $valid,
+				'template_kind'    => (string) $row['template_kind'],
 				'template_version' => (string) $row['template_version'],
 			);
-		}
-		$total = count( $items );
-		if ( $page > 0 ) {
-			$items = array_slice( $items, ( $page - 1 ) * self::PER_PAGE, self::PER_PAGE );
 		}
 		return array(
 			'items' => $items,
 			'total' => $total,
-			'pages' => (int) max( 1, ceil( $total / self::PER_PAGE ) ),
+			'pages' => $pages,
+			'page'  => $page,
 		);
+	}
+
+	/**
+	 * SQL expression: a scalar string from a JSON column, NULL when the
+	 * path is missing or JSON null (MySQL and MariaDB alike).
+	 *
+	 * @param string $column Column.
+	 * @param string $path   Fixed JSON path.
+	 * @return string
+	 */
+	private static function json_text( string $column, string $path ): string {
+		return "(CASE WHEN JSON_TYPE(JSON_EXTRACT({$column}, '{$path}')) IN ('STRING','INTEGER','DOUBLE','DECIMAL','UNSIGNED INTEGER') THEN JSON_UNQUOTE(JSON_EXTRACT({$column}, '{$path}')) END)";
 	}
 
 	/**
@@ -163,7 +191,7 @@ final class CertificateAdmin {
 			'list',
 			$reason,
 			array(
-				'count'        => $result['total'],
+				'count'        => count( $result['items'] ),
 				'pseudonymous' => $pseudo,
 				'filters'      => array_intersect_key( $filters, array_flip( array( 'course', 'status', 'from', 'to', 'kind' ) ) ),
 			)
