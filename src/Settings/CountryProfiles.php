@@ -26,8 +26,11 @@ defined( 'ABSPATH' ) || exit;
  * Nothing is applied by itself: a suggestion is only compared
  * ({@see self::compare()}) until the operator applies selected keys
  * ({@see self::apply()}). A `null` value is no suggestion and is skipped;
- * with `open` (owner decision E4/E7) it is shown as open and never
- * applied. `legal` values stay "unreviewed" until `reviewed` is true.
+ * with `open` it is shown as open and never applied: `operator` = the
+ * operator sets it (age limit, E-386), `E<n>` = an owner decision still
+ * pending (none in the shipped profiles since E-385/E-386; kept for
+ * profiles from the filter). `legal` values stay "unreviewed" until
+ * `reviewed` is true.
  */
 final class CountryProfiles {
 
