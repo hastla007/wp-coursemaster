@@ -295,8 +295,10 @@ final class RoleSettings {
 		foreach ( $roles as $slug => $name ) {
 			$current = null !== $form && ( $form['input']['role'] ?? '' ) === $slug ? array_map( 'strval', (array) $form['input']['caps'] ) : RoleCaps::current( $slug );
 			$errors  = null !== $form && ( $form['input']['role'] ?? '' ) === $slug ? (array) $form['errors'] : array();
+			// PB-RV3-23: the count goes in as a variable (see the notice below).
+			$accounts = (int) ( $counts[ $slug ] ?? 0 );
 			/* translators: 1: role name, 2: number of accounts */
-			$html .= '<details' . ( array() !== $errors ? ' open' : '' ) . '><summary>' . esc_html( sprintf( _n( '%1$s (%2$d account)', '%1$s (%2$d accounts)', (int) ( $counts[ $slug ] ?? 0 ), 'course-captain' ), $name, (int) ( $counts[ $slug ] ?? 0 ) ) ) . '</summary>';
+			$html .= '<details' . ( array() !== $errors ? ' open' : '' ) . '><summary>' . esc_html( sprintf( _n( '%1$s (%2$d account)', '%1$s (%2$d accounts)', $accounts, 'course-captain' ), $name, $accounts ) ) . '</summary>';
 			$html .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" data-ccap-dirty-form="1"><input type="hidden" name="action" value="' . esc_attr( SettingsScreen::ACTION ) . '"><input type="hidden" name="tab" value="roles"><input type="hidden" name="role" value="' . esc_attr( $slug ) . '">' . wp_nonce_field( 'ccap_settings_save_roles', '_wpnonce', true, false );
 			foreach ( self::groups() as $legend => $caps ) {
 				$html .= '<fieldset><legend>' . esc_html( $legend ) . '</legend>';
@@ -377,8 +379,10 @@ final class RoleSettings {
 				$text = __( 'Reset undone.', 'course-captain' );
 				break;
 			case 'invalid':
+				// PB-RV3-23: the count goes in as a variable; `count( (array) ( … ?? … ) )` inside `_n()` hid the string from `wp i18n make-pot`.
+				$failed = count( (array) ( $form['errors'] ?? array() ) );
 				/* translators: %d: number of permissions with errors */
-				$text = sprintf( _n( '%d permission could not be changed:', '%d permissions could not be changed:', count( (array) ( $form['errors'] ?? array() ) ), 'course-captain' ), count( (array) ( $form['errors'] ?? array() ) ) );
+				$text = sprintf( _n( '%d permission could not be changed:', '%d permissions could not be changed:', $failed, 'course-captain' ), $failed );
 				return '<div class="notice notice-error" role="alert" tabindex="-1" data-ccap-focus="1"><p>' . esc_html( $text ) . '</p></div>';
 			case 'ccap_forbidden':
 				$text = __( 'You are not allowed to change these settings.', 'course-captain' );

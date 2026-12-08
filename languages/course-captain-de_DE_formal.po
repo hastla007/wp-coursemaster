@@ -16217,3 +16217,59 @@ msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] "%d Tag"
 msgstr[1] "%d Tage"
+
+# PB-RV3 (round 12): admin list paging, filters, plural strings
+
+msgid "Certificate pages"
+msgstr "Seiten der Zertifikate"
+
+#, php-format
+msgid "The download contains at most %1$d certificates (the newest), but %2$d match the filter. Narrow the filter, for example by period, and download several times."
+msgstr "Der Download enthält höchstens %1$d Zertifikate (die neuesten), es passen aber %2$d zum Filter. Grenzen Sie den Filter ein, zum Beispiel nach Zeitraum, und laden Sie mehrmals herunter."
+
+msgid "Exam pages"
+msgstr "Seiten der Prüfungen"
+
+msgid "An exam belongs to a course. There is no course you may edit yet: create a course first, then add the exam to it."
+msgstr "Eine Prüfung gehört zu einem Kurs. Es gibt noch keinen Kurs, den Sie bearbeiten dürfen: Legen Sie zuerst einen Kurs an und fügen Sie ihm dann die Prüfung hinzu."
+
+msgid "Pages of the access list"
+msgstr "Seiten der Zugangsliste"
+
+#, php-format
+msgid "Entries %1$d to %2$d of %3$d"
+msgstr "Einträge %1$d bis %2$d von %3$d"
+
+#, php-format
+msgid "Page %d"
+msgstr "Seite %d"
+
+msgid "No questions match the filter."
+msgstr "Keine Fragen passen zum Filter."
+
+msgid "Reset the filter and show all questions"
+msgstr "Filter zurücksetzen und alle Fragen anzeigen"
+
+#, php-format
+msgid "%d access in this list."
+msgid_plural "%d accesses in this list."
+msgstr[0] "%d Zugang in dieser Liste."
+msgstr[1] "%d Zugänge in dieser Liste."
+
+#, php-format
+msgid "%1$s (%2$d account)"
+msgid_plural "%1$s (%2$d accounts)"
+msgstr[0] "%1$s (%2$d Konto)"
+msgstr[1] "%1$s (%2$d Konten)"
+
+#, php-format
+msgid "%d permission could not be changed:"
+msgid_plural "%d permissions could not be changed:"
+msgstr[0] "%d Berechtigung konnte nicht geändert werden:"
+msgstr[1] "%d Berechtigungen konnten nicht geändert werden:"
+
+#, php-format
+msgid "%s invitation has been sent."
+msgid_plural "%s invitations have been sent."
+msgstr[0] "%s Einladung wurde gesendet."
+msgstr[1] "%s Einladungen wurden gesendet."

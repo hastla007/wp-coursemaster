@@ -29,7 +29,7 @@ final class CorrectionReasonTest extends TestCase {
 	 */
 	private const ENTRY_POINTS = array(
 		'src/Access/GrantService.php'            => array( 'grant_manual', 'extend' ),
-		'src/Admin/LearnersScreen.php'           => array( 'process', 'change_grant', 'reset' ),
+		'src/Admin/LearnersScreen.php'           => array( 'revoke', 'change_grant', 'reset' ),
 		'src/Policy/LearnerLock.php'             => array( 'lock', 'lift' ),
 		'src/Progress/ProgressReset.php'         => array( 'reset_course' ),
 		'src/Exam/ExamSessions.php'              => array( 'regrade' ),

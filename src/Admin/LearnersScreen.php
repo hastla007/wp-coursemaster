@@ -39,7 +39,10 @@ final class LearnersScreen {
 
 	/** Rows of the ended/failed list and of the access history (E-684). */
 	private const ENDED_LIMIT = 20;
-	public const OPS          = array( 'grant', 'revoke', 'enrollment', 'suspend', 'resume', 'extend', 'reset', 'lock', 'unlock' );
+
+	/** Rows per page of the access list (PB-RV3-02). */
+	public const PER_PAGE = 50;
+	public const OPS      = array( 'grant', 'revoke', 'enrollment', 'suspend', 'resume', 'extend', 'reset', 'lock', 'unlock' );
 
 	/** Confirmation words of the progress reset (typed literally, either one; UI-F8). */
 	public const RESET_WORDS = array( 'ZURÜCKSETZEN', 'RESET' );
@@ -196,17 +199,7 @@ final class LearnersScreen {
 			} elseif ( 'lock' === $op || 'unlock' === $op ) {
 				$out['count'] = self::lock( $actor, $op, absint( $post['object'] ?? 0 ), $post );
 			} else {
-				$grant = absint( $post['object'] ?? 0 );
-				if ( empty( $post['confirm'] ) ) {
-					throw new CourseException( 'ccap_confirmation_required', 'confirm', 422 );
-				}
-				CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::MANAGE_GRANT, array( $grant ), array( 'operation' => 'change' ) ), 'Not allowed to change access.' );
-				$reason = Reason::require( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
-				if ( GrantTransitions::REVOKED !== GrantService::current()->transition( $actor, $grant, GrantTransitions::REVOKED, 'manual_revoked', true ) ) {
-					throw new CourseException( 'ccap_conflict', 'state', 409 );
-				}
-				AuditLog::write( Database::current(), $actor, 'grant.revoked_manually', 'grant', (string) $grant, $reason, array( 'course_id' => $course ) );
-				$out['count'] = 1;
+				$out['count'] = self::revoke( $actor, $course, absint( $post['object'] ?? 0 ), $post );
 			}
 		} catch ( CourseException $e ) {
 			$out['result'] = $e->error_code;
@@ -298,6 +291,38 @@ final class LearnersScreen {
 		} else {
 			AuditLog::write( $db, $actor, 'grant.resumed_manually', 'grant', (string) $grant, $reason, array( 'course_id' => $course ), (int) $row['user_id'] );
 		}
+		return 1;
+	}
+
+	/**
+	 * End one access (M-13) after confirmation, with reason. Like
+	 * {@see self::change_grant()}, the grant must belong to the course of
+	 * the form (PB-RV1-05): a grant of another course answers
+	 * `ccap_not_found`, and the audit entry names the course of the grant
+	 * and the learner as subject.
+	 *
+	 * @param Actor                $actor  Manager (M-13).
+	 * @param int                  $course Course of the screen.
+	 * @param int                  $grant  Grant.
+	 * @param array<string, mixed> $post   POST data.
+	 * @return int 1 on change.
+	 * @throws CourseException `ccap_confirmation_required`, `ccap_not_found`, `ccap_reason_required`, `ccap_conflict`, rights errors.
+	 */
+	private static function revoke( Actor $actor, int $course, int $grant, array $post ): int {
+		if ( empty( $post['confirm'] ) ) {
+			throw new CourseException( 'ccap_confirmation_required', 'confirm', 422 );
+		}
+		$db  = Database::current();
+		$row = $db->row( $db->prepare( 'SELECT id, user_id, course_id FROM `' . $db->table( 'ccap_grant' ) . '` WHERE id = %d', $grant ) );
+		if ( null === $row || (int) $row['course_id'] !== $course ) {
+			throw new CourseException( 'ccap_not_found', 'grant', 404 );
+		}
+		CourseException::unless_allowed( PolicyService::instance()->decide( $actor, PolicyService::MANAGE_GRANT, array( $grant ), array( 'operation' => 'change' ) ), 'Not allowed to change access.' );
+		$reason = Reason::require( sanitize_text_field( (string) ( $post['reason'] ?? '' ) ) );
+		if ( GrantTransitions::REVOKED !== GrantService::current()->transition( $actor, $grant, GrantTransitions::REVOKED, 'manual_revoked', true ) ) {
+			throw new CourseException( 'ccap_conflict', 'state', 409 );
+		}
+		AuditLog::write( $db, $actor, 'grant.revoked_manually', 'grant', (string) $grant, $reason, array( 'course_id' => (int) $row['course_id'] ), null === $row['user_id'] ? null : (int) $row['user_id'] );
 		return 1;
 	}
 
@@ -439,7 +464,7 @@ final class LearnersScreen {
 		if ( $grant > 0 ) {
 			return $html . self::grant_detail( $user_id, $course, $grant ) . '</div>';
 		}
-		return $html . self::enrollment_form( $user_id, $course ) . self::access_list( $user_id, $course ) . self::ended_list( $user_id, $course ) . self::grant_form( $user_id, $course ) . self::report_form( $user_id, $course ) . '</div>';
+		return $html . self::enrollment_form( $user_id, $course ) . self::access_list( $user_id, $course, Pager::requested( $request['paged'] ?? 1 ) ) . self::ended_list( $user_id, $course ) . self::grant_form( $user_id, $course ) . self::report_form( $user_id, $course ) . '</div>';
 	}
 
 	/**
@@ -489,17 +514,37 @@ final class LearnersScreen {
 	}
 
 	/**
-	 * Access list with progress.
+	 * Access list with progress, paged in SQL (PB-RV3-02): {@see self::PER_PAGE}
+	 * grants per page, counted with `COUNT(*)`; only learners the viewer may
+	 * see (the VIEW_LEARNER scope as an SQL condition, {@see self::scope_sql()},
+	 * and the policy again for the rows of the page). Users, progress and
+	 * module titles of the page are loaded in one query each.
 	 *
 	 * @param int $user_id Viewer.
 	 * @param int $course  Course.
+	 * @param int $page    Requested page.
 	 * @return string
 	 */
-	private static function access_list( int $user_id, int $course ): string {
+	private static function access_list( int $user_id, int $course, int $page = 1 ): string {
 		$db     = Database::current();
-		$grants = $db->rows( $db->prepare( 'SELECT id, user_id, module_id, status, source_type, valid_until FROM `' . $db->table( 'ccap_grant' ) . "` WHERE course_id = %d AND user_id IS NOT NULL AND status IN ('active','suspended','pending_confirmation','pending_claim','expired') ORDER BY user_id, module_id, id", $course ) );
+		$from   = ' FROM `' . $db->table( 'ccap_grant' ) . '` g JOIN `' . $db->wpdb()->users . "` u ON u.ID = g.user_id WHERE g.course_id = %d AND g.status IN ('active','suspended','pending_confirmation','pending_claim','expired')" . self::scope_sql( $user_id, $course );
+		$total  = (int) $db->scalar( $db->prepare( 'SELECT COUNT(*)' . $from, $course ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names and an integer scope condition.
+		$page   = Pager::clamp( $page, $total, self::PER_PAGE );
+		$grants = 0 === $total ? array() : $db->rows( $db->prepare( 'SELECT g.id, g.user_id, g.module_id, g.status, g.source_type, g.valid_until' . $from . ' ORDER BY g.user_id, g.module_id, g.id LIMIT %d OFFSET %d', $course, self::PER_PAGE, Pager::offset( $page, self::PER_PAGE ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table names and an integer scope condition.
 		$viewer = Actor::user( $user_id );
 		$can    = user_can( $user_id, 'ccap_manage_grants' );
+		$ids    = array_values( array_unique( array_map( static fn( array $g ): int => (int) $g['user_id'], $grants ) ) );
+		cache_users( $ids );
+		$modules = array_values( array_filter( array_unique( array_map( static fn( array $g ): int => (int) $g['module_id'], $grants ) ) ) );
+		if ( array() !== $modules ) {
+			_prime_post_caches( $modules, false, false );
+		}
+		$progress = array();
+		if ( array() !== $ids ) {
+			foreach ( $db->rows( $db->prepare( 'SELECT user_id, status, completion_ratio FROM `' . $db->table( 'ccap_course_progress' ) . '` WHERE course_id = %d AND user_id IN (' . implode( ',', $ids ) . ')', $course ) ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Integer list.
+				$progress[ (int) $row['user_id'] ] = $row;
+			}
+		}
 		/* translators: %s: course */
 		$title = sprintf( __( 'Access to %s', 'course-captain' ), (string) get_the_title( $course ) );
 		$html  = '<h2>' . esc_html( $title ) . '</h2>';
@@ -513,21 +558,23 @@ final class LearnersScreen {
 				admin_url( 'admin.php' )
 			)
 		) . '">' . esc_html__( 'Access rules of this course (free access, drip, partial access)', 'course-captain' ) . '</a></p>';
+		if ( $total > 0 ) {
+			/* translators: %d: number of accesses */
+			$html .= '<p role="status">' . esc_html( sprintf( _n( '%d access in this list.', '%d accesses in this list.', $total, 'course-captain' ), $total ) ) . '</p>';
+		}
 		$html .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Learners with access', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Learner', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Access to', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Valid until (UTC)', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Source', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Progress', 'course-captain' ) . '</th>' . ( $can ? '<th scope="col">' . esc_html__( 'Actions', 'course-captain' ) . '</th>' : '' ) . '</tr></thead><tbody>';
 		$shown = 0;
 		foreach ( $grants as $grant ) {
 			$learner = (int) $grant['user_id'];
-			if ( ! PolicyService::instance()->decide( $viewer, PolicyService::VIEW_LEARNER, array( $learner, $course ) )->allowed ) {
-				continue;
-			}
-			$user = get_userdata( $learner );
-			if ( false === $user ) {
+			$user    = get_userdata( $learner );
+			// The SQL scope already limits the rows; the policy stays the final word for each shown row.
+			if ( false === $user || ! PolicyService::instance()->decide( $viewer, PolicyService::VIEW_LEARNER, array( $learner, $course ) )->allowed ) {
 				continue;
 			}
 			++$shown;
-			$progress = \CourseCaptain\Progress\CourseProgress::current()->get( $learner, $course );
-			$percent  = null === $progress ? 0 : (int) floor( (float) $progress['completion_ratio'] * 100 );
-			$detail   = add_query_arg(
+			$state   = $progress[ $learner ] ?? null;
+			$percent = null === $state ? 0 : (int) floor( (float) $state['completion_ratio'] * 100 );
+			$detail  = add_query_arg(
 				array(
 					'page'    => self::SLUG,
 					'course'  => $course,
@@ -535,10 +582,10 @@ final class LearnersScreen {
 				),
 				admin_url( 'admin.php' )
 			);
-			$html    .= '<tr><th scope="row"><a href="' . esc_url( $detail ) . '">' . esc_html( $user->display_name ) . '</a> <span class="description">' . esc_html( self::mask( (string) $user->user_email ) ) . '</span></th>';
-			$html    .= '<td>' . esc_html( 0 === (int) $grant['module_id'] ? __( 'whole course', 'course-captain' ) : sprintf( /* translators: %s: module */ __( 'module %s', 'course-captain' ), (string) get_the_title( (int) $grant['module_id'] ) ) ) . '</td>';
-			$html    .= '<td>' . esc_html( self::grant_label( (string) $grant['status'] ) ) . '</td><td>' . esc_html( null === $grant['valid_until'] ? __( 'unlimited', 'course-captain' ) : (string) $grant['valid_until'] ) . '</td><td>' . esc_html( self::source_label( (string) $grant['source_type'] ) ) . '</td>';
-			$html    .= '<td>' . esc_html( sprintf( /* translators: 1: percent, 2: status */ __( '%1$d %% (%2$s)', 'course-captain' ), $percent, self::progress_label( null === $progress ? 'not_started' : (string) $progress['status'] ) ) ) . ' <a href="' . esc_url( $detail ) . '">' . esc_html( sprintf( /* translators: %s: learner */ __( 'Progress of %s', 'course-captain' ), $user->display_name ) ) . '</a></td>';
+			$html   .= '<tr><th scope="row"><a href="' . esc_url( $detail ) . '">' . esc_html( $user->display_name ) . '</a> <span class="description">' . esc_html( self::mask( (string) $user->user_email ) ) . '</span></th>';
+			$html   .= '<td>' . esc_html( 0 === (int) $grant['module_id'] ? __( 'whole course', 'course-captain' ) : sprintf( /* translators: %s: module */ __( 'module %s', 'course-captain' ), (string) get_the_title( (int) $grant['module_id'] ) ) ) . '</td>';
+			$html   .= '<td>' . esc_html( self::grant_label( (string) $grant['status'] ) ) . '</td><td>' . esc_html( null === $grant['valid_until'] ? __( 'unlimited', 'course-captain' ) : (string) $grant['valid_until'] ) . '</td><td>' . esc_html( self::source_label( (string) $grant['source_type'] ) ) . '</td>';
+			$html   .= '<td>' . esc_html( sprintf( /* translators: 1: percent, 2: status */ __( '%1$d %% (%2$s)', 'course-captain' ), $percent, self::progress_label( null === $state ? 'not_started' : (string) $state['status'] ) ) ) . ' <a href="' . esc_url( $detail ) . '">' . esc_html( sprintf( /* translators: %s: learner */ __( 'Progress of %s', 'course-captain' ), $user->display_name ) ) . '</a></td>';
 			if ( $can ) {
 				$manage = add_query_arg(
 					array(
@@ -555,7 +602,43 @@ final class LearnersScreen {
 		if ( 0 === $shown ) {
 			$html .= '<tr><td colspan="' . ( $can ? 7 : 6 ) . '">' . esc_html__( 'Nobody has access to this course yet.', 'course-captain' ) . '</td></tr>';
 		}
-		return $html . '</tbody></table>';
+		$html .= '</tbody></table>';
+		return $html . Pager::nav(
+			__( 'Pages of the access list', 'course-captain' ),
+			$page,
+			$total,
+			self::PER_PAGE,
+			array(
+				'page'   => self::SLUG,
+				'course' => $course,
+			)
+		);
+	}
+
+	/**
+	 * SQL condition (on alias `g`) for the learners a viewer may see in a
+	 * course: the VIEW_LEARNER rule of {@see PolicyService} as SQL
+	 * (PB-RV3-02). Site-wide learner scope and trainers of the whole
+	 * course see everybody; trainers of groups see the active members of
+	 * their groups; everybody sees themselves.
+	 *
+	 * @param int $user_id Viewer.
+	 * @param int $course  Course.
+	 * @return string Condition starting with " AND", or ''.
+	 */
+	public static function scope_sql( int $user_id, int $course ): string {
+		if ( PolicyService::has_site_wide_learner_scope( $user_id ) ) {
+			return '';
+		}
+		$db     = Database::current();
+		$groups = user_can( $user_id, self::CAP ) ? ( new \CourseCaptain\Policy\Relations( $db ) )->trainer_groups( $user_id, $course ) : array();
+		if ( array( 0 ) === $groups ) {
+			return '';
+		}
+		if ( array() === $groups ) {
+			return ' AND g.user_id = ' . (int) $user_id;
+		}
+		return ' AND (g.user_id = ' . (int) $user_id . ' OR g.user_id IN (SELECT s.user_id FROM `' . $db->table( 'ccap_seat' ) . "` s WHERE s.status = 'active' AND s.group_id IN (" . implode( ',', array_map( 'intval', $groups ) ) . ')))';
 	}
 
 	/**
