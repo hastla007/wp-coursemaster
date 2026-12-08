@@ -16217,3 +16217,45 @@ msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] "%d Tag"
 msgstr[1] "%d Tage"
+
+#. translators: %s: error code, e.g. ccap_db_busy
+msgid "(Support reference: %s)"
+msgstr "(Support-Referenz: %s)"
+
+#. translators: %s: number of blockers
+msgid "%s blocker"
+msgid_plural "%s blockers"
+msgstr[0] "%s Blocker"
+msgstr[1] "%s Blocker"
+
+#. translators: %s: number of warnings
+msgid "%s warning"
+msgid_plural "%s warnings"
+msgstr[0] "%s Warnung"
+msgstr[1] "%s Warnungen"
+
+#. translators: %s: number of notes
+msgid "%s note"
+msgid_plural "%s notes"
+msgstr[0] "%s Hinweis"
+msgstr[1] "%s Hinweise"
+
+#. translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 0 notes"
+msgid "Check: %s"
+msgstr "Prüfung: %s"
+
+#. translators: 1: rule, 2: count (PB-RV3-24)
+msgid "%1$s: %2$s time"
+msgid_plural "%1$s: %2$s times"
+msgstr[0] "%1$s: %2$s-mal"
+msgstr[1] "%1$s: %2$s-mal"
+
+#. translators: %s: number of passed checks
+msgid "%s check OK"
+msgid_plural "%s checks OK"
+msgstr[0] "%s Prüfung OK"
+msgstr[1] "%s Prüfungen OK"
+
+#. translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 5 checks OK"
+msgid "Check finished: %s."
+msgstr "Prüfung abgeschlossen: %s."
