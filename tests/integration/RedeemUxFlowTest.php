@@ -326,7 +326,11 @@ final class RedeemUxFlowTest extends SchemaTestCase {
 		$this->submit( 'NOPE-0000' );
 		self::assertStringContainsString( 'This code cannot be redeemed. Please check your input.', $this->view( 'code-einloesen' )['body'] );
 		$this->submit( 'GOOD-4711', null, true, 'invalid' );
-		self::assertStringContainsString( 'role="alert"', $this->view( 'code-einloesen' )['body'] );
+		// PB-RV3-22: the error sits in the live region (no nested role=alert) and the field points at it.
+		$body = $this->view( 'code-einloesen' )['body'];
+		self::assertStringContainsString( '<p id="ccap-redeem-error" class="ccap-error">', $body );
+		self::assertStringContainsString( 'aria-invalid="true" aria-describedby="ccap-redeem-error ccap-code-hint"', $body );
+		self::assertStringNotContainsString( 'role="alert"', $body );
 		self::assertCount( 2, $this->redeemer->calls, 'an invalid nonce never reaches the redeemer' );
 		self::assertCount( 1, $this->mails() );
 	}
