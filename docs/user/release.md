@@ -42,7 +42,7 @@ Alle Punkte gehören zu `1.0.0-dev`. Jeder Eintrag verweist auf den Nachweis. Ei
 | R1-44 | Basiszertifikate mit Snapshot, Korrektur, Widerruf und öffentlicher Verifikation | R1-44 |
 | R1-24 | Betreiber-, Autoren-, Lernenden-, Support-, Datenschutz-, Entwickler- und Release-Dokumentation (`docs/user/`) | R1-24 |
 
-Parallel in Arbeit: R1-28 (API-Verträge, einheitliches Fehlerformat, Shortcode `[ccap_protected]`; Doku in `docs/API.md`/`docs/API-CHANGELOG.md`).
+Die Tabelle gibt den Stand vom 16.11.2026 wieder. Später erledigte Aufgaben (u. a. R1-28 API-Verträge, einheitliches Fehlerformat, Shortcode `[ccap_protected]`) stehen mit ihren Nachweisen in `TODO-WETTBEWERBSANALYSE.md`, `CHANGELOG.md` und `docs/API-CHANGELOG.md`.
 
 ## 3. Release-Checkliste (Kurzfassung von R0-35 §5)
 
@@ -55,9 +55,9 @@ Vollständige, prüfbare Liste: R0-35 §5 (RC-001…RC-078), Abnahme in R1-39. S
 | Richtlinien und Sicherheit | RC-020…032 (Free-Guard, kein Upsell, keine Telemetrie, External services, Plugin Check, Sicherheitsjobs, Präfixe) | ◐ (Free-Guard, Präfix-Scan; Plugin Check, SAST, E2E-Fremdhost offen) |
 | readme.txt, Übersetzungen | RC-033…038 | ◐ (`readme.txt` auf R1-Stand gebracht; Übersetzungen, Validierungsskript offen) |
 | Assets | RC-039/040 (Icon, Banner, Screenshots) | ○ |
-| Build und Artefakt | RC-041…048 (Versionsgleichheit, Positiv-/Negativliste, reproduzierbar, Signatur, PHP-8.2-Probe) | ◐ (RC-041 Repository-Teil, RC-046/047 Logik; `release.yml`, `tools/release/` fehlen) |
+| Build und Artefakt | RC-041…048 (Versionsgleichheit, Positiv-/Negativliste, reproduzierbar, Signatur, PHP-8.2-Probe) | ◐ (vorhanden: Versionsgleichheit im Repository `PluginHeaderTest::test_RC_041_versions_are_equal`, ZIP-Build mit `SOURCE_DATE_EPOCH` und `SHA256SUMS` `tools/release/build-zip.php`/`build-zips.sh`, Positiv-/Negativliste und Artefaktprüfungen `tools/release/check-zip.php`, Installationstest `tools/release/artifact-test.sh`, Probe auf alter Laufzeit `tools/release/old-runtime-test.sh`; alles im CI-Job J-17 `build-zip` bzw. `old-runtime`, Reproduzierbarkeit lokal belegt (R1-39). Offen: Release-Workflow `release.yml` mit Tag-Vergleich, Signatur/Attestierung und SBOM) |
 | Deploy und Verzeichnis | RC-050…054 | ○ |
-| Installation, Update, Restore | RC-060…067 (Clean-Install, Upgrade, Restore, Deaktivierung, Release-Notes mit Rollback-Klasse) | ◐ (Deaktivierung/Uninstall-Teil getestet; R1-23 offen) |
+| Installation, Update, Restore | RC-060…067 (Clean-Install, Upgrade, Restore, Deaktivierung, Release-Notes mit Rollback-Klasse) | ◐ (Clean-Install, Deaktivierung/Reaktivierung und Uninstall im Artefakttest J-17; Upgrade-, Restore- und Uninstall-Proben R1-23; `wp course-captain backup-check`. Offen: Staging-Upgrade von einer veröffentlichten Vorversion, Release-Notes mit Rollback-Klasse) |
 | Support und Sicherheit | RC-070…074 (`SECURITY.md`, Probe Sicherheitsablauf, Runbook, Forum-Diagnose, Readme-FAQ) | ◐ (Runbook und Forum-Regeln in `troubleshooting.md`, FAQ in `readme.txt`; `SECURITY.md` und Sicherheitsadresse fehlen) |
 | Gate-Abschluss | RC-075…078 (CI grün, Datenschutz/Supporthandbuch verknüpft, Barrierefreiheits-Konformitätsbericht, Gate-Protokoll) | ◐ (Doku-Belege R1-24; Konformitätsbericht R1-19) |
 
@@ -99,7 +99,7 @@ R-A (Downgrade gefahrlos) / R-B (Downgrade nur mit Backup) / R-C (kein Downgrade
 
 ## Vor dem Update
 - Backup von Datenbank und `uploads/course-captain` anlegen.
-- Während strenger Prüfungen nicht aktualisieren (automatische Updates werden aufgeschoben).
+- Während strenger Prüfungen nicht aktualisieren.
 
 ## Prüfung der Signatur
 sha256sum -c SHA256SUMS
@@ -110,4 +110,4 @@ gh attestation verify course-captain-<version>.zip --repo <owner>/<repo>
 - <Liste>
 ```
 
-Hinweis: Das Aufschieben automatischer Updates während strenger Prüfungen (E-174) ist noch nicht umgesetzt (R1-23).
+Hinweis: Das Aufschieben automatischer Updates während strenger Prüfungen (E-174) und die Fristverlängerung nach einer Migration während eines Versuchs (E-173) sind nicht umgesetzt (offene Aufgabe FU-PB-02 in der TODO). Bis dahin gehört der Satz „automatische Updates werden aufgeschoben“ nicht in Release-Notes.
