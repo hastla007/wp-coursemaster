@@ -1600,12 +1600,6 @@ msgid_plural "%d minutes"
 msgstr[0] "%d Minute"
 msgstr[1] "%d Minuten"
 
-#. translators: 1: version, 2: questions, 3: pass mark, 4: time limit, 5: attempts
-#: src/Admin/ExamsScreen.php:483
-#, php-format
-msgid "%1$s: %2$d questions, pass mark %3$s %%, time limit %4$s, attempts %5$s"
-msgstr "%1$s: %2$d Fragen, Bestehensgrenze %3$s %%, Zeitlimit %4$s, Versuche %5$s"
-
 #: src/Admin/ExamsScreen.php:504
 msgid "A published exam never changes. Create a new version to make changes."
 msgstr "Eine veröffentlichte Prüfung ändert sich nie. Legen Sie für Änderungen eine neue Version an."
@@ -1888,12 +1882,6 @@ msgstr "Fragenauswahl: feste Prüfungsbögen"
 #: src/Admin/ExamsScreen.php:745
 msgid "How questions are chosen: random draw per attempt"
 msgstr "Fragenauswahl: Zufallsziehung je Versuch"
-
-#. translators: 1: module, 2: questions
-#: src/Admin/ExamsScreen.php:748
-#, php-format
-msgid "%1$s: %2$d questions"
-msgstr "%1$s: %2$d Fragen"
 
 #: src/Admin/ExamsScreen.php:753
 msgid "Part pass marks"
@@ -3314,11 +3302,6 @@ msgstr "Zugang von %s aussetzen, fortsetzen oder verlängern"
 #: src/Admin/LearnersScreen.php:767
 msgid "Reason"
 msgstr "Begründung"
-
-#. translators: %s: learner
-#: src/Admin/LearnersScreen.php:555
-msgid "Confirm: end this access (the learning history stays)"
-msgstr "Bestätigen: diesen Zugang beenden (der Lernverlauf bleibt)"
 
 #. translators: %s: learner
 #: src/Admin/LearnersScreen.php:555
@@ -16367,3 +16350,20 @@ msgid "%d open invitation"
 msgid_plural "%d open invitations"
 msgstr[0] "%d offene Einladung"
 msgstr[1] "%d offene Einladungen"
+
+msgid "Reason for ending the access of %s"
+msgstr "Begründung für das Beenden des Zugangs von %s"
+
+msgid "Confirm: end the access of %s (the learning history stays)"
+msgstr "Bestätigen: Zugang von %s beenden (der Lernverlauf bleibt)"
+
+msgid "End the access of %s"
+msgstr "Zugang von %s beenden"
+
+msgid "%1$s: %2$s, pass mark %3$s %%, time limit %4$s, attempts %5$s"
+msgstr "%1$s: %2$s, Bestehensgrenze %3$s %%, Zeitlimit %4$s, Versuche %5$s"
+
+msgid "%1$s: %2$d question"
+msgid_plural "%1$s: %2$d questions"
+msgstr[0] "%1$s: %2$d Frage"
+msgstr[1] "%1$s: %2$d Fragen"

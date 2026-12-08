@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T22:09:40+00:00\n"
+"POT-Creation-Date: 2026-12-08T22:10:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -95,7 +95,7 @@ msgstr ""
 
 #: src/Admin/AccessRulesPanel.php:163
 #: src/Admin/CourseTeamScreen.php:201
-#: src/Admin/ExamsScreen.php:528
+#: src/Admin/ExamsScreen.php:530
 #: src/Admin/ImportScreen.php:307
 #: src/Admin/LearnersScreen.php:447
 #: src/Admin/QuestionsScreen.php:667
@@ -137,7 +137,7 @@ msgstr ""
 #. translators: 1: exam version, 2: status
 #: src/Admin/AccessRulesPanel.php:187
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:660
+#: src/Admin/ExamsScreen.php:662
 msgid "Value"
 msgstr ""
 
@@ -208,8 +208,8 @@ msgstr ""
 #: src/Admin/AccessRulesPanel.php:227
 #: src/Admin/EditorScreens.php:154
 #: src/Admin/EditorScreens.php:346
-#: src/Admin/ExamsScreen.php:686
-#: src/Admin/ExamsScreen.php:923
+#: src/Admin/ExamsScreen.php:688
+#: src/Admin/ExamsScreen.php:925
 #: src/Admin/ImportScreen.php:583
 #: src/Admin/QuestionsScreen.php:741
 #: src/Course/PostTypes.php:73
@@ -462,9 +462,9 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:239
 #: src/Admin/CertificatesScreen.php:289
 #: src/Admin/CourseSettingsPanel.php:230
-#: src/Admin/ExamsScreen.php:548
-#: src/Admin/ExamsScreen.php:559
-#: src/Admin/ExamsScreen.php:589
+#: src/Admin/ExamsScreen.php:550
+#: src/Admin/ExamsScreen.php:561
+#: src/Admin/ExamsScreen.php:591
 #: src/Admin/GradingArea.php:169
 #: src/Admin/ImportScreen.php:582
 #: src/Admin/LearnersScreen.php:457
@@ -487,7 +487,7 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:239
 #: src/Admin/CertificatesScreen.php:287
 #: src/Admin/CountryProfilePanel.php:195
-#: src/Admin/ExamsScreen.php:559
+#: src/Admin/ExamsScreen.php:561
 #: src/Admin/GroupsScreen.php:390
 #: src/Admin/GroupsScreen.php:473
 #: src/Admin/GroupsScreen.php:485
@@ -577,7 +577,7 @@ msgstr ""
 #. translators: %s: module
 #: src/Admin/CertificatesScreen.php:254
 #: src/Admin/ExamsScreen.php:483
-#: src/Admin/ExamsScreen.php:732
+#: src/Admin/ExamsScreen.php:734
 #: src/Admin/GroupsScreen.php:419
 #: src/Admin/LearnersScreen.php:587
 #: src/Admin/LearnersScreen.php:924
@@ -781,7 +781,7 @@ msgid "Base template"
 msgstr ""
 
 #: src/Admin/CertificatesScreen.php:389
-#: src/Admin/ExamsScreen.php:533
+#: src/Admin/ExamsScreen.php:535
 #: src/Admin/QuestionsScreen.php:675
 #: src/Admin/RightsArea.php:174
 msgid "Saved."
@@ -847,7 +847,7 @@ msgstr ""
 
 #: src/Admin/CountryProfilePanel.php:89
 #: src/Admin/ExamsScreen.php:478
-#: src/Admin/ExamsScreen.php:662
+#: src/Admin/ExamsScreen.php:664
 #: src/Admin/RoleSettings.php:290
 #: src/Admin/SettingsForm.php:528
 #: src/Admin/SettingsForm.php:554
@@ -956,7 +956,7 @@ msgstr ""
 #: src/Admin/CountryProfilePanel.php:195
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:660
+#: src/Admin/ExamsScreen.php:662
 #: src/Admin/SettingLocksScreen.php:167
 #: src/Ops/AuditScreen.php:155
 msgid "Setting"
@@ -1184,7 +1184,7 @@ msgid "Leave empty for no limit."
 msgstr ""
 
 #: src/Admin/CourseSettingsPanel.php:230
-#: src/Admin/ExamsScreen.php:660
+#: src/Admin/ExamsScreen.php:662
 msgid "Effective settings"
 msgstr ""
 
@@ -1199,7 +1199,7 @@ msgstr ""
 #. translators: 1: exam version, 2: status
 #: src/Admin/CourseSettingsPanel.php:230
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:660
+#: src/Admin/ExamsScreen.php:662
 #: src/Admin/LearnersScreen.php:565
 #: src/Admin/LearnersScreen.php:712
 #: src/Admin/SettingsScreen.php:502
@@ -1224,8 +1224,8 @@ msgstr ""
 
 #. translators: 1: exam version, 2: status
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:962
-#: src/Admin/ExamsScreen.php:977
+#: src/Admin/ExamsScreen.php:964
+#: src/Admin/ExamsScreen.php:979
 #: src/Admin/QuestionsScreen.php:1318
 #: src/Admin/QuestionsScreen.php:1461
 msgid "draft"
@@ -1233,7 +1233,7 @@ msgstr ""
 
 #. translators: 1: exam version, 2: status
 #: src/Admin/CourseSettingsPanel.php:239
-#: src/Admin/ExamsScreen.php:978
+#: src/Admin/ExamsScreen.php:980
 #: src/Admin/ModuleLessons.php:78
 #: src/Admin/QuestionsScreen.php:1319
 #: src/Admin/QuestionsScreen.php:1462
@@ -1249,7 +1249,7 @@ msgid "none (no limit)"
 msgstr ""
 
 #: src/Admin/CourseSettingsPanel.php:259
-#: src/Admin/ExamsScreen.php:662
+#: src/Admin/ExamsScreen.php:664
 #: src/Admin/RightsArea.php:267
 #: src/Ops/ConnectorScreen.php:378
 #: src/Ops/ConnectorScreen.php:451
@@ -1258,7 +1258,7 @@ msgstr ""
 
 #. translators: 1: date and time, 2: role
 #: src/Admin/CourseSettingsPanel.php:259
-#: src/Admin/ExamsScreen.php:662
+#: src/Admin/ExamsScreen.php:664
 #: src/Ops/ConnectorScreen.php:206
 #: src/Ops/ConnectorScreen.php:378
 #: src/Ops/ConnectorScreen.php:451
@@ -1732,7 +1732,7 @@ msgid "Quizzes & exams"
 msgstr ""
 
 #: src/Admin/ExamsScreen.php:100
-#: src/Admin/ExamsScreen.php:559
+#: src/Admin/ExamsScreen.php:561
 #: src/Admin/ImportScreen.php:607
 #: src/Admin/PreviewScreen.php:275
 #: src/Admin/SettingsFields.php:48
@@ -1758,7 +1758,7 @@ msgid "Enter the pass mark as a percentage between 1 and 100."
 msgstr ""
 
 #: src/Admin/ExamsScreen.php:207
-#: src/Admin/ExamsScreen.php:559
+#: src/Admin/ExamsScreen.php:561
 #: src/Admin/SettingLocksScreen.php:254
 #: src/Admin/SettingLocksScreen.php:292
 #: src/Learner/ExamRoom.php:178
@@ -1834,404 +1834,407 @@ msgid_plural "%d minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#. translators: 1: version, 2: questions, 3: pass mark, 4: time limit, 5: attempts
-#: src/Admin/ExamsScreen.php:486
-#, php-format
-msgid "%1$s: %2$d questions, pass mark %3$s %%, time limit %4$s, attempts %5$s"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:526
-msgid "A published exam never changes. Create a new version to make changes."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:527
-msgid "A frozen exam form never changes. Create a new exam form instead."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:529
-msgid "Not published yet:"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:530
-msgid "Not saved: a setting is locked for all courses."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:531
-msgid "Not saved: a setting may only be stricter than the site default."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:548
-msgid "All courses"
-msgstr ""
-
-#. translators: %s: setting name
-#: src/Admin/ExamsScreen.php:548
-#: src/Admin/LearnersScreen.php:457
-#: src/Admin/RightsArea.php:177
-#: src/Admin/SettingLocksScreen.php:180
-msgid "Show"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:561
-msgid "No exams yet."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:572
-msgid "Exam pages"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:582
-msgid "New exam"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:586
-#: src/Admin/TemplatesScreen.php:164
-msgid "Create course"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:587
-msgid "An exam belongs to a course. There is no course you may edit yet: create a course first, then add the exam to it."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:590
-#: src/Admin/ExamsScreen.php:683
-msgid "Name of the exam"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:590
-#: src/Course/CourseTemplates.php:229
-#: src/Course/CourseTemplates.php:238
-#: src/Notification/MailTemplates.php:591
-msgid "Final exam"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:593
-#: src/Admin/ExamsScreen.php:722
-msgid "Pass mark in percent"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:593
-msgid "For example 60 for 60 % of the points."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:594
-msgid "Create exam draft"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:625
-msgid "This exam does not exist or you may not edit it."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:635
-msgid "Back to the exams"
-msgstr ""
-
-#. translators: 1: exam name, 2: course
-#: src/Admin/ExamsScreen.php:636
-#, php-format
-msgid "%1$s (course: %2$s)"
-msgstr ""
-
-#. translators: %s: status
-#: src/Admin/ExamsScreen.php:637
-#: src/Admin/ImportScreen.php:425
-#: src/Admin/QuestionsScreen.php:1084
-#, php-format
-msgid "Status: %s"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:639
-msgid "Preview the course as learner"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:647
-msgid "Save exam"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:649
-msgid "Publish"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:651
-msgid "Before publishing:"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:653
-msgid "After publishing, learners can start the exam and the rules no longer change. A previously published version of this course is retired; running attempts keep their rules."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:653
-msgid "Publish exam"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:657
-msgid "A published exam never changes. Create a new version as a draft, change it and publish it."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:657
-msgid "Create new version"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:663
-#: src/Settings/EffectiveSettings.php:121
-msgid "this exam"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:663
-#: src/Admin/ExamsScreen.php:737
-#: src/Admin/ExamsScreen.php:751
-#: src/Admin/ExamsScreen.php:777
-msgid "site default"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:663
-msgid "locked for all courses"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:684
-msgid "Pass mark for the whole exam in percent"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:684
-msgid "Share of the points needed to pass, for example 60."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:686
-#: src/Admin/ExamsScreen.php:791
-msgid "Questions per module"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:686
-msgid "Number of questions drawn at random from each module for every attempt. Leave empty or 0 to skip a module."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:686
-msgid "Questions drawn"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:686
-msgid "Points per question"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:686
-msgid "Published questions in the module"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:688
-#: src/Admin/PreviewScreen.php:179
-msgid "The course has no modules yet."
-msgstr ""
-
-#. translators: %s: module
-#: src/Admin/ExamsScreen.php:697
-#, php-format
-msgid "Questions drawn from %s"
-msgstr ""
-
-#. translators: %s: module
-#: src/Admin/ExamsScreen.php:698
-#, php-format
-msgid "Points per question from %s"
-msgstr ""
-
-#. translators: 1: pool, 2: drawn
-#: src/Admin/ExamsScreen.php:699
-#, php-format
-msgid "Pool too small (%1$d of %2$d)"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:701
-#: src/Admin/QuestionsScreen.php:738
-#: src/Admin/QuestionsScreen.php:1027
-#: src/Admin/QuestionsScreen.php:1080
-msgid "Add question"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:716
-msgid "Part pass marks (optional)"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:716
-msgid "A part groups one or more modules. Learners pass only if they reach the pass mark of the whole exam and of every part."
-msgstr ""
-
-#. translators: %d: part number
-#: src/Admin/ExamsScreen.php:720
-#, php-format
-msgid "Part %d"
-msgstr ""
-
-#. translators: %d: part number
-#: src/Admin/ExamsScreen.php:721
-msgid "Name (optional)"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:730
-msgid "Time and attempts"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:731
-msgid "Time limit"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:731
-#: src/Admin/SettingsFields.php:705
-#: src/Admin/SettingsFields.php:1121
-msgid "minutes"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:731
-msgid "no time limit"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:732
-msgid "Attempts per learner"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:732
-msgid "attempts"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:735
-msgid "Order of the questions"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:738
-msgid "fixed order"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:739
-msgid "shuffled within each module"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:740
-msgid "shuffled across all modules"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:749
-msgid "What learners see after submitting"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:752
-msgid "result, points and the correct answers"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:753
-msgid "result and points only"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:754
-msgid "nothing (result only later)"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:779
-msgid "this value:"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:790
-msgid "How questions are chosen: fixed exam forms"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:790
-msgid "How questions are chosen: random draw per attempt"
-msgstr ""
-
-#. translators: 1: module, 2: questions
-#: src/Admin/ExamsScreen.php:793
-#, php-format
-msgid "%1$s: %2$d questions"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:798
-msgid "Part pass marks"
-msgstr ""
-
-#. translators: 1: part, 2: modules, 3: percent
-#: src/Admin/ExamsScreen.php:800
-#, php-format
-msgid "%1$s (%2$s): %3$s %%"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:843
-msgid "Enter the positions as whole numbers from 1 to 1000, or leave the field empty."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:857
-msgid "The exam form contains a flashcard. Flashcards never count in exams: remove it from the form."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:859
-msgid "Choose at least one question for the exam form first."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:859
-msgid "The exam form contains a question that is not published. Publish it or remove it from the form."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:881
-msgid "How questions are chosen"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:882
-msgid "Random draw: every attempt draws new questions per module"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:883
-msgid "Fixed exam forms: learners choose one of the frozen exam forms of the course"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:884
-msgid "Fixed exam forms are managed below the exam, in the section \"Fixed exam forms\"."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:898
-msgid "Fixed exam forms"
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:899
-msgid "A fixed exam form is a list of questions in a fixed order. It belongs to the course and is used by exams set to \"fixed exam forms\". A frozen form never changes; retire it to stop new attempts. Attempts keep the questions they started with."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:901
-msgid "This exam draws questions at random; fixed exam forms are not offered to learners."
-msgstr ""
-
-#: src/Admin/ExamsScreen.php:904
-msgid "No exam forms yet."
-msgstr ""
-
-#. translators: 1: exam form number, 2: status
-#: src/Admin/ExamsScreen.php:910
-#, php-format
-msgid "Exam form %1$d (%2$s)"
-msgstr ""
-
 #. translators: %d: number of questions
-#: src/Admin/ExamsScreen.php:911
+#: src/Admin/ExamsScreen.php:486
+#: src/Admin/ExamsScreen.php:913
 #, php-format
 msgid "%d question"
 msgid_plural "%d questions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/ExamsScreen.php:915
+#. translators: 1: version, 2: "n questions", 3: pass mark, 4: time limit, 5: attempts
+#: src/Admin/ExamsScreen.php:488
+#, php-format
+msgid "%1$s: %2$s, pass mark %3$s %%, time limit %4$s, attempts %5$s"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:528
+msgid "A published exam never changes. Create a new version to make changes."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:529
+msgid "A frozen exam form never changes. Create a new exam form instead."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:531
+msgid "Not published yet:"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:532
+msgid "Not saved: a setting is locked for all courses."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:533
+msgid "Not saved: a setting may only be stricter than the site default."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:550
+msgid "All courses"
+msgstr ""
+
+#. translators: %s: setting name
+#: src/Admin/ExamsScreen.php:550
+#: src/Admin/LearnersScreen.php:457
+#: src/Admin/RightsArea.php:177
+#: src/Admin/SettingLocksScreen.php:180
+msgid "Show"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:563
+msgid "No exams yet."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:574
+msgid "Exam pages"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:584
+msgid "New exam"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:588
+#: src/Admin/TemplatesScreen.php:164
+msgid "Create course"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:589
+msgid "An exam belongs to a course. There is no course you may edit yet: create a course first, then add the exam to it."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:592
+#: src/Admin/ExamsScreen.php:685
+msgid "Name of the exam"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:592
+#: src/Course/CourseTemplates.php:229
+#: src/Course/CourseTemplates.php:238
+#: src/Notification/MailTemplates.php:591
+msgid "Final exam"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:595
+#: src/Admin/ExamsScreen.php:724
+msgid "Pass mark in percent"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:595
+msgid "For example 60 for 60 % of the points."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:596
+msgid "Create exam draft"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:627
+msgid "This exam does not exist or you may not edit it."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:637
+msgid "Back to the exams"
+msgstr ""
+
+#. translators: 1: exam name, 2: course
+#: src/Admin/ExamsScreen.php:638
+#, php-format
+msgid "%1$s (course: %2$s)"
+msgstr ""
+
+#. translators: %s: status
+#: src/Admin/ExamsScreen.php:639
+#: src/Admin/ImportScreen.php:425
+#: src/Admin/QuestionsScreen.php:1084
+#, php-format
+msgid "Status: %s"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:641
+msgid "Preview the course as learner"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:649
+msgid "Save exam"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:651
+msgid "Publish"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:653
+msgid "Before publishing:"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:655
+msgid "After publishing, learners can start the exam and the rules no longer change. A previously published version of this course is retired; running attempts keep their rules."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:655
+msgid "Publish exam"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:659
+msgid "A published exam never changes. Create a new version as a draft, change it and publish it."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:659
+msgid "Create new version"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:665
+#: src/Settings/EffectiveSettings.php:121
+msgid "this exam"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:665
+#: src/Admin/ExamsScreen.php:739
+#: src/Admin/ExamsScreen.php:753
+#: src/Admin/ExamsScreen.php:779
+msgid "site default"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:665
+msgid "locked for all courses"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:686
+msgid "Pass mark for the whole exam in percent"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:686
+msgid "Share of the points needed to pass, for example 60."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:688
+#: src/Admin/ExamsScreen.php:793
+msgid "Questions per module"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:688
+msgid "Number of questions drawn at random from each module for every attempt. Leave empty or 0 to skip a module."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:688
+msgid "Questions drawn"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:688
+msgid "Points per question"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:688
+msgid "Published questions in the module"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:690
+#: src/Admin/PreviewScreen.php:179
+msgid "The course has no modules yet."
+msgstr ""
+
+#. translators: %s: module
+#: src/Admin/ExamsScreen.php:699
+#, php-format
+msgid "Questions drawn from %s"
+msgstr ""
+
+#. translators: %s: module
+#: src/Admin/ExamsScreen.php:700
+#, php-format
+msgid "Points per question from %s"
+msgstr ""
+
+#. translators: 1: pool, 2: drawn
+#: src/Admin/ExamsScreen.php:701
+#, php-format
+msgid "Pool too small (%1$d of %2$d)"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:703
+#: src/Admin/QuestionsScreen.php:738
+#: src/Admin/QuestionsScreen.php:1027
+#: src/Admin/QuestionsScreen.php:1080
+msgid "Add question"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:718
+msgid "Part pass marks (optional)"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:718
+msgid "A part groups one or more modules. Learners pass only if they reach the pass mark of the whole exam and of every part."
+msgstr ""
+
+#. translators: %d: part number
+#: src/Admin/ExamsScreen.php:722
+#, php-format
+msgid "Part %d"
+msgstr ""
+
+#. translators: %d: part number
+#: src/Admin/ExamsScreen.php:723
+msgid "Name (optional)"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:732
+msgid "Time and attempts"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:733
+msgid "Time limit"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:733
+#: src/Admin/SettingsFields.php:705
+#: src/Admin/SettingsFields.php:1121
+msgid "minutes"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:733
+msgid "no time limit"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:734
+msgid "Attempts per learner"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:734
+msgid "attempts"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:737
+msgid "Order of the questions"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:740
+msgid "fixed order"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:741
+msgid "shuffled within each module"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:742
+msgid "shuffled across all modules"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:751
+msgid "What learners see after submitting"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:754
+msgid "result, points and the correct answers"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:755
+msgid "result and points only"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:756
+msgid "nothing (result only later)"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:781
+msgid "this value:"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:792
+msgid "How questions are chosen: fixed exam forms"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:792
+msgid "How questions are chosen: random draw per attempt"
+msgstr ""
+
+#. translators: 1: module, 2: number of questions
+#: src/Admin/ExamsScreen.php:795
+#, php-format
+msgid "%1$s: %2$d question"
+msgid_plural "%1$s: %2$d questions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Admin/ExamsScreen.php:800
+msgid "Part pass marks"
+msgstr ""
+
+#. translators: 1: part, 2: modules, 3: percent
+#: src/Admin/ExamsScreen.php:802
+#, php-format
+msgid "%1$s (%2$s): %3$s %%"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:845
+msgid "Enter the positions as whole numbers from 1 to 1000, or leave the field empty."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:859
+msgid "The exam form contains a flashcard. Flashcards never count in exams: remove it from the form."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:861
+msgid "Choose at least one question for the exam form first."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:861
+msgid "The exam form contains a question that is not published. Publish it or remove it from the form."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:883
+msgid "How questions are chosen"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:884
+msgid "Random draw: every attempt draws new questions per module"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:885
+msgid "Fixed exam forms: learners choose one of the frozen exam forms of the course"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:886
+msgid "Fixed exam forms are managed below the exam, in the section \"Fixed exam forms\"."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:900
+msgid "Fixed exam forms"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:901
+msgid "A fixed exam form is a list of questions in a fixed order. It belongs to the course and is used by exams set to \"fixed exam forms\". A frozen form never changes; retire it to stop new attempts. Attempts keep the questions they started with."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:903
+msgid "This exam draws questions at random; fixed exam forms are not offered to learners."
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:906
+msgid "No exam forms yet."
+msgstr ""
+
+#. translators: 1: exam form number, 2: status
+#: src/Admin/ExamsScreen.php:912
+#, php-format
+msgid "Exam form %1$d (%2$s)"
+msgstr ""
+
+#: src/Admin/ExamsScreen.php:917
 msgid "Confirm: retire this exam form (no new attempts; results stay)"
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:915
+#: src/Admin/ExamsScreen.php:917
 #, php-format
 msgid "Retire exam form %d"
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:922
+#: src/Admin/ExamsScreen.php:924
 #, php-format
 msgid "Questions of exam form %d"
 msgstr ""
 
 #. translators: %d: number of questions
-#: src/Admin/ExamsScreen.php:923
+#: src/Admin/ExamsScreen.php:925
 #: src/Admin/ImportScreen.php:585
 #: src/Admin/LessonQuestions.php:304
 #: src/Admin/QuestionsScreen.php:756
@@ -2239,74 +2242,74 @@ msgstr ""
 msgid "Question"
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:923
+#: src/Admin/ExamsScreen.php:925
 msgid "Position in the form"
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:925
+#: src/Admin/ExamsScreen.php:927
 msgid "The modules of the course have no published questions yet."
 msgstr ""
 
 #. translators: %s: question text
-#: src/Admin/ExamsScreen.php:930
+#: src/Admin/ExamsScreen.php:932
 #, php-format
 msgid "Position of: %s"
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:932
+#: src/Admin/ExamsScreen.php:934
 msgid "Enter 1 for the first question, 2 for the second and so on. Leave the field empty to leave a question out."
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:932
+#: src/Admin/ExamsScreen.php:934
 msgid "Flashcards are not listed: they never count in exams."
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:933
+#: src/Admin/ExamsScreen.php:935
 #, php-format
 msgid "Save exam form %d"
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:934
+#: src/Admin/ExamsScreen.php:936
 msgid "Freezing makes the exam form available to learners. It cannot be changed afterwards."
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:934
+#: src/Admin/ExamsScreen.php:936
 #, php-format
 msgid "Freeze exam form %d"
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:935
+#: src/Admin/ExamsScreen.php:937
 msgid "Confirm: discard this draft exam form"
 msgstr ""
 
 #. translators: %d: exam form number
-#: src/Admin/ExamsScreen.php:935
+#: src/Admin/ExamsScreen.php:937
 #, php-format
 msgid "Discard exam form %d"
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:937
+#: src/Admin/ExamsScreen.php:939
 msgid "Create exam form"
 msgstr ""
 
 #. translators: %d: question number
-#: src/Admin/ExamsScreen.php:951
+#: src/Admin/ExamsScreen.php:953
 #: src/Admin/PreviewScreen.php:370
 #: src/Admin/RightsArea.php:323
 #, php-format
 msgid "Question %d"
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:963
+#: src/Admin/ExamsScreen.php:965
 msgid "frozen"
 msgstr ""
 
-#: src/Admin/ExamsScreen.php:964
-#: src/Admin/ExamsScreen.php:979
+#: src/Admin/ExamsScreen.php:966
+#: src/Admin/ExamsScreen.php:981
 msgid "retired"
 msgstr ""
 
@@ -3662,19 +3665,25 @@ msgstr ""
 
 #. translators: %s: learner
 #: src/Admin/LearnersScreen.php:598
-#: src/Admin/LearnersScreen.php:712
-#: src/Admin/LearnersScreen.php:846
-msgid "Reason"
+#, php-format
+msgid "Reason for ending the access of %s"
 msgstr ""
 
 #. translators: %s: learner
 #: src/Admin/LearnersScreen.php:598
-msgid "Confirm: end this access (the learning history stays)"
+#, php-format
+msgid "Confirm: end the access of %s (the learning history stays)"
 msgstr ""
 
 #. translators: %s: learner
 #: src/Admin/LearnersScreen.php:598
 msgid "End access"
+msgstr ""
+
+#. translators: %s: learner
+#: src/Admin/LearnersScreen.php:598
+#, php-format
+msgid "End the access of %s"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:603
@@ -3699,6 +3708,11 @@ msgstr ""
 
 #: src/Admin/LearnersScreen.php:698
 msgid "Every access of this learner to this course, also ended and failed ones, with the reason recorded by the source or by hand."
+msgstr ""
+
+#: src/Admin/LearnersScreen.php:712
+#: src/Admin/LearnersScreen.php:846
+msgid "Reason"
 msgstr ""
 
 #: src/Admin/LearnersScreen.php:712

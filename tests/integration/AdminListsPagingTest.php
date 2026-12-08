@@ -242,6 +242,10 @@ final class AdminListsPagingTest extends SchemaTestCase {
 		self::assertSame( LearnersScreen::PER_PAGE, substr_count( $first, 'Progress of Learner' ) );
 		self::assertStringContainsString( '55 accesses in this list.', $first );
 		self::assertStringContainsString( 'aria-label="Pages of the access list"', $first );
+		// PB-RV3-21: every "End access" form names its learner (form name, reason label, confirmation).
+		self::assertSame( LearnersScreen::PER_PAGE, substr_count( $first, 'aria-label="End the access of Learner' ) );
+		self::assertStringContainsString( 'Reason for ending the access of Learner', $first );
+		self::assertStringContainsString( 'Confirm: end the access of Learner', $first );
 		self::assertStringContainsString( 'Page 1 of 2', $first );
 		self::assertStringContainsString( 'Entries 1 to 50 of 55', $first );
 		self::assertStringContainsString( 'aria-current="page"', $first );
@@ -591,7 +595,7 @@ final class AdminListsPagingTest extends SchemaTestCase {
 		$before = $wpdb->num_queries;
 		$first  = ExamsScreen::html( array( 'area' => 'exams' ), $this->admin );
 		$used   = $wpdb->num_queries - $before;
-		self::assertSame( ExamsScreen::PER_PAGE, substr_count( $first, 'questions, pass mark' ) );
+		self::assertSame( ExamsScreen::PER_PAGE, substr_count( $first, ', pass mark ' ) );
 		self::assertStringContainsString( 'aria-label="Exam pages"', $first );
 		self::assertStringContainsString( 'Entries 1 to 50 of 52', $first );
 		self::assertLessThan( 100, $used, 'no rule query per row' );
@@ -602,7 +606,7 @@ final class AdminListsPagingTest extends SchemaTestCase {
 			),
 			$this->admin
 		);
-		self::assertSame( 2, substr_count( $second, 'questions, pass mark' ) );
+		self::assertSame( 2, substr_count( $second, ', pass mark ' ) );
 		$one = (int) $wpdb->get_var( 'SELECT MIN(id) FROM `' . Database::current()->table( 'ccap_exam_rule' ) . '`' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Table name.
 		self::assertSame( array( $one ), array_keys( ExamRules::current()->many( array( $one, 99999999 ) ) ), 'unknown IDs are left out' );
 		self::assertSame( ExamRules::current()->get( $one ), ExamRules::current()->many( array( $one ) )[ $one ], 'same rule as get()' );

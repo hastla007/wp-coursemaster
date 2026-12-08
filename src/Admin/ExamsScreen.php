@@ -482,8 +482,10 @@ final class ExamsScreen {
 		}
 		$times = null === $tries ? __( 'unlimited', 'course-captain' ) : (string) (int) $tries;
 		$pass  = isset( $ratio['num'], $ratio['den'] ) ? self::percent_text( (int) $ratio['num'], (int) $ratio['den'] ) : '–';
-		/* translators: 1: version, 2: questions, 3: pass mark, 4: time limit, 5: attempts */
-		return sprintf( __( '%1$s: %2$d questions, pass mark %3$s %%, time limit %4$s, attempts %5$s', 'course-captain' ), (string) $rule['version'], $count, $pass, $time, $times );
+		/* translators: %d: number of questions */
+		$questions = sprintf( _n( '%d question', '%d questions', $count, 'course-captain' ), $count );
+		/* translators: 1: version, 2: "n questions", 3: pass mark, 4: time limit, 5: attempts */
+		return sprintf( __( '%1$s: %2$s, pass mark %3$s %%, time limit %4$s, attempts %5$s', 'course-captain' ), (string) $rule['version'], $questions, $pass, $time, $times );
 	}
 
 	/**
@@ -790,7 +792,7 @@ final class ExamsScreen {
 		$html  = '<p>' . esc_html( 'variants' === ExamRules::form_mode( $rule ) ? __( 'How questions are chosen: fixed exam forms', 'course-captain' ) : __( 'How questions are chosen: random draw per attempt', 'course-captain' ) ) . '</p>';
 		$html .= '<h3>' . esc_html__( 'Questions per module', 'course-captain' ) . '</h3><ul>';
 		foreach ( (array) $rule['blueprints'] as $bp ) {
-			$html .= '<li>' . esc_html( sprintf( /* translators: 1: module, 2: questions */ __( '%1$s: %2$d questions', 'course-captain' ), (string) get_the_title( (int) $bp['module_id'] ), (int) $bp['question_count'] ) ) . '</li>';
+			$html .= '<li>' . esc_html( sprintf( /* translators: 1: module, 2: number of questions */ _n( '%1$s: %2$d question', '%1$s: %2$d questions', (int) $bp['question_count'], 'course-captain' ), (string) get_the_title( (int) $bp['module_id'] ), (int) $bp['question_count'] ) ) . '</li>';
 		}
 		$html .= '</ul>';
 		$parts = ExamRules::parts( (array) $rule['passing_rule'] );
