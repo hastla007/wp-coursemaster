@@ -69,16 +69,14 @@ final class CourseReport {
 	/**
 	 * Report rows ordered by user ID.
 	 *
-	 * @param Actor $viewer    Viewer.
-	 * @param int   $course_id Course.
+	 * @param Actor      $viewer    Viewer.
+	 * @param int        $course_id Course.
+	 * @param int|string $group     Group filter (E-231, R-43 `group`): ID or UID, '' / 0 = none.
 	 * @return list<array{user_id: int, display_name: string, stages: array{total: int, new: int, unsure: int, learning: int, secure: int, mastered: int, due: int, completed: int, percent: int|null, secure_percent: int|null}, progress: array{status: string, completion_percent: int, last_activity_at: string|null}}>
-	 * @throws CourseException 404 for unknown courses, 403 without right or assignment.
+	 * @throws CourseException 404 for unknown courses or groups, 403 without right or assignment.
 	 */
-	public function rows( Actor $viewer, int $course_id ): array {
-		if ( null === $this->relations->post( $course_id, Relations::COURSE_TYPE ) ) {
-			throw new CourseException( 'ccap_not_found', 'Unknown course.', 404 );
-		}
-		$scope = $this->scope( $viewer, $course_id );
+	public function rows( Actor $viewer, int $course_id, int|string $group = 0 ): array {
+		$scope = $this->filter( $viewer, $course_id, $group );
 		$out   = array();
 		foreach ( $this->learners( $course_id ) as $learner ) {
 			if ( null !== $scope && ! $this->in_groups( $learner, $scope ) ) {
@@ -100,6 +98,52 @@ final class CourseReport {
 					'completion_percent' => null === $progress ? 0 : (int) floor( (float) $progress['completion_ratio'] * 100 ),
 					'last_activity_at'   => null === $progress || null === $progress['last_activity_at'] ? null : (string) $progress['last_activity_at'],
 				),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Pass rate per exam (E-98, R-43 `pass_rate`; PB-RV2-08): per exam rule
+	 * of the course the learners in the viewer's scope (and group filter)
+	 * with at least one evaluated attempt, those who passed at least once,
+	 * and the share in whole percent (`null` without attempts). Practice
+	 * rules (`purpose = practice`) are left out. Same rights as
+	 * {@see self::rows()}.
+	 *
+	 * @param Actor      $viewer    Viewer.
+	 * @param int        $course_id Course.
+	 * @param int|string $group     Group filter: ID or UID, '' / 0 = none.
+	 * @return list<array{rule_id: int, rule_uid: string, version: string, status: string, learners_attempted: int, learners_passed: int, pass_rate_percent: int|null}>
+	 * @throws CourseException As {@see self::rows()}.
+	 */
+	public function exams( Actor $viewer, int $course_id, int|string $group = 0 ): array {
+		$scope = $this->filter( $viewer, $course_id, $group );
+		$rules = $this->db->rows( $this->db->prepare( 'SELECT id, uid, version, status, settings FROM `' . $this->db->table( 'ccap_exam_rule' ) . "` WHERE course_id = %d AND status <> 'draft' ORDER BY id", $course_id ) );
+		$out   = array();
+		foreach ( $rules as $rule ) {
+			$settings = json_decode( (string) $rule['settings'], true );
+			if ( is_array( $settings ) && 'practice' === ( $settings['purpose'] ?? 'evidence' ) ) {
+				continue;
+			}
+			$per       = $this->db->rows( $this->db->prepare( 'SELECT user_id, MAX(passed) AS passed FROM `' . $this->db->table( 'ccap_exam_session' ) . "` WHERE rule_id = %d AND course_id = %d AND status = 'evaluated' GROUP BY user_id", (int) $rule['id'], $course_id ) );
+			$attempted = 0;
+			$passed    = 0;
+			foreach ( $per as $row ) {
+				if ( null !== $scope && ! $this->in_groups( (int) $row['user_id'], $scope ) ) {
+					continue;
+				}
+				++$attempted;
+				$passed += 1 === (int) $row['passed'] ? 1 : 0;
+			}
+			$out[] = array(
+				'rule_id'            => (int) $rule['id'],
+				'rule_uid'           => (string) $rule['uid'],
+				'version'            => (string) $rule['version'],
+				'status'             => (string) $rule['status'],
+				'learners_attempted' => $attempted,
+				'learners_passed'    => $passed,
+				'pass_rate_percent'  => 0 === $attempted ? null : (int) floor( 100 * $passed / $attempted ),
 			);
 		}
 		return $out;
@@ -186,6 +230,38 @@ final class CourseReport {
 			)
 		);
 		return "\xEF\xBB\xBF" . implode( "\r\n", $lines ) . "\r\n";
+	}
+
+	/**
+	 * Course check, viewer scope and group filter (E-231, GRP-020; PB-RV2-08):
+	 * null = all learners, list = group IDs. A group filter narrows the
+	 * scope to that group; a group that does not exist or lies outside a
+	 * trainer's groups is 404 (no existence oracle). Group owners never get
+	 * the report through the filter (#12 is checked first).
+	 *
+	 * @param Actor      $viewer    Viewer.
+	 * @param int        $course_id Course.
+	 * @param int|string $group     Group ID or UID, '' / 0 = none.
+	 * @return list<int>|null
+	 * @throws CourseException 404 / 403.
+	 */
+	private function filter( Actor $viewer, int $course_id, int|string $group ): ?array {
+		if ( null === $this->relations->post( $course_id, Relations::COURSE_TYPE ) ) {
+			throw new CourseException( 'ccap_not_found', 'Unknown course.', 404 );
+		}
+		$scope = $this->scope( $viewer, $course_id );
+		$group = trim( (string) $group );
+		if ( '' === $group || '0' === $group ) {
+			return $scope;
+		}
+		$table = $this->db->table( 'ccap_group' );
+		$id    = ctype_digit( $group )
+			? (int) $this->db->scalar( $this->db->prepare( "SELECT id FROM `{$table}` WHERE id = %d", (int) $group ) )
+			: (int) $this->db->scalar( $this->db->prepare( "SELECT id FROM `{$table}` WHERE uid = %s", $group ) );
+		if ( $id <= 0 || ( null !== $scope && ! in_array( $id, $scope, true ) ) ) {
+			throw new CourseException( 'ccap_not_found', 'Unknown group.', 404 );
+		}
+		return array( $id );
 	}
 
 	/**

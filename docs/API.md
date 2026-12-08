@@ -89,6 +89,8 @@
 
 **Modulschalter (SET-CC-24):** Ist `certificates.enabled` aus, fehlen `GET /me/certificates` und `PUT /me/certificates/{uid}/visibility` (`404 rest_no_route`); `GET /certificates/verify/{token}` bleibt. Ist `learning.assignments_enabled` aus, fehlen die Abgaberouten (`/courses/{course}/assignments/…`, `/assignment-submissions/…`, `/grading/queue`). Fortschritt einer Lektion eines ausgeschalteten Moduls → `404 ccap_module_disabled`. Gespeicherte Daten bleiben unverändert.
 
+**Basisbericht (R-43, E-98, E-231):** `GET /reports/courses/{course}` (Recht #12; Trainer nur für zugewiesene Kurse und, bei Gruppenzuweisung, nur Mitglieder ihrer Gruppen) liefert `{learners[], exams[]}`. Optionaler Parameter `group` (ID oder UID) filtert auf aktive Mitglieder dieser Gruppe; eine unbekannte Gruppe oder eine Gruppe außerhalb der eigenen Zuweisung ist `404 ccap_not_found`. `exams[]` enthält je Prüfungsregel des Kurses (ohne Entwürfe und Übungsprüfungen) `rule_id`, `rule_uid`, `version`, `status`, `learners_attempted` (Lernende mit ausgewertetem Versuch), `learners_passed` (mindestens einmal bestanden) und `pass_rate_percent` (ganze Prozent, `null` ohne Versuche), jeweils über die sichtbaren Lernenden (PB-RV2-08).
+
 Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `acknowledged[]`) prüft der jeweilige Dienst. Details stehen in den Nachweisen `docs/r1/R1-*-nachweis.md`.
 
 ## 3. Fehlerformat (R0-19 §3.1)

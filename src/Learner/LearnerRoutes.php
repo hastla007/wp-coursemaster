@@ -105,7 +105,16 @@ final class LearnerRoutes {
 			array(
 				'/reports/courses/' . $course,
 				'GET',
-				static fn( Actor $a, \WP_REST_Request $r ) => array( 'learners' => CourseReport::current()->rows( $a, self::course( $r ) ) ),
+				// R-43 (E-98, E-231; PB-RV2-08): optional `group` (ID or UID) and the pass rate per exam.
+				static function ( Actor $a, \WP_REST_Request $r ): array {
+					$course = self::course( $r );
+					$group  = is_scalar( $r->get_param( 'group' ) ) ? (string) $r->get_param( 'group' ) : '';
+					$report = CourseReport::current();
+					return array(
+						'learners' => $report->rows( $a, $course, $group ),
+						'exams'    => $report->exams( $a, $course, $group ),
+					);
+				},
 			),
 			// SET-CC kompetenz (Kap. 28 "three progress dimensions"): read-only, own data / M-11.
 			array( '/courses/' . $course . '/progress', 'GET', static fn( Actor $a, \WP_REST_Request $r ) => ProgressDimensions::current()->own( $a, self::course( $r ) ) ),
