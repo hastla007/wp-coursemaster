@@ -442,12 +442,14 @@ final class GroupsView {
 			'removed'      => __( 'The place has been freed. The person no longer has access through this group; their learning progress is kept.', 'course-captain' ),
 		);
 		if ( 'invited' === $status && null !== $flash && 'invited' === $flash['code'] ) {
-			$data  = (array) $flash['data'];
-			$parts = array(
+			$data = (array) $flash['data'];
+			// PB-RV3-23: the count goes in as a variable; `(int) ( … ?? … )` inside `_n()` hid the string from `wp i18n make-pot`.
+			$invited = (int) ( $data['invited'] ?? 0 );
+			$parts   = array(
 				sprintf(
 					/* translators: %s: number of invitations */
-					_n( '%s invitation has been sent.', '%s invitations have been sent.', (int) ( $data['invited'] ?? 0 ), 'course-captain' ),
-					number_format_i18n( (int) ( $data['invited'] ?? 0 ) )
+					_n( '%s invitation has been sent.', '%s invitations have been sent.', $invited, 'course-captain' ),
+					number_format_i18n( $invited )
 				),
 			);
 			if ( (int) ( $data['invalid'] ?? 0 ) > 0 ) {
