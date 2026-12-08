@@ -225,6 +225,18 @@ final class CoursePublisher {
 	}
 
 	/**
+	 * Structure JSON of the current published revision only (PB-RV3-08: no `SELECT *`).
+	 *
+	 * @param int $course_id Course.
+	 * @return string|null
+	 */
+	public function current_structure( int $course_id ): ?string {
+		$table = $this->db->table( 'ccap_course_revision' );
+		$json  = $this->db->scalar( $this->db->prepare( "SELECT structure FROM `{$table}` WHERE course_id = %d AND status = 'published' ORDER BY revision_no DESC LIMIT 1", $course_id ) );
+		return null === $json ? null : (string) $json;
+	}
+
+	/**
 	 * Set the status of the newest revision.
 	 *
 	 * @param int    $course_id Course.

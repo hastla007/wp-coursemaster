@@ -50,13 +50,18 @@ final class LearnerQueries {
 	/**
 	 * Published courses (catalog).
 	 *
-	 * @param int    $limit   Max.
-	 * @param string $orderby title|date|menu_order.
+	 * @param int            $limit   Max.
+	 * @param string         $orderby title|date|menu_order.
+	 * @param list<int>|null $only    Restrict to these course IDs (PB-RV3-15: before the limit); null = all.
 	 * @return list<\WP_Post>
 	 */
-	public function catalog( int $limit = 12, string $orderby = 'menu_order' ): array {
+	public function catalog( int $limit = 12, string $orderby = 'menu_order', ?array $only = null ): array {
+		if ( null !== $only && array() === $only ) {
+			return array();
+		}
 		$posts = get_posts(
 			array(
+				'post__in'         => null === $only ? array() : array_map( 'intval', $only ),
 				'post_type'        => Relations::COURSE_TYPE,
 				'post_status'      => 'publish',
 				'numberposts'      => max( 1, min( 100, $limit ) ),
@@ -136,8 +141,32 @@ final class LearnerQueries {
 				}
 			}
 		}
-		usort( $out, static fn( array $a, array $b ): int => strcmp( $a['title'], $b['title'] ) );
+		$collate = self::title_collator();
+		usort( $out, static fn( array $a, array $b ): int => $collate( $a['title'], $b['title'] ) );
 		return $out;
+	}
+
+	/**
+	 * Locale-aware title comparison for "My learning" (PB-RV3-26): `Collator`
+	 * with the user's locale (intl), fallback accent-folded, case-insensitive
+	 * comparison. Byte order (`strcmp`) put "Übungen" after "Z".
+	 *
+	 * @return callable(string, string): int
+	 */
+	public static function title_collator(): callable {
+		if ( class_exists( \Collator::class ) ) {
+			$collator = \Collator::create( function_exists( 'get_user_locale' ) ? get_user_locale() : 'en_US' );
+			if ( $collator instanceof \Collator ) {
+				return static function ( string $a, string $b ) use ( $collator ): int {
+					$cmp = $collator->compare( $a, $b );
+					return false === $cmp || 0 === $cmp ? strcmp( $a, $b ) : $cmp;
+				};
+			}
+		}
+		return static function ( string $a, string $b ): int {
+			$cmp = strcasecmp( remove_accents( $a ), remove_accents( $b ) );
+			return 0 === $cmp ? strcmp( $a, $b ) : $cmp;
+		};
 	}
 
 
