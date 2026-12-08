@@ -126,13 +126,14 @@ final class CompatibilityMatrixTest extends TestCase {
 	}
 
 	/**
-	 * CMX-004: the CI rows of the integration job (read-only parse).
+	 * CMX-004: the CI rows of the sharded integration job (read-only parse).
 	 *
 	 * @group CMX-004
 	 */
 	public function test_CMX_004_ci_rows(): void {
 		$ci = self::file( '.github/workflows/ci.yml' );
-		self::assertSame( 1, preg_match( '/\n  integration:\n(.*?)\n  [a-z-]+:\n/s', $ci, $job ) );
+		// Since E-723/E-724 the rows live in the sharded job (the `integration` job only aggregates).
+		self::assertSame( 1, preg_match( '/\n  integration-shard:\n(.*?)\n  [a-z-]+:\n/s', $ci, $job ) );
 		preg_match_all( "/- row: (M-[A-Z0-9]+)\n(?:\s+#[^\n]*\n)*\s+php: '([^']+)'\n\s+wp: '([^']+)'\n\s+wp_phpunit: '[^']+'\n\s+db_image: '([^']+)'/", $job[1], $rows, PREG_SET_ORDER );
 		self::assertNotEmpty( $rows );
 		$expected = array();

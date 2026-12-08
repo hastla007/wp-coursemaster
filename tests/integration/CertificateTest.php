@@ -14,7 +14,6 @@ use CourseCaptain\Access\ContentGate;
 use CourseCaptain\Access\GrantService;
 use CourseCaptain\Access\GrantTransitions;
 use CourseCaptain\Activity\ActivityService;
-use CourseCaptain\Certificate\CertificateNumber;
 use CourseCaptain\Certificate\CertificatePages;
 use CourseCaptain\Certificate\CertificateService;
 use CourseCaptain\Certificate\CertificateSnapshot;
@@ -36,7 +35,6 @@ use CourseCaptain\Question\QuestionTypes;
 use CourseCaptain\Question\Randomizer;
 use CourseCaptain\Settings\Settings;
 use CourseCaptain\Storage\Database;
-use CourseCaptain\Tests\Support\RaceRunner;
 
 /**
  * Real tables.
@@ -1249,175 +1247,5 @@ final class CertificateTest extends SchemaTestCase {
 			}
 			delete_option( 'course_captain_pro_license' );
 		}
-	}
-
-	/**
-	 * Additional learner with an active grant who completed the course
-	 * (no outbox dispatch); returns the progress row.
-	 *
-	 * @return int
-	 */
-	private function completed_learner(): int {
-		$user = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
-		$db   = Database::current();
-		$db->insert(
-			'ccap_grant',
-			array(
-				'uid'         => $db->uuid(),
-				'user_id'     => $user,
-				'course_id'   => $this->course,
-				'status'      => 'active',
-				'source_type' => 'manual',
-				'source_id'   => $db->uuid(),
-			),
-			array( 'created_at', 'updated_at' )
-		);
-		PolicyService::flush();
-		foreach ( $this->lessons as $lesson ) {
-			ActivityProgress::current()->interact( Actor::user( $user ), $this->course, $lesson, 'confirm' );
-		}
-		return (int) $db->scalar( $db->prepare( 'SELECT id FROM `' . $db->table( 'ccap_course_progress' ) . '` WHERE user_id = %d AND course_id = %d', $user, $this->course ) );
-	}
-
-	/**
-	 * Number of the certificate of an evidence.
-	 *
-	 * @param string $type        Evidence type.
-	 * @param int    $evidence_id Evidence.
-	 * @return string
-	 */
-	private static function number_of( string $type, int $evidence_id ): string {
-		$rows = self::certs( Database::current()->prepare( 'evidence_type = %s AND evidence_id = %d', $type, $evidence_id ) );
-		return (string) ( json_decode( (string) ( $rows[0]['snapshot'] ?? '{}' ), true )['display_id'] ?? '' );
-	}
-
-	/**
-	 * SET-CC-08 / E-384: number scheme — default keeps the UID number,
-	 * validation ({SEQ} required, known placeholders, characters), running
-	 * number per year, {COURSE}, issued numbers never change, an existing
-	 * number is skipped.
-	 *
-	 * @group SET-CC-08
-	 * @group E-384
-	 */
-	public function test_SET_CC_08_number_scheme(): void {
-		self::assertSame( '', Settings::get( 'certificates.number_scheme' ), 'default: number from the UID' );
-		$this->settings( array( 'auto_issue' => true ) );
-		$first = $this->completed_learner();
-		CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $first );
-		$legacy = self::number_of( CertificateService::EVIDENCE_COURSE, $first );
-		self::assertMatchesRegularExpression( '/^CC-[0-9A-F]{4}-[0-9A-F]{4}$/', $legacy, 'today\'s format' );
-		$row = self::certs( Database::current()->prepare( 'evidence_type = %s AND evidence_id = %d', CertificateService::EVIDENCE_COURSE, $first ) )[0];
-		self::assertSame( CertificateSnapshot::display_id( (string) $row['certificate_uid'] ), $legacy );
-		self::assertSame( array(), CertificateNumber::counters(), 'no counter without a scheme' );
-
-		// Validation: {SEQ} exactly once, only known placeholders and plain characters.
-		foreach ( array( 'CERT-{YEAR}', '{SEQ}-{SEQ}', 'CERT-{FOO}-{SEQ}', 'Zä{SEQ}', 'Z;{SEQ}', str_repeat( 'A', 40 ) . '{SEQ}' ) as $bad ) {
-			try {
-				$this->settings( array( 'number_scheme' => $bad ) );
-				self::fail( 'invalid scheme accepted: ' . $bad );
-			} catch ( CourseException $e ) {
-				self::assertSame( 'ccap_validation_failed', $e->error_code, $bad );
-				// Too long is the length rule of the field type; everything else the scheme rule.
-				self::assertSame( strlen( $bad ) > CertificateNumber::MAX ? 'length' : 'number_scheme', $e->data['fields']['number_scheme'] ?? '', $bad );
-			}
-			self::assertFalse( CertificateNumber::valid( $bad ), $bad );
-		}
-		self::assertFalse( CertificateNumber::valid( ' {SEQ}' ), 'no leading space (the form trims it)' );
-		self::assertSame( '', Settings::get( 'certificates.number_scheme' ), 'nothing saved' );
-		self::assertStringContainsString( 'use {SEQ} exactly once', \CourseCaptain\Admin\SettingsFields::message( 'Certificate number scheme', 'number_scheme', array() ) );
-		foreach ( array( 'CERT-{YEAR}-{SEQ}', '{SEQ}', 'K{COURSE}/{YEAR}/{SEQ}', 'Nr. {SEQ} #1_a' ) as $good ) {
-			self::assertTrue( CertificateNumber::valid( $good ), $good );
-		}
-
-		$this->settings( array( 'number_scheme' => 'CERT-{YEAR}-{SEQ}' ) );
-		$year   = CertificateNumber::year( Database::current()->time() );
-		$second = $this->completed_learner();
-		CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $second );
-		self::assertSame( 'CERT-' . $year . '-0001', self::number_of( CertificateService::EVIDENCE_COURSE, $second ) );
-		$third = $this->completed_learner();
-		CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $third );
-		self::assertSame( 'CERT-' . $year . '-0002', self::number_of( CertificateService::EVIDENCE_COURSE, $third ) );
-		self::assertSame( array( (string) $year => 2 ), CertificateNumber::counters() );
-		self::assertSame( $legacy, self::number_of( CertificateService::EVIDENCE_COURSE, $first ), 'existing certificate unchanged' );
-		$sealed = self::certs( Database::current()->prepare( 'evidence_type = %s AND evidence_id = %d', CertificateService::EVIDENCE_COURSE, $first ) )[0];
-		self::assertSame( $row['snapshot_hash'], $sealed['snapshot_hash'] );
-
-		// The verification page and a correction keep the number.
-		$uid = (string) self::certs( Database::current()->prepare( 'evidence_type = %s AND evidence_id = %d', CertificateService::EVIDENCE_COURSE, $second ) )[0]['certificate_uid'];
-		self::assertSame( 'CERT-' . $year . '-0001', CertificateService::current()->verify( CertificateService::token( $uid, 1 ) )['display_id'] );
-		CertificateService::current()->correct( Actor::user( $this->manager ), $uid, 'Name laut Antrag korrigiert', array( 'holder_name' => 'Neu' ) );
-		self::assertSame( 'CERT-' . $year . '-0001', json_decode( (string) CertificateService::current()->latest( $uid )['snapshot'], true )['display_id'] );
-
-		// Year boundary: {YEAR} counts per year of issue (site time zone).
-		self::assertSame( (string) $year, CertificateNumber::counter_key( 'CERT-{YEAR}-{SEQ}', Database::current()->time() ) );
-		self::assertSame( CertificateNumber::ALL_YEARS, CertificateNumber::counter_key( 'CERT-{SEQ}', Database::current()->time() ) );
-		self::assertSame( 'K12/2027/0042', CertificateNumber::format( 'K{COURSE}/{YEAR}/{SEQ}', 2027, 42, 12 ) );
-		self::assertSame( 'N-123456', CertificateNumber::format( 'N-{SEQ}', 2027, 123456, 1 ) );
-
-		// A scheme that reproduces existing numbers skips them (uniqueness), {COURSE} is the course ID.
-		$this->settings( array( 'number_scheme' => 'CERT-' . $year . '-{SEQ}' ) );
-		$fourth = $this->completed_learner();
-		CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $fourth );
-		self::assertSame( 'CERT-' . $year . '-0003', self::number_of( CertificateService::EVIDENCE_COURSE, $fourth ), '0001 and 0002 exist already' );
-		self::assertSame( 3, CertificateNumber::counters()[ CertificateNumber::ALL_YEARS ] );
-		$this->settings( array( 'number_scheme' => 'K{COURSE}-{SEQ}' ) );
-		$fifth = $this->completed_learner();
-		CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $fifth );
-		self::assertSame( 'K' . $this->course . '-0004', self::number_of( CertificateService::EVIDENCE_COURSE, $fifth ) );
-
-		// Uninstall manifest knows the counter.
-		self::assertContains( CertificateNumber::OPTION, \CourseCaptain\Kernel\UninstallManifest::OPTIONS );
-	}
-
-	/**
-	 * SET-CC-08 / E-384: parallel issues get distinct, gap-free numbers
-	 * (locking read on the counter row inside the issuing transaction).
-	 *
-	 * @group SET-CC-08
-	 * @group E-384
-	 */
-	public function test_SET_CC_08_number_scheme_parallel_issue(): void {
-		if ( ! RaceRunner::available() ) {
-			self::markTestSkipped( 'pcntl/posix required.' );
-		}
-		$this->settings(
-			array(
-				'auto_issue'    => true,
-				'number_scheme' => 'P-{YEAR}-{SEQ}',
-			)
-		);
-		$progress = array();
-		$count    = RaceRunner::n( 6 );
-		for ( $i = 0; $i < $count; $i++ ) {
-			$progress[] = $this->completed_learner();
-		}
-		$jobs = array();
-		foreach ( $progress as $i => $id ) {
-			$jobs[ 'i' . $i ] = static fn() => CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $id )['certificate_uid'] ?? null;
-		}
-		// The same evidence twice: still one certificate and one number.
-		$again        = $progress[0];
-		$jobs['dupe'] = static fn() => CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $again )['certificate_uid'] ?? null;
-		$results      = RaceRunner::run( 'SET-CC-08-number', $jobs );
-		$outcomes     = RaceRunner::outcomes( $results );
-		self::assertSame( array(), array_diff( array_keys( $outcomes ), array( 'ok', 'ccap_db_busy' ) ), (string) wp_json_encode( $results ) );
-		// Retry what a busy database refused (interactive callers retry the same way).
-		foreach ( $progress as $id ) {
-			CertificateService::current()->auto_issue( CertificateService::EVIDENCE_COURSE, $id );
-		}
-		$year    = CertificateNumber::year( Database::current()->time() );
-		$numbers = array();
-		foreach ( $progress as $id ) {
-			self::assertSame( 1, self::count_rows( 'ccap_certificate', Database::current()->prepare( 'evidence_type = %s AND evidence_id = %d', CertificateService::EVIDENCE_COURSE, $id ) ) );
-			$numbers[] = self::number_of( CertificateService::EVIDENCE_COURSE, $id );
-		}
-		sort( $numbers );
-		$expected = array();
-		for ( $i = 1; $i <= $count; $i++ ) {
-			$expected[] = sprintf( 'P-%d-%04d', $year, $i );
-		}
-		self::assertSame( $expected, $numbers, 'distinct and without gaps: ' . (string) wp_json_encode( $results ) );
-		self::assertSame( array( (string) $year => $count ), CertificateNumber::counters() );
 	}
 }

@@ -193,6 +193,10 @@ final class ConnectorScreen {
 		/* translators: 1: connector name, 2: connector ID */
 		$html  = $back . '<h2>' . esc_html( sprintf( __( 'Connector %1$s (%2$s)', 'course-captain' ), (string) ( $record['label'] ?? $id ), $id ) ) . '</h2>';
 		$html .= '<p><strong>' . esc_html( $texts['badge'] ) . '</strong> <code>' . esc_html( $health['state'] . '/' . $health['state_reason'] ) . '</code> ' . esc_html( $texts['text'] ) . '</p>';
+		$next  = IntegrationHelp::next_step( (string) $health['state'], (string) $health['state_reason'] );
+		if ( null !== $next ) {
+			$html .= '<p><strong>' . esc_html__( 'Next step:', 'course-captain' ) . '</strong> ' . esc_html( $next ) . '</p>';
+		}
 		$html .= '<p class="description">' . esc_html__( 'Only technical metadata is shown here: no event contents, no error texts and no personal data.', 'course-captain' ) . '</p>';
 
 		$rows = array(
@@ -223,6 +227,7 @@ final class ConnectorScreen {
 		}
 		$html .= '</tbody></table>';
 
+		$html .= self::last_error( $health['last_failure'] );
 		$html .= self::partner_checks( $id );
 		$html .= self::settings( $id, $manage );
 		$html .= self::flows( $id, $manage );
@@ -230,6 +235,31 @@ final class ConnectorScreen {
 		if ( $manage ) {
 			$html .= self::actions( $id, $health, $maint, $list['total'] );
 		}
+		$html .= '<h3>' . esc_html__( 'Support export', 'course-captain' ) . '</h3>' . OpsScreen::integration_export_form( $id );
+		return $html;
+	}
+
+	/**
+	 * Last error in plain language with the next step (R0-34 §3.3; SEAM-105).
+	 *
+	 * @param array<string, mixed>|null $failure Last failure (metadata).
+	 * @return string
+	 */
+	private static function last_error( ?array $failure ): string {
+		if ( null === $failure || empty( $failure['error_class'] ) ) {
+			return '';
+		}
+		$help  = IntegrationHelp::error( (string) $failure['error_class'] );
+		$retry = array(
+			IntegrationHelp::RETRY_AUTO      => __( 'Temporary error: Course Captain retries automatically; a manual retry can help now.', 'course-captain' ),
+			IntegrationHelp::RETRY_AFTER_FIX => __( 'A retry only helps after the cause was fixed.', 'course-captain' ),
+			IntegrationHelp::RETRY_NEVER     => __( 'A retry of the same event gives the same result.', 'course-captain' ),
+		)[ $help['retry'] ];
+		$html  = '<h3>' . esc_html__( 'Last error', 'course-captain' ) . '</h3>';
+		$html .= '<p><strong>' . esc_html( $help['label'] ) . '</strong> <code>' . esc_html( $help['class'] ) . '</code> ' . esc_html( $help['text'] ) . '</p>';
+		$html .= '<p><strong>' . esc_html__( 'What to do:', 'course-captain' ) . '</strong> ' . esc_html( $help['next_step'] ) . ' ' . esc_html( $retry ) . '</p>';
+		/* translators: 1: date and time, 2: error code, 3: error ID, 4: correlation ID */
+		$html .= '<p class="description">' . esc_html( sprintf( __( 'At %1$s, code %2$s, error ID %3$s, correlation ID %4$s. Give the support the error ID or the correlation ID.', 'course-captain' ), (string) ( $failure['at'] ?? '-' ), (string) ( $failure['error_code'] ?? '-' ), (string) ( $failure['ref'] ?? '-' ), (string) ( $failure['correlation_id'] ?? '-' ) ) ) . '</p>';
 		return $html;
 	}
 
@@ -418,7 +448,7 @@ final class ConnectorScreen {
 		foreach ( $failed['items'] as $item ) {
 			/* translators: 1: automatic attempts, 2: manual retries */
 			$attempts = sprintf( __( '%1$d automatic, %2$d manual', 'course-captain' ), $item['attempts'], $item['manual_retries'] );
-			$html    .= '<tr><td>' . esc_html( $item['event_type'] ) . ' <code>' . esc_html( substr( $item['event_id'], 0, 8 ) ) . '</code> #' . esc_html( (string) $item['delivery_id'] ) . '</td><td>' . esc_html( $item['status'] ) . '</td><td>' . esc_html( $item['error_class'] ) . '</td><td>' . esc_html( $attempts ) . '</td><td>' . esc_html( (string) $item['created_at'] . ' / ' . (string) $item['last_attempt_at'] ) . '</td><td><code>' . esc_html( (string) ( $item['correlation_id'] ?? '-' ) ) . '</code></td><td>' . esc_html( $item['has_person'] ? __( 'yes', 'course-captain' ) : __( 'no', 'course-captain' ) ) . '</td>';
+			$html    .= '<tr><td>' . esc_html( $item['event_type'] ) . ' <code>' . esc_html( substr( $item['event_id'], 0, 8 ) ) . '</code> #' . esc_html( (string) $item['delivery_id'] ) . '</td><td>' . esc_html( $item['status'] ) . '</td><td>' . esc_html( IntegrationHelp::error( $item['error_class'] )['label'] ) . ' <code>' . esc_html( $item['error_class'] ) . '</code></td><td>' . esc_html( $attempts ) . '</td><td>' . esc_html( (string) $item['created_at'] . ' / ' . (string) $item['last_attempt_at'] ) . '</td><td><code>' . esc_html( (string) ( $item['correlation_id'] ?? '-' ) ) . '</code></td><td>' . esc_html( $item['has_person'] ? __( 'yes', 'course-captain' ) : __( 'no', 'course-captain' ) ) . '</td>';
 			if ( $manage ) {
 				$html .= '<td>';
 				if ( $item['manual_retries'] < ConnectorRecovery::MAX_MANUAL_RETRIES ) {

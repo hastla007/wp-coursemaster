@@ -337,7 +337,7 @@ final class SettingsFields {
 			case 'locale':
 				return __( 'Error: certificate language: choose one of the languages installed on this website.', 'course-captain' );
 			case 'number_scheme':
-				return __( 'Error: certificate number scheme: use {SEQ} exactly once; besides {YEAR} and {COURSE} only letters, digits, spaces and - _ / . # are allowed, at most 40 characters. Example: CERT-{YEAR}-{SEQ}.', 'course-captain' );
+				return __( 'Error: number scheme: use {SEQ} exactly once (or {SEQ:4} for at least 4 digits), {YEAR} at most once, and otherwise only letters, digits and . _ / # - (no spaces, at most 40 characters). Leave it empty for the standard number.', 'course-captain' );
 		}
 		/* translators: %s: field label */
 		return sprintf( __( 'Error: %s: check the value.', 'course-captain' ), $label );
@@ -926,18 +926,17 @@ final class SettingsFields {
 						'fixed'   => __( 'Always this language:', 'course-captain' ),
 					),
 				),
+				'number_scheme'                 => array(
+					'label' => __( 'Number scheme of new certificates', 'course-captain' ),
+					'help'  => __( 'Placeholders: {YEAR} = year of issue, {SEQ} = running number, {SEQ:4} = running number with at least 4 digits. With {YEAR} the running number starts at 1 every year. Example: CERT-{YEAR}-{SEQ:4} gives CERT-2027-0001. Empty = standard number such as CC-7F3A-91D2. Numbers are never given out twice; issued certificates keep their number.', 'course-captain' ),
+					'none'  => __( 'Standard number', 'course-captain' ),
+				),
 				'fixed_locale'                  => array(
 					'label'   => __( 'Fixed certificate language', 'course-captain' ),
 					'help'    => __( 'Only used with “Always this language”. Offered are the languages installed on this website.', 'course-captain' ),
 					'element' => 'select',
 					'options' => self::locale_options(),
 					'depends' => 'language',
-				),
-				'number_scheme'                 => array(
-					'label' => __( 'Certificate number scheme', 'course-captain' ),
-					/* translators: %s: example certificate number */
-					'help'  => sprintf( __( 'Empty = a number derived from the certificate, for example %s. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number.', 'course-captain' ), \CourseCaptain\Certificate\CertificateNumber::example( '' ) ),
-					'none'  => __( 'number from the certificate', 'course-captain' ),
 				),
 				'base_template.issuer_name'     => array(
 					'label' => __( 'Issuer', 'course-captain' ),

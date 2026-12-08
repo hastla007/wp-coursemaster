@@ -16,12 +16,12 @@ Die Tabelle zwischen den Markierungen ist maschinenlesbar und wird von `tests/un
 | mysql_min | 8.0.0 | `Requirements::MIN_MYSQL` | harte Untergrenze (E-08) |
 | mariadb_supported | 12.3.0 | `Requirements::SUPPORTED_MARIADB` | „unterstützt ab“; ältere Server nur mit Warnung (E-58, MINVER-1) |
 | mysql_supported | 9.7.0 | `Requirements::SUPPORTED_MYSQL` | „unterstützt ab“; ältere Server nur mit Warnung (E-58, MINVER-1) |
-| schema | 1.2.0 | `Schema::VERSION` | aktueller Datenbankstand; Pfad 1.0.0 → 1.1.0 → 1.2.0 (R3-11 UPG-001) |
+| schema | 1.3.0 | `Schema::VERSION` | aktueller Datenbankstand; Pfad 1.0.0 → 1.1.0 → 1.2.0 → 1.3.0 (R3-11 UPG-001; 1.3.0 = Tabellen `ccap_counter` und `ccap_certificate_number`, E-824) |
 | schema_compat_min | 1.0.0 | `Schema::COMPAT_MIN` | ältester Code, der diesen Datenstand ohne Contract-Schritt lesen darf (E-90, E-520) |
 | contract | 0.1.0 | `COURSE_CAPTAIN_CONTRACT_VERSION` | Connector- und Add-on-Vertrag; mit dem R1-Release `1.0.0` (R0-19 §1.5) |
 | features | certificates, settings.fields.v1, settings.hints.v1, connectors.v1, connectors.flow_owner.v1, connectors.source_groups.v1, connectors.settings.v1, connectors.diagnostics.v1 | `Api::features()` | Merkmale für `course_captain_supports()` |
 | connector_states | not_installed, inactive, active_incompatible, active_compatible, connected, degraded, failed | `ConnectorRegistry` | Partnerstatus je Connector (R0-19 §6, R3-10) |
-| ci_rows | M-Z: PHP 8.5 / WP 7.1.4 / mariadb:12.3; M-U: PHP 8.5 / WP 7.0.8 / mariadb:12.3; M-M: PHP 8.5 / WP 7.1.4 / mysql:8.4; M-M9: PHP 8.5 / WP 7.1.4 / mysql:9.7 | `.github/workflows/ci.yml` (J-12) | jede Zeile führt die ganze Integrationssuite aus; M-MS (Multisite) und J-17b (PHP 8.4 / WP 6.9) zusätzlich |
+| ci_rows | M-Z: PHP 8.5 / WP 7.1.4 / mariadb:12.3; M-U: PHP 8.5 / WP 7.0.8 / mariadb:12.3; M-M: PHP 8.5 / WP 7.1.4 / mysql:8.4; M-M9: PHP 8.5 / WP 7.1.4 / mysql:9.7 | `.github/workflows/ci.yml` (J-12) | jede Zeile führt die ganze Integrationssuite aus, seit E-723…E-725 verteilt auf 3 Shards (Job `integration-shard`); M-MS (Multisite) und J-17b (PHP 8.4 / WP 6.9) zusätzlich |
 <!-- MATRIX-END -->
 
 ## 2. Versionsfenster und Regeln

@@ -2,13 +2,16 @@
 
 Stand: 01.12.2026 · Branch `r10-g` (main c3012be + WIP `r8-g` vom 25.11.2026) · Slice `set-cc-e1-e7`. Bezug: `TODO-WETTBEWERBSANALYSE.md`, Abschnitt „Einstellungen für den Verkauf“, und `docs/r0/ENTSCHEIDUNGEN.md` E-383…E-386. Frühere Nachweise: `docs/r1/SET-CC-laenderprofile.md`, `docs/r1/SET-CC-rechtstexte-zertifikat.md`.
 
+
+> **Nachtrag 08.12.2026 (Merge mit main):** SET-CC-08 (Nummernschema) ist jetzt die Umsetzung von main (E-820…E-824: `{SEQ}`/`{SEQ:n}`/`{YEAR}`, Tabellen `ccap_counter` und `ccap_certificate_number`, Schema 1.3.0, Tests `CertificateNumberTest`; Nachweis `docs/r3/P2-pro-seams-nachweis.md`). Die hier beschriebene eigene Variante dieses Slices (Option `course_captain_certificate_numbers`, `{COURSE}`, Leerzeichen erlaubt, `test_SET_CC_08_number_scheme*`, zweiter CON-009-Eintrag) ist beim Merge entfernt worden. Der Abschnitt „SET-CC-08 · Nummernschema“ und die SET-CC-08-Tests unten sind nur noch Historie. Der Admin-Menü-Hook ist ebenfalls main's Umsetzung (E-832). SET-CC-03/-07/-17 bleiben unverändert aus diesem Slice.
+
 ## Ergebnis
 
 | Punkt | Entscheidung | Stand |
 |---|---|---|
 | SET-CC-03 | E-383: neutrales Kästchen im Kern, Kassentext im Add-on | gebaut; **Rechtsprüfung** des Vorschlagstexts nach E-394 in NR1-02 (bleibt „ungeprüft“) → abgehakt mit Vermerk |
 | SET-CC-07 | E-385: EU schlägt `click_to_load` vor; E-386: Altersgrenze legt der Betreiber fest | E4/E7 erledigt; **Rechtsprüfung** der Profilwerte in NR1-02 → abgehakt mit Vermerk |
-| SET-CC-08 | E-384: Nummernschema frei mit `{YEAR}` `{SEQ}` | vollständig gebaut |
+| SET-CC-08 | E-384: Nummernschema frei mit `{YEAR}` `{SEQ}` | vollständig gebaut; seit 08.12.2026 gilt die Umsetzung von main (E-820…E-824) |
 | SET-CC-17 | E-386: ohne Standard, der Betreiber legt sie fest | gebaut; **Rechtsprüfung** des Bestätigungstexts in NR1-02 → abgehakt mit Vermerk |
 | SET-CC-P3 | – | Länderprofile, Zustimmung, Altersgrenze, Pflichttexte (SET-CC-06), Fristen (SET-CC-02) sind gebaut und als „Rechtsprüfung“ gekennzeichnet; USt auf E-Learning ist Verkaufslogik (Pro, SET-CC-19) und gehört nicht in den Kern; nach E-706 hing P3 nur noch an E1/E4/E7 und der Rechtsprüfung (NR1-01/NR1-02, E-394) → abgehakt mit Vermerk; P3-05…P3-07 in `docs/r1/SET-CC-pruefphase.md` nachgetragen |
 

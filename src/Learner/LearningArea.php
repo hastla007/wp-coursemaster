@@ -961,7 +961,7 @@ final class LearningArea {
 			. '.ccap-lesson-nav{padding:0;display:flex;flex-wrap:wrap;gap:1rem;list-style:none}.ccap-status{border-inline-start:4px solid #00a32a;padding-inline-start:.75rem}'
 			. '.ccap-error{border-inline-start:4px solid #b32d2e;padding-inline-start:.75rem}.ccap-warning{border-inline-start:4px solid #996800;padding-inline-start:.75rem}'
 			. '.ccap-notices ul{padding:0;list-style:none}.ccap-notices li{margin-block:.5rem}.ccap-redeem-form input[type=text]{inline-size:100%;max-inline-size:28rem;letter-spacing:.05em}.ccap-redeem-form [aria-disabled=true]{opacity:.7;cursor:progress}'
-			. '.ccap-offline{position:fixed;inset-inline:0;inset-block-end:0;margin:0;padding:.75rem 1rem;background:#fcf0f1;color:#1d2327;border-block-start:4px solid #b32d2e;z-index:20}.ccap-model-answer{border-inline-start:4px solid #8c8f94;padding-inline-start:.75rem}[hidden]{display:none!important}'
+			. '.ccap-offline{position:fixed;inset-inline:0;inset-block-end:0;margin:0;padding:.75rem 1rem;background:#fcf0f1;color:#1d2327;border-block-start:4px solid #b32d2e;z-index:20}body:has(#ccap-offline:not([hidden])){padding-block-end:8rem}html:has(#ccap-offline:not([hidden])){scroll-padding-block-end:8rem}.ccap-model-answer{border-inline-start:4px solid #8c8f94;padding-inline-start:.75rem}[hidden]{display:none!important}'
 			. '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}'
 			. '@media (forced-colors:active){:focus-visible{outline:3px solid CanvasText}.ccap-button{border-color:ButtonText}}';
 	}

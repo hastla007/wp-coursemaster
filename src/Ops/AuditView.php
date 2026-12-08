@@ -156,6 +156,7 @@ final class AuditView {
 			'integration.settings_changed'   => array( 'ops', __( 'Connector settings changed', 'course-captain' ) ),
 			'integration.flow_withdrawn'     => array( 'ops', __( 'Flow takeover by a connector ended', 'course-captain' ) ),
 			'integration_status_changed'     => array( 'ops', __( 'Connector state changed', 'course-captain' ) ),
+			'integration_tested'             => array( 'ops', __( 'Connector connection tested', 'course-captain' ) ),
 			'integration_paused'             => array( 'ops', __( 'Connector delivery paused', 'course-captain' ) ),
 			'integration_resumed'            => array( 'ops', __( 'Connector delivery resumed', 'course-captain' ) ),
 			'delivery_retried'               => array( 'ops', __( 'Connector events retried', 'course-captain' ) ),

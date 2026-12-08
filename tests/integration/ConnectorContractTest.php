@@ -570,7 +570,7 @@ final class ConnectorContractTest extends SchemaTestCase {
 		OutboxDispatcher::current()->dispatch();
 		self::assertNotEmpty( $fake->received );
 		$envelope = $fake->received[0];
-		self::assertSame( array( '1.0', 'course-captain', COURSE_CAPTAIN_CONTRACT_VERSION ), array( $envelope['schema_version'], $envelope['source_plugin'], $envelope['contract_version'] ) );
+		self::assertSame( array( '1.1', 'course-captain', COURSE_CAPTAIN_CONTRACT_VERSION ), array( $envelope['schema_version'], $envelope['source_plugin'], $envelope['contract_version'] ) );
 		self::assertStringStartsWith( 'grant.', (string) $envelope['event_type'] );
 		self::assertSame( 'user:' . $this->learner, $envelope['user_ref'] );
 		self::assertSame( 'delivery', ConnectorRegistry::instance()->status( 'fake-shop' )['last_success']['kind'] );
@@ -831,8 +831,8 @@ final class ConnectorContractTest extends SchemaTestCase {
 		$result = Migrator::for_current_site()->run( MigrationTrigger::CONTEXT_CRON );
 
 		self::assertSame( 'done', $result['status'], (string) $result['error'] );
-		self::assertSame( '1.2.0', Schema::VERSION );
-		self::assertStringStartsWith( '1.2.0+', (string) get_option( Migrator::DB_VERSION ) );
+		self::assertTrue( version_compare( Schema::VERSION, '1.2.0', '>=' ), 'schema 1.2.0 or a later additive version' );
+		self::assertStringStartsWith( Schema::VERSION . '+', (string) get_option( Migrator::DB_VERSION ) );
 		self::assertArrayHasKey( 'ccap_integration', self::inspector()->tables() );
 		self::assertSame( Schema::OWNER_COMMENT, self::inspector()->tables()['ccap_integration']['comment'] );
 		self::assertSame( array( 'connector_id', 'object_ref' ), self::inspector()->indexes( 'ccap_inbox_event' )['connector_object']['columns'] );

@@ -1,6 +1,6 @@
 <?php
 /**
- * Certificate number scheme (SET-CC-08, E-384).
+ * Certificate number scheme (SET-CC-08, E3 → E-384; E-820…E-823).
  *
  * @package CourseCaptain
  */
@@ -9,47 +9,67 @@ declare(strict_types=1);
 
 namespace CourseCaptain\Certificate;
 
+use CourseCaptain\Settings\Settings;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Storage\StorageException;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * `certificates.number_scheme` empty (default) keeps the number derived
- * from the certificate UID (`CC-7F3A-91D2`, {@see CertificateSnapshot::display_id()}).
- * A scheme is free text with the placeholders `{YEAR}` (year of issue in
- * the site time zone), `{SEQ}` (running number, at least four digits,
- * required) and `{COURSE}` (course ID).
+ * Freely configurable certificate numbers with the placeholders `{YEAR}`
+ * and `{SEQ}` (owner decision E-384, setting `certificates.number_scheme`).
  *
- * The running number comes from one counter option per site
- * (`course_captain_certificate_numbers`, JSON `{"2026": 12, "*": 3}`): per
- * year when the scheme contains `{YEAR}`, otherwise one counter for all
- * years. It is taken inside the issuing transaction with a locking read on
- * the option row, so parallel issues wait for each other and a rolled-back
- * issue gives its number back. A result that already exists (for example
- * after the scheme was changed) is skipped. The number is written into the
- * snapshot once; issued certificates never change.
+ * - Empty scheme (default): the number stays `CC-XXXX-XXXX` derived from the
+ *   certificate UID ({@see CertificateSnapshot::display_id()}); nothing is
+ *   stored here.
+ * - `{SEQ}` (exactly once) is the running number without leading zeros,
+ *   `{SEQ:n}` (n = 1…9) pads it with zeros to at least n digits; longer
+ *   numbers are never cut (E-821). `{YEAR}` (at most once) is the year of
+ *   issuance in the site time zone; with `{YEAR}` the running number starts
+ *   at 1 in every year, without it there is one running number (E-822).
+ * - Allowed literal characters: `A–Z a–z 0–9 . _ / # -` (no spaces).
+ * - The counter row (`ccap_counter`) is locked and raised inside the issuing
+ *   transaction: parallel issuances wait for each other, a rolled-back
+ *   issuance gives its number back (no gaps from errors or lost races). The
+ *   number is stored in `ccap_certificate_number` with unique keys on the
+ *   number and on the certificate; a number that already exists (e.g. after a
+ *   scheme change) or that looks like the old UID format is skipped (E-822).
+ * - Issued certificates keep their number: it is part of the sealed
+ *   snapshot (`display_id`), corrections copy it, revocation and erasure never
+ *   free it (E-823).
+ *
+ * @api
+ * @since 0.1.0
  */
 final class CertificateNumber {
 
-	/** Counter option. */
-	public const OPTION = 'course_captain_certificate_numbers';
+	/** Longest scheme (characters). */
+	public const MAX_SCHEME = 40;
 
-	/** Known placeholders. */
-	public const PLACEHOLDERS = array( '{YEAR}', '{SEQ}', '{COURSE}' );
+	/** Longest generated number (column width). */
+	public const MAX_NUMBER = 64;
 
-	/** Maximum length of a scheme. */
-	public const MAX = 40;
+	/** Counter name prefix in `ccap_counter`. */
+	public const COUNTER = 'certificate_no';
 
-	/** Minimum digits of `{SEQ}`. */
-	public const SEQ_DIGITS = 4;
+	/** Placeholder pattern: `{YEAR}`, `{SEQ}`, `{SEQ:n}`. */
+	private const TOKEN = '/\{YEAR\}|\{SEQ(?::([1-9]))?\}/';
 
-	/** Counter key of a scheme without `{YEAR}`. */
-	public const ALL_YEARS = '*';
+	/** Skipped numbers per issuance before giving up (collisions after scheme changes). */
+	private const MAX_SKIPS = 1000;
 
 	/**
-	 * Whether a scheme is valid: empty, or `{SEQ}` exactly once, only known
-	 * placeholders and the characters A–Z, a–z, 0–9, `-`, `_`, `/`, `.`, `#`
-	 * and spaces (no leading or trailing space).
+	 * Current scheme ('' = old UID-based number).
+	 *
+	 * @return string
+	 */
+	public static function scheme(): string {
+		$scheme = Settings::get( 'certificates.number_scheme' );
+		return is_string( $scheme ) && self::valid( $scheme ) ? $scheme : '';
+	}
+
+	/**
+	 * Whether a scheme is valid ('' is valid: old number).
 	 *
 	 * @param string $scheme Scheme.
 	 * @return bool
@@ -58,175 +78,147 @@ final class CertificateNumber {
 		if ( '' === $scheme ) {
 			return true;
 		}
-		if ( strlen( $scheme ) > self::MAX || trim( $scheme ) !== $scheme || 1 !== substr_count( $scheme, '{SEQ}' ) ) {
+		if ( strlen( $scheme ) > self::MAX_SCHEME ) {
 			return false;
 		}
-		$rest = str_replace( self::PLACEHOLDERS, '', $scheme );
-		return 1 === preg_match( '#^[A-Za-z0-9 ._/\#-]*$#', $rest );
+		$seq  = preg_match_all( '/\{SEQ(?::[1-9])?\}/', $scheme );
+		$year = substr_count( $scheme, '{YEAR}' );
+		$rest = (string) preg_replace( self::TOKEN, '', $scheme );
+		return 1 === $seq && $year <= 1 && 1 === preg_match( '/^[A-Za-z0-9._\/#-]*$/', $rest );
 	}
 
 	/**
-	 * Number of a placeholder set.
+	 * Number for a year and a running number.
 	 *
 	 * @param string $scheme Valid, non-empty scheme.
-	 * @param int    $year   Year.
-	 * @param int    $seq    Running number.
-	 * @param int    $course Course ID.
+	 * @param string $year   Four-digit year.
+	 * @param int    $seq    Running number (≥ 1).
 	 * @return string
 	 */
-	public static function format( string $scheme, int $year, int $seq, int $course ): string {
-		return strtr(
-			$scheme,
-			array(
-				'{YEAR}'   => (string) $year,
-				'{SEQ}'    => str_pad( (string) $seq, self::SEQ_DIGITS, '0', STR_PAD_LEFT ),
-				'{COURSE}' => (string) $course,
-			)
+	public static function format( string $scheme, string $year, int $seq ): string {
+		return (string) preg_replace_callback(
+			self::TOKEN,
+			static function ( array $m ) use ( $year, $seq ): string {
+				if ( '{YEAR}' === $m[0] ) {
+					return $year;
+				}
+				return isset( $m[1] ) ? str_pad( (string) $seq, (int) $m[1], '0', STR_PAD_LEFT ) : (string) $seq;
+			},
+			$scheme
 		);
 	}
 
 	/**
-	 * Example for the settings help (year of today, number 1, course 12).
+	 * Counter of a scheme: one per year with `{YEAR}`, otherwise one for all.
+	 *
+	 * @param string $scheme Scheme.
+	 * @param string $year   Year of issuance.
+	 * @return string
+	 */
+	public static function counter( string $scheme, string $year ): string {
+		return str_contains( $scheme, '{YEAR}' ) ? self::COUNTER . ':' . $year : self::COUNTER;
+	}
+
+	/**
+	 * Whether a number has the format of the old UID-based numbers.
+	 *
+	 * @param string $number Number.
+	 * @return bool
+	 */
+	public static function legacy( string $number ): bool {
+		return 1 === preg_match( '/^CC-[0-9A-F]{4}-[0-9A-F]{4}$/', $number );
+	}
+
+	/**
+	 * Example for the settings help (first number of the current year).
 	 *
 	 * @param string $scheme Scheme.
 	 * @return string
 	 */
 	public static function example( string $scheme ): string {
-		return '' === $scheme || ! self::valid( $scheme ) ? CertificateSnapshot::display_id( '7f3a91d2-0000-4000-8000-000000000000' ) : self::format( $scheme, self::year( time() ), 1, 12 );
+		return '' === $scheme || ! self::valid( $scheme ) ? 'CC-7F3A-91D2' : self::format( $scheme, substr( (string) wp_date( 'Y-m-d' ), 0, 4 ), 1 );
 	}
 
 	/**
-	 * Counter key of a scheme for an issue time.
-	 *
-	 * @param string $scheme Scheme.
-	 * @param int    $time   Unix time of the issue.
-	 * @return string
-	 */
-	public static function counter_key( string $scheme, int $time ): string {
-		return str_contains( $scheme, '{YEAR}' ) ? (string) self::year( $time ) : self::ALL_YEARS;
-	}
-
-	/**
-	 * Year of an issue time in the site time zone.
-	 *
-	 * @param int $time Unix time.
-	 * @return int
-	 */
-	public static function year( int $time ): int {
-		return (int) ( new \DateTimeImmutable( '@' . $time ) )->setTimezone( wp_timezone() )->format( 'Y' );
-	}
-
-	/**
-	 * Number of a new certificate. Must run inside the issuing transaction.
-	 *
-	 * @param Database $db     Database (in a transaction).
-	 * @param string   $scheme `certificates.number_scheme`.
-	 * @param string   $uid    Certificate UID (fallback number).
-	 * @param int      $course Course ID.
-	 * @return string
-	 */
-	public static function next( Database $db, string $scheme, string $uid, int $course ): string {
-		if ( '' === $scheme || ! self::valid( $scheme ) ) {
-			return CertificateSnapshot::display_id( $uid );
-		}
-		$time     = $db->time();
-		$key      = self::counter_key( $scheme, $time );
-		$options  = $db->wpdb()->options;
-		$counters = self::lock_counters( $db );
-		$seq      = (int) ( $counters[ $key ] ?? 0 );
-		$number   = '';
-		// A number that already exists (scheme changed back and forth) is skipped.
-		for ( $try = 0; $try < 1000; $try++ ) {
-			++$seq;
-			$number = self::format( $scheme, self::year( $time ), $seq, $course );
-			if ( ! self::taken( $db, $number ) ) {
-				break;
-			}
-			$number = '';
-		}
-		$counters[ $key ] = $seq;
-		$db->execute( $db->prepare( "UPDATE `{$options}` SET option_value = %s WHERE option_name = %s", (string) wp_json_encode( $counters ), self::OPTION ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name.
-		wp_cache_delete( self::OPTION, 'options' );
-		return '' === $number ? CertificateSnapshot::display_id( $uid ) : $number;
-	}
-
-	/**
-	 * Current counters (display and tests; no lock).
-	 *
-	 * @return array<string, int>
-	 */
-	public static function counters(): array {
-		$db  = Database::current();
-		$raw = $db->scalar( $db->prepare( 'SELECT option_value FROM `' . $db->wpdb()->options . '` WHERE option_name = %s', self::OPTION ) );
-		return self::decode( $raw );
-	}
-
-	/**
-	 * Create the counter row before the issuing transaction (autocommit), so
-	 * that inside it only the locking read runs: two transactions that both
-	 * inserted-or-found the row with a shared lock would deadlock on the
-	 * upgrade.
-	 *
-	 * @param Database $db     Database.
-	 * @param string   $scheme `certificates.number_scheme`.
-	 * @return void
-	 */
-	public static function prepare( Database $db, string $scheme ): void {
-		if ( '' === $scheme || ! self::valid( $scheme ) ) {
-			return;
-		}
-		$options = $db->wpdb()->options;
-		if ( null === $db->scalar( $db->prepare( "SELECT option_id FROM `{$options}` WHERE option_name = %s", self::OPTION ) ) ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name.
-			// INSERT IGNORE never overwrites a row a parallel request just created.
-			$db->execute( $db->prepare( "INSERT IGNORE INTO `{$options}` (option_name, option_value, autoload) VALUES (%s, %s, 'off')", self::OPTION, '{}' ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name.
-			wp_cache_delete( self::OPTION, 'options' );
-			wp_cache_delete( 'notoptions', 'options' );
-		}
-	}
-
-	/**
-	 * Lock the counter row and read it (the row exists after {@see self::prepare()}).
+	 * Plan of one issuance, read before the transaction; creates the
+	 * counter row (outside the issuing transaction, so that a new year never
+	 * makes parallel issuances fight over the insert).
 	 *
 	 * @param Database $db Database.
-	 * @return array<string, int>
+	 * @return array{scheme: string, year: string, counter: string}|null Null for the old number.
+	 * @throws StorageException On database errors (e.g. before the 1.3.0 migration).
 	 */
-	private static function lock_counters( Database $db ): array {
-		$options = $db->wpdb()->options;
-		$raw     = $db->scalar( $db->prepare( "SELECT option_value FROM `{$options}` WHERE option_name = %s FOR UPDATE", self::OPTION ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name.
-		if ( null === $raw ) {
-			// Nested call without prepare(): create the row inside this transaction.
-			$db->execute( $db->prepare( "INSERT INTO `{$options}` (option_name, option_value, autoload) VALUES (%s, %s, 'off')", self::OPTION, '{}' ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name.
-			$raw = '{}';
+	public static function plan( Database $db ): ?array {
+		$scheme = self::scheme();
+		if ( '' === $scheme ) {
+			return null;
 		}
-		return self::decode( $raw );
+		$year    = substr( (string) wp_date( 'Y-m-d', $db->time() ), 0, 4 ); // Machine year (ISO date, I18N-005).
+		$counter = self::counter( $scheme, $year );
+		$db->execute( $db->prepare( 'INSERT IGNORE INTO `' . $db->table( 'ccap_counter' ) . '` (name, value, updated_at) VALUES (%s, 0, %s)', $counter, $db->now() ) );
+		return array(
+			'scheme'  => $scheme,
+			'year'    => $year,
+			'counter' => $counter,
+		);
 	}
 
 	/**
-	 * Decode the counter JSON.
+	 * Lock the counter (first statement of the issuing transaction).
 	 *
-	 * @param string|null $raw Raw option value.
-	 * @return array<string, int>
+	 * @param Database                                             $db   Database (in transaction).
+	 * @param array{scheme: string, year: string, counter: string} $plan Plan.
+	 * @return int Current value.
 	 */
-	private static function decode( ?string $raw ): array {
-		$data = null === $raw ? null : json_decode( $raw, true );
-		$out  = array();
-		foreach ( is_array( $data ) ? $data : array() as $key => $value ) {
-			if ( is_int( $value ) && $value >= 0 ) {
-				$out[ (string) $key ] = $value;
-			}
-		}
-		return $out;
+	public static function lock( Database $db, array $plan ): int {
+		return (int) $db->scalar( $db->prepare( 'SELECT value FROM `' . $db->table( 'ccap_counter' ) . '` WHERE name = %s FOR UPDATE', $plan['counter'] ) );
 	}
 
 	/**
-	 * Whether a certificate with this number exists (canonical snapshot JSON).
+	 * Draw the next free number and store it for the certificate (inside the
+	 * issuing transaction, after {@see self::lock()}).
+	 *
+	 * @param Database                                             $db    Database (in transaction).
+	 * @param array{scheme: string, year: string, counter: string} $plan  Plan.
+	 * @param int                                                  $value Locked counter value.
+	 * @param string                                               $uid   Certificate UID.
+	 * @return string The number.
+	 * @throws StorageException When no free number is found.
+	 */
+	public static function assign( Database $db, array $plan, int $value, string $uid ): string {
+		$numbers = $db->table( 'ccap_certificate_number' );
+		for ( $i = 1; $i <= self::MAX_SKIPS; $i++ ) {
+			$seq    = $value + $i;
+			$number = self::format( $plan['scheme'], $plan['year'], $seq );
+			if ( strlen( $number ) > self::MAX_NUMBER || self::legacy( $number ) || null !== $db->scalar( $db->prepare( "SELECT id FROM `{$numbers}` WHERE certificate_no = %s", $number ) ) ) {
+				continue;
+			}
+			$db->execute( $db->prepare( 'UPDATE `' . $db->table( 'ccap_counter' ) . '` SET value = %d, updated_at = %s WHERE name = %s', $seq, $db->now(), $plan['counter'] ) );
+			$db->insert_values(
+				'ccap_certificate_number',
+				array(
+					'certificate_no'  => $number,
+					'certificate_uid' => $uid,
+					'counter'         => $plan['counter'],
+					'seq'             => $seq,
+					'scheme'          => $plan['scheme'],
+					'created_at'      => $db->now(),
+				)
+			);
+			return $number;
+		}
+		throw new StorageException( 'No free certificate number.' );
+	}
+
+	/**
+	 * Certificate UID of a number (search in the administration).
 	 *
 	 * @param Database $db     Database.
 	 * @param string   $number Number.
-	 * @return bool
+	 * @return string|null
 	 */
-	private static function taken( Database $db, string $number ): bool {
-		$needle = '%' . $db->wpdb()->esc_like( '"display_id":' . (string) wp_json_encode( $number, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) ) . '%';
-		return null !== $db->scalar( $db->prepare( 'SELECT id FROM `' . $db->table( 'ccap_certificate' ) . '` WHERE snapshot LIKE %s LIMIT 1', $needle ) );
+	public static function uid_of( Database $db, string $number ): ?string {
+		$uid = $db->scalar( $db->prepare( 'SELECT certificate_uid FROM `' . $db->table( 'ccap_certificate_number' ) . '` WHERE certificate_no = %s', $number ) );
+		return null === $uid ? null : (string) $uid;
 	}
 }

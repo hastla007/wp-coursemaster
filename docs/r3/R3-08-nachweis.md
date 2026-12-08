@@ -5,6 +5,9 @@
 **DoD (TODO R3-08):** Funktionsmatrix, Gradebook/Zertifikatsdesigner nach Freigabe; Lizenzablauf ohne Verlust historischer Nachweise.
 **Freigabe:** E-396 (R3 startet). **Umfang:** nur der Free-Kern. Pro-Code liegt nach der Inhaberentscheidung vom 30.11.2026 (E-480) ausschließlich in `captain-pro/addons/course-captain-pro`.
 
+
+> **Nachtrag 08.12.2026 (Merge mit main):** Der Andockpunkt `course_captain_admin_menu_built_v1` ist jetzt die Umsetzung von main (E-832: Priorität 100, feuert nur, wenn das Menü für die Person einen zugänglichen Eintrag hat; Test `AdminMenuSeamTest`, Merkmal `admin.menu_built.v1`). Die eigene Fassung in `EditorScreens` aus diesem Branch ist entfernt. `GradebookBoundaryTest` behält nur, was main's Test nicht prüft: `test_admin_menu_extension_position` (gewünschte Position, eigenes Menü unverändert) und `test_core_has_no_pro_grading_routes`. Ebenso gilt für SET-CC-08 (Nummernschema) main's Umsetzung (E-820…E-824).
+
 ## 1. Zuordnung (vor der Umsetzung geprüft)
 
 | Funktion | Edition | Quelle |

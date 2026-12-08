@@ -550,7 +550,8 @@ final class SettingsSchema {
 					'max'     => 20,
 					'default' => '',
 				),
-				// SET-CC-08 / E-384: certificate number scheme with {YEAR}, {SEQ} (required), {COURSE}; empty = number from the UID.
+				// SET-CC-08 (E-384): number scheme of new certificates with `{YEAR}` and `{SEQ}`/`{SEQ:n}`;
+				// empty = number from the UID (`CC-XXXX-XXXX`). Issued certificates keep their number.
 				'number_scheme'         => array(
 					'type'    => 'string',
 					'max'     => 40,

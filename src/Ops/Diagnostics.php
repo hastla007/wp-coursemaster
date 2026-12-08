@@ -10,7 +10,9 @@ declare(strict_types=1);
 namespace CourseCaptain\Ops;
 
 use CourseCaptain\Course\CourseException;
+use CourseCaptain\Event\AuditIdentity;
 use CourseCaptain\Event\AuditLog;
+use CourseCaptain\Privacy\PrivacyService;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\Migrator;
@@ -24,7 +26,9 @@ defined( 'ABSPATH' ) || exit;
  * stored: comparable inside one package, not across packages. Never in the
  * package: names, emails, logins, user IDs, IP addresses, answers,
  * payloads, contents, audit entries, secrets, tokens, absolute paths,
- * folder secrets, the domain in plain text, settings values.
+ * folder secrets, the domain in plain text, settings values. Exception:
+ * the integration package carries integration audit metadata (action,
+ * time, actor type, counters) as R0-34 §5 `status_history`/`actions_history`.
  */
 final class Diagnostics {
 
@@ -33,6 +37,20 @@ final class Diagnostics {
 	public const MAX_JOBS        = 200;
 	public const IMPORT_DAYS     = 30;
 	public const MESSAGE_LENGTH  = 300;
+
+	/** SUITE-109/SEAM-105 (R0-34 §5): integration package limits. */
+	public const INTEGRATION_FAILURES = 50;
+	public const INTEGRATION_HISTORY  = 20;
+	public const INTEGRATION_MAX      = 1048576;
+	public const INTEGRATION_CHECKS   = array( 'H-25', 'H-26', 'H-28', 'H-34', 'connectors' );
+
+	/**
+	 * Context keys of integration audit entries that may leave the site
+	 * (counters, classes, states, roles); never `reason`, IDs or free text.
+	 *
+	 * @var list<string>
+	 */
+	private const HISTORY_KEYS = array( 'count', 'skipped', 'created', 'reset', 'scanned', 'checked', 'changed', 'stale', 'no_change', 'errors', 'unchanged', 'privacy_skipped', 'ok', 'error_class', 'from', 'to', 'suppressed', 'role', 'by_role', 'reason_code', 'scope', 'bytes', 'flow' );
 
 	/**
 	 * Per-package HMAC key.
@@ -131,6 +149,196 @@ final class Diagnostics {
 			)
 		);
 		return $result;
+	}
+
+	/**
+	 * Support package of one integration (R0-34 §5; SUITE-109, SEAM-105):
+	 * manifest, versions, environment, the integration-related checks and
+	 * exactly one entry in `integrations[]` with the provider record, the
+	 * newest failed events (metadata), the state history and the action
+	 * history (audit metadata without reason texts, IDs or persons).
+	 * At most 1 MB; failed events are cut first.
+	 *
+	 * @param Actor         $actor    Actor (`ccap_view_system_status`; CLI allowed).
+	 * @param string        $id       Provider ID (partner or connector).
+	 * @param Migrator|null $migrator Migrator (tests).
+	 * @return array<string, mixed>
+	 * @throws CourseException `ccap_forbidden`, `ccap_not_found`.
+	 */
+	public function integration( Actor $actor, string $id, ?Migrator $migrator = null ): array {
+		OpsStatus::assert_can_view( $actor );
+		if ( 1 !== preg_match( '/^[a-z0-9][a-z0-9-]{0,47}$/', $id ) ) {
+			throw new CourseException( 'ccap_not_found', 'Unknown integration.', 404 );
+		}
+		$record = ProviderStatus::one( $actor, $id );
+		$report = OpsStatus::report( $actor, $migrator );
+		$checks = array_values( array_filter( $report['checks'], static fn( array $c ): bool => in_array( $c['id'], self::INTEGRATION_CHECKS, true ) ) );
+		$entry  = $this->integration_entry( $actor, $id, $record );
+		$out    = array(
+			'versions'     => $this->versions( $report['migration'] ),
+			'environment'  => $this->environment(),
+			'health'       => $this->health( $checks ),
+			'integrations' => array( $entry ),
+		);
+		$size   = strlen( (string) wp_json_encode( $out ) );
+		while ( $size > self::INTEGRATION_MAX && array() !== $out['integrations'][0]['failures'] ) {
+			array_pop( $out['integrations'][0]['failures'] );
+			$out['integrations'][0]['failures_truncated'] = true;
+			$size = strlen( (string) wp_json_encode( $out ) );
+		}
+		$sums = array();
+		foreach ( $out as $name => $section ) {
+			$sums[ $name ] = hash( 'sha256', (string) wp_json_encode( $section ) );
+		}
+		return array(
+			'manifest' => array(
+				'format'          => self::FORMAT,
+				'scope'           => 'integration',
+				'provider_id'     => $id,
+				'generated_at'    => gmdate( 'Y-m-d\TH:i:s\Z' ),
+				'redaction_rules' => self::REDACTION_RULES,
+				'site'            => $this->pseudonym( (string) home_url() ),
+				'sections'        => $sums,
+			),
+		) + $out;
+	}
+
+	/**
+	 * Build, encode and audit the integration package (`diagnostics_exported`
+	 * on the integration, scope and size only).
+	 *
+	 * @param Actor         $actor    Actor.
+	 * @param string        $id       Provider ID.
+	 * @param Migrator|null $migrator Migrator (tests).
+	 * @return array{filename: string, body: string, sha256: string, bytes: int}
+	 * @throws CourseException `ccap_forbidden`, `ccap_not_found`.
+	 */
+	public function export_integration( Actor $actor, string $id, ?Migrator $migrator = null ): array {
+		$body  = (string) wp_json_encode( $this->integration( $actor, $id, $migrator ), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		$sha   = hash( 'sha256', $body );
+		$bytes = strlen( $body );
+		AuditLog::write(
+			$this->db,
+			$actor,
+			'diagnostics_exported',
+			'integration',
+			$id,
+			null,
+			array(
+				'scope'  => 'integration',
+				'bytes'  => $bytes,
+				'sha256' => $sha,
+				'format' => self::FORMAT,
+			)
+		);
+		return array(
+			'filename' => 'course-captain-diagnose-' . $id . '-' . gmdate( 'Ymd\THis\Z' ) . '.json',
+			'body'     => $body,
+			'sha256'   => $sha,
+			'bytes'    => $bytes,
+		);
+	}
+
+	/**
+	 * The one `integrations[]` entry of the integration package.
+	 *
+	 * @param Actor                $actor  Viewer.
+	 * @param string               $id     Provider ID.
+	 * @param array<string, mixed> $record Provider record ({@see ProviderStatus::one()}).
+	 * @return array<string, mixed>
+	 */
+	private function integration_entry( Actor $actor, string $id, array $record ): array {
+		$registry = \CourseCaptain\Connector\ConnectorRegistry::instance();
+		$status   = null === $registry->get( $id ) ? null : $registry->status( $id );
+		$success  = is_array( $status['last_success'] ?? null ) ? $status['last_success'] : null;
+		$failure  = is_array( $status['last_failure'] ?? null ) ? $status['last_failure'] : null;
+		$error    = is_array( $record['last_error'] ) ? (string) $record['last_error']['error_class'] : null;
+		$failures = array();
+		if ( null !== $record['connector'] || null !== $registry->row( $id ) ) {
+			try {
+				$failures = ConnectorRecovery::current()->failures( $actor, $id, 1, self::INTEGRATION_FAILURES )['items'];
+			} catch ( CourseException $e ) {
+				unset( $e );
+			}
+		}
+		$record['last_error'] = is_array( $record['last_error'] ) ? array( 'error_id' => self::ref( $record['last_error']['error_id'] ?? null ) ) + $record['last_error'] : null;
+		return $record + array(
+			'last_success'    => null === $success ? null : array(
+				'at'             => $success['at'] ?? null,
+				'kind'           => $success['kind'] ?? null,
+				'ref'            => self::ref( $success['ref'] ?? null ),
+				'correlation_id' => $success['correlation_id'] ?? null,
+			),
+			'last_failure'    => null === $failure ? null : array(
+				'at'             => $failure['at'] ?? null,
+				'error_class'    => $failure['error_class'] ?? null,
+				'error_code'     => $failure['error_code'] ?? null,
+				'ref'            => self::ref( $failure['ref'] ?? null ),
+				'correlation_id' => $failure['correlation_id'] ?? null,
+				'streak'         => (int) ( $failure['streak'] ?? 0 ),
+				'test_streak'    => (int) ( $failure['test_streak'] ?? 0 ),
+			),
+			// Codes only, so the support can read the plain-language help in its own language.
+			'help'            => array(
+				'next_step_for' => (string) $record['state'] . '/' . (string) $record['state_reason'],
+				'error_class'   => $error,
+				'retry'         => null === $error ? null : IntegrationHelp::error( $error )['retry'],
+			),
+			'failures'        => $failures,
+			'status_history'  => $this->audit_history( $id, true ),
+			'actions_history' => $this->audit_history( $id, false ),
+		);
+	}
+
+	/**
+	 * Newest integration audit entries as metadata (action, time, actor
+	 * type and allowlisted counters; never reasons, persons or IDs).
+	 *
+	 * @param string $id     Provider ID.
+	 * @param bool   $states State changes (true) or operator actions (false).
+	 * @return list<array<string, mixed>>
+	 */
+	private function audit_history( string $id, bool $states ): array {
+		$table = $this->db->table( 'ccap_audit_log' );
+		$rows  = $this->db->rows(
+			$this->db->prepare(
+				"SELECT action, actor_type, context, created_at FROM `{$table}` WHERE object_type = 'integration' AND object_id = %s AND action " . ( $states ? '=' : '<>' ) . " 'integration_status_changed' ORDER BY id DESC LIMIT %d",
+				AuditIdentity::object_id( $this->db, 'integration', $id ),
+				self::INTEGRATION_HISTORY
+			)
+		);
+		$out   = array();
+		foreach ( $rows as $row ) {
+			$context = json_decode( (string) ( $row['context'] ?? '' ), true );
+			$kept    = array();
+			foreach ( is_array( $context ) ? $context : array() as $key => $value ) {
+				if ( in_array( $key, self::HISTORY_KEYS, true ) && ( is_int( $value ) || is_bool( $value ) || null === $value || ( is_string( $value ) && 1 === preg_match( '/^[a-z0-9_.-]{0,64}$/', $value ) ) ) ) {
+					$kept[ $key ] = $value;
+				}
+			}
+			$out[] = array(
+				'action'     => (string) $row['action'],
+				'at'         => str_replace( ' ', 'T', (string) $row['created_at'] ) . 'Z',
+				'actor_type' => (string) $row['actor_type'],
+			) + $kept;
+		}
+		return $out;
+	}
+
+	/**
+	 * Reference of a last success or failure: event type or command name
+	 * plus a partner key; scrubbed (emails, user IDs, tokens), masked like
+	 * E-688 and shortened.
+	 *
+	 * @param mixed $ref Reference.
+	 * @return string|null
+	 */
+	private static function ref( $ref ): ?string {
+		if ( ! is_string( $ref ) || '' === $ref ) {
+			return null;
+		}
+		// Scrubber first (emails → `<email>`, `user:<id>`), the E-688 mask as second line.
+		return mb_substr( PrivacyService::mask_reference( self::scrub( $ref ) ), 0, 191 );
 	}
 
 	/**

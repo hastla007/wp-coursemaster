@@ -218,7 +218,7 @@ Eigener Speicher (WordPress-Rollen), nicht Teil des Registers. Export nur mit ei
 | `certificates.paper_format` | Paper format | enum: `a4`, `letter` | `"a4"` | settings | internal | ja | – |
 | `certificates.language` | Language of new certificates | enum: `site`, `learner`, `fixed` | `"site"` | settings | internal | ja | – |
 | `certificates.fixed_locale` | Fixed certificate language | string (max. 20) | `""` | settings | internal | ja | – |
-| `certificates.number_scheme` | Certificate number scheme | string (max. 40) | `""` | settings | internal | ja | – |
+| `certificates.number_scheme` | Number scheme of new certificates | string (max. 40) | `""` | settings | internal | ja | – |
 | `certificates.base_template` | Certificate template | object {issuer_name, footer_text, logo_id, signature_label} | `{"issuer_name":"","footer_text":"","logo_id":0,"signature_label":""}` | settings | internal | ja | course (sperrbar) |
 
 **Hilfetexte**
@@ -231,7 +231,7 @@ Eigener Speicher (WordPress-Rollen), nicht Teil des Registers. Export nur mit ei
 - `certificates.paper_format` – Page size when printing or saving as PDF. Issued certificates keep their format.
 - `certificates.language` – Language of the fixed texts on the certificate, such as the heading and “Valid until”. Course title and names stay as they are. Issued certificates keep their language.
 - `certificates.fixed_locale` – Only used with “Always this language”. Offered are the languages installed on this website.
-- `certificates.number_scheme` – Empty = a number derived from the certificate, for example CC-7F3A-91D2. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number.
+- `certificates.number_scheme` – Placeholders: {YEAR} = year of issue, {SEQ} = running number, {SEQ:4} = running number with at least 4 digits. With {YEAR} the running number starts at 1 every year. Example: CERT-{YEAR}-{SEQ:4} gives CERT-2027-0001. Empty = standard number such as CC-7F3A-91D2. Numbers are never given out twice; issued certificates keep their number.
 - `certificates.base_template` – `issuer_name`: Issuer – Leave empty to use the website title. Changes create a new template version; issued certificates keep theirs. `footer_text`: Footer – Text at the bottom of every certificate. `logo_id`: Logo (media ID) – ID of an image in the media library; 0 = no logo. `signature_label`: Signature line – Text below the signature area, for example a role.
 
 <a id="tab-emails"></a>

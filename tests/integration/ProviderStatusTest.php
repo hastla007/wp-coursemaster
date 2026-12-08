@@ -203,7 +203,7 @@ final class ProviderStatusTest extends SchemaTestCase {
 		$event = $record['last_accepted_event'];
 		self::assertIsArray( $event );
 		self::assertStringStartsWith( 'grant.', $event['event_type'] );
-		self::assertSame( '1.0', $event['schema_version'] );
+		self::assertSame( '1.1', $event['schema_version'], 'grant.* 1.1 (E-830)' );
 		self::assertSame( $traffic['correlation'], $event['correlation_id'], 'events of a command carry its correlation ID' );
 		self::assertMatchesRegularExpression( '/^[0-9a-f-]{36}$/', $event['event_id'] );
 		self::assertMatchesRegularExpression( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', (string) $event['at'] );

@@ -286,7 +286,7 @@ trait CompatFixture {
 				'kind'        => 'backfill',
 				'status'      => 'running',
 				'checksum'    => str_repeat( 'f', 40 ),
-				'released_in' => '1.3.0',
+				'released_in' => '1.4.0', // Newer than Schema::VERSION 1.3.0 (P2).
 			)
 		);
 		update_option( Migrator::DB_VERSION, $version . '+feedfacefeed', true );

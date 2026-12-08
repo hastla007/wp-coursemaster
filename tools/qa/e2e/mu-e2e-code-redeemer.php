@@ -7,6 +7,9 @@
  * `ccap_e2e_codes` (`{code: course_id}` grants that course through the
  * connector's own client; `{code: "pending"}` answers pending), set by
  * `live-setup.php redeemer`. Unknown codes answer `ccap_code_invalid`.
+ * FLOW-205: the filter `ccap_e2e_source_command` (used by `live-setup.php
+ * source`) sends `grant.revoke|suspend|resume` for the source reference of a
+ * redeemed code through the same client, as a shop does on a refund.
  * Not a product connector; the Woo/Voucher connectors live in captain-pro.
  *
  * @package CourseCaptain
@@ -177,6 +180,26 @@ add_action(
 		$client = $registry->register( $connector );
 		if ( $client instanceof \CourseCaptain\Connector\ConnectorClient ) {
 			$connector->client = $client;
+			add_filter(
+				'ccap_e2e_source_command',
+				static function ( $result, string $command, int $user_id, string $code ) use ( $client ) {
+					unset( $result );
+					return $client->command(
+						array(
+							'command'         => $command,
+							'schema_version'  => '1.0',
+							'idempotency_key' => 'e2e-' . $command . '-' . md5( $user_id . '|' . strtoupper( $code ) ),
+							'payload'         => array(
+								'source_type'      => 'fake',
+								'source_reference' => 'e2e:' . strtolower( $code ) . ':' . $user_id,
+								'reason_code'      => 'e2e_refund',
+							),
+						)
+					);
+				},
+				10,
+				4
+			);
 		}
 	}
 );

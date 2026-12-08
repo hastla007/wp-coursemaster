@@ -30,6 +30,9 @@ final class OpsScreen {
 	public const ACTION = 'ccap_ops';
 	public const AREAS  = array( 'status', 'jobs', 'integrations', 'diagnostics' );
 
+	/** Admin-post action of the support export of one integration (SUITE-109). */
+	public const EXPORT_ACTION = 'ccap_ops_integration_export';
+
 	/**
 	 * Actions: op => [area, reason required, confirmation required].
 	 *
@@ -64,6 +67,7 @@ final class OpsScreen {
 		);
 		add_action( 'admin_post_' . self::ACTION, array( self::class, 'handle' ) );
 		add_action( 'admin_post_ccap_ops_diagnostics', array( self::class, 'handle_diagnostics' ) );
+		add_action( 'admin_post_' . self::EXPORT_ACTION, array( self::class, 'handle_integration_export' ) );
 	}
 
 	/**
@@ -114,6 +118,59 @@ final class OpsScreen {
 		header( 'X-Content-Type-Options: nosniff' );
 		echo $package['body']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON download, not HTML.
 		exit;
+	}
+
+	/**
+	 * Admin-post download of the support package of one integration
+	 * (R0-34 §5; SUITE-109, SEAM-105).
+	 *
+	 * @return void
+	 */
+	public static function handle_integration_export(): void {
+		$result = self::integration_export( wp_unslash( $_POST ), get_current_user_id() ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified in integration_export().
+		if ( is_string( $result ) ) {
+			wp_die( esc_html( 'ccap_invalid_nonce' === $result ? __( 'The form has expired. Reload the page and try again.', 'course-captain' ) : ( 'ccap_not_found' === $result ? __( 'The integration was not found.', 'course-captain' ) : __( 'You are not allowed to export diagnostics.', 'course-captain' ) ) ), '', array( 'response' => 'ccap_invalid_nonce' === $result ? 400 : ( 'ccap_not_found' === $result ? 404 : 403 ) ) );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $result['filename'] . '"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		echo $result['body']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON download, not HTML.
+		exit;
+	}
+
+	/**
+	 * Testable core of the integration support export: nonce per
+	 * integration, `ccap_view_system_status`, audit in the package builder.
+	 *
+	 * @param array<string, mixed> $post    Unslashed POST data.
+	 * @param int                  $user_id Current user.
+	 * @return array{filename: string, body: string, sha256: string, bytes: int}|string Package or error code.
+	 */
+	public static function integration_export( array $post, int $user_id ) {
+		$id = isset( $post['connector'] ) ? sanitize_key( (string) $post['connector'] ) : '';
+		if ( '' === $id || false === wp_verify_nonce( (string) ( $post['_wpnonce'] ?? '' ), self::EXPORT_ACTION . '_' . $id ) ) {
+			return 'ccap_invalid_nonce';
+		}
+		if ( $user_id <= 0 ) {
+			return 'ccap_forbidden';
+		}
+		try {
+			return Diagnostics::current()->export_integration( Actor::user( $user_id ), $id );
+		} catch ( CourseException $e ) {
+			return $e->error_code;
+		}
+	}
+
+	/**
+	 * Form for the support export of one integration.
+	 *
+	 * @param string $id Provider ID.
+	 * @return string
+	 */
+	public static function integration_export_form( string $id ): string {
+		$dom = 'ccap-ops-export-' . $id;
+		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="ccap-ops-form"><input type="hidden" name="action" value="' . esc_attr( self::EXPORT_ACTION ) . '"><input type="hidden" name="connector" value="' . esc_attr( $id ) . '">' . wp_nonce_field( self::EXPORT_ACTION . '_' . $id, '_wpnonce', true, false ) . '<p id="' . esc_attr( $dom ) . '-effect">' . esc_html__( 'A JSON file for the support with versions, state, contract, the newest failed events and the action history of this integration. It contains no names, email addresses, user IDs, event contents, reasons or secrets. The download is recorded in the audit log.', 'course-captain' ) . '</p><p><button class="button" aria-describedby="' . esc_attr( $dom ) . '-effect">' . esc_html__( 'Download support export', 'course-captain' ) . '</button></p></form>';
 	}
 
 	/**
@@ -539,11 +596,13 @@ final class OpsScreen {
 			$inbound = $record['last_inbound'];
 			$error   = $record['last_error'];
 			$html   .= '<tr><td>' . esc_html( (string) $record['label'] ) . ' <code>' . esc_html( (string) $record['provider_id'] ) . '</code></td>';
-			$html   .= '<td>' . esc_html( (string) $record['state_label'] ) . ' <code>' . esc_html( $record['state'] . '/' . $record['state_reason'] ) . '</code></td>';
+			$next    = IntegrationHelp::next_step( (string) $record['state'], (string) $record['state_reason'] );
+			$html   .= '<td>' . esc_html( (string) $record['state_label'] ) . ' <code>' . esc_html( $record['state'] . '/' . $record['state_reason'] ) . '</code>' . ( null === $next ? '' : '<br>' . esc_html( $next ) ) . '</td>';
 			$html   .= '<td>' . implode( '<br>', array_map( 'esc_html', $lines ) ) . '</td>';
 			$html   .= '<td>' . ( is_array( $event ) ? esc_html( (string) $event['at'] . ' · ' . $event['event_type'] . ' ' . $event['schema_version'] ) . '<br><code>' . esc_html( (string) ( $event['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td>';
 			$html   .= '<td>' . ( is_array( $inbound ) ? esc_html( (string) $inbound['at'] . ' · ' . $inbound['command'] . ( null === $inbound['result'] ? '' : ' · ' . $inbound['result'] ) ) . '<br><code>' . esc_html( (string) ( $inbound['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td>';
-			$html   .= '<td>' . ( is_array( $error ) ? esc_html( (string) $error['at'] . ' · ' . (string) $error['error_class'] . ' · ' . (string) $error['error_code'] . ' · ' . (string) $error['error_id'] ) . '<br><code>' . esc_html( (string) ( $error['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td></tr>';
+			$help    = is_array( $error ) ? IntegrationHelp::error( (string) $error['error_class'] ) : null;
+			$html   .= '<td>' . ( is_array( $error ) && null !== $help ? '<strong>' . esc_html( $help['label'] ) . '</strong> <code>' . esc_html( (string) $error['error_class'] ) . '</code> ' . esc_html( $help['text'] ) . '<br>' . esc_html( (string) $error['at'] . ' · ' . (string) $error['error_code'] . ' · ' . (string) $error['error_id'] ) . '<br><code>' . esc_html( (string) ( $error['correlation_id'] ?? '-' ) ) . '</code>' : $none ) . '</td></tr>';
 		}
 		return $html . '</tbody></table>';
 	}

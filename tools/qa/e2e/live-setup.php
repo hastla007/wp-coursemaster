@@ -7,10 +7,7 @@
  *
  * - `setup` (default, plugin active) loads the fixture, sets the fixed E2E
  *   password of `cc_fx_lea` and `cc_fx_ole` from CCAP_E2E_PASS (R0-05 §2.7:
- *   only E2E accounts get fixed test passwords), releases the two fixture
- *   items with unclear rights (Q-A3-010, FC-A-07; `NeutralFixture::release_rights()`,
- *   as the learning and exam golden masters do: Flow 2 expects the complete
- *   course C-A, ER-A draws 30 questions), switches
+ *   only E2E accounts get fixed test passwords), switches
  *   `certificates.auto_issue` on and prints the IDs as JSON.
  * - `dispatch` runs the outbox and the notification queue (what WP-Cron
  *   does on a real site).
@@ -31,6 +28,13 @@
  *   service for that yet). A quiz with `source: module_pool` draws its
  *   questions from the module pool instead (UI-F5, `Question\QuizPool`).
  * - `uid <post id>` prints the object UID of a course.
+ * - `exam-pool <rule id>` (E-730) prints what a draw of the rule delivers
+ *   now: `planned` (blueprint total), `expected` (draw size without the
+ *   questions the rights lock holds back) and `withheld` (fixture key →
+ *   reason). `setup` prints the same for ER-A as `er_a`.
+ * - `release-rights <rule id>` (E-730) releases Q-A3-010 and FC-A-07
+ *   (`unknown`) as `licensed` overrides, as the delivery golden masters do
+ *   (NeutralFixture::release_rights), and prints `exam-pool` afterwards.
  * - `redeemer` (R3-13, redeem-a11y.sh) stores the codes of the E2E code
  *   redeemer (`mu-e2e-code-redeemer.php`: C-A, C-B, one pending code) and
  *   enables it as the operator; prints the enabled redeemers and the UID of C-B.
@@ -38,6 +42,13 @@
  *   "R2-04 Quiz" without questions in the module of the given lesson and
  *   prints its ID and the module ID; the questions are then created in the
  *   lesson editor.
+ * - `staff` (FLOW-205, journey-trainer.sh) creates `cc_e2e_trainer` (Course
+ *   Trainer) and `cc_e2e_support` (Course Support) with the E2E password and
+ *   prints their IDs (role rights of the operator journey).
+ * - `source <command> <login> <code>` (FLOW-205, journey-learner.sh) lets the
+ *   E2E code redeemer send `grant.revoke`, `grant.suspend` or `grant.resume`
+ *   for the source reference of a redeemed code, as a shop does on a refund;
+ *   prints the connector's answer.
  *
  * @package CourseCaptain
  */
@@ -65,6 +76,54 @@ if ( 'dispatch' === $ccap_command ) {
 	exit( 0 );
 }
 require_once dirname( __DIR__, 3 ) . '/tests/support/Fixtures/NeutralFixture.php';
+
+/**
+ * E-730: what the exam draw of a rule may deliver right now. `planned` is the blueprint total,
+ * `expected` the number a draw yields (per blueprint at most the deliverable pool), `withheld` the
+ * fixture keys of pool questions the delivery lock holds back (R0-10 §2.2) with their reason.
+ *
+ * @param int $rule_id Exam rule.
+ * @return array{planned: int, expected: int, withheld: array<string, string>}
+ */
+function ccap_e2e_exam_pool( int $rule_id ): array {
+	$repo = QuestionRepository::current();
+	$gate = \CourseCaptain\Access\RightsGate::current();
+	$out  = array(
+		'planned'  => 0,
+		'expected' => 0,
+		'withheld' => array(),
+	);
+	foreach ( (array) ExamRules::current()->get( $rule_id )['blueprints'] as $blueprint ) {
+		$module           = (int) $blueprint['module_id'];
+		$count            = (int) $blueprint['question_count'];
+		$all              = $repo->pool_revisions( $module, true, true );
+		$out['planned']  += $count;
+		$out['expected'] += min( $count, count( $repo->pool_revisions( $module, true ) ) );
+		foreach ( $gate->questions( array_keys( $all ) ) as $question => $reason ) {
+			$text = (string) ( $repo->revision( $all[ $question ] )['question_text'] ?? '' );
+			$key  = preg_match( '/[AB]\d-\d{3}/', $text, $match ) ? $match[0] : 'id:' . $question;
+
+			$out['withheld'][ $key ] = $reason;
+		}
+	}
+	return $out;
+}
+
+if ( 'exam-pool' === $ccap_command ) {
+	echo wp_json_encode( ccap_e2e_exam_pool( (int) ( $argv[3] ?? 0 ) ) );
+	exit( 0 );
+}
+
+if ( 'release-rights' === $ccap_command ) {
+	// E-730: Flow 2 first checks the hold-back of Q-A3-010 (`unknown`), then releases the fixture's
+	// unclear items like the delivery golden masters do, so that the full exam can certify.
+	if ( null !== \CourseCaptain\Access\RightsGate::current()->question( NeutralFixture::question( 'A3-010' ) ) ) {
+		NeutralFixture::release_rights( array( 'users' => array( 'admin' => (int) get_user_by( 'login', 'cc_fx_admin' )->ID ) ) );
+		\CourseCaptain\Cache\StructureCache::invalidate();
+	}
+	echo wp_json_encode( ccap_e2e_exam_pool( (int) ( $argv[3] ?? 0 ) ) );
+	exit( 0 );
+}
 
 if ( 'uid' === $ccap_command ) {
 	echo ( new \CourseCaptain\Course\ObjectIdentity( \CourseCaptain\Storage\Database::current() ) )->ensure( get_post( (int) ( $argv[3] ?? 0 ) ) );
@@ -116,6 +175,40 @@ if ( 'users' === $ccap_command ) {
 	update_user_meta( $ccap_ids['author'], $GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preferences', array( 'core/edit-post' => array( 'welcomeGuide' => false ), 'core' => array( 'enableChoosePatternModal' => false ), '_modified' => gmdate( 'c' ) ) );
 	echo wp_json_encode( $ccap_ids );
 	exit( 0 );
+}
+
+if ( 'staff' === $ccap_command ) {
+	// FLOW-205 (journey-trainer.sh): staff roles without the course manager's rights.
+	$ccap_ids = array();
+	foreach ( array(
+		'trainer' => array( Roles::TRAINER, 'trainer@example.test' ),
+		'support' => array( Roles::SUPPORT, 'support@example.test' ),
+	) as $ccap_key => $ccap_def ) {
+		$ccap_ids[ $ccap_key ] = (int) wp_insert_user(
+			array(
+				'user_login'   => 'cc_e2e_' . $ccap_key,
+				'user_email'   => $ccap_def[1],
+				'user_pass'    => (string) getenv( 'CCAP_E2E_PASS' ),
+				'role'         => $ccap_def[0],
+				'display_name' => ucfirst( $ccap_key ) . ' E2E',
+			)
+		);
+	}
+	PolicyService::flush();
+	echo wp_json_encode( $ccap_ids );
+	exit( 0 );
+}
+
+if ( 'source' === $ccap_command ) {
+	// FLOW-205 (journey-learner.sh): the shop side of a refund through the E2E code redeemer.
+	\CourseCaptain\Connector\ConnectorRegistry::instance()->boot();
+	$ccap_user   = get_user_by( 'login', (string) ( $argv[4] ?? '' ) );
+	$ccap_result = null;
+	if ( false !== $ccap_user && in_array( $argv[3] ?? '', array( 'grant.revoke', 'grant.suspend', 'grant.resume' ), true ) ) {
+		$ccap_result = apply_filters( 'ccap_e2e_source_command', null, (string) $argv[3], (int) $ccap_user->ID, (string) ( $argv[5] ?? '' ) );
+	}
+	echo wp_json_encode( $ccap_result instanceof \WP_Error ? array( 'error' => $ccap_result->get_error_code() ) : $ccap_result );
+	exit( is_array( $ccap_result ) ? 0 : 1 );
 }
 
 if ( 'bank' === $ccap_command ) {
@@ -225,9 +318,6 @@ if ( 'quiz' === $ccap_command ) {
 $ccap_dir = rtrim( $argv[1], '/' ) . '/ccap-fixture';
 wp_mkdir_p( $ccap_dir );
 $ccap_fx = NeutralFixture::load( $ccap_dir );
-// Since the delivery lock (R0-10 §2.2, SET-CC-rechte-auslieferung) learners never get foreign
-// `unknown` content; the fixture simulates a cleared stock, as in the delivery golden masters.
-NeutralFixture::release_rights( $ccap_fx );
 wp_set_password( (string) getenv( 'CCAP_E2E_PASS' ), $ccap_fx['users']['lea'] );
 // U-L2 drives the exam room cases GM-050/GM-051 (tools/qa/e2e/exam-room.js).
 wp_set_password( (string) getenv( 'CCAP_E2E_PASS' ), $ccap_fx['users']['ole'] );
@@ -238,5 +328,6 @@ echo wp_json_encode(
 		'course_a'     => $ccap_fx['courses']['C-A'],
 		'lesson_a_01'  => NeutralFixture::object( 'lesson', 'cc-fx-l-a-01' ),
 		'rule_er_a'    => $ccap_fx['rules']['ER-A'],
+		'er_a'         => ccap_e2e_exam_pool( (int) $ccap_fx['rules']['ER-A'] ),
 	)
 );

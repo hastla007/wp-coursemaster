@@ -711,10 +711,6 @@ msgid "other"
 msgstr "sonstiges"
 
 #: src/Admin/CertificatesScreen.php:325
-msgid "Details (internal)"
-msgstr "Details (intern)"
-
-#: src/Admin/CertificatesScreen.php:325
 msgid "Revocation is final and applies to all versions of this certificate."
 msgstr "Der Widerruf ist endgültig und gilt für alle Versionen dieses Zertifikats."
 
@@ -777,12 +773,6 @@ msgstr "Basisvorlage"
 msgid "Saved."
 msgstr "Gespeichert."
 
-#: src/Admin/CertificatesScreen.php:397
-#: src/Admin/GroupsScreen.php:565
-#: src/Admin/LearnersScreen.php:424
-msgid "Please enter a reason."
-msgstr "Bitte geben Sie einen Grund ein."
-
 #: src/Admin/CertificatesScreen.php:398
 msgid "Please check the entries."
 msgstr "Bitte prüfen Sie die Eingaben."
@@ -819,19 +809,11 @@ msgstr "Zeitformat (WordPress)"
 msgid "Week starts on (WordPress)"
 msgstr "Woche beginnt am (WordPress)"
 
-#: src/Admin/CountryProfilePanel.php:63
-msgid "Age limit and parental consent"
-msgstr "Altersgrenze und Einwilligung der Eltern"
-
 #. translators: 1: settings tab, 2: setting label
 #: src/Admin/CountryProfilePanel.php:73
 #, php-format
 msgid "%1$s › %2$s"
 msgstr "%1$s › %2$s"
-
-#: src/Admin/CountryProfilePanel.php:85
-msgid "No setting yet"
-msgstr "Noch keine Einstellung"
 
 #: src/Admin/CountryProfilePanel.php:85
 #: src/Admin/ExamsScreen.php:475
@@ -2191,10 +2173,6 @@ msgstr "Nicht bewertet: Geben Sie die Punkte als ganze Zahl ein."
 msgid "Not graded: the points must be between 0 and the maximum."
 msgstr "Nicht bewertet: Die Punkte müssen zwischen 0 und dem Höchstwert liegen."
 
-#: src/Admin/GradingArea.php:136
-msgid "Not graded: a new evaluation needs a reason."
-msgstr "Nicht bewertet: Eine neue Bewertung braucht eine Begründung."
-
 #: src/Admin/GradingArea.php:137
 msgid "Not returned: write a comment that tells the learner what to revise."
 msgstr "Nicht zurückgegeben: Schreiben Sie einen Kommentar, was die lernende Person überarbeiten soll."
@@ -3463,10 +3441,6 @@ msgstr "Sperre aufheben"
 #: src/Admin/LearnersScreen.php:762
 msgid "A lock blocks learning, exams and certificates on this site for this account. Accesses, seats and results stay unchanged; the learner gets no mail."
 msgstr "Eine Sperre verhindert Lernen, Prüfungen und Zertifikate auf dieser Website für dieses Konto. Zugänge, Plätze und Ergebnisse bleiben unverändert; die lernende Person erhält keine Mail."
-
-#: src/Admin/LearnersScreen.php:768
-msgid "Details (required for \"other\", recorded)"
-msgstr "Details (Pflicht bei \"Sonstiges\", wird protokolliert)"
 
 #: src/Admin/LearnersScreen.php:769
 msgid "Locked until (optional, empty = until lifted)"
@@ -6960,12 +6934,6 @@ msgstr "Fehler: Wiederholungsintervalle: Jede Stufe muss mindestens so lang sein
 #, php-format
 msgid "Error: to switch on the data deletion, type %1$s or %2$s into the confirmation field."
 msgstr "Fehler: Um die Datenlöschung einzuschalten, geben Sie %1$s oder %2$s in das Bestätigungsfeld ein."
-
-#. translators: %s: field label
-#: src/Admin/SettingsFields.php:301
-#, php-format
-msgid "Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at most 500 characters)."
-msgstr "Fehler: %s: Diese Frist ist länger als ihr vorgeschlagener Standardwert. Geben Sie unter „Begründung für längere Fristen“ eine Begründung ein (höchstens 500 Zeichen)."
 
 #. translators: %s: field label
 #: src/Admin/SettingsFields.php:304
@@ -13550,10 +13518,6 @@ msgstr "Systemstatus: Bereiche"
 msgid "This action needs a confirmation. Tick the confirmation box and submit again."
 msgstr "Diese Aktion muss bestätigt werden. Kreuzen Sie das Bestätigungsfeld an und senden Sie erneut."
 
-#: src/Ops/OpsScreen.php:296
-msgid "Reason: required, at least 10 characters (for example the ticket number and the cause)."
-msgstr "Grund: Pflicht, mindestens 10 Zeichen (zum Beispiel die Ticketnummer und die Ursache)."
-
 #: src/Ops/OpsScreen.php:297
 msgid "The user, course or action was not found."
 msgstr "Der Benutzer, der Kurs oder die Aktion wurde nicht gefunden."
@@ -14402,21 +14366,9 @@ msgstr "Der Direktzugriff auf die geschützten Ordner ist gesperrt."
 msgid "Course Captain keeps the audit log (tamper protection) and course content."
 msgstr "Course Captain behält das Protokoll (Manipulationsschutz) und die Kursinhalte."
 
-#. translators: 1: years learning answers are kept, 2: years exam attempts and certificates are kept, 3: years of the audit log, 4: days of the notification log
-#: src/Privacy/PrivacyService.php:650
-#, php-format
-msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$d years after the end of a course, exam attempts and certificates for %2$d years, ended access records for %2$d years, the audit log for %3$d years and the notification log for %4$d days. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
-msgstr "Course Captain speichert Lernfortschritt, Antworten, Prüfungsversuche, Zertifikate, Kurszugänge und Gruppenmitgliedschaften angemeldeter Lernender. Lernantworten werden %1$d Jahre nach Kursende aufbewahrt, Prüfungsversuche und Zertifikate %2$d Jahre, beendete Zugänge %2$d Jahre, das Protokoll %3$d Jahre und das Benachrichtigungsprotokoll %4$d Tage. Personenbezogene Daten lassen sich mit den Datenschutz-Werkzeugen von WordPress exportieren und löschen; angemeldete Lernende können einen Export oder eine Löschung selbst beantragen."
-
 #: src/Privacy/PrivacyService.php:657
 msgid "Learners can write private notes on lessons. Only the learner who wrote a note can read it; administrators and trainers do not see notes in Course Captain. Notes are kept until the learner deletes them or the account is erased, and they are part of the personal data export."
 msgstr "Lernende können private Notizen zu Lektionen schreiben. Nur die Person, die eine Notiz geschrieben hat, kann sie lesen; Administratoren und Trainer/innen sehen Notizen in Course Captain nicht. Notizen bleiben gespeichert, bis die lernende Person sie löscht oder das Konto gelöscht wird, und sind Teil des Exports personenbezogener Daten."
-
-#. translators: %d: years assignment submissions are kept after the end of a course
-#: src/Privacy/PrivacyService.php:661
-#, php-format
-msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %d years after the end of a course and are part of the personal data export and erasure."
-msgstr "Lernende können Aufgaben als Text oder Datei abgeben. Eine Abgabe, ihre Dateien, Rückmeldung und Bewertung sehen die lernende Person sowie die Trainer/innen, Autor/innen und Kursmanager/innen des Kurses, die sie bewerten. Abgaben und ihre Dateien werden %d Jahre nach dem Ende eines Kurses aufbewahrt und sind Teil von Export und Löschung personenbezogener Daten."
 
 #: src/Privacy/SelfService.php:184
 #: src/Privacy/SelfService.php:228
@@ -15521,107 +15473,7 @@ msgctxt "block description"
 msgid "Button to the learning area."
 msgstr "Schaltfläche zum Lernbereich."
 
-#: src/Admin/MigrationNotice.php:56
-msgid "The database schema is newer than the plugin. Install the matching plugin version or restore database and files together."
-msgstr "Das Datenbankschema ist neuer als das Plugin. Installieren Sie die passende Plugin-Version oder stellen Sie Datenbank und Dateien gemeinsam wieder her."
-
-#: src/Admin/RiskDialog.php:141
-msgid "Change file delivery?"
-msgstr "Dateiauslieferung ändern?"
-
-#: src/Admin/RiskDialog.php:142
-msgid "Protected files are then delivered by the web server; the access check stays with Course Captain. After a move or hosting change downloads can fail."
-msgstr "Geschützte Dateien werden dann vom Webserver ausgeliefert; die Zugriffsprüfung bleibt bei Course Captain. Nach einem Umzug oder Hosterwechsel können Downloads fehlschlagen."
-
-#: src/Admin/RiskDialog.php:143
-msgid "Change delivery"
-msgstr "Auslieferung ändern"
-
-#: src/Admin/SettingsFields.php:375
-msgid "Group language versions in the catalogue"
-msgstr "Sprachversionen im Katalog zusammenfassen"
-
-#: src/Admin/SettingsFields.php:376
-msgid "Shows a course and its translations as one card with a language choice."
-msgstr "Zeigt einen Kurs und seine Übersetzungen als eine Karte mit Sprachauswahl."
-
-#: src/Admin/SettingsFields.php:959
-msgid "Run imports"
-msgstr "Importe ausführen"
-
-#: src/Admin/SettingsFields.php:960
-msgid "WP-CLI is always possible."
-msgstr "WP-CLI ist immer möglich."
-
-#: src/Admin/SettingsFields.php:963
-msgid "In the background (recommended)"
-msgstr "Im Hintergrund (empfohlen)"
-
-#: src/Admin/SettingsFields.php:964
-msgid "In the browser tab"
-msgstr "Im Browser-Tab"
-
-#: src/Admin/SettingsFields.php:968
-msgid "Delivery of protected files"
-msgstr "Auslieferung geschützter Dateien"
-
-#: src/Admin/SettingsFields.php:969
-msgid "PHP works everywhere. The server methods are faster for large files."
-msgstr "PHP funktioniert überall. Die Servermethoden sind bei großen Dateien schneller."
-
-#: src/Admin/SettingsFields.php:973
-msgid "PHP"
-msgstr "PHP"
-
-#: src/Admin/SettingsFields.php:974
-msgid "X-Sendfile (Apache)"
-msgstr "X-Sendfile (Apache)"
-
-#: src/Admin/SettingsFields.php:975
-msgid "X-Accel-Redirect (nginx)"
-msgstr "X-Accel-Redirect (nginx)"
-
-#: src/Admin/SettingsFields.php:979
-msgid "Remove deleted media permanently after"
-msgstr "Gelöschte Medien endgültig entfernen nach"
-
-#: src/Admin/SettingsFields.php:980
-msgid "Unreferenced protected files are deleted after this grace period."
-msgstr "Nicht mehr referenzierte geschützte Dateien werden nach dieser Frist gelöscht."
-
-#: src/Admin/SettingsFields.php:1005
-msgid "Keep error logs for"
-msgstr "Fehlerprotokolle aufbewahren für"
-
-#: src/Admin/SettingsFields.php:1012
-msgid "Keep debug logs for"
-msgstr "Debug-Protokolle aufbewahren für"
-
-#: src/Ops/HealthChecks.php:161
-#: src/Ops/OpsStatus.php:169
-msgid "The database schema is newer than the plugin."
-msgstr "Das Datenbankschema ist neuer als das Plugin."
-
-#: src/Ops/HealthChecks.php:222
-msgid "The maintenance has not run in the last three hours."
-msgstr "Die Wartung ist in den letzten drei Stunden nicht gelaufen."
-
-msgid "The package (ZIP file in the Course Captain package format) contains the course, its modules, published lessons and the questions of the module pools. Learner data, access, results and settings are never part of it. You can import it on another site under Import content."
-msgstr "Das Paket (ZIP-Datei im Course-Captain-Paketformat) enthält den Kurs, seine Module, veröffentlichte Lektionen und die Fragen der Modulpools. Daten von Lernenden, Zugänge, Ergebnisse und Einstellungen sind nie enthalten. Sie können es auf einer anderen Website unter „Inhalte importieren“ einspielen."
-
-msgid "This video lesson has no subtitles. Add a subtitle file (WebVTT) in the lesson settings."
-msgstr "Diese Videolektion hat keine Untertitel. Fügen Sie in den Lektionseinstellungen eine Untertiteldatei (WebVTT) hinzu."
-
-msgid "Answers given while practising and assignment submissions with their files. Deleted after this time; 0 deletes them as soon as the course has ended. Submissions waiting for grading stay."
-msgstr "Antworten beim Üben und Aufgaben-Abgaben mit ihren Dateien. Werden nach dieser Zeit gelöscht; 0 löscht sie, sobald der Kurs beendet ist. Abgaben, die auf eine Bewertung warten, bleiben."
-
-msgid "Learning answers and assignment submissions"
-msgstr "Lernantworten und Aufgaben-Abgaben"
-
 # SET-CC kompetenz: three progress dimensions (Kap. 28)
-
-msgid "Lessons and questions from other sources, and content that learners do not see because its rights are unclear, restricted or expired, are left out. The package lists what was left out."
-msgstr "Lektionen und Fragen aus anderen Quellen sowie Inhalte, die Lernende wegen unklarer, eingeschränkter oder abgelaufener Rechte nicht sehen, werden weggelassen. Das Paket listet, was weggelassen wurde."
 
 msgid "Solution media (optional)"
 msgstr "Lösungsmedien (optional)"
@@ -15829,19 +15681,6 @@ msgstr "Leer = keine Grenze. Ist ein Wert gesetzt, müssen Personen, die sich se
 msgid "No limit"
 msgstr "Keine Grenze"
 
-msgid "Certificate number scheme"
-msgstr "Schema der Zertifikatsnummer"
-
-#, php-format
-msgid "Empty = a number derived from the certificate, for example %s. Your own scheme needs {SEQ} (running number, at least four digits) and may contain {YEAR} (year of issue; the number starts again at 1 every year) and {COURSE} (course ID), for example CERT-{YEAR}-{SEQ}. Allowed are letters, digits, spaces and - _ / . #. Issued certificates keep their number."
-msgstr "Leer = eine aus dem Zertifikat abgeleitete Nummer, zum Beispiel %s. Ein eigenes Schema braucht {SEQ} (laufende Nummer, mindestens vier Stellen) und darf {YEAR} (Ausstellungsjahr; die Nummer beginnt jedes Jahr wieder bei 1) und {COURSE} (Kurs-ID) enthalten, zum Beispiel CERT-{YEAR}-{SEQ}. Erlaubt sind Buchstaben, Ziffern, Leerzeichen und - _ / . #. Ausgestellte Zertifikate behalten ihre Nummer."
-
-msgid "number from the certificate"
-msgstr "Nummer aus dem Zertifikat"
-
-msgid "Error: certificate number scheme: use {SEQ} exactly once; besides {YEAR} and {COURSE} only letters, digits, spaces and - _ / . # are allowed, at most 40 characters. Example: CERT-{YEAR}-{SEQ}."
-msgstr "Fehler: Schema der Zertifikatsnummer: Verwenden Sie {SEQ} genau einmal; außer {YEAR} und {COURSE} sind nur Buchstaben, Ziffern, Leerzeichen und - _ / . # erlaubt, höchstens 40 Zeichen. Beispiel: CERT-{YEAR}-{SEQ}."
-
 msgid "Age limit and parental consent (Enrollment › Minimum age for self-enrollment)"
 msgstr "Altersgrenze und Einwilligung der Eltern (Einschreibung › Mindestalter für die Selbsteinschreibung)"
 
@@ -15970,3 +15809,411 @@ msgstr "Begründung erforderlich"
 #, php-format
 msgid "Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at least 10, at most 500 characters)."
 msgstr "Fehler: %s: Diese Frist ist länger als ihr vorgeschlagener Standardwert. Geben Sie unter „Begründung für längere Fristen“ eine Begründung ein (mindestens 10, höchstens 500 Zeichen)."
+
+#: src/Admin/SettingsFields.php:336
+msgid "Error: number scheme: use {SEQ} exactly once (or {SEQ:4} for at least 4 digits), {YEAR} at most once, and otherwise only letters, digits and . _ / # - (no spaces, at most 40 characters). Leave it empty for the standard number."
+msgstr "Fehler: Nummernschema: Verwenden Sie {SEQ} genau einmal (oder {SEQ:4} für mindestens 4 Stellen), {YEAR} höchstens einmal und sonst nur Buchstaben, Ziffern und . _ / # - (keine Leerzeichen, höchstens 40 Zeichen). Lassen Sie das Feld leer für die Standardnummer."
+
+#: src/Admin/SettingsFields.php:904
+msgid "Number scheme of new certificates"
+msgstr "Nummernschema neuer Zertifikate"
+
+#: src/Admin/SettingsFields.php:905
+msgid "Placeholders: {YEAR} = year of issue, {SEQ} = running number, {SEQ:4} = running number with at least 4 digits. With {YEAR} the running number starts at 1 every year. Example: CERT-{YEAR}-{SEQ:4} gives CERT-2027-0001. Empty = standard number such as CC-7F3A-91D2. Numbers are never given out twice; issued certificates keep their number."
+msgstr "Platzhalter: {YEAR} = Ausstellungsjahr, {SEQ} = laufende Nummer, {SEQ:4} = laufende Nummer mit mindestens 4 Stellen. Mit {YEAR} beginnt die laufende Nummer jedes Jahr bei 1. Beispiel: CERT-{YEAR}-{SEQ:4} ergibt CERT-2027-0001. Leer = Standardnummer wie CC-7F3A-91D2. Nummern werden nie doppelt vergeben; ausgestellte Zertifikate behalten ihre Nummer."
+
+#: src/Admin/SettingsFields.php:906
+msgid "Standard number"
+msgstr "Standardnummer"
+
+#: src/Ops/AuditView.php:155
+msgid "Connector connection tested"
+msgstr "Verbindung des Connectors getestet"
+
+#: src/Ops/ConnectorScreen.php:189
+msgid "Next step:"
+msgstr "Nächster Schritt:"
+
+#: src/Ops/ConnectorScreen.php:227
+msgid "Support export"
+msgstr "Supportexport"
+
+#: src/Ops/ConnectorScreen.php:243
+msgid "Temporary error: Course Captain retries automatically; a manual retry can help now."
+msgstr "Vorübergehender Fehler: Course Captain wiederholt automatisch; eine manuelle Wiederholung kann jetzt helfen."
+
+#: src/Ops/ConnectorScreen.php:244
+msgid "A retry only helps after the cause was fixed."
+msgstr "Eine Wiederholung hilft erst, wenn die Ursache behoben ist."
+
+#: src/Ops/ConnectorScreen.php:245
+msgid "A retry of the same event gives the same result."
+msgstr "Eine Wiederholung desselben Ereignisses führt zum selben Ergebnis."
+
+#: src/Ops/ConnectorScreen.php:249
+msgid "What to do:"
+msgstr "Was ist zu tun:"
+
+#. translators: 1: date and time, 2: error code, 3: error ID, 4: correlation ID
+#: src/Ops/ConnectorScreen.php:251
+#, php-format
+msgid "At %1$s, code %2$s, error ID %3$s, correlation ID %4$s. Give the support the error ID or the correlation ID."
+msgstr "Am %1$s, Code %2$s, Fehler-ID %3$s, Correlation-ID %4$s. Geben Sie dem Support die Fehler-ID oder die Correlation-ID."
+
+#: src/Ops/IntegrationHelp.php:67
+msgid "Timeout"
+msgstr "Zeitüberschreitung"
+
+#: src/Ops/IntegrationHelp.php:68
+msgid "The partner did not answer in time."
+msgstr "Der Partner hat nicht rechtzeitig geantwortet."
+
+#: src/Ops/IntegrationHelp.php:69
+msgid "Course Captain retries automatically. If this happens often, check the load of the partner system."
+msgstr "Course Captain wiederholt automatisch. Wenn das oft vorkommt, prüfen Sie die Auslastung des Partnersystems."
+
+#: src/Ops/IntegrationHelp.php:72
+msgid "Network error"
+msgstr "Netzwerkfehler"
+
+#: src/Ops/IntegrationHelp.php:73
+msgid "The connection to the partner could not be established."
+msgstr "Die Verbindung zum Partner konnte nicht hergestellt werden."
+
+#: src/Ops/IntegrationHelp.php:74
+msgid "Course Captain retries automatically. If it lasts, check that the partner system is reachable."
+msgstr "Course Captain wiederholt automatisch. Hält es an, prüfen Sie, ob das Partnersystem erreichbar ist."
+
+#: src/Ops/IntegrationHelp.php:78
+msgid "The partner temporarily accepts no further requests."
+msgstr "Der Partner nimmt vorübergehend keine weiteren Anfragen an."
+
+#: src/Ops/IntegrationHelp.php:79
+msgid "Wait; Course Captain retries automatically later. No action is needed."
+msgstr "Warten Sie ab; Course Captain wiederholt später automatisch. Sie müssen nichts tun."
+
+#: src/Ops/IntegrationHelp.php:82
+msgid "Partner reports an error"
+msgstr "Partner meldet Fehler"
+
+#: src/Ops/IntegrationHelp.php:83
+msgid "The partner plugin or the connector reported an error while processing."
+msgstr "Das Partner-Plugin oder der Connector hat bei der Verarbeitung einen Fehler gemeldet."
+
+#: src/Ops/IntegrationHelp.php:84
+msgid "Look for the correlation ID in the log of the partner plugin. After fixing the cause, retry the failed events."
+msgstr "Suchen Sie die Correlation-ID im Protokoll des Partner-Plugins. Stellen Sie die fehlgeschlagenen Ereignisse erneut zu, nachdem Sie die Ursache behoben haben."
+
+#: src/Ops/IntegrationHelp.php:87
+msgid "Held back"
+msgstr "Zurückgehalten"
+
+#: src/Ops/IntegrationHelp.php:88
+msgid "Outgoing messages are held for the whole site (hold mode)."
+msgstr "Ausgehende Nachrichten werden für die ganze Website zurückgehalten (Haltemodus)."
+
+#: src/Ops/IntegrationHelp.php:89
+msgid "Check the site identity under System status and release the held messages. The events wait until then."
+msgstr "Prüfen Sie die Website-Identität unter Systemstatus und geben Sie die zurückgehaltenen Nachrichten frei. Bis dahin warten die Ereignisse."
+
+#: src/Ops/IntegrationHelp.php:92
+msgid "Login failed"
+msgstr "Anmeldung fehlgeschlagen"
+
+#: src/Ops/IntegrationHelp.php:93
+msgid "The partner rejected the login or the key of the connector."
+msgstr "Der Partner hat die Anmeldung oder den Schlüssel des Connectors abgelehnt."
+
+#: src/Ops/IntegrationHelp.php:94
+#: src/Ops/IntegrationHelp.php:169
+msgid "Check or renew the key in the settings of the connector, then run the connection test."
+msgstr "Prüfen oder erneuern Sie den Schlüssel in den Einstellungen des Connectors und testen Sie danach die Verbindung."
+
+#: src/Ops/IntegrationHelp.php:97
+msgid "Setup incomplete"
+msgstr "Einrichtung unvollständig"
+
+#: src/Ops/IntegrationHelp.php:98
+msgid "The connector is missing settings it needs for the exchange."
+msgstr "Dem Connector fehlen Einstellungen, die er für den Austausch braucht."
+
+#: src/Ops/IntegrationHelp.php:99
+msgid "Complete the settings of the connector, then run the connection test."
+msgstr "Ergänzen Sie die Einstellungen des Connectors und testen Sie danach die Verbindung."
+
+#: src/Ops/IntegrationHelp.php:103
+msgid "The versions of Course Captain, connector and partner plugin do not fit together."
+msgstr "Die Versionen von Course Captain, Connector und Partner-Plugin passen nicht zusammen."
+
+#: src/Ops/IntegrationHelp.php:104
+msgid "Update the partner plugin or the connector to a compatible version, then run the connection test. Waiting events are kept."
+msgstr "Aktualisieren Sie das Partner-Plugin oder den Connector auf eine kompatible Version und testen Sie danach die Verbindung. Wartende Ereignisse bleiben erhalten."
+
+#: src/Ops/IntegrationHelp.php:107
+msgid "Data rejected"
+msgstr "Daten abgelehnt"
+
+#: src/Ops/IntegrationHelp.php:108
+msgid "The partner rejected the data of this event as not valid."
+msgstr "Der Partner hat die Daten dieses Ereignisses als ungültig abgelehnt."
+
+#: src/Ops/IntegrationHelp.php:109
+msgid "A retry without a change gives the same result. Clarify the cause with the support of the partner plugin, then retry or discard the events."
+msgstr "Eine Wiederholung ohne Änderung führt zum selben Ergebnis. Klären Sie die Ursache mit dem Support des Partner-Plugins und stellen Sie die Ereignisse danach erneut zu oder verwerfen Sie sie."
+
+#: src/Ops/IntegrationHelp.php:112
+msgid "Conflict"
+msgstr "Konflikt"
+
+#: src/Ops/IntegrationHelp.php:113
+msgid "The partner has a different state for this object than Course Captain."
+msgstr "Der Partner hat für dieses Objekt einen anderen Stand als Course Captain."
+
+#: src/Ops/IntegrationHelp.php:114
+msgid "Run the reconcile with the source, then retry the failed events."
+msgstr "Gleichen Sie mit der Quelle ab und stellen Sie danach die fehlgeschlagenen Ereignisse erneut zu."
+
+#: src/Ops/IntegrationHelp.php:118
+msgid "The partner does not allow this action for the connector."
+msgstr "Der Partner erlaubt diese Aktion für den Connector nicht."
+
+#: src/Ops/IntegrationHelp.php:119
+msgid "Check the rights of the connector in the partner plugin, then retry the failed events."
+msgstr "Prüfen Sie die Rechte des Connectors im Partner-Plugin und stellen Sie danach die fehlgeschlagenen Ereignisse erneut zu."
+
+#: src/Ops/IntegrationHelp.php:122
+msgid "Waited too long"
+msgstr "Zu lange gewartet"
+
+#: src/Ops/IntegrationHelp.php:123
+msgid "The event waited longer than the retention period and was not delivered."
+msgstr "Das Ereignis hat länger als die Aufbewahrungsfrist gewartet und wurde nicht zugestellt."
+
+#: src/Ops/IntegrationHelp.php:124
+msgid "A retry is not useful. Discard the event; if it is still in the log, a replay from its date delivers it again."
+msgstr "Eine Wiederholung ist nicht sinnvoll. Verwerfen Sie das Ereignis; steht es noch im Protokoll, stellt ein Replay ab seinem Datum es erneut zu."
+
+#: src/Ops/IntegrationHelp.php:127
+msgid "Internal error"
+msgstr "Interner Fehler"
+
+#: src/Ops/IntegrationHelp.php:128
+msgid "An unexpected error occurred in Course Captain or in the connector."
+msgstr "In Course Captain oder im Connector ist ein unerwarteter Fehler aufgetreten."
+
+#: src/Ops/IntegrationHelp.php:129
+msgid "Download the support export of this integration and give it to the support together with the correlation ID."
+msgstr "Laden Sie den Supportexport dieser Integration herunter und geben Sie ihn zusammen mit der Correlation-ID an den Support."
+
+#: src/Ops/IntegrationHelp.php:150
+msgid "To exchange data again, activate the plugin under Plugins."
+msgstr "Um wieder Daten auszutauschen, aktivieren Sie das Plugin unter Plugins."
+
+#: src/Ops/IntegrationHelp.php:152
+msgid "Update the plugin to the required version, then run the connection test."
+msgstr "Aktualisieren Sie das Plugin auf die benötigte Version und testen Sie danach die Verbindung."
+
+#: src/Ops/IntegrationHelp.php:154
+msgid "Update Course Captain or the connector to a version that supports this plugin version."
+msgstr "Aktualisieren Sie Course Captain oder den Connector auf eine Version, die diese Plugin-Version unterstützt."
+
+#: src/Ops/IntegrationHelp.php:157
+msgid "Update the connector or Course Captain so that the contract versions fit. Waiting events are kept."
+msgstr "Aktualisieren Sie den Connector oder Course Captain, damit die Vertragsversionen zusammenpassen. Wartende Ereignisse bleiben erhalten."
+
+#: src/Ops/IntegrationHelp.php:159
+msgid "Check the privacy class and the events, then enable the connector."
+msgstr "Prüfen Sie die Datenschutzklasse und die Ereignisse und schalten Sie danach den Connector frei."
+
+#: src/Ops/IntegrationHelp.php:161
+msgid "Course Captain retries automatically. Act only if this lasts longer."
+msgstr "Course Captain wiederholt automatisch. Greifen Sie nur ein, wenn das länger anhält."
+
+#: src/Ops/IntegrationHelp.php:163
+msgid "Check that the WordPress scheduled tasks (WP-Cron or a server cron job) run regularly."
+msgstr "Prüfen Sie, ob die geplanten Aufgaben von WordPress (WP-Cron oder ein Server-Cronjob) regelmäßig laufen."
+
+#: src/Ops/IntegrationHelp.php:165
+msgid "Fix the cause (see the error class of the failed events), then retry or discard the failed events."
+msgstr "Beheben Sie die Ursache (siehe die Fehlerklasse der fehlgeschlagenen Ereignisse) und stellen Sie die fehlgeschlagenen Ereignisse danach erneut zu oder verwerfen Sie sie."
+
+#: src/Ops/IntegrationHelp.php:167
+msgid "Resume the delivery as soon as possible; waiting events are discarded after 30 days."
+msgstr "Setzen Sie die Zustellung so bald wie möglich fort; wartende Ereignisse werden nach 30 Tagen verworfen."
+
+#: src/Ops/IntegrationHelp.php:172
+msgid "Fix the cause, then run the connection test; a successful test restarts the delivery. If you need help, give the support the error ID or the support export of this integration."
+msgstr "Beheben Sie die Ursache und testen Sie danach die Verbindung; ein erfolgreicher Test startet die Zustellung wieder. Wenn Sie Hilfe brauchen, geben Sie dem Support die Fehler-ID oder den Supportexport dieser Integration."
+
+#: src/Ops/Metrics.php:81
+#: src/Ops/Metrics.php:148
+msgid "Course Captain operating metrics"
+msgstr "Betriebskennzahlen von Course Captain"
+
+#: src/Ops/Metrics.php:138
+msgid "The Course Captain operating metrics could not be read."
+msgstr "Die Betriebskennzahlen von Course Captain konnten nicht gelesen werden."
+
+#: src/Ops/Metrics.php:138
+msgid "Course Captain operating metrics are within their thresholds."
+msgstr "Die Betriebskennzahlen von Course Captain liegen innerhalb ihrer Schwellen."
+
+#: src/Ops/Metrics.php:138
+msgid "A Course Captain operating metric is above its threshold."
+msgstr "Eine Betriebskennzahl von Course Captain liegt über ihrer Schwelle."
+
+#. translators: 1: metric ID, e.g. M-01, 2: metric text, 3: threshold
+#: src/Ops/Metrics.php:142
+#, php-format
+msgid "%1$s %2$s (threshold: %3$s)"
+msgstr "%1$s %2$s (Schwelle: %3$s)"
+
+#: src/Ops/Metrics.php:145
+msgid "Details: \"wp course-captain metrics\". The metrics are computed on this site only; nothing is sent anywhere."
+msgstr "Details: \"wp course-captain metrics\". Die Kennzahlen werden nur auf dieser Website berechnet; nichts wird irgendwohin gesendet."
+
+#: src/Ops/Metrics.php:225
+msgid "Time to access: no access was granted in the last 7 days."
+msgstr "Zeit bis Zugang: In den letzten 7 Tagen wurde kein Zugang vergeben."
+
+#. translators: 1: number of grants, 2: median in minutes, 3: 95th percentile in minutes
+#: src/Ops/Metrics.php:227
+#, php-format
+msgid "Time to access over %1$d grants: median %2$s min, 95 %% within %3$s min."
+msgstr "Zeit bis Zugang über %1$d Zugänge: Median %2$s min, 95 %% innerhalb von %3$s min."
+
+#: src/Ops/Metrics.php:234
+msgid "95th percentile at most 60 min"
+msgstr "95. Perzentil höchstens 60 min"
+
+#: src/Ops/Metrics.php:263
+msgid "No orphaned pending grants."
+msgstr "Keine verwaisten ausstehenden Zugänge."
+
+#. translators: %d: number of grants
+#: src/Ops/Metrics.php:265
+#, php-format
+msgid "%d grant waits for confirmation longer than the pending timeout allows."
+msgid_plural "%d grants wait for confirmation longer than the pending timeout allows."
+msgstr[0] "%d Zugang wartet länger auf Bestätigung, als die Wartefrist erlaubt."
+msgstr[1] "%d Zugänge warten länger auf Bestätigung, als die Wartefrist erlaubt."
+
+#: src/Ops/Metrics.php:271
+msgid "none older than the pending timeout plus the maintenance warning time"
+msgstr "keiner älter als die Wartefrist plus die Warnzeit der Wartung"
+
+#: src/Ops/Metrics.php:323
+msgid "Retries: no finished event delivery yet."
+msgstr "Wiederholungen: noch keine abgeschlossene Zustellung."
+
+#. translators: 1: retried deliveries, 2: delivered after a retry, 3: failed permanently, 4: number of deliveries checked
+#: src/Ops/Metrics.php:325
+#, php-format
+msgid "Retries: %1$d retried, %2$d delivered after a retry, %3$d failed permanently (of the newest %4$d deliveries)."
+msgstr "Wiederholungen: %1$d wiederholt, %2$d nach einer Wiederholung zugestellt, %3$d endgültig gescheitert (von den neuesten %4$d Zustellungen)."
+
+#: src/Ops/Metrics.php:330
+msgid "failed permanently: at most 0.1%"
+msgstr "endgültig gescheitert: höchstens 0,1 %"
+
+#: src/Ops/Metrics.php:361
+msgid "No duplicate grants from the same source."
+msgstr "Keine doppelten Zugänge aus derselben Quelle."
+
+#. translators: %d: number of grants
+#: src/Ops/Metrics.php:363
+#, php-format
+msgid "%d grant has a second live grant from the same source line."
+msgid_plural "%d grants have a second live grant from the same source line."
+msgstr[0] "%d Zugang hat einen zweiten lebenden Zugang aus derselben Quellzeile."
+msgstr[1] "%d Zugänge haben einen zweiten lebenden Zugang aus derselben Quellzeile."
+
+#. translators: %d: number of actions
+#: src/Ops/Metrics.php:395
+#, php-format
+msgid "%d manual repair action in the last 7 days."
+msgid_plural "%d manual repair actions in the last 7 days."
+msgstr[0] "%d manuelle Reparaturaktion in den letzten 7 Tagen."
+msgstr[1] "%d manuelle Reparaturaktionen in den letzten 7 Tagen."
+
+#: src/Ops/Metrics.php:400
+msgid "no threshold (baseline)"
+msgstr "keine Schwelle (Ausgangswert)"
+
+#: src/Ops/Metrics.php:433
+msgid "End-to-end success: no finished grant in the last 7 days."
+msgstr "Erfolg von Anfang bis Ende: In den letzten 7 Tagen wurde kein Zugang abgeschlossen."
+
+#. translators: 1: grants that reached access, 2: finished grants, 3: grants still waiting
+#: src/Ops/Metrics.php:435
+#, php-format
+msgid "End-to-end success: %1$d of %2$d grants reached access (%3$d still waiting)."
+msgstr "Erfolg von Anfang bis Ende: %1$d von %2$d Zugängen wurden aktiv (%3$d warten noch)."
+
+#: src/Ops/Metrics.php:442
+msgid "failed: at most 0.1%"
+msgstr "gescheitert: höchstens 0,1 %"
+
+#: src/Ops/OpsScreen.php:131
+msgid "The integration was not found."
+msgstr "Die Integration wurde nicht gefunden."
+
+#: src/Ops/OpsScreen.php:172
+msgid "A JSON file for the support with versions, state, contract, the newest failed events and the action history of this integration. It contains no names, email addresses, user IDs, event contents, reasons or secrets. The download is recorded in the audit log."
+msgstr "Eine JSON-Datei für den Support mit Versionen, Zustand, Vertrag, den neuesten fehlgeschlagenen Ereignissen und dem Aktionsverlauf dieser Integration. Sie enthält keine Namen, E-Mail-Adressen, Benutzer-IDs, Ereignisinhalte, Begründungen oder Geheimnisse. Der Download wird im Änderungsprotokoll vermerkt."
+
+#: src/Ops/OpsScreen.php:172
+msgid "Download support export"
+msgstr "Supportexport herunterladen"
+
+#. translators: 1: years learning answers are kept (e.g. "2 years"), 2: years exam attempts are kept, 3: years certificates are kept, 4: years ended access records are kept, 5: years of the audit log, 6: days of the notification log (e.g. "90 days")
+#: src/Privacy/PrivacyService.php:659
+#, php-format
+msgid "Course Captain stores learning progress, answers, exam attempts, certificates, course access and group memberships of logged-in learners. Learning answers are kept for %1$s after the end of a course, exam attempts for %2$s, certificates for %3$s, ended access records for %4$s, the audit log for %5$s and the notification log for %6$s. An exam attempt on which a certificate is based is kept as long as the certificate. Personal data can be exported and erased with the WordPress privacy tools; logged-in learners can request an export or erasure themselves."
+msgstr "Course Captain speichert Lernfortschritt, Antworten, Prüfungsversuche, Zertifikate, Kurszugänge und Gruppenmitgliedschaften angemeldeter Lernender. Lernantworten werden %1$s nach Kursende aufbewahrt, Prüfungsversuche %2$s, Zertifikate %3$s, beendete Zugänge %4$s, das Protokoll %5$s und das Benachrichtigungsprotokoll %6$s. Ein Prüfungsversuch, auf dem ein Zertifikat beruht, wird so lange aufbewahrt wie das Zertifikat. Personenbezogene Daten lassen sich mit den Datenschutz-Werkzeugen von WordPress exportieren und löschen; angemeldete Lernende können einen Export oder eine Löschung selbst beantragen."
+
+#. translators: %s: years assignment submissions are kept after the end of a course (e.g. "2 years")
+#: src/Privacy/PrivacyService.php:672
+#, php-format
+msgid "Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %s after the end of a course and are part of the personal data export and erasure."
+msgstr "Lernende können Aufgaben als Text oder Datei abgeben. Eine Abgabe, ihre Dateien, Rückmeldung und Bewertung sehen die lernende Person sowie die Trainer/innen, Autor/innen und Kursmanager/innen des Kurses, die sie bewerten. Abgaben und ihre Dateien werden %s nach dem Ende eines Kurses aufbewahrt und sind Teil von Export und Löschung personenbezogener Daten."
+
+#. translators: %s: days an invitation address is kept after the invitation expired (e.g. "30 days")
+#: src/Privacy/PrivacyService.php:680
+#, php-format
+msgid "Learners can be invited to a group by email address. Course Captain stores the invitation address with the invitation; the invitation link itself is stored only as a hash value. The address is deleted when the invitation is accepted or withdrawn, and %s after an invitation that was not accepted has expired. Invitations for addresses without an account are part of the personal data export and erasure."
+msgstr "Lernende können per E-Mail-Adresse in eine Gruppe eingeladen werden. Course Captain speichert die Einladungsadresse zusammen mit der Einladung; der Einladungslink selbst wird nur als Hashwert gespeichert. Die Adresse wird gelöscht, sobald die Einladung angenommen oder zurückgezogen wird, und %s nach Ablauf einer nicht angenommenen Einladung. Einladungen an Adressen ohne Konto sind Teil von Export und Löschung personenbezogener Daten."
+
+#. translators: 1: days a freed place is kept (e.g. "365 days"), 2: years an ended group is kept (e.g. "3 years")
+#: src/Privacy/PrivacyService.php:685
+#, php-format
+msgid "A group has an owner who manages its places, invitations and group link. Course Captain stores which person holds which place and when the place was assigned or freed. The owner sees the members of the group with shortened email addresses and the status of their places, but never their learning progress or results. Freed places are kept for %1$s, ended groups for %2$s."
+msgstr "Eine Gruppe hat eine verantwortliche Person, die ihre Plätze, Einladungen und den Gruppenlink verwaltet. Course Captain speichert, welche Person welchen Platz belegt und wann der Platz vergeben oder freigegeben wurde. Die verantwortliche Person sieht die Mitglieder der Gruppe mit gekürzten E-Mail-Adressen und den Status ihrer Plätze, nie aber ihren Lernfortschritt oder ihre Ergebnisse. Freigegebene Plätze werden %1$s aufbewahrt, beendete Gruppen %2$s."
+
+#: src/Privacy/PrivacyService.php:701
+msgid "Lessons can refer to videos of external services such as YouTube or Vimeo. They are shown only as links; a connection to the video service is made only when a learner opens such a link."
+msgstr "Lektionen können auf Videos externer Dienste wie YouTube oder Vimeo verweisen. Sie werden nur als Link angezeigt; eine Verbindung zum Videodienst entsteht erst, wenn Lernende einen solchen Link öffnen."
+
+#: src/Privacy/PrivacyService.php:704
+msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded only after the learner clicks on it or has agreed in the consent tool of the website; only then does the browser transfer at least the IP address to the video service. If learners choose to always load videos of a service, this choice is stored in their browser without personal data. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
+msgstr "Lektionen können Videos externer Dienste wie YouTube oder Vimeo enthalten. Ein solches Video wird erst geladen, nachdem die lernende Person darauf geklickt oder im Consent-Tool der Website zugestimmt hat; erst dann überträgt der Browser mindestens die IP-Adresse an den Videodienst. Wählen Lernende, Videos eines Dienstes immer zu laden, wird diese Wahl ohne personenbezogene Daten in ihrem Browser gespeichert. YouTube-Videos werden im erweiterten Datenschutzmodus eingebunden, Vimeo-Videos mit der Option „Do Not Track“."
+
+#: src/Privacy/PrivacyService.php:706
+msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded as soon as the lesson is opened; the browser of the learner then transfers at least the IP address to the video service without prior consent. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
+msgstr "Lektionen können Videos externer Dienste wie YouTube oder Vimeo enthalten. Ein solches Video wird geladen, sobald die Lektion geöffnet wird; der Browser der lernenden Person überträgt dann ohne vorherige Einwilligung mindestens die IP-Adresse an den Videodienst. YouTube-Videos werden im erweiterten Datenschutzmodus eingebunden, Vimeo-Videos mit der Option „Do Not Track“."
+
+#. translators: %d: number of years
+#: src/Privacy/PrivacyService.php:735
+#, php-format
+msgid "%d year"
+msgid_plural "%d years"
+msgstr[0] "%d Jahr"
+msgstr[1] "%d Jahre"
+
+#. translators: %d: number of days
+#: src/Privacy/PrivacyService.php:747
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d Tag"
+msgstr[1] "%d Tage"

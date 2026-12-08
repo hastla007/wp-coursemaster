@@ -2,7 +2,7 @@
 /**
  * R3-08 (free-core part of TODO "Gradebook/Notenbuch" and
  * "Tutorbewertung"): the core only offers the docking point for add-on
- * screens and keeps the Pro parts out (E-288, E-99, E-74, R0-11 BS-06/BS-08,
+ * screens (main's hook, E-832) and keeps the Pro parts out (E-288, E-99, E-74, R0-11 BS-06/BS-08,
  * R0-39 K-04/K-05). Documented in docs/r3/R3-08-nachweis.md.
  *
  * @package CourseCaptain
@@ -54,12 +54,11 @@ final class GradebookBoundaryTest extends SchemaTestCase {
 	}
 
 	/**
-	 * R0-19 §4.2: the action fires once per menu build, after every own
-	 * submenu, with the parent slug; an extension screen added there lands at
-	 * the requested position (R0-30: add-on screens between "reports" and the
-	 * next entry). Without a listener nothing is added (FG-05).
+	 * The docking point itself is main's (E-832, AdminMenuSeamTest). Kept
+	 * here only what that test does not check: a position requested by the
+	 * extension is honoured (R0-30) and the own menu stays unchanged (FG-05).
 	 */
-	public function test_admin_menu_built_docking_point(): void {
+	public function test_admin_menu_extension_position(): void {
 		wp_set_current_user( (int) self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 
 		$without = self::build_menu();
@@ -67,10 +66,7 @@ final class GradebookBoundaryTest extends SchemaTestCase {
 		self::assertNotSame( array(), $own );
 		self::assertNotContains( 'ccap-test-addon-screen', $own );
 
-		$seen     = array();
-		$listener = static function ( string $parent_slug ) use ( &$seen ): void {
-			global $submenu;
-			$seen[] = array( $parent_slug, array_column( (array) ( $submenu[ $parent_slug ] ?? array() ), 2 ) );
+		$listener = static function ( string $parent_slug ): void {
 			add_submenu_page( $parent_slug, 'Add-on screen', 'Add-on screen', 'ccap_edit_courses', 'ccap-test-addon-screen', '__return_null', 1 );
 		};
 		add_action( EditorScreens::MENU_BUILT_ACTION, $listener );
@@ -78,16 +74,12 @@ final class GradebookBoundaryTest extends SchemaTestCase {
 			$with = self::build_menu();
 		} finally {
 			remove_action( EditorScreens::MENU_BUILT_ACTION, $listener );
+			set_current_screen( 'front' );
 		}
 
-		self::assertCount( 1, $seen, 'once per build' );
-		self::assertSame( EditorScreens::MENU, $seen[0][0] );
-		self::assertSame( array(), array_values( array_diff( $own, $seen[0][1] ) ), 'every own submenu exists before the action' );
 		$slugs = array_column( (array) ( $with[ EditorScreens::MENU ] ?? array() ), 2 );
 		self::assertSame( 'ccap-test-addon-screen', $slugs[1] ?? null, 'position honoured' );
 		self::assertSame( $own, array_values( array_diff( $slugs, array( 'ccap-test-addon-screen' ) ) ), 'own menu unchanged' );
-		self::assertSame( 'course_captain_admin_menu_built_v1', EditorScreens::MENU_BUILT_ACTION );
-		set_current_screen( 'front' );
 	}
 
 	/**

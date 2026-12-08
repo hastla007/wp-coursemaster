@@ -269,8 +269,12 @@ final class CertificateService {
 				$snapshot['revision_kind'] = 'correction';
 				$snapshot['issued_at']     = gmdate( 'Y-m-d\TH:i:s\Z', $db->time() );
 				$snapshot['issued_by']     = self::issued_by( $actor );
-				$sealed                    = CertificateSnapshot::seal( $snapshot );
-				$id                        = $db->insert(
+				// E-826: printed dynamic fields follow the corrected data; template, number and images stay.
+				if ( array() !== (array) ( $snapshot['fields'] ?? array() ) ) {
+					$snapshot['fields'] = CertificateTemplate::resolve_fields( $snapshot, (array) $snapshot['fields'] );
+				}
+				$sealed = CertificateSnapshot::seal( $snapshot );
+				$id     = $db->insert(
 					'ccap_certificate',
 					array(
 						'certificate_uid'    => $uid,
@@ -886,15 +890,25 @@ final class CertificateService {
 		if ( null !== $existing ) {
 			return $existing;
 		}
-		$template = self::template( (int) $evidence['course_id'] );
+		// Pro K-05/K-06 (E-825): an add-on may hand over the template of a new certificate; the base template is the fallback.
+		$template = CertificateTemplate::for_issue(
+			self::template( (int) $evidence['course_id'] ),
+			array(
+				'course_id'     => (int) $evidence['course_id'],
+				'course_uid'    => (string) $evidence['course_uid'],
+				'evidence_type' => $type,
+				'locale'        => self::issue_locale( (int) $evidence['user_id'] ),
+			)
+		);
 		$evidence = self::with_default_validity( $evidence );
-		// SET-CC-08 / E-384: number scheme read once; the counter row exists before the transaction.
-		$scheme = (string) Settings::get( 'certificates.number_scheme' );
-		CertificateNumber::prepare( $this->db, $scheme );
+		// SET-CC-08 (E-384, E-822): number scheme; null = number derived from the UID as before.
+		$numbering = CertificateNumber::plan( $this->db );
 		try {
 			return $this->db->transaction(
-				function ( Database $db ) use ( $evidence, $actor, $reason, $type, $evidence_id, $template, $scheme ): array {
-					$locked = $db->row( $db->prepare( 'SELECT id, certificate_uid FROM `' . $db->table( 'ccap_certificate' ) . '` WHERE evidence_type = %s AND evidence_id = %d ORDER BY revision_no LIMIT 1 FOR UPDATE', $type, $evidence_id ) );
+				function ( Database $db ) use ( $evidence, $actor, $reason, $type, $evidence_id, $template, $numbering ): array {
+					// The counter is locked first, so parallel issuances wait here and a lost race gives no number away.
+					$counter = null === $numbering ? 0 : CertificateNumber::lock( $db, $numbering );
+					$locked  = $db->row( $db->prepare( 'SELECT id, certificate_uid FROM `' . $db->table( 'ccap_certificate' ) . '` WHERE evidence_type = %s AND evidence_id = %d ORDER BY revision_no LIMIT 1 FOR UPDATE', $type, $evidence_id ) );
 					if ( null !== $locked ) {
 						return array(
 							'id'              => (int) $locked['id'],
@@ -902,9 +916,8 @@ final class CertificateService {
 							'created'         => false,
 						);
 					}
-					$uid = $db->uuid();
-					// Taken before any other read of this transaction: the uniqueness check sees every committed number.
-					$number   = CertificateNumber::next( $db, $scheme, $uid, (int) $evidence['course_id'] );
+					$uid      = $db->uuid();
+					$number   = null === $numbering ? CertificateSnapshot::display_id( $uid ) : CertificateNumber::assign( $db, $numbering, $counter, $uid );
 					$snapshot = $this->build_snapshot( $evidence, $uid, $template, $actor, $number );
 					$sealed   = CertificateSnapshot::seal( $snapshot );
 					$id       = $db->insert(
@@ -1112,7 +1125,7 @@ final class CertificateService {
 	 * @param string                                                                                                             $uid      Certificate UID.
 	 * @param array{template_uid: string, version: int, kind: string, definition_hash: string, definition: array<string, mixed>} $template Template.
 	 * @param Actor|null                                                                                                         $actor    Manager or null (system).
-	 * @param string                                                                                                             $number   Certificate number ({@see CertificateNumber::next()}).
+	 * @param string                                                                                                             $number   Certificate number (`display_id`, SET-CC-08).
 	 * @return array<string, mixed>
 	 */
 	private function build_snapshot( array $evidence, string $uid, array $template, ?Actor $actor, string $number ): array {
@@ -1120,17 +1133,18 @@ final class CertificateService {
 		$user       = get_userdata( (int) $evidence['user_id'] );
 		$course_id  = (int) $evidence['course_id'];
 		$issuer     = array( 'name' => '' !== (string) $definition['issuer_name'] ? (string) $definition['issuer_name'] : wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) );
-		$logo_id    = (int) $definition['logo_id'];
-		if ( $logo_id > 0 && wp_attachment_is_image( $logo_id ) ) {
-			$file           = get_attached_file( $logo_id );
-			$issuer['logo'] = array(
-				'attachment_id' => $logo_id,
-				'sha256'        => is_string( $file ) && is_readable( $file ) ? hash_file( 'sha256', $file ) : null,
-				'alt'           => (string) get_post_meta( $logo_id, '_wp_attachment_image_alt', true ),
-			);
+		// Logo and signature image are frozen as reference + SHA-256 + alt text (E-827).
+		$logo = CertificateTemplate::frozen_image( (int) $definition['logo_id'] );
+		if ( null !== $logo ) {
+			$issuer['logo'] = $logo;
 		}
 		if ( '' !== (string) $definition['signature_label'] ) {
 			$issuer['signature_label'] = (string) $definition['signature_label'];
+		}
+		$assets    = array();
+		$signature = CertificateTemplate::frozen_image( (int) ( $definition['signature_image_id'] ?? 0 ) );
+		if ( null !== $signature ) {
+			$assets[] = array( 'role' => 'signature' ) + $signature;
 		}
 		$title = (string) get_post_field( 'post_title', $course_id, 'raw' );
 		// SET-CC-08: fixed texts in the certificate language; the result is part of the snapshot.
@@ -1148,7 +1162,7 @@ final class CertificateService {
 				restore_previous_locale();
 			}
 		}
-		return array(
+		$snapshot = array(
 			'format_version'  => CertificateSnapshot::FORMAT_VERSION,
 			'certificate_uid' => $uid,
 			'revision_no'     => 1,
@@ -1187,10 +1201,13 @@ final class CertificateService {
 			),
 			'valid_until'     => $evidence['valid_until'],
 			'fields'          => array(),
-			'assets'          => array(),
+			'assets'          => $assets,
 			'texts'           => $texts,
 			'verify'          => array( 'path_at_issue' => CertificatePages::verify_path() ),
 		);
+		// Dynamic fields of an add-on template, resolved from the snapshot itself (E-826).
+		$snapshot['fields'] = CertificateTemplate::resolve_fields( $snapshot, (array) ( $definition['fields'] ?? array() ) );
+		return $snapshot;
 	}
 
 	/**
