@@ -183,8 +183,12 @@ final class ExamSessions {
 	 * @return array<string, mixed>
 	 */
 	public function view( Actor $actor, int $session ): array {
-		$this->expire_if_due( $session );
-		$row      = $this->owned( $actor, $session, false );
+		// PB-RV1-06: own session or 404 before any side effect; an overdue attempt is evaluated only for its owner.
+		$row = $this->owned( $actor, $session, false );
+		if ( 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
+			$this->finish( $session, 'expired' );
+			$row = $this->owned( $actor, $session, false );
+		}
 		$snapshot = (array) json_decode( (string) $row['snapshot'], true );
 		$items    = array();
 		foreach ( $this->session_questions( $session ) as $sq ) {
@@ -1110,6 +1114,8 @@ final class ExamSessions {
 	private function mutate( Actor $actor, int $session, int $position, callable $change, int $age_ms = 0 ): array {
 		// One read of the session for the expiry check, ownership and the policy decisions (R0-14 OP-06).
 		$row = $this->db->row( $this->db->prepare( 'SELECT * FROM `' . $this->db->table( 'ccap_exam_session' ) . '` WHERE id = %d', $session ) );
+		// PB-RV1-06: ownership first (404 for foreign IDs), the expiry evaluation only afterwards.
+		$this->owned( $actor, $session, false, $row );
 		if ( null !== $row && 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
 			$this->finish( $session, 'expired' );
 			$row = $this->db->row( $this->db->prepare( 'SELECT * FROM `' . $this->db->table( 'ccap_exam_session' ) . '` WHERE id = %d', $session ) );
@@ -1242,19 +1248,6 @@ final class ExamSessions {
 			if ( null !== $last && (int) strtotime( $last . ' UTC' ) + $cooldown > $this->now() ) {
 				throw new CourseException( 'ccap_exam_attempts_exhausted', 'cooldown', 422 );
 			}
-		}
-	}
-
-	/**
-	 * Evaluate one session if it is overdue.
-	 *
-	 * @param int $session Session.
-	 * @return void
-	 */
-	private function expire_if_due( int $session ): void {
-		$row = $this->db->row( $this->db->prepare( 'SELECT id, status, snapshot, deadline_at FROM `' . $this->db->table( 'ccap_exam_session' ) . '` WHERE id = %d', $session ) );
-		if ( null !== $row && 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
-			$this->finish( $session, 'expired' );
 		}
 	}
 
