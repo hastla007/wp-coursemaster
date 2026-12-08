@@ -68,7 +68,7 @@ final class FaqService {
 			throw new CourseException( 'ccap_not_found', 'Unknown course.', 404 );
 		}
 		if ( ! user_can( $actor->user_id, 'edit_post', $course ) && ContentProtection::course_locked( $course, $actor->user_id ) ) {
-			throw new CourseException( 'ccap_content_locked', 'No access to this course.', 403 );
+			throw new CourseException( 'ccap_content_locked', 'No access to this course.', 403, array( 'reason' => 'not_granted' ) );
 		}
 		$out = array();
 		foreach ( self::entries( $course ) as $entry ) {

@@ -43,7 +43,10 @@ final class MailTemplates {
 	/** Exports/imports per account and hour, fail-closed (R0-17 §3.4). */
 	public const TRANSFER_PER_HOUR = 10;
 
-	/** User transient of the transfer rate limit. */
+	/** Bucket of the transfer rate limit in `ccap_rate_limit` (PB-RV2-17). */
+	public const RATE_BUCKET = 'mail_template_transfer';
+
+	/** Former transient prefix of the rate limit (before PB-RV2-17); no longer written. */
 	public const RATE_PREFIX = 'ccap_mail_tpl_rate_';
 
 	/** Mail kses allowlist (§3.10). */
@@ -267,7 +270,7 @@ final class MailTemplates {
 	 *
 	 * @param Actor $actor Admin.
 	 * @return array<string, mixed>
-	 * @throws CourseException `ccap_forbidden`, `ccap_rate_limited`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_rate_limited`, `ccap_temporarily_unavailable`.
 	 */
 	public static function export( Actor $actor ): array {
 		self::assert_admin( $actor );
@@ -317,7 +320,7 @@ final class MailTemplates {
 	 * @param array<string, mixed> $data  Parsed file.
 	 * @param bool                 $apply Write the valid entries.
 	 * @return list<array{type: string, locale: string, status: string, errors: array<string, array{rule: string, unknown: list<string>}>}> Status `new`, `changed`, `unchanged`, `unknown_type`, `unknown_locale`, `invalid`.
-	 * @throws CourseException `ccap_forbidden`, `ccap_rate_limited`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_rate_limited`, `ccap_temporarily_unavailable`.
 	 */
 	public static function import( Actor $actor, array $data, bool $apply = false ): array {
 		self::assert_admin( $actor );
@@ -374,24 +377,15 @@ final class MailTemplates {
 	}
 
 	/**
-	 * 10 exports/imports per account and hour, fail-closed.
+	 * 10 exports/imports per account and hour, fail-closed (counter in
+	 * `ccap_rate_limit`, bucket `mail_template_transfer`; PB-RV2-17).
 	 *
 	 * @param Actor $actor Actor.
 	 * @return void
-	 * @throws CourseException `ccap_rate_limited`.
+	 * @throws CourseException `ccap_rate_limited` (429) or `ccap_temporarily_unavailable` (503, `limiter_unavailable`).
 	 */
 	private static function rate_limit( Actor $actor ): void {
-		$key   = self::RATE_PREFIX . $actor->user_id;
-		$now   = time();
-		$state = get_transient( $key );
-		$state = array_values( array_filter( array_map( 'intval', is_array( $state ) ? $state : array() ), static fn( int $t ): bool => $t > $now - HOUR_IN_SECONDS ) );
-		if ( count( $state ) >= self::TRANSFER_PER_HOUR ) {
-			throw new CourseException( 'ccap_rate_limited', 'At most ten mail text exports or imports per hour.', 429 );
-		}
-		$state[] = $now;
-		if ( ! set_transient( $key, $state, HOUR_IN_SECONDS ) && false === get_transient( $key ) ) {
-			throw new CourseException( 'ccap_rate_limited', 'Rate limit storage unavailable.', 503 );
-		}
+		\CourseCaptain\Storage\RateLimiter::hit_fail_closed( Database::current(), self::RATE_BUCKET, $actor->user_id, HOUR_IN_SECONDS, self::TRANSFER_PER_HOUR, time() );
 	}
 
 	/**

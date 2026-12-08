@@ -16313,3 +16313,39 @@ msgstr[1] "%s Prüfungen OK"
 #. translators: %s: list of counts, e.g. "1 blocker, 2 warnings and 5 checks OK"
 msgid "Check finished: %s."
 msgstr "Prüfung abgeschlossen: %s."
+
+#. translators: 1: German confirmation word, 2: English confirmation word (both typed literally)
+#: src/Admin/SettingsFields.php:484
+#, php-format
+msgid "When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions with their uploaded files, export files, logs and settings. Files in the media library and other folders of the protected storage (for example import packages) stay; remove them by hand if needed. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation."
+msgstr "Wenn du das Plugin unter „Plugins“ löschst, werden alle Course-Captain-Daten dieser Website entfernt: Kurse, Module, Lektionen, Fragen und Prüfungen, Einschreibungen und Gruppen, Lernfortschritt, Prüfungsergebnisse, Zertifikate, Einreichungen mit ihren hochgeladenen Dateien, Exportdateien, Protokolle und Einstellungen. Dateien in der Mediathek und andere Ordner der geschützten Ablage (zum Beispiel Importpakete) bleiben; entferne sie bei Bedarf von Hand. Deaktivieren löscht nie etwas; Hintergrundaufgaben werden immer entfernt. In einem Netzwerk entscheidet jede Website selbst. Ein Einstellungsimport übernimmt diese Einstellung nie. Um sie einzuschalten, gib unten %1$s oder %2$s ein; zum Ausschalten ist keine Bestätigung nötig."
+
+#: src/Admin/SettingsFields.php:1007
+msgid "No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days."
+msgstr "Noch ohne Wirkung: Course Captain führt noch keine Lösch-Merker (geplant). Wenn du ein Backup zurückspielst, sind Personen, die nach diesem Backup gelöscht wurden, wieder da; lösche sie dann erneut. Sobald es Lösch-Merker gibt, werden sie so lange plus 30 Tage aufbewahrt."
+
+#: src/Admin/SettingsScreen.php:886
+msgid "Warning: below 30 days, the planned deletion markers would expire before your backups are rotated."
+msgstr "Warnung: Unter 30 Tagen würden die geplanten Lösch-Merker ablaufen, bevor deine Backups ausgetauscht werden."
+
+#. translators: %s: number of days
+#: src/Learner/ExamRoom.php:119
+#, php-format
+msgid "If you do not continue this attempt for %s day, it is submitted automatically with the answers saved so far."
+msgid_plural "If you do not continue this attempt for %s days, it is submitted automatically with the answers saved so far."
+msgstr[0] "Wenn du diesen Versuch %s Tag lang nicht fortsetzt, wird er automatisch mit den bisher gespeicherten Antworten abgegeben."
+msgstr[1] "Wenn du diesen Versuch %s Tage lang nicht fortsetzt, wird er automatisch mit den bisher gespeicherten Antworten abgegeben."
+
+#: src/Learner/ExamRoom.php:350
+msgid "This attempt was submitted automatically because it was not continued for too long. Your saved answers have been submitted."
+msgstr "Dieser Versuch wurde automatisch abgegeben, weil er zu lange nicht fortgesetzt wurde. Deine gespeicherten Antworten wurden abgegeben."
+
+#: src/Privacy/PrivacyService.php:761
+msgid "During an exam, answers that could not be sent yet because the connection was lost are kept in the local storage of the browser until they are sent; when the learner logs out, Course Captain sets the cookie “ccap_exam_purge” without personal data for at most 30 days, which makes the browser delete such answers on this device."
+msgstr "Antworten, die während einer Prüfung wegen einer unterbrochenen Verbindung noch nicht gesendet werden konnten, bleiben im lokalen Speicher des Browsers, bis sie gesendet sind; meldet sich eine lernende Person ab, setzt Course Captain für höchstens 30 Tage das Cookie „ccap_exam_purge“ ohne personenbezogene Daten, damit der Browser solche Antworten auf diesem Gerät löscht."
+
+#. translators: %s: lifetime of the cookie (e.g. "180 days")
+#: src/Privacy/PrivacyService.php:771
+#, php-format
+msgid "After a successful login, Course Captain sets the cookie “ccap_device” for %s. It contains the account number, its expiry time and a signature and marks the device as known, so that limits against failed logins from other addresses do not lock the person out on this device."
+msgstr "Nach einer erfolgreichen Anmeldung setzt Course Captain das Cookie „ccap_device“ für %s. Es enthält die Kontonummer, seine Ablaufzeit und eine Signatur und kennzeichnet das Gerät als bekannt, damit Sperren nach fehlgeschlagenen Anmeldungen von anderen Adressen die Person auf diesem Gerät nicht aussperren."

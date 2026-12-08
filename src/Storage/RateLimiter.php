@@ -58,4 +58,41 @@ final class RateLimiter {
 			throw new CourseException( 'ccap_rate_limited', 'Rate limit reached.', 429, $details ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output: machine details for the entry point.
 		}
 	}
+
+	/**
+	 * Fail-closed variant (E-46, R0-19 §2.1): like {@see self::hit()}, but a
+	 * broken counter store blocks with `503 ccap_temporarily_unavailable`
+	 * (`reason: limiter_unavailable`, `retry_after` 30 s) instead of letting
+	 * the request through (PB-RV2-17).
+	 *
+	 * @param Database $db      Database.
+	 * @param string   $bucket  Catalog bucket.
+	 * @param int      $subject Subject (user ID).
+	 * @param int      $window  Window length in seconds.
+	 * @param int      $limit   Allowed hits per window.
+	 * @param int      $now     Current Unix time.
+	 * @return void
+	 * @throws CourseException `ccap_rate_limited` (429) or `ccap_temporarily_unavailable` (503).
+	 */
+	public static function hit_fail_closed( Database $db, string $bucket, int $subject, int $window, int $limit, int $now ): void {
+		try {
+			self::hit( $db, $bucket, $subject, $window, $limit, $now );
+			return;
+		} catch ( CourseException $e ) {
+			if ( 'ccap_rate_limited' === $e->error_code ) {
+				throw $e;
+			}
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
+		throw new CourseException(
+			'ccap_temporarily_unavailable',
+			'Rate limit store unavailable.',
+			503,
+			array(
+				'reason'      => 'limiter_unavailable',
+				'retry_after' => 30,
+			)
+		);
+	}
 }

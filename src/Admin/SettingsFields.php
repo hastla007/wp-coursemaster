@@ -481,7 +481,7 @@ final class SettingsFields {
 				'delete_data_on_uninstall' => array(
 					'label'   => __( 'Remove all data when the plugin is deleted', 'course-captain' ),
 					/* translators: 1: German confirmation word, 2: English confirmation word (both typed literally) */
-					'help'    => sprintf( __( 'When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions and uploaded files, logs and settings. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation.', 'course-captain' ), 'LÖSCHEN', 'DELETE' ),
+					'help'    => sprintf( __( 'When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions with their uploaded files, export files, logs and settings. Files in the media library and other folders of the protected storage (for example import packages) stay; remove them by hand if needed. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation.', 'course-captain' ), 'LÖSCHEN', 'DELETE' ),
 					'element' => 'checkbox',
 					'scope'   => 'system',
 				),
@@ -1003,7 +1003,8 @@ final class SettingsFields {
 				),
 				'backup_max_age_days'     => array(
 					'label'   => __( 'Maximum age of your backups', 'course-captain' ),
-					'help'    => __( 'So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days.', 'course-captain' ),
+					// PB-RV2-06 (RT-41, E-92/E-151, P1-F08): information only until deletion markers (tombstones) exist.
+					'help'    => __( 'No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days.', 'course-captain' ),
 					'element' => 'number',
 					'unit'    => __( 'days', 'course-captain' ),
 					'scope'   => 'system',

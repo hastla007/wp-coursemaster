@@ -59,7 +59,7 @@ Beim Löschen über „Plugins › Löschen“ läuft `uninstall.php`:
 
 | Was | Standard | Mit bestätigter Datenlöschung |
 |---|---|---|
-| Cron-Ereignisse, Rewrite-Regeln | entfernt | entfernt |
+| Cron-Ereignisse, Transients, Rewrite-Regeln | entfernt | entfernt |
 | Tabellen `ccap_*` (nur mit Eigentumsmarke) | **bleiben** | gelöscht |
 | Optionen `course_captain_*` (exakte Liste, kein Platzhalter) | **bleiben** | gelöscht |
 | Rollen `ccap_*`, eigene Post-Meta, User-Meta und User-Optionen | **bleiben** | gelöscht |

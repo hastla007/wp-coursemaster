@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T21:39:32+00:00\n"
+"POT-Creation-Date: 2026-12-08T21:40:57+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -356,7 +356,7 @@ msgid "(Support reference: %s)"
 msgstr ""
 
 #: src/Admin/AuthoringRoutes.php:173
-#: src/Learner/LearnerRoutes.php:224
+#: src/Learner/LearnerRoutes.php:233
 #: src/Ops/Monitor.php:162
 #: src/Rest/RestContract.php:255
 msgid "Please log in."
@@ -440,7 +440,7 @@ msgstr ""
 #: src/Admin/CertificatesScreen.php:192
 #: src/Admin/CertificatesScreen.php:195
 #: src/Admin/SettingsFields.php:51
-#: src/Admin/SettingsFields.php:1173
+#: src/Admin/SettingsFields.php:1174
 msgid "Certificates"
 msgstr ""
 
@@ -1037,7 +1037,7 @@ msgid "Kind of change"
 msgstr ""
 
 #: src/Admin/CourseHistory.php:48
-#: src/Notification/MailTemplates.php:596
+#: src/Notification/MailTemplates.php:590
 msgid "Correction"
 msgstr ""
 
@@ -1384,7 +1384,7 @@ msgstr ""
 #: src/Admin/GroupsScreen.php:518
 #: src/Certificate/CertificatePages.php:326
 #: src/Ops/OpsScreen.php:551
-#: src/Progress/CourseReport.php:116
+#: src/Progress/CourseReport.php:160
 msgid "Name"
 msgstr ""
 
@@ -1738,7 +1738,7 @@ msgstr ""
 #: src/Admin/ImportScreen.php:607
 #: src/Admin/PreviewScreen.php:275
 #: src/Admin/SettingsFields.php:48
-#: src/Learner/ExamRoom.php:517
+#: src/Learner/ExamRoom.php:532
 msgid "Exams"
 msgstr ""
 
@@ -1763,7 +1763,7 @@ msgstr ""
 #: src/Admin/ExamsScreen.php:559
 #: src/Admin/SettingLocksScreen.php:254
 #: src/Admin/SettingLocksScreen.php:292
-#: src/Learner/ExamRoom.php:168
+#: src/Learner/ExamRoom.php:178
 #: src/Learner/LessonView.php:337
 msgid "Exam"
 msgstr ""
@@ -1903,7 +1903,7 @@ msgstr ""
 #: src/Admin/ExamsScreen.php:590
 #: src/Course/CourseTemplates.php:229
 #: src/Course/CourseTemplates.php:238
-#: src/Notification/MailTemplates.php:597
+#: src/Notification/MailTemplates.php:591
 msgid "Final exam"
 msgstr ""
 
@@ -2078,7 +2078,7 @@ msgstr ""
 
 #: src/Admin/ExamsScreen.php:731
 #: src/Admin/SettingsFields.php:705
-#: src/Admin/SettingsFields.php:1120
+#: src/Admin/SettingsFields.php:1121
 msgid "minutes"
 msgstr ""
 
@@ -3379,7 +3379,7 @@ msgstr ""
 #. translators: %d: number of questions
 #: src/Admin/ImportScreen.php:604
 #: src/Admin/QuestionsScreen.php:756
-#: src/Learner/ExamRoom.php:131
+#: src/Learner/ExamRoom.php:141
 msgid "Questions"
 msgstr ""
 
@@ -5279,7 +5279,7 @@ msgstr ""
 #. translators: 1: name of a legal text, e.g. "Imprint", 2: its address
 #: src/Admin/QuestionsScreen.php:1007
 #: src/Admin/RoleSettings.php:318
-#: src/Notification/MailTemplates.php:671
+#: src/Notification/MailTemplates.php:665
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
@@ -5549,7 +5549,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/Admin/QuestionsScreen.php:1370
-#: src/Learner/ExamRoom.php:398
+#: src/Learner/ExamRoom.php:413
 msgid "correct"
 msgstr ""
 
@@ -5720,7 +5720,7 @@ msgid "OK:"
 msgstr ""
 
 #: src/Admin/RetentionPreview.php:71
-#: src/Admin/SettingsFields.php:1193
+#: src/Admin/SettingsFields.php:1194
 msgid "until the account is deleted"
 msgstr ""
 
@@ -7166,12 +7166,12 @@ msgid "Failed logins per 15 minutes"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:152
-#: src/Admin/SettingsFields.php:1104
+#: src/Admin/SettingsFields.php:1105
 msgid "XML-RPC"
 msgstr ""
 
 #: src/Admin/SettingsFields.php:153
-#: src/Admin/SettingsFields.php:1113
+#: src/Admin/SettingsFields.php:1114
 msgid "Security headers"
 msgstr ""
 
@@ -7578,7 +7578,7 @@ msgstr ""
 #. translators: 1: German confirmation word, 2: English confirmation word (both typed literally)
 #: src/Admin/SettingsFields.php:484
 #, php-format
-msgid "When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions and uploaded files, logs and settings. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation."
+msgid "When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions with their uploaded files, export files, logs and settings. Files in the media library and other folders of the protected storage (for example import packages) stay; remove them by hand if needed. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:491
@@ -7853,9 +7853,9 @@ msgstr ""
 #: src/Admin/SettingsFields.php:826
 #: src/Admin/SettingsFields.php:901
 #: src/Admin/SettingsFields.php:908
-#: src/Admin/SettingsFields.php:1008
-#: src/Admin/SettingsFields.php:1079
-#: src/Admin/SettingsFields.php:1158
+#: src/Admin/SettingsFields.php:1009
+#: src/Admin/SettingsFields.php:1080
+#: src/Admin/SettingsFields.php:1159
 msgid "days"
 msgstr ""
 
@@ -8153,7 +8153,7 @@ msgid "Empty = no limit. When set, people who enroll themselves must confirm: �
 msgstr ""
 
 #: src/Admin/SettingsFields.php:862
-#: src/Admin/SettingsFields.php:1157
+#: src/Admin/SettingsFields.php:1158
 msgid "years"
 msgstr ""
 
@@ -8363,400 +8363,400 @@ msgstr ""
 msgid "Maximum age of your backups"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1006
-msgid "So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days."
-msgstr ""
-
-#: src/Admin/SettingsFields.php:1012
-msgid "External videos (for example YouTube, Vimeo)"
+#: src/Admin/SettingsFields.php:1007
+msgid "No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days."
 msgstr ""
 
 #: src/Admin/SettingsFields.php:1013
+msgid "External videos (for example YouTube, Vimeo)"
+msgstr ""
+
+#: src/Admin/SettingsFields.php:1014
 msgid "By default the learning area loads external videos immediately. The browser of your learners then transfers at least the IP address to the video service without prior consent. Check with your privacy advisor whether you want this. With “Load after click” the connection is only made after a click or a consent in your consent tool."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1016
+#: src/Admin/SettingsFields.php:1017
 msgid "Always load"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1017
+#: src/Admin/SettingsFields.php:1018
 msgid "Load after click"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1018
+#: src/Admin/SettingsFields.php:1019
 msgid "Show as link only"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1022
+#: src/Admin/SettingsFields.php:1023
 msgid "Learners may choose “Always load”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1023
+#: src/Admin/SettingsFields.php:1024
 msgid "Only effective with “Load after click”. The box is never pre-ticked for learners."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1028
+#: src/Admin/SettingsFields.php:1029
 msgid "Category in the consent tool"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1029
+#: src/Admin/SettingsFields.php:1030
 msgid "Only effective with “Load after click”: Course Captain asks for consent in this category via the WP Consent API."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1033
+#: src/Admin/SettingsFields.php:1034
 msgid "Marketing"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1034
+#: src/Admin/SettingsFields.php:1035
 msgid "Statistics"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1035
+#: src/Admin/SettingsFields.php:1036
 msgid "Preferences"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1036
+#: src/Admin/SettingsFields.php:1037
 msgid "Functional"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1040
+#: src/Admin/SettingsFields.php:1041
 msgid "Own media hosts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1041
+#: src/Admin/SettingsFields.php:1042
 msgid "One host name per line, for example media.example.org. Videos and files from these hosts count as your own and load without the external media notice. Only enter hosts you operate or have a processing agreement for."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1046
+#: src/Admin/SettingsFields.php:1047
 msgid "Show profile pictures (Gravatar)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1047
+#: src/Admin/SettingsFields.php:1048
 msgid "Hashed email addresses are transferred to Gravatar."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1051
+#: src/Admin/SettingsFields.php:1052
 msgid "Trusted proxies"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1052
+#: src/Admin/SettingsFields.php:1053
 msgid "One address or range per line. Only enter addresses if your website runs behind your own proxy or load balancer."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1057
+#: src/Admin/SettingsFields.php:1058
 msgid "Content Security Policy for Course Captain pages"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1058
+#: src/Admin/SettingsFields.php:1059
 msgid "Applies to the learning area including lessons and the exam room. Only scripts that WordPress loads in the regular way may run; frames only from this website and the known video services. Report only should be used only briefly, to find conflicts with the theme or other plugins in the browser console."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1061
+#: src/Admin/SettingsFields.php:1062
 msgid "Enforce"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1062
+#: src/Admin/SettingsFields.php:1063
 msgid "Report only (for troubleshooting)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1067
+#: src/Admin/SettingsFields.php:1068
 msgid "Login limit"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1067
+#: src/Admin/SettingsFields.php:1068
 msgid "Blocks further login attempts after too many failures. Pauses automatically while a security plugin has its own login lockout."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1069
+#: src/Admin/SettingsFields.php:1070
 msgid "Exempt known devices from address lockouts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1070
+#: src/Admin/SettingsFields.php:1071
 msgid "A signed, technically necessary cookie recognises devices on which the person already logged in successfully."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1076
+#: src/Admin/SettingsFields.php:1077
 msgid "Remember known devices for"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1077
+#: src/Admin/SettingsFields.php:1078
 msgid "Lifetime of the device cookie. Applies to new logins; existing cookies keep their expiry."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1084
+#: src/Admin/SettingsFields.php:1085
 #: src/Admin/SettingsScreen.php:1012
 msgid "Failed logins per address"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1090
+#: src/Admin/SettingsFields.php:1091
 #: src/Admin/SettingsScreen.php:1013
 msgid "Failed logins per account and address"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1096
+#: src/Admin/SettingsFields.php:1097
 #: src/Admin/SettingsScreen.php:1014
 msgid "Failed logins per account"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1101
+#: src/Admin/SettingsFields.php:1102
 msgid "Limit for “Lost password”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1101
+#: src/Admin/SettingsFields.php:1102
 msgid "Limits requests per address and account. The answer is the same for known and unknown accounts."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1102
+#: src/Admin/SettingsFields.php:1103
 msgid "Limit for registrations"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1102
+#: src/Admin/SettingsFields.php:1103
 msgid "Limits new accounts per address and hour. Only effective while anyone can register."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1105
+#: src/Admin/SettingsFields.php:1106
 msgid "Old interface for external editors and pingbacks; often used for attacks."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1109
+#: src/Admin/SettingsFields.php:1110
 msgid "WordPress default"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1110
+#: src/Admin/SettingsFields.php:1111
 msgid "Switch off"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1113
+#: src/Admin/SettingsFields.php:1114
 msgid "nosniff, Referrer-Policy, embedding only on this website and a Permissions-Policy for Course Captain responses. Headers the server already sends are not sent twice."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1117
+#: src/Admin/SettingsFields.php:1118
 msgid "Warn when background jobs did not run for longer than"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1118
+#: src/Admin/SettingsFields.php:1119
 msgid "The system status and Site Health warn after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1124
+#: src/Admin/SettingsFields.php:1125
 msgid "Log level"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1125
+#: src/Admin/SettingsFields.php:1126
 msgid "Course Captain writes log files to the protected folder, never into the web root. “Info” and “Debug” write much more and fall back to “Warnings and errors” automatically after 7 days. Logs never contain answers, passwords or tokens."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1129
+#: src/Admin/SettingsFields.php:1130
 msgid "Errors only"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1130
+#: src/Admin/SettingsFields.php:1131
 msgid "Warnings and errors"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1131
+#: src/Admin/SettingsFields.php:1132
 msgid "Info (for troubleshooting, 7 days)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1132
+#: src/Admin/SettingsFields.php:1133
 msgid "Debug (for troubleshooting, 7 days)"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1136
+#: src/Admin/SettingsFields.php:1137
 msgid "Columns of the progress report CSV"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1137
+#: src/Admin/SettingsFields.php:1138
 msgid "Preselected columns of the CSV download in Learners. The download form can change them for one export."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1142
+#: src/Admin/SettingsFields.php:1143
 msgid "Pseudonymise exports"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1143
+#: src/Admin/SettingsFields.php:1144
 msgid "Report and certificate CSV files then contain a stable pseudonym per person instead of name and user ID; email addresses are never exported. The pseudonym stays the same across exports of this website."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1160
+#: src/Admin/SettingsFields.php:1161
 #: src/Ops/AuditScreen.php:41
 #: src/Ops/AuditScreen.php:102
 msgid "Audit log"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1160
+#: src/Admin/SettingsFields.php:1161
 msgid "Entries of the change log (who changed what and when). Deleted after this time, at most 5,000 per hourly run; the remaining entries stay verifiable."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1161
+#: src/Admin/SettingsFields.php:1162
 msgid "Access history of deleted accounts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1161
+#: src/Admin/SettingsFields.php:1162
 msgid "Pseudonymised access records of deleted accounts from purchases (for example for tax audits). Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1162
+#: src/Admin/SettingsFields.php:1163
 msgid "Import log"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1162
+#: src/Admin/SettingsFields.php:1163
 msgid "Import log entries and findings. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1163
+#: src/Admin/SettingsFields.php:1164
 msgid "Import log entries “unchanged”"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1163
+#: src/Admin/SettingsFields.php:1164
 msgid "Log entries of objects an import left unchanged. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1164
+#: src/Admin/SettingsFields.php:1165
 msgid "Package copies kept per source"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1164
+#: src/Admin/SettingsFields.php:1165
 msgid "Copies of published imports are needed for a rollback and contain solutions. The active package counts; older copies are deleted."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1164
+#: src/Admin/SettingsFields.php:1165
 msgid "copies"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1165
+#: src/Admin/SettingsFields.php:1166
 msgid "Package copies of unfinished imports"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1165
+#: src/Admin/SettingsFields.php:1166
 msgid "Imports that were uploaded but not published (uploaded, checked, approved or aborted) lose their package copy after this time without activity. Running imports are never touched."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1166
+#: src/Admin/SettingsFields.php:1167
 msgid "Processed and delivered events"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1166
+#: src/Admin/SettingsFields.php:1167
 msgid "Processed events of connected systems and delivered entries of the internal outbox. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1167
+#: src/Admin/SettingsFields.php:1168
 msgid "Undelivered internal events"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1167
+#: src/Admin/SettingsFields.php:1168
 msgid "Entries of the internal outbox that could not be delivered are given up after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1168
+#: src/Admin/SettingsFields.php:1169
 msgid "Message log"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1168
+#: src/Admin/SettingsFields.php:1169
 msgid "Metadata of sent messages (type, status, time). Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1169
+#: src/Admin/SettingsFields.php:1170
 msgid "Error log files"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1169
+#: src/Admin/SettingsFields.php:1170
 msgid "Log files with errors and warnings are deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1170
+#: src/Admin/SettingsFields.php:1171
 msgid "Debug log files"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1170
+#: src/Admin/SettingsFields.php:1171
 msgid "Log files with info and debug entries are deleted after this time (at most 30 days)."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1171
+#: src/Admin/SettingsFields.php:1172
 msgid "Exam attempts"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1171
+#: src/Admin/SettingsFields.php:1172
 msgid "Core data of finished exam attempts (course, date, points, passed), counted from the submission. Attempts with a certificate stay as long as the certificate."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1172
+#: src/Admin/SettingsFields.php:1173
 msgid "Learning answers, exam answers and assignment submissions"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1172
+#: src/Admin/SettingsFields.php:1173
 msgid "Answers given while practising, the raw answers of exams (answers, flags, free text; the result of the attempt stays) and assignment submissions with their files. Counted from the course end: the later of the end of the last access and the last activity in the course. Deleted after this time; 0 deletes them as soon as the course has ended. Submissions waiting for grading stay."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1173
+#: src/Admin/SettingsFields.php:1174
 msgid "Certificates with all revisions, counted from the newest revision. The verification page then reports them as not available."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1174
+#: src/Admin/SettingsFields.php:1175
 msgid "Learning progress of inactive people"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1174
+#: src/Admin/SettingsFields.php:1175
 msgid "Off by default. With a value, the learning progress of people without active course access and without learning activity for this time is deleted. Check the preview before you save."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1175
+#: src/Admin/SettingsFields.php:1176
 msgid "Invited email addresses"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1175
+#: src/Admin/SettingsFields.php:1176
 msgid "Addresses of expired or withdrawn group invitations are cleared after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1176
+#: src/Admin/SettingsFields.php:1177
 msgid "Held messages"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1176
+#: src/Admin/SettingsFields.php:1177
 msgid "Messages held back while sending was paused are discarded after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1177
+#: src/Admin/SettingsFields.php:1178
 msgid "Learning progress"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1177
+#: src/Admin/SettingsFields.php:1178
 msgid "Kept until the account is deleted or erased; not changeable."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1178
+#: src/Admin/SettingsFields.php:1179
 msgid "Ended course access"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1178
+#: src/Admin/SettingsFields.php:1179
 msgid "Expired, revoked and failed access records of existing accounts with their history, counted from the end. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1179
+#: src/Admin/SettingsFields.php:1180
 msgid "Removed group places"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1179
+#: src/Admin/SettingsFields.php:1180
 msgid "Places removed from a group. Deleted after this time; the access history follows its own period."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1180
+#: src/Admin/SettingsFields.php:1181
 msgid "Ended groups"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1180
+#: src/Admin/SettingsFields.php:1181
 msgid "Revoked or expired groups without active access, with their places. Deleted after this time."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1181
+#: src/Admin/SettingsFields.php:1182
 msgid "Lifted learning locks"
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1181
+#: src/Admin/SettingsFields.php:1182
 msgid "Lifted locks are deleted after this time; the audit log keeps their history."
 msgstr ""
 
-#: src/Admin/SettingsFields.php:1192
+#: src/Admin/SettingsFields.php:1193
 msgid "Off (keep)"
 msgstr ""
 
@@ -9044,7 +9044,7 @@ msgid "Warning: long validity keeps invitation links usable and invited addresse
 msgstr ""
 
 #: src/Admin/SettingsScreen.php:886
-msgid "Warning: deletion markers can expire before your backups are rotated."
+msgid "Warning: below 30 days, the planned deletion markers would expire before your backups are rotated."
 msgstr ""
 
 #. translators: %s: IP address of the proxy
@@ -9275,7 +9275,7 @@ msgid "skipped"
 msgstr ""
 
 #: src/Admin/SetupWizard.php:674
-#: src/Learner/ExamRoom.php:136
+#: src/Learner/ExamRoom.php:146
 msgid "open"
 msgstr ""
 
@@ -10513,18 +10513,18 @@ msgstr ""
 
 #. translators: 1: points reached, 2: maximum points
 #: src/Learner/AssignmentView.php:290
-#: src/Learner/ExamRoom.php:359
+#: src/Learner/ExamRoom.php:374
 #, php-format
 msgid "Points: %1$s of %2$s"
 msgstr ""
 
 #: src/Learner/AssignmentView.php:297
-#: src/Learner/ExamRoom.php:346
+#: src/Learner/ExamRoom.php:361
 msgid "Passed"
 msgstr ""
 
 #: src/Learner/AssignmentView.php:297
-#: src/Learner/ExamRoom.php:346
+#: src/Learner/ExamRoom.php:361
 msgid "Not passed"
 msgstr ""
 
@@ -10679,127 +10679,135 @@ msgstr ""
 msgid "Announce remaining time"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:115
+#. translators: %s: number of days
+#: src/Learner/ExamRoom.php:119
+#, php-format
+msgid "If you do not continue this attempt for %s day, it is submitted automatically with the answers saved so far."
+msgid_plural "If you do not continue this attempt for %s days, it is submitted automatically with the answers saved so far."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Learner/ExamRoom.php:125
 msgid "Your answers have been saved."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:116
+#: src/Learner/ExamRoom.php:126
 msgid "The model answer is shown. Please assess your answer."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:120
+#: src/Learner/ExamRoom.php:130
 msgid "No connection. Your answers are kept on this device and sent as soon as the connection is back."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:123
+#: src/Learner/ExamRoom.php:133
 msgid "Please confirm that you want to submit the exam."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:124
+#: src/Learner/ExamRoom.php:134
 msgid "Please give every item of the ordering question its own position. Your other answers have been saved."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:136
+#: src/Learner/ExamRoom.php:146
 msgid "answered"
 msgstr ""
 
 #. translators: %s: answer state ("answered" or "open")
-#: src/Learner/ExamRoom.php:139
+#: src/Learner/ExamRoom.php:149
 #, php-format
 msgid "%s, marked for review"
 msgstr ""
 
 #. translators: %s: question number
-#: src/Learner/ExamRoom.php:144
+#: src/Learner/ExamRoom.php:154
 #, php-format
 msgid "Question %s"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:151
+#: src/Learner/ExamRoom.php:161
 msgid "Connection is back. All answers have been sent."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:153
-#: src/Learner/ExamRoom.php:157
+#: src/Learner/ExamRoom.php:163
+#: src/Learner/ExamRoom.php:167
 msgid "Save answers"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:158
+#: src/Learner/ExamRoom.php:168
 msgid "Submit the exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:159
+#: src/Learner/ExamRoom.php:169
 msgid "I want to submit my answers now. I cannot change them afterwards."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:160
+#: src/Learner/ExamRoom.php:170
 msgid "Submit exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:161
+#: src/Learner/ExamRoom.php:171
 msgid "Cancel the exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:161
+#: src/Learner/ExamRoom.php:171
 msgid "A cancelled attempt is not evaluated. You will be asked to confirm."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:162
+#: src/Learner/ExamRoom.php:172
 msgid "Cancel exam"
 msgstr ""
 
 #. translators: 1: question number, 2: number of questions
 #. translators: 1: position, 2: number of questions
-#: src/Learner/ExamRoom.php:264
+#: src/Learner/ExamRoom.php:274
 #: src/Learner/QuizView.php:240
 #, php-format
 msgid "Question %1$s of %2$s"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:277
+#: src/Learner/ExamRoom.php:287
 #: src/Learner/QuizView.php:245
 #: src/Learner/TrainerView.php:321
 msgid "Show model answer"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:281
+#: src/Learner/ExamRoom.php:291
 #: src/Learner/QuizView.php:247
 #: src/Learner/TrainerView.php:323
 msgid "Model answer:"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:282
+#: src/Learner/ExamRoom.php:292
 #: src/Learner/QuizView.php:248
 #: src/Learner/TrainerView.php:324
 msgid "Did you know the answer?"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:284
+#: src/Learner/ExamRoom.php:294
 #: src/Learner/QuizView.php:249
 #: src/Learner/TrainerView.php:325
 msgid "Yes, I knew it"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:285
+#: src/Learner/ExamRoom.php:295
 #: src/Learner/QuizView.php:250
 #: src/Learner/TrainerView.php:326
 msgid "No, I did not know it"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:298
+#: src/Learner/ExamRoom.php:308
 msgid "This question type cannot be answered in this view yet. You can still submit the exam; the question counts as unanswered."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:300
+#: src/Learner/ExamRoom.php:310
 msgid "Mark for review"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:313
+#: src/Learner/ExamRoom.php:323
 msgid "All questions are answered."
 msgstr ""
 
 #. translators: %s: number of unanswered questions
-#: src/Learner/ExamRoom.php:318
+#: src/Learner/ExamRoom.php:328
 #, php-format
 msgid "%s question is unanswered."
 msgid_plural "%s questions are unanswered."
@@ -10807,120 +10815,124 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of questions marked for review
-#: src/Learner/ExamRoom.php:322
+#: src/Learner/ExamRoom.php:332
 #, php-format
 msgid "%s question is marked for review."
 msgid_plural "%s questions are marked for review."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/ExamRoom.php:337
+#: src/Learner/ExamRoom.php:350
+msgid "This attempt was submitted automatically because it was not continued for too long. Your saved answers have been submitted."
+msgstr ""
+
+#: src/Learner/ExamRoom.php:351
 msgid "The time is up. Your answers have been submitted."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:340
+#: src/Learner/ExamRoom.php:355
 #: src/Rest/RestContract.php:277
 msgid "This attempt was cancelled."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:344
+#: src/Learner/ExamRoom.php:359
 msgid "Your answers have been submitted. The result is not available yet."
 msgstr ""
 
 #. translators: 1: correct answers, 2: number of questions
-#: src/Learner/ExamRoom.php:350
+#: src/Learner/ExamRoom.php:365
 #, php-format
 msgid "%1$s of %2$s question answered correctly."
 msgid_plural "%1$s of %2$s questions answered correctly."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/ExamRoom.php:368
+#: src/Learner/ExamRoom.php:383
 msgid "Exam parts"
 msgstr ""
 
 #. translators: %s: part name
-#: src/Learner/ExamRoom.php:376
+#: src/Learner/ExamRoom.php:391
 #, php-format
 msgid "%s: no questions in this attempt"
 msgstr ""
 
 #. translators: 1: part name, 2: correct answers, 3: number of questions, 4: "passed" or "not passed"
-#: src/Learner/ExamRoom.php:381
+#: src/Learner/ExamRoom.php:396
 #, php-format
 msgid "%1$s: %2$s of %3$s correct, %4$s"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:385
+#: src/Learner/ExamRoom.php:400
 msgid "passed"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:385
+#: src/Learner/ExamRoom.php:400
 msgid "not passed"
 msgstr ""
 
 #. translators: 1: question number, 2: "correct" or "incorrect"
-#: src/Learner/ExamRoom.php:396
+#: src/Learner/ExamRoom.php:411
 #, php-format
 msgid "Question %1$s: %2$s"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:398
+#: src/Learner/ExamRoom.php:413
 msgid "incorrect"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:402
+#: src/Learner/ExamRoom.php:417
 msgid "Back to my learning"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:428
+#: src/Learner/ExamRoom.php:443
 msgid "Do you really want to cancel the exam? The attempt is not evaluated and cannot be continued. Your answers so far are kept."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:429
+#: src/Learner/ExamRoom.php:444
 msgid "Yes, cancel the exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:430
+#: src/Learner/ExamRoom.php:445
 msgid "No, continue the exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:454
+#: src/Learner/ExamRoom.php:469
 msgid "The exam was cancelled. The attempt was not evaluated."
 msgstr ""
 
 #. translators: %s: exam version label
-#: src/Learner/ExamRoom.php:520
+#: src/Learner/ExamRoom.php:535
 #, php-format
 msgid "Exam %s"
 msgstr ""
 
 #. translators: %s: number of minutes
-#: src/Learner/ExamRoom.php:527
+#: src/Learner/ExamRoom.php:542
 #, php-format
 msgid "Time limit: %s minute"
 msgid_plural "Time limit: %s minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Learner/ExamRoom.php:533
+#: src/Learner/ExamRoom.php:548
 msgid "Continue exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:537
+#: src/Learner/ExamRoom.php:552
 msgid "This exam cannot be started yet: no exam form is available."
 msgstr ""
 
-#: src/Learner/ExamRoom.php:540
+#: src/Learner/ExamRoom.php:555
 msgid "Start exam"
 msgstr ""
 
-#: src/Learner/ExamRoom.php:564
+#: src/Learner/ExamRoom.php:579
 msgid "Choose an exam form"
 msgstr ""
 
 #. translators: 1: exam form number, 2: number of questions
-#: src/Learner/ExamRoom.php:568
+#: src/Learner/ExamRoom.php:583
 #, php-format
 msgid "Exam form %1$d (%2$d question)"
 msgid_plural "Exam form %1$d (%2$d questions)"
@@ -11501,7 +11513,7 @@ msgstr ""
 #: src/Learner/LearningArea.php:711
 #: src/Learner/TrainerView.php:136
 #: src/Learner/TrainerView.php:438
-#: src/Progress/CourseReport.php:126
+#: src/Progress/CourseReport.php:170
 msgid "Due reviews"
 msgstr ""
 
@@ -12235,188 +12247,188 @@ msgstr ""
 msgid "Practice: %s"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:428
+#: src/Notification/MailTemplates.php:422
 msgid "Hello {{recipient_display_name}},"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:432
-#: src/Notification/MailTemplates.php:477
+#: src/Notification/MailTemplates.php:426
+#: src/Notification/MailTemplates.php:471
 msgid "Your access to {{course_title}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:433
+#: src/Notification/MailTemplates.php:427
 msgid "You now have access to the course {{course_title}}."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:433
-#: src/Notification/MailTemplates.php:478
-#: src/Notification/MailTemplates.php:498
-#: src/Notification/MailTemplates.php:503
-#: src/Notification/MailTemplates.php:508
+#: src/Notification/MailTemplates.php:427
+#: src/Notification/MailTemplates.php:472
+#: src/Notification/MailTemplates.php:492
+#: src/Notification/MailTemplates.php:497
+#: src/Notification/MailTemplates.php:502
 msgid "Open the course: {{course_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:437
+#: src/Notification/MailTemplates.php:431
 msgid "Invitation to {{group_name}} on {{site_name}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:438
+#: src/Notification/MailTemplates.php:432
 msgid "{{inviter_display_name}} has invited you to the group {{group_name}}."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:438
+#: src/Notification/MailTemplates.php:432
 msgid "Accept the invitation: {{claim_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:438
+#: src/Notification/MailTemplates.php:432
 msgid "The invitation is valid until {{invite_expires_at}}."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:442
+#: src/Notification/MailTemplates.php:436
 msgid "Welcome to {{course_title}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:443
+#: src/Notification/MailTemplates.php:437
 msgid "You have joined the group and can now learn in {{course_title}}."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:443
+#: src/Notification/MailTemplates.php:437
 msgid "Go to your learning area: {{learning_area_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:447
+#: src/Notification/MailTemplates.php:441
 msgid "You have completed {{course_title}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:448
+#: src/Notification/MailTemplates.php:442
 msgid "Congratulations, you have completed the course {{course_title}}."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:448
+#: src/Notification/MailTemplates.php:442
 msgid "View the course: {{course_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:452
+#: src/Notification/MailTemplates.php:446
 msgid "Your certificate for {{course_title}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:453
+#: src/Notification/MailTemplates.php:447
 msgid "Your certificate is ready: {{certificate_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:457
+#: src/Notification/MailTemplates.php:451
 msgid "Your certificate was corrected"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:458
+#: src/Notification/MailTemplates.php:452
 msgid "Your certificate was corrected ({{reason_label}}). Current version: {{certificate_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:462
+#: src/Notification/MailTemplates.php:456
 msgid "Your certificate was revoked"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:463
+#: src/Notification/MailTemplates.php:457
 msgid "Your certificate was revoked ({{reason_label}})."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:467
+#: src/Notification/MailTemplates.php:461
 msgid "An exam attempt was voided"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:468
+#: src/Notification/MailTemplates.php:462
 msgid "Your attempt {{attempt_title}} was voided ({{reason_label}}). Details: {{result_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:472
+#: src/Notification/MailTemplates.php:466
 msgid "An exam result was annulled"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:473
+#: src/Notification/MailTemplates.php:467
 msgid "The result of {{attempt_title}} was annulled ({{reason_label}}). Details: {{result_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:478
+#: src/Notification/MailTemplates.php:472
 msgid "Access to the course {{course_title}} was transferred to you."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:482
+#: src/Notification/MailTemplates.php:476
 msgid "Your exam was graded"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:483
+#: src/Notification/MailTemplates.php:477
 msgid "The grading of {{attempt_title}} is complete."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:483
+#: src/Notification/MailTemplates.php:477
 msgid "View it in your learning area: {{result_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:487
+#: src/Notification/MailTemplates.php:481
 msgid "Your access to {{course_title}} has ended"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:488
+#: src/Notification/MailTemplates.php:482
 msgid "Your access to the course {{course_title}} ended on {{access_end_at}}."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:488
+#: src/Notification/MailTemplates.php:482
 msgid "Your learning area: {{learning_area_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:492
+#: src/Notification/MailTemplates.php:486
 msgid "Test message from {{site_name}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:493
+#: src/Notification/MailTemplates.php:487
 msgid "This is a test message. Mail delivery from Course Captain works."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:497
+#: src/Notification/MailTemplates.php:491
 msgid "New submission in {{course_title}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:498
+#: src/Notification/MailTemplates.php:492
 msgid "A new assignment submission in {{course_title}} is waiting for your review."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:502
+#: src/Notification/MailTemplates.php:496
 msgid "Your submission in {{course_title}} was returned"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:503
+#: src/Notification/MailTemplates.php:497
 msgid "Your assignment submission was returned for revision."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:507
+#: src/Notification/MailTemplates.php:501
 msgid "Your submission in {{course_title}} was graded"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:508
+#: src/Notification/MailTemplates.php:502
 msgid "Your assignment submission was graded."
 msgstr ""
 
-#: src/Notification/MailTemplates.php:586
+#: src/Notification/MailTemplates.php:580
 msgid "Alex Example"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:588
+#: src/Notification/MailTemplates.php:582
 msgid "Sample course"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:590
+#: src/Notification/MailTemplates.php:584
 msgid "Sample group"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:591
+#: src/Notification/MailTemplates.php:585
 msgid "Sam Example"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:677
+#: src/Notification/MailTemplates.php:671
 msgid "You no longer want these messages? Unsubscribe: {{unsubscribe_url}}"
 msgstr ""
 
-#: src/Notification/MailTemplates.php:681
+#: src/Notification/MailTemplates.php:675
 msgid "You receive this message because it is necessary for your account or your course participation."
 msgstr ""
 
@@ -12553,7 +12565,7 @@ msgid "Show settings changes with before and after"
 msgstr ""
 
 #: src/Ops/AuditScreen.php:107
-#: src/Progress/CourseReport.php:115
+#: src/Progress/CourseReport.php:159
 msgid "User ID"
 msgstr ""
 
@@ -15371,8 +15383,18 @@ msgstr ""
 msgid "Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded as soon as the lesson is opened; the browser of the learner then transfers at least the IP address to the video service without prior consent. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option."
 msgstr ""
 
+#: src/Privacy/PrivacyService.php:761
+msgid "During an exam, answers that could not be sent yet because the connection was lost are kept in the local storage of the browser until they are sent; when the learner logs out, Course Captain sets the cookie “ccap_exam_purge” without personal data for at most 30 days, which makes the browser delete such answers on this device."
+msgstr ""
+
+#. translators: %s: lifetime of the cookie (e.g. "180 days")
+#: src/Privacy/PrivacyService.php:771
+#, php-format
+msgid "After a successful login, Course Captain sets the cookie “ccap_device” for %s. It contains the account number, its expiry time and a signature and marks the device as known, so that limits against failed logins from other addresses do not lock the person out on this device."
+msgstr ""
+
 #. translators: %d: number of years
-#: src/Privacy/PrivacyService.php:777
+#: src/Privacy/PrivacyService.php:804
 #, php-format
 msgid "%d year"
 msgid_plural "%d years"
@@ -15380,7 +15402,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of days
-#: src/Privacy/PrivacyService.php:789
+#: src/Privacy/PrivacyService.php:816
 #, php-format
 msgid "%d day"
 msgid_plural "%d days"
@@ -15448,47 +15470,47 @@ msgstr ""
 msgid "Request erasure of my data"
 msgstr ""
 
-#: src/Progress/CourseReport.php:117
+#: src/Progress/CourseReport.php:161
 msgid "Course status"
 msgstr ""
 
-#: src/Progress/CourseReport.php:118
+#: src/Progress/CourseReport.php:162
 msgid "Completion in percent"
 msgstr ""
 
-#: src/Progress/CourseReport.php:119
+#: src/Progress/CourseReport.php:163
 msgid "Last activity"
 msgstr ""
 
-#: src/Progress/CourseReport.php:120
+#: src/Progress/CourseReport.php:164
 msgid "Questions in total"
 msgstr ""
 
-#: src/Progress/CourseReport.php:121
+#: src/Progress/CourseReport.php:165
 msgid "Stage: new"
 msgstr ""
 
-#: src/Progress/CourseReport.php:122
+#: src/Progress/CourseReport.php:166
 msgid "Stage: unsure"
 msgstr ""
 
-#: src/Progress/CourseReport.php:123
+#: src/Progress/CourseReport.php:167
 msgid "Stage: learning"
 msgstr ""
 
-#: src/Progress/CourseReport.php:124
+#: src/Progress/CourseReport.php:168
 msgid "Stage: secure"
 msgstr ""
 
-#: src/Progress/CourseReport.php:125
+#: src/Progress/CourseReport.php:169
 msgid "Stage: mastered"
 msgstr ""
 
-#: src/Progress/CourseReport.php:127
+#: src/Progress/CourseReport.php:171
 msgid "Questions answered in percent"
 msgstr ""
 
-#: src/Progress/CourseReport.php:128
+#: src/Progress/CourseReport.php:172
 msgid "Secure or mastered in percent"
 msgstr ""
 
@@ -16253,24 +16275,24 @@ msgstr ""
 msgid "This code cannot be redeemed with your account."
 msgstr ""
 
-#: src/Security/Hardening.php:418
+#: src/Security/Hardening.php:424
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
-#: src/Security/Hardening.php:450
+#: src/Security/Hardening.php:456
 msgid "Login is temporarily unavailable. Please try again later."
 msgstr ""
 
-#: src/Security/Hardening.php:747
-#: src/Security/Hardening.php:767
+#: src/Security/Hardening.php:753
+#: src/Security/Hardening.php:773
 msgid "Course Captain website hardening"
 msgstr ""
 
-#: src/Security/Hardening.php:767
+#: src/Security/Hardening.php:773
 msgid "Website hardening is switched off by constant"
 msgstr ""
 
-#: src/Security/Hardening.php:770
+#: src/Security/Hardening.php:776
 msgid "Security"
 msgstr ""
 

@@ -122,7 +122,7 @@ final class ExamSessions {
 			$running = null;
 			$known   = null;
 			foreach ( $rows as $row ) {
-				if ( 'in_progress' === $row['status'] && null !== $row['deadline_at'] && $this->is_overdue( $row ) ) {
+				if ( 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
 					$this->finish( (int) $row['id'], 'expired' );
 					$row['status'] = 'expired';
 				}
@@ -211,6 +211,8 @@ final class ExamSessions {
 			'server_now'        => gmdate( 'c', $this->now() ),
 			'deadline_at'       => null === $deadline ? null : gmdate( 'c', (int) strtotime( $deadline . ' UTC' ) ),
 			'remaining_seconds' => null === $deadline ? null : max( 0, (int) strtotime( $deadline . ' UTC' ) - $this->now() ),
+			// PB-RV2-05 (RT-08): learners are told beforehand after how many idle days the attempt is submitted.
+			'inactive_days'     => isset( $snapshot['timing']['inactive_days'] ) ? (int) $snapshot['timing']['inactive_days'] : null,
 			'questions'         => $items,
 			'result'            => 'evaluated' === $row['status'] ? $this->learner_result( $row, $snapshot ) : null,
 		);
@@ -448,6 +450,36 @@ final class ExamSessions {
 				++$count;
 			}
 		}
+		return $count + $this->submit_inactive();
+	}
+
+	/**
+	 * Cron (RT-08, E-72, PB-RV2-05): attempts without a time limit whose
+	 * snapshot carries `timing.inactive_days` are submitted (`end_reason =
+	 * expired`) once the last activity (start, saved answer, revealed model
+	 * answer) is that many days ago. The period is frozen at the start.
+	 *
+	 * @return int Number of submitted sessions.
+	 */
+	private function submit_inactive(): int {
+		$table = $this->db->table( 'ccap_exam_session' );
+		$sq    = $this->db->table( 'ccap_exam_session_question' );
+		$days  = "CAST(JSON_UNQUOTE(JSON_EXTRACT(s.snapshot, '$.timing.inactive_days')) AS UNSIGNED)";
+		$rows  = $this->db->rows(
+			$this->db->prepare(
+				"SELECT s.id, s.snapshot, s.deadline_at, s.started_at FROM `{$table}` s WHERE s.status = 'in_progress' AND s.deadline_at IS NULL AND s.snapshot LIKE %s AND s.snapshot NOT LIKE %s AND GREATEST(s.started_at, COALESCE((SELECT MAX(GREATEST(COALESCE(q.answered_at, s.started_at), COALESCE(q.revealed_at, s.started_at))) FROM `{$sq}` q WHERE q.session_id = s.id), s.started_at)) < DATE_SUB(%s, INTERVAL {$days} DAY) ORDER BY s.id LIMIT 200", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names and a fixed JSON expression.
+				'%"inactive_days":%',
+				'%"inactive_days":null%',
+				$this->now_sql()
+			)
+		);
+		$count = 0;
+		foreach ( $rows as $row ) {
+			if ( $this->is_overdue( $row ) ) {
+				$this->finish( (int) $row['id'], 'expired' );
+				++$count;
+			}
+		}
 		return $count;
 	}
 
@@ -664,6 +696,8 @@ final class ExamSessions {
 				'grace_seconds'          => (int) $settings['grace_seconds'],
 				'late_tolerance_seconds' => (int) $settings['late_tolerance_seconds'],
 				'timer_mode'             => (string) $settings['timer_mode'],
+				// RT-08 / E-72 (PB-RV2-05): days without activity until the hourly run submits the attempt; only without a time limit.
+				'inactive_days'          => null === $limit && null !== ( $settings['auto_submit_inactive_days'] ?? null ) ? max( 1, (int) $settings['auto_submit_inactive_days'] ) : null,
 			),
 			'passing_rule'        => $rule['passing_rule'],
 			'randomizer'          => array(
@@ -1265,11 +1299,33 @@ final class ExamSessions {
 	 * @return bool
 	 */
 	private function is_overdue( array $row ): bool {
+		$snapshot = (array) json_decode( (string) $row['snapshot'], true );
 		if ( null === $row['deadline_at'] ) {
+			return $this->is_inactive( $row, $snapshot );
+		}
+		return $this->now() > (int) strtotime( $row['deadline_at'] . ' UTC' ) + (int) ( $snapshot['timing']['late_tolerance_seconds'] ?? 120 );
+	}
+
+	/**
+	 * Attempt without a time limit whose last activity is older than the
+	 * frozen `timing.inactive_days` (RT-08, PB-RV2-05).
+	 *
+	 * @param array<string, mixed> $row      Session row (`id`).
+	 * @param array<string, mixed> $snapshot Snapshot.
+	 * @return bool
+	 */
+	private function is_inactive( array $row, array $snapshot ): bool {
+		$days = (int) ( $snapshot['timing']['inactive_days'] ?? 0 );
+		if ( $days <= 0 || ! isset( $row['id'] ) ) {
 			return false;
 		}
-		$snapshot = (array) json_decode( (string) $row['snapshot'], true );
-		return $this->now() > (int) strtotime( $row['deadline_at'] . ' UTC' ) + (int) ( $snapshot['timing']['late_tolerance_seconds'] ?? 120 );
+		$last = $this->db->scalar(
+			$this->db->prepare(
+				'SELECT GREATEST(s.started_at, COALESCE(MAX(q.answered_at), s.started_at), COALESCE(MAX(q.revealed_at), s.started_at)) FROM `' . $this->db->table( 'ccap_exam_session' ) . '` s LEFT JOIN `' . $this->db->table( 'ccap_exam_session_question' ) . '` q ON q.session_id = s.id WHERE s.id = %d GROUP BY s.id, s.started_at',
+				(int) $row['id']
+			)
+		);
+		return null !== $last && $this->now() >= (int) strtotime( (string) $last . ' UTC' ) + $days * DAY_IN_SECONDS;
 	}
 
 	/**

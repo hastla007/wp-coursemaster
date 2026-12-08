@@ -305,6 +305,7 @@ final class Hardening {
 
 	/**
 	 * Persist states and audit transitions (system actor, no personal data).
+	 * The option is autoloaded: `apply()` reads it on every request (PB-RV3-12).
 	 *
 	 * @param array<string, string> $states States.
 	 * @return void
@@ -314,6 +315,11 @@ final class Hardening {
 		$stored = is_array( $stored ) ? $stored : array();
 		$before = is_array( $stored['states'] ?? null ) ? $stored['states'] : array();
 		if ( $before === $states && ( ! self::kill_switch() || ! empty( $stored['kill_switch_seen'] ) ) ) {
+			// PB-RV3-12: read on every request, so the small option is autoloaded; older
+			// installations stored it with autoload off, which cost one query per request.
+			if ( array() !== $stored && ! array_key_exists( self::STATE_OPTION, wp_load_alloptions() ) ) {
+				wp_set_option_autoload( self::STATE_OPTION, true );
+			}
 			return;
 		}
 		$db = Database::current();
@@ -335,7 +341,7 @@ final class Hardening {
 				'states'           => $states,
 				'kill_switch_seen' => self::kill_switch(),
 			),
-			false
+			true
 		);
 	}
 

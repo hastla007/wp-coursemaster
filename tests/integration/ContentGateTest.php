@@ -21,6 +21,7 @@ use CourseCaptain\Course\CourseStructure;
 use CourseCaptain\Kernel\Plugin;
 use CourseCaptain\Learning\SmartTrainer;
 use CourseCaptain\Policy\Actor;
+use CourseCaptain\Policy\Decision;
 use CourseCaptain\Policy\PolicyService;
 use CourseCaptain\Question\QuestionPresenter;
 use CourseCaptain\Question\QuestionRepository;
@@ -248,6 +249,46 @@ final class ContentGateTest extends SchemaTestCase {
 
 		ContentGate::set_now( self::T0 + 3 * 86400 + 1 );
 		self::assertTrue( ContentGate::current()->module( Actor::user( $user ), $this->course, $this->modules[1] )->allowed() );
+	}
+
+	/**
+	 * PB-RV2-04 (R0-19 §3.2, RBAC-013/014): the REST error of a lock carries the
+	 * contract reason and the release time; partial access and a missing grant too.
+	 *
+	 * @group PB-RV2-04
+	 */
+	public function test_PB_RV2_04_lock_reason_in_rest_error(): void {
+		$user = $this->learner( true, gmdate( 'Y-m-d H:i:s', self::T0 ) );
+		$this->rule( 'drip', $this->modules[1], 3 );
+		ContentGate::set_now( self::T0 + 86400 );
+		$problem           = function ( int $viewer, int $question, int $module ): array {
+			wp_set_current_user( $viewer );
+			$request = new \WP_REST_Request( 'GET', '/course-captain/v1/courses/' . $this->course . '/practice' );
+			$request->set_param( 'question', (string) $question );
+			$request->set_param( 'module', (string) $module );
+			$server   = rest_get_server();
+			$response = apply_filters( 'rest_post_dispatch', rest_ensure_response( $server->dispatch( $request ) ), $server, $request ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- Core filter under test.
+			wp_set_current_user( 0 );
+			return array( $response->get_status(), (array) $response->get_data() );
+		};
+		[ $status, $body ] = $problem( $user, $this->pool[ $this->modules[1] ][0], $this->modules[1] );
+		self::assertSame( array( 403, 'ccap_content_locked', 'scheduled_release' ), array( $status, $body['code'], $body['reason'] ) );
+		self::assertSame( gmdate( 'Y-m-d\\TH:i:s\\Z', self::T0 + 3 * 86400 ), $body['details']['available_at'] ?? null );
+
+		$this->rule( 'free_limited', null, 1 );
+		$trial             = $this->learner( false );
+		[ $status, $body ] = $problem( $trial, $this->pool[ $this->modules[0] ][2], $this->modules[0] );
+		self::assertSame( array( 403, 'ccap_content_locked', 'partial_access' ), array( $status, $body['code'], $body['reason'] ) );
+
+		self::assertSame( 'running_exam', Decision::locked_reason( 'exam_running' ) );
+		self::assertSame( 'not_granted', Decision::locked_reason( 'no_access' ) );
+		self::assertSame( 'not_granted', Decision::locked_reason( 'unknown_internal' ) );
+		try {
+			CourseException::unless_allowed( Decision::deny( Decision::CONTENT_LOCKED, 'suspended' ), 'x' );
+			self::fail( 'expected a lock' );
+		} catch ( CourseException $e ) {
+			self::assertSame( 'suspended', $e->data['reason'] );
+		}
 	}
 
 	/**
