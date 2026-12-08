@@ -311,6 +311,23 @@ final class SettingsRegisterAuditTest extends SchemaTestCase {
 	}
 
 	/**
+	 * PB-RV2-01 (code side): the help text of the uninstall switch names what
+	 * `Uninstaller` deletes (posts, submissions with files, export files) and
+	 * what stays (media library, other folders of the protected storage).
+	 *
+	 * @group PB-RV2-01
+	 */
+	public function test_PB_RV2_01_uninstall_help_matches_uninstaller(): void {
+		$help = (string) ( SettingsFields::ui( 'general', 'delete_data_on_uninstall' )['help'] ?? '' );
+		foreach ( array( 'courses, modules, lessons', 'submissions with their uploaded files', 'export files', 'media library', 'import packages', 'LÖSCHEN', 'DELETE' ) as $needle ) {
+			self::assertStringContainsString( $needle, $help );
+		}
+		$doc = (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/user/installation.md' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Handbook.
+		self::assertStringContainsString( '| Abgabedateien und Exportdateien in der geschützten Ablage | bleiben | gelöscht |', $doc );
+		self::assertStringContainsString( 'Anhänge bleiben in der Mediathek', $doc );
+	}
+
+	/**
 	 * Every default passes its own validator unchanged.
 	 */
 	public function test_SET_CC_P1_defaults_validate(): void {
