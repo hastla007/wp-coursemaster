@@ -1156,4 +1156,31 @@ final class ExamTest extends SchemaTestCase {
 		$snapshot = json_decode( (string) self::row( $session )['snapshot'], true );
 		self::assertSame( 'Topic before', $snapshot['section_labels'][ $this->modules[0] ] );
 	}
+
+	/**
+	 * PB-RV1-06: a foreign, overdue attempt is neither evaluated by viewing it
+	 * (`GET /exam-sessions/{id}`) nor by writing to it: 404 without side
+	 * effects (status, outbox). The owner's view evaluates it as before.
+	 *
+	 * @group PB-RV1-06
+	 */
+	public function test_PB_RV1_06_foreign_overdue_session_is_not_evaluated(): void {
+		$sessions = ExamSessions::current();
+		$session  = $this->start( $this->rule( array(), 60 ) );
+		$stranger = Actor::user( (int) self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$sessions->set_now( time() + 60 + 121 + 5 );
+		$db     = Database::current();
+		$events = static fn(): int => (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_outbox_event' ) . "` WHERE event_type IN ('exam.passed', 'exam.failed')" );
+		$before = $events();
+
+		$this->assertRejected( fn() => $sessions->view( $stranger, $session ), 'ccap_not_found' );
+		$this->assertRejected( fn() => $sessions->save_answer( $stranger, $session, 1, array( 'A' ) ), 'ccap_not_found' );
+		self::assertSame( 'in_progress', self::row( $session )['status'], 'no evaluation for a foreign viewer' );
+		self::assertSame( $before, $events(), 'no outbox event' );
+
+		$view = $sessions->view( Actor::user( $this->learner ), $session );
+		self::assertSame( 'expired', self::row( $session )['end_reason'], 'the owner\'s view evaluates the overdue attempt' );
+		self::assertSame( 'evaluated', $view['status'] );
+		$sessions->set_now( null );
+	}
 }

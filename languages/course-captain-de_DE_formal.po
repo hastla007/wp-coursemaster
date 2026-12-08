@@ -16349,3 +16349,21 @@ msgstr "Antworten, die während einer Prüfung wegen einer unterbrochenen Verbin
 #, php-format
 msgid "After a successful login, Course Captain sets the cookie “ccap_device” for %s. It contains the account number, its expiry time and a signature and marks the device as known, so that limits against failed logins from other addresses do not lock the person out on this device."
 msgstr "Nach einer erfolgreichen Anmeldung setzt Course Captain das Cookie „ccap_device“ für %s. Es enthält die Kontonummer, seine Ablaufzeit und eine Signatur und kennzeichnet das Gerät als bekannt, damit Sperren nach fehlgeschlagenen Anmeldungen von anderen Adressen die Person auf diesem Gerät nicht aussperren."
+
+#: src/Admin/GroupsScreen.php:453
+msgid "Group pages"
+msgstr "Gruppenseiten"
+
+#. translators: 1: used seats, 2: total seats
+#: src/Admin/GroupsScreen.php:476
+#, php-format
+msgid "%1$d of %2$d used"
+msgstr "%1$d von %2$d belegt"
+
+#. translators: %d: open invitations
+#: src/Admin/GroupsScreen.php:476
+#, php-format
+msgid "%d open invitation"
+msgid_plural "%d open invitations"
+msgstr[0] "%d offene Einladung"
+msgstr[1] "%d offene Einladungen"

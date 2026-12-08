@@ -381,8 +381,12 @@ final class GroupsScreen {
 		if ( $group > 0 ) {
 			return $html . self::detail( $actor, $group, $request ) . '</div>';
 		}
-		$rows  = GroupService::current()->overview( $actor, isset( $request['status'] ) ? sanitize_key( (string) $request['status'] ) : '' );
-		$html .= AdminUi::scroll_open( __( 'All groups', 'course-captain' ) ) . '<table class="widefat striped"><caption>' . esc_html__( 'All groups', 'course-captain' ) . '</caption><thead><tr>';
+		$status = isset( $request['status'] ) ? sanitize_key( (string) $request['status'] ) : '';
+		$total  = GroupService::current()->overview_total( $actor, $status );
+		$pages  = max( 1, (int) ceil( $total / GroupService::OVERVIEW_PAGE ) );
+		$page   = min( $pages, max( 1, absint( $request['paged'] ?? 1 ) ) );
+		$rows   = GroupService::current()->overview( $actor, $status, $page );
+		$html  .= AdminUi::scroll_open( __( 'All groups', 'course-captain' ) ) . '<table class="widefat striped"><caption>' . esc_html__( 'All groups', 'course-captain' ) . '</caption><thead><tr>';
 		foreach ( array( __( 'Name', 'course-captain' ), __( 'Owner', 'course-captain' ), __( 'Status', 'course-captain' ), __( 'Seats used / total', 'course-captain' ), __( 'Open invitations', 'course-captain' ), __( 'Seats freed so far', 'course-captain' ), __( 'Valid until', 'course-captain' ) ) as $label ) {
 			$html .= '<th scope="col">' . esc_html( $label ) . '</th>';
 		}
@@ -398,9 +402,55 @@ final class GroupsScreen {
 				),
 				admin_url( 'admin.php' )
 			);
-			$html .= '<tr><th scope="row"><a href="' . esc_url( $url ) . '">' . esc_html( $row['name'] ) . '</a></th><td>' . esc_html( $row['owner'] ) . '</td><td>' . esc_html( self::status_label( $row['status'] ) ) . '</td><td>' . (int) $row['seats_used'] . ' / ' . (int) $row['seats_total'] . '</td><td>' . (int) $row['invites_open'] . '</td><td>' . (int) $row['seats_ended'] . '</td><td>' . esc_html( null === $row['valid_until'] ? __( 'unlimited', 'course-captain' ) : $row['valid_until'] ) . '</td></tr>';
+			$html .= '<tr><th scope="row"><a href="' . esc_url( $url ) . '">' . esc_html( $row['name'] ) . '</a></th><td>' . esc_html( $row['owner'] ) . '</td><td>' . esc_html( self::status_label( $row['status'] ) ) . '</td><td>' . (int) $row['seats_used'] . ' / ' . (int) $row['seats_total'] . '</td><td>' . (int) $row['invites_open'] . '</td><td>' . (int) $row['seats_ended'] . '</td><td>' . esc_html( self::valid_until( $row['valid_until'] ) ) . '</td></tr>';
 		}
-		return $html . '</tbody></table></div>' . self::create_form() . '</div>';
+		return $html . '</tbody></table></div>' . self::pagination( $status, $page, $pages ) . self::create_form() . '</div>';
+	}
+
+	/**
+	 * Group end for display (PB-RV3-19): stored in UTC, shown in the site's
+	 * time zone and date/time format like on the learner page.
+	 *
+	 * @param string|null $valid_until UTC `Y-m-d H:i:s` or null.
+	 * @return string
+	 */
+	private static function valid_until( ?string $valid_until ): string {
+		if ( null === $valid_until ) {
+			return __( 'unlimited', 'course-captain' );
+		}
+		return (string) wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) strtotime( $valid_until . ' UTC' ) );
+	}
+
+	/**
+	 * Page links of the overview (PB-RV3-13); nothing for a single page.
+	 *
+	 * @param string $status Status filter.
+	 * @param int    $page   Current page.
+	 * @param int    $pages  Number of pages.
+	 * @return string
+	 */
+	private static function pagination( string $status, int $page, int $pages ): string {
+		if ( $pages <= 1 ) {
+			return '';
+		}
+		$args = array( 'page' => self::SLUG );
+		if ( '' !== $status ) {
+			$args['status'] = $status;
+		}
+		$links = paginate_links(
+			array(
+				'base'      => add_query_arg( $args + array( 'paged' => '%#%' ), admin_url( 'admin.php' ) ),
+				'format'    => '',
+				'current'   => $page,
+				'total'     => $pages,
+				'type'      => 'plain',
+				'prev_text' => __( 'Previous page', 'course-captain' ),
+				'next_text' => __( 'Next page', 'course-captain' ),
+			)
+		);
+		/* translators: 1: current page, 2: number of pages */
+		$label = sprintf( __( 'Page %1$d of %2$d', 'course-captain' ), $page, $pages );
+		return '<nav class="tablenav" aria-label="' . esc_attr__( 'Group pages', 'course-captain' ) . '"><p class="tablenav-pages"><span class="displaying-num">' . esc_html( $label ) . '</span> ' . wp_kses_post( (string) $links ) . '</p></nav>';
 	}
 
 	/**
@@ -412,19 +462,19 @@ final class GroupsScreen {
 	 * @return string
 	 */
 	private static function detail( Actor $actor, int $group, array $request ): string {
-		$rows = array_values( array_filter( GroupService::current()->overview( $actor ), static fn( array $r ): bool => $r['id'] === $group ) );
-		if ( array() === $rows ) {
+		// PB-RV3-03/-13: loaded by ID, independent of the overview page.
+		$row = GroupService::current()->overview_one( $actor, $group );
+		if ( null === $row ) {
 			return '<p>' . esc_html__( 'This group does not exist.', 'course-captain' ) . '</p>';
 		}
-		$row      = $rows[0];
 		$readonly = 'revoked' === $row['status'];
 		$titles   = array_map( static fn( int $c ): string => (string) get_the_title( $c ), $row['courses'] );
 		$html     = '<h2>' . esc_html( $row['name'] ) . '</h2><dl>';
 		$html    .= '<dt>' . esc_html__( 'Status', 'course-captain' ) . '</dt><dd>' . esc_html( self::status_label( $row['status'] ) ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Owner', 'course-captain' ) . '</dt><dd>' . esc_html( $row['owner'] ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Courses', 'course-captain' ) . '</dt><dd>' . esc_html( implode( ', ', $titles ) ) . '</dd>';
-		$html    .= '<dt>' . esc_html__( 'Seats', 'course-captain' ) . '</dt><dd>' . esc_html( sprintf( /* translators: 1: used, 2: total, 3: open invitations */ __( '%1$d of %2$d used (%3$d open invitations)', 'course-captain' ), $row['seats_used'], $row['seats_total'], $row['invites_open'] ) ) . '</dd>';
-		$html    .= '<dt>' . esc_html__( 'Valid until', 'course-captain' ) . '</dt><dd>' . esc_html( null === $row['valid_until'] ? __( 'unlimited', 'course-captain' ) : $row['valid_until'] ) . '</dd>';
+		$html    .= '<dt>' . esc_html__( 'Seats', 'course-captain' ) . '</dt><dd>' . esc_html( sprintf( /* translators: 1: used seats, 2: total seats */ __( '%1$d of %2$d used', 'course-captain' ), $row['seats_used'], $row['seats_total'] ) . ' (' . sprintf( /* translators: %d: open invitations */ _n( '%d open invitation', '%d open invitations', $row['invites_open'], 'course-captain' ), $row['invites_open'] ) . ')' ) . '</dd>';
+		$html    .= '<dt>' . esc_html__( 'Valid until', 'course-captain' ) . '</dt><dd>' . esc_html( self::valid_until( $row['valid_until'] ) ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Who may redeem an invitation', 'course-captain' ) . '</dt><dd>' . esc_html( 'invited_address_only' === $row['claim_policy'] ? __( 'only the invited address', 'course-captain' ) : __( 'anyone with the link', 'course-captain' ) ) . '</dd></dl>';
 		$token    = get_transient( 'ccap_group_link_' . $actor->user_id );
 		if ( is_string( $token ) && '' !== $token ) {
