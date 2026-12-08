@@ -883,7 +883,7 @@ final class SettingsScreen {
 				break;
 			case 'privacy':
 				if ( (int) ( $values['backup_max_age_days'] ?? 90 ) < 30 ) {
-					$out['backup_max_age_days'] = __( 'Warning: deletion markers can expire before your backups are rotated.', 'course-captain' );
+					$out['backup_max_age_days'] = __( 'Warning: below 30 days, the planned deletion markers would expire before your backups are rotated.', 'course-captain' );
 				}
 				break;
 			case 'hardening':

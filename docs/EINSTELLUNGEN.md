@@ -278,7 +278,7 @@ Eigener Speicher (WordPress-Rollen), nicht Teil des Registers. Export nur mit ei
 
 - `privacy.auto_export_on_confirm` – The person receives the download link at their confirmed address.
 - `privacy.auto_erase_on_confirm` – Accounts with administrative permissions are excluded.
-- `privacy.backup_max_age_days` – So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days.
+- `privacy.backup_max_age_days` – No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days.
 - `privacy.external_media_mode` – By default the learning area loads external videos immediately. The browser of your learners then transfers at least the IP address to the video service without prior consent. Check with your privacy advisor whether you want this. With “Load after click” the connection is only made after a click or a consent in your consent tool.
 - `privacy.consent_category` – Only effective with “Load after click”: Course Captain asks for consent in this category via the WP Consent API.
 - `privacy.external_media_remember` – Only effective with “Load after click”. The box is never pre-ticked for learners.

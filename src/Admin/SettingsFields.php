@@ -1003,7 +1003,8 @@ final class SettingsFields {
 				),
 				'backup_max_age_days'     => array(
 					'label'   => __( 'Maximum age of your backups', 'course-captain' ),
-					'help'    => __( 'So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days.', 'course-captain' ),
+					// PB-RV2-06 (RT-41, E-92/E-151, P1-F08): information only until deletion markers (tombstones) exist.
+					'help'    => __( 'No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days.', 'course-captain' ),
 					'element' => 'number',
 					'unit'    => __( 'days', 'course-captain' ),
 					'scope'   => 'system',

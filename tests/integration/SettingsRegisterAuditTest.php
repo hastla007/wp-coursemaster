@@ -294,6 +294,23 @@ final class SettingsRegisterAuditTest extends SchemaTestCase {
 	}
 
 	/**
+	 * PB-RV2-06 (RT-41, E-92/E-151): `privacy.backup_max_age_days` has no effect
+	 * while there are no deletion markers; the help text says so instead of
+	 * promising a protection that does not exist.
+	 *
+	 * @group PB-RV2-06
+	 */
+	public function test_PB_RV2_06_backup_age_help_is_honest(): void {
+		self::assertArrayHasKey( 'privacy.backup_max_age_days', self::PENDING );
+		$help = (string) ( SettingsFields::ui( 'privacy', 'backup_max_age_days' )['help'] ?? '' );
+		self::assertStringStartsWith( 'No effect yet:', $help );
+		self::assertStringNotContainsString( 'remembers deletions', $help );
+		self::assertStringContainsString( 'planned', SettingsScreen::warnings( 'privacy', array( 'backup_max_age_days' => 10 ) )['backup_max_age_days'] ?? '' );
+		$doc = (string) file_get_contents( dirname( __DIR__, 2 ) . '/docs/EINSTELLUNGEN.md' ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- Generated handbook.
+		self::assertStringContainsString( '`privacy.backup_max_age_days` – No effect yet:', $doc );
+	}
+
+	/**
 	 * Every default passes its own validator unchanged.
 	 */
 	public function test_SET_CC_P1_defaults_validate(): void {
