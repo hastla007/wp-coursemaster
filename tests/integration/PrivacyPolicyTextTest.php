@@ -180,4 +180,29 @@ final class PrivacyPolicyTextTest extends SchemaTestCase {
 		self::assertStringContainsString( 'invited to a group by email address', $text );
 		self::assertStringContainsString( 'A group has an owner', $text );
 	}
+
+	/**
+	 * PB-RV2-02/03 (R0-31 §4, PRIV-018, E-242): the text names the own cookies
+	 * and the exam buffer in the local storage; `ccap_device` only while the
+	 * known-device cookie is actually issued, with its configured lifetime.
+	 *
+	 * @group PB-RV2-02
+	 * @group PB-RV2-03
+	 */
+	public function test_PB_RV2_02_cookies_and_local_storage(): void {
+		$text = PrivacyService::policy_html();
+		self::assertStringContainsString( 'ccap_exam_purge', $text );
+		self::assertStringContainsString( 'local storage', $text );
+		self::assertStringNotContainsString( 'ccap_device', $text, 'hardening not confirmed: no device cookie' );
+
+		$admin  = (int) self::factory()->user->create( array( 'role' => 'administrator' ) );
+		$values = array_fill_keys( \CourseCaptain\Security\Hardening::FEATURES, 'auto' ) + array( 'known_device_days' => 30 );
+		Settings::save( Actor::user( $admin ), 'hardening', $values, array_keys( $values ), Settings::rev( 'hardening' ) );
+		self::assertSame( 'active', \CourseCaptain\Security\Hardening::states()['login_limit'] );
+		self::assertStringContainsString( '“ccap_device” for 30 days', PrivacyService::policy_html() );
+
+		$values = array( 'known_device' => false );
+		Settings::save( Actor::user( $admin ), 'hardening', $values, array_keys( $values ), Settings::rev( 'hardening' ) );
+		self::assertStringNotContainsString( 'ccap_device', PrivacyService::policy_html() );
+	}
 }

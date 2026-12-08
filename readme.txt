@@ -14,9 +14,16 @@ Neutral learning management for WordPress: courses, lessons, exams and certifica
 
 Course Captain is a learning management plugin for any kind of course provider. It works on its own: WooCommerce and other plugins are optional.
 
-This is a development build and not meant for production sites. It contains courses, modules and lessons with immutable course revisions, a question bank with nine neutral question types, exams with blueprints and a server-side timer, a smart trainer, flashcards and favorites, course access and groups, a learning area, notifications, basic certificates with public verification, a publish check for courses, privacy export and erasure, and Site Health checks.
+This is a development build and not meant for production sites. It contains:
 
-Some screens are not available yet in this build: settings pages, the question and exam editors, group management, imports and the interactive lesson and exam views. The documentation in the plugin repository (docs/user/) marks every planned feature.
+* Courses, modules and lessons with immutable course revisions, course templates and duplication, and a publish check with stable codes.
+* A question bank with nine neutral question types and a question editor, exams with blueprints, fixed exam forms, a server-side timer and an exam room that keeps answers on the device while the connection is lost.
+* Learning: a smart trainer, flashcards, favorites and collections, private learning notes, text and file assignments with grading, and a learning area for learners.
+* Course access with drip release, partial access and prerequisites; groups with seats, invitations and group links; self-enrollment.
+* Notifications with editable mail texts and opt-out, basic certificates with public verification, a basic progress report with CSV export.
+* Settings pages with a setup assistant and country profiles, imports with a dry run, privacy export and erasure with self-service requests, configurable retention periods, login hardening, Site Health checks and an audit log.
+
+The documentation in the plugin repository (docs/user/) describes every feature.
 
 == Installation ==
 
@@ -30,7 +37,7 @@ Multisite: activate Course Captain on each site individually. Network activation
 
 = What happens to my data when I delete the plugin? =
 
-By default all course data stays in the database, so a later reinstall continues where you left off. Only scheduled tasks, temporary data and rewrite rules are removed. Data is deleted only if an administrator explicitly enabled and confirmed the setting "Delete data on uninstall" beforehand.
+By default all course data stays in the database, so a later reinstall continues where you left off. Only scheduled tasks, temporary data and rewrite rules are removed. Data is deleted only if an administrator switched on the setting "Remove all data when the plugin is deleted" beforehand (it needs the typed confirmation word DELETE or LÖSCHEN). Then the own tables, settings, roles, courses, modules and lessons, submitted files and export files are deleted. Files in the media library and import packages stay.
 
 = Does the plugin need WooCommerce or an add-on? =
 
@@ -52,6 +59,8 @@ Please do not report security issues in the forum. Report them privately to the 
 * Question bank, exams with blueprints and attempt snapshots, smart trainer, flashcards, favorites.
 * Course access, groups and seats, learning area, notifications with opt-out, basic certificates.
 * Privacy exporter and eraser, retention jobs, Site Health checks, audit log.
+* Settings pages, setup assistant with country profiles, question and exam editors, group management, imports, learning area with lesson, quiz, exam and assignment views.
+* Private learning notes, text and file assignments, self-service privacy requests, configurable retention periods, login hardening, basic progress report with group filter and pass rate per exam.
 
 == Upgrade Notice ==
 
@@ -60,9 +69,15 @@ Development build, not for production sites.
 
 == Privacy ==
 
-Course Captain stores personal data of logged-in learners in its own database tables: learning progress, learning answers, exam attempts, course access and its history, group seats and invitation addresses, favorites, notifications and certificates. Administrative actions are written to an audit log. The plugin sets no cookies of its own and does not send telemetry.
+Course Captain stores personal data of logged-in learners in its own database tables: learning progress, learning answers, exam attempts, private learning notes, assignment submissions with their files, course access and its history, group seats and invitation addresses, favorites, notifications and certificates. Administrative actions are written to an audit log. The plugin does not send telemetry.
 
-Personal data can be exported and erased with the WordPress privacy tools (Tools > Export Personal Data / Erase Personal Data). Erasure keeps the audit log and course content. Learning answers are deleted automatically 2 years after they were given; invitation addresses 30 days after an invitation expired; certificates 10 years after their last revision.
+Cookies and browser storage of the plugin:
+
+* ccap_device: set after a successful login while the login limit of the hardening settings is active and "known device" is on (default on). It contains the account number, an expiry time and a signature and is kept for 180 days by default (setting "known_device_days").
+* ccap_exam_purge: set on logout for at most 30 days, without personal data; it makes the browser delete unsent exam answers on the device.
+* localStorage/sessionStorage: during an exam, answers that could not be sent yet are kept in the browser until they are sent, the attempt ends or the learner logs out. If learners choose to always load videos of a service, this choice is stored in the browser without personal data.
+
+Personal data can be exported and erased with the WordPress privacy tools (Tools > Export Personal Data / Erase Personal Data) and logged-in learners can request an export or erasure themselves. Erasure keeps the audit log and course content. Retention periods can be changed under Settings > Privacy. By default, learning answers and assignment submissions are deleted automatically 2 years after the end of the course; exam attempts and ended course access after 10 years; certificates 10 years after their last revision; invitation addresses 30 days after an invitation expired; the audit log after 4 years.
 
 == External services ==
 
