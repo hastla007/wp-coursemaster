@@ -362,6 +362,7 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 			'src/Certificate/CertificateService.php' => array( 3, 'review: revisions by certificate_uid (prefix of cert_rev), evidence (prefix of evidence_rev)' ),
 			'src/Course/CoursePublisher.php'         => array( 1, 'review: revisions by course_id (prefix of course_rev), course publish lock M5 held' ),
 			'src/Course/CourseStaff.php'             => array( 2, 'review: full UNIQUE course_user_role (course_id,user_id,role,group_id); row by PK + course_id' ),
+			'src/Event/AuditLog.php'                 => array( 2, 'review: audit chain lock (PB-RV1-01): anchor row by its full primary key name (insert only when missing), then the newest row of the epoch (prefix of chain_epoch, ORDER BY … LIMIT 1); serialises audit writers until commit' ),
 			'src/Exam/ExamRules.php'                 => array( 1, 'review: MAX(variant_no) by course_id (prefix of course_variant)' ),
 			'src/Exam/ExamSessions.php'              => array( 4, 'pk' ),
 			'src/Import/ImportRunner.php'            => array( 1, 'pk' ),

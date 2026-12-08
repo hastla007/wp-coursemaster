@@ -74,21 +74,24 @@ final class AuditLog {
 			'chain_epoch' => self::EPOCH,
 		);
 		// PB-RV1-01: predecessor read and insert run under the chain lock, inside a transaction
-		// (the caller's or an own one), so the lock lasts until the row is committed.
-		return $db->transaction(
-			static function ( Database $db ) use ( $table, $row, $action, $context ): int {
-				self::lock_chain( $db );
-				// Locking read: sees the newest committed row even in an older REPEATABLE-READ snapshot.
-				$previous = $db->scalar( $db->prepare( "SELECT row_hash FROM `{$table}` WHERE chain_epoch = %d ORDER BY id DESC LIMIT 1 FOR UPDATE", self::EPOCH ) );
-				if ( null === $previous ) {
-					// Retention removed every row of this epoch: the summary entry continues from its own anchor.
-					$anchors  = (array) ( $context['anchors'] ?? array() );
-					$previous = 'audit_pruned' === $action && isset( $anchors[ self::EPOCH ] ) ? (string) $anchors[ self::EPOCH ] : self::genesis( $db, self::EPOCH );
-				}
-				$row['row_hash'] = self::seal( (string) $previous, $row );
-				return $db->insert( 'ccap_audit_log', $row );
+		// (the caller's, an implicit one with autocommit off, or an own one), so the lock lasts
+		// until the row is committed.
+		$work = static function ( Database $db ) use ( $table, $row, $action, $context ): int {
+			self::lock_chain( $db );
+			// Locking read: sees the newest committed row even in an older REPEATABLE-READ snapshot.
+			$previous = $db->scalar( $db->prepare( "SELECT row_hash FROM `{$table}` WHERE chain_epoch = %d ORDER BY id DESC LIMIT 1 FOR UPDATE", self::EPOCH ) );
+			if ( null === $previous ) {
+				// Retention removed every row of this epoch: the summary entry continues from its own anchor.
+				$anchors  = (array) ( $context['anchors'] ?? array() );
+				$previous = 'audit_pruned' === $action && isset( $anchors[ self::EPOCH ] ) ? (string) $anchors[ self::EPOCH ] : self::genesis( $db, self::EPOCH );
 			}
-		);
+			$row['row_hash'] = self::seal( (string) $previous, $row );
+			return $db->insert( 'ccap_audit_log', $row );
+		};
+		if ( $db->in_transaction() || '0' === $db->scalar( 'SELECT @@autocommit' ) ) {
+			return $work( $db );
+		}
+		return $db->transaction( $work );
 	}
 
 	/**
