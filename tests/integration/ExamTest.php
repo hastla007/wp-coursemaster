@@ -14,6 +14,7 @@ use CourseCaptain\Course\CourseStructure;
 use CourseCaptain\Exam\ExamRules;
 use CourseCaptain\Exam\ExamSessions;
 use CourseCaptain\Kernel\Plugin;
+use CourseCaptain\Learner\ExamRoom;
 use CourseCaptain\Learning\AnswerService;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\PolicyService;
@@ -440,6 +441,43 @@ final class ExamTest extends SchemaTestCase {
 		$sessions->set_now( time() + 60 + 121 );
 		self::assertSame( 1, $sessions->expire_due() );
 		self::assertSame( 'expired', self::row( $session )['end_reason'] );
+	}
+
+	/**
+	 * PB-RV2-05 (E-72, RT-08): `exams.auto_submit_inactive_days` submits an
+	 * attempt without a time limit after n days without activity in the hourly
+	 * run; the period is frozen at the start, shown beforehand and never used
+	 * together with a time limit.
+	 *
+	 * @group PB-RV2-05
+	 */
+	public function test_PB_RV2_05_auto_submit_after_inactivity(): void {
+		$sessions = ExamSessions::current();
+		$learner  = Actor::user( $this->learner );
+		$t0       = time();
+		$session  = $this->start( $this->rule( array( 'auto_submit_inactive_days' => 2 ), null ) );
+		self::assertSame( 2, json_decode( (string) self::row( $session )['snapshot'], true )['timing']['inactive_days'] );
+		self::assertSame( 2, $sessions->view( $learner, $session )['inactive_days'] );
+		self::assertStringContainsString( 'ccap-exam-inactive', ExamRoom::render( $learner, $session )['body'], 'learners are told beforehand' );
+
+		$sessions->set_now( $t0 + DAY_IN_SECONDS );
+		self::assertTrue( $sessions->save_answer( $learner, $session, 1, array( 'A' ) )['applied'] );
+		$sessions->set_now( $t0 + (int) ( 2.5 * DAY_IN_SECONDS ) );
+		self::assertSame( 0, $sessions->expire_due(), 'the saved answer counts as activity' );
+		self::assertSame( 'in_progress', self::row( $session )['status'] );
+		$sessions->set_now( $t0 + 3 * DAY_IN_SECONDS + 60 );
+		self::assertSame( 1, $sessions->expire_due() );
+		self::assertSame( array( 'evaluated', 'expired' ), array( self::row( $session )['status'], self::row( $session )['end_reason'] ) );
+		self::assertStringContainsString( 'not continued for too long', ExamRoom::render( $learner, $session )['body'] );
+		self::assertSame( 0, $sessions->expire_due(), 'once' );
+
+		$timed = $this->start( $this->rule( array( 'auto_submit_inactive_days' => 2 ), 600 ) );
+		self::assertNull( json_decode( (string) self::row( $timed )['snapshot'], true )['timing']['inactive_days'], 'C-6: never with a time limit' );
+		$plain = $this->start( $this->rule( array(), null ) );
+		$sessions->set_now( $t0 + 400 * DAY_IN_SECONDS );
+		$sessions->expire_due();
+		self::assertSame( 'in_progress', self::row( $plain )['status'], 'off by default' );
+		$sessions->set_now( null );
 	}
 
 	/**
