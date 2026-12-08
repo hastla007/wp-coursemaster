@@ -435,7 +435,7 @@ final class QuestionPresenter {
 	 */
 	private function assert_not_in_running_exam( ContentGate $gate, int $user_id, int $question_id ): void {
 		if ( $gate->in_running_exam( $user_id, $question_id ) ) {
-			throw new CourseException( 'ccap_content_locked', 'exam_running', 403 );
+			throw new CourseException( 'ccap_content_locked', 'exam_running', 403, array( 'reason' => 'running_exam' ) );
 		}
 	}
 

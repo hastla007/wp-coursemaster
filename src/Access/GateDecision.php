@@ -84,7 +84,12 @@ final class GateDecision {
 
 	/**
 	 * Throw the matching error when locked: the policy denial for
-	 * `no_access`, otherwise `ccap_content_locked` (403) with the reason.
+	 * `no_access`, otherwise `ccap_content_locked` (403). The error carries
+	 * the contract reason (`data.reason`, R0-19 §3.2: `partial_access`,
+	 * `scheduled_release`, `running_exam`, `prerequisite`, …) and, where
+	 * known, `available_at` (RFC 3339 UTC) and `requires`; the REST error
+	 * format puts them into `reason` and `details` (PB-RV2-04). The message
+	 * keeps the internal gate reason for logs.
 	 *
 	 * @return void
 	 * @throws CourseException When locked.
@@ -96,7 +101,23 @@ final class GateDecision {
 		if ( null !== $this->policy ) {
 			CourseException::unless_allowed( $this->policy, 'No learning access.' );
 		}
-		throw new CourseException( Decision::CONTENT_LOCKED, esc_html( (string) $this->reason ), 403 ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Machine code constant.
+		throw new CourseException( Decision::CONTENT_LOCKED, esc_html( (string) $this->reason ), 403, $this->error_data() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Machine code constant.
+	}
+
+	/**
+	 * Error data of a lock (PB-RV2-04).
+	 *
+	 * @return array{reason: string, available_at?: string, requires?: list<string>}
+	 */
+	public function error_data(): array {
+		$data = array( 'reason' => Decision::locked_reason( (string) $this->reason ) );
+		if ( null !== $this->unlock_at && '' !== $this->unlock_at ) {
+			$data['available_at'] = gmdate( 'Y-m-d\\TH:i:s\\Z', (int) strtotime( $this->unlock_at . ' UTC' ) );
+		}
+		if ( array() !== $this->requires ) {
+			$data['requires'] = $this->requires;
+		}
+		return $data;
 	}
 
 	/**

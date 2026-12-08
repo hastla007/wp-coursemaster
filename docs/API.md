@@ -113,6 +113,7 @@ Fachliche Parameter ohne Schema (z. B. `answer`, `age_ms`, `request_key`, `ackno
 - **Texte:** `message` und `detail` sind übersetzte Katalogtexte ohne technische Details. WordPress-Kerncodes (`rest_*`) werden durchgereicht.
 - **Nicht angemeldet:** `401 ccap_auth_required`, auch wenn der Kern `rest_forbidden` liefert. Pflichtparameter prüft WordPress vor der Berechtigung, deshalb können anonyme Aufrufe ohne Pflichtparameter `400 rest_missing_callback_param` liefern.
 - **Wiederholen:** `retry_after` bei wiederholbarem 409, bei 429 und 503, zusätzlich als Header `Retry-After`. Rate-Limits liefern `details.bucket` (`answer`, `exam_start`, …).
+- **Gesperrter Inhalt:** `403 ccap_content_locked` trägt in `reason` den Sperrgrund nach R0-19 §3.2: `not_granted`, `pending`, `suspended`, `expired`, `revoked`, `partial_access` (Probezugang), `scheduled_release` (zeitversetzte Freigabe, dazu `details.available_at` in RFC 3339 UTC), `running_exam`, `prerequisite` (dazu `details.requires`) sowie `solution_not_released` (Lösungsmedien). Die Inhaltsfreigabe in Antworten (`gate.reason`) behält das Vokabular aus R0-08 §1.4 (`no_access`, `trial`, `drip`, `prerequisite`, `exam_running`); die Zuordnung steht in `Decision::LOCKED_REASONS` (PB-RV2-04).
 - **Kurs-Validator:** `422 ccap_validation_failed` bzw. `409 ccap_validation_unacknowledged`, der Report steht in `details.report`.
 
 ## 4. Hooks (Präfix `course_captain_`)
