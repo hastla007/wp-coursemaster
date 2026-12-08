@@ -28,6 +28,8 @@
 | `PUT` | `/assignment-submissions/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/grade` | angemeldet (Cookie + `X-WP-Nonce`) | `action`*, `feedback`, `points_milli`, `reason` |
 | `POST` | `/assignment-submissions/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/submit` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/certificates/verify/(?P<token>[0-9a-zA-Z]{1,64})` | öffentlich | – |
+| `GET` | `/course-templates` | angemeldet (Cookie + `X-WP-Nonce`) | – |
+| `POST` | `/course-templates/(?P<key>[a-z0-9-]+)` | angemeldet (Cookie + `X-WP-Nonce`) | `dry_run` |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/assignments/(?P<lesson>\d+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `PUT` | `/courses/(?P<course>[0-9a-f-]+)/assignments/(?P<lesson>\d+)/draft` | angemeldet (Cookie + `X-WP-Nonce`) | `submission_uid`, `text` |
@@ -43,6 +45,7 @@
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/next-question` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/practice` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<course>[0-9a-f-]+)/progress` | angemeldet (Cookie + `X-WP-Nonce`), nur eigene Daten | – |
+| `POST` | `/courses/(?P<id>\d+)/duplicate` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `POST` | `/courses/(?P<id>\d+)/publish` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/courses/(?P<id>\d+)/staff` | angemeldet (Cookie + `X-WP-Nonce`); `ccap_assign_staff`, Bearbeitungsrecht am Kurs oder Mitglied des Kursteams; Anzeigenamen ohne E-Mail, `no-store` | – |
 | `GET` | `/courses/(?P<id>\d+)/structure` | angemeldet (Cookie + `X-WP-Nonce`) | – |
@@ -58,13 +61,13 @@
 | `POST` | `/groups/join` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/groups/join/(?P<token>[A-Za-z0-9_-]{1,64})` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/health` | öffentlich | – |
-| `GET` | `/integrations` | angemeldet, `ccap_view_system_status` | `filter` (`detected`\|`all`) |
-| `GET` | `/integrations/(?P<connector>[a-z0-9][a-z0-9-]{0,47})` | angemeldet, `ccap_view_system_status` | – |
 | `GET` | `/imports/(?P<id>\d+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `POST` | `/imports/(?P<id>\d+)/cancel` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/imports/(?P<id>\d+)/report` | angemeldet (Cookie + `X-WP-Nonce`) | `after`, `class`, `entity`, `format`, `per_page`, `phase`, `rule`, `severity` |
 | `POST` | `/imports/(?P<id>\d+)/resume` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `POST` | `/imports/(?P<id>\d+)/step` | angemeldet (Cookie + `X-WP-Nonce`) | – |
+| `GET` | `/integrations` | angemeldet, `ccap_view_system_status` | `filter` (`detected`\|`all`) |
+| `GET` | `/integrations/(?P<connector>[a-z0-9][a-z0-9-]{0,47})` | angemeldet, `ccap_view_system_status` | – |
 | `POST` | `/items/(?P<id>\d+)/duplicate` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `PUT` | `/lessons/(?P<id>\d+)/activity` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/me/certificates` | angemeldet (Cookie + `X-WP-Nonce`) | – |
@@ -78,9 +81,9 @@
 | `DELETE` | `/me/groups/(?P<uid>[0-9a-f-]{36})/members/(?P<member>\d+)` | angemeldet (Cookie + `X-WP-Nonce`) | `reason` |
 | `POST` | `/me/groups/(?P<uid>[0-9a-f-]{36})/token` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/me/notes` | angemeldet (Cookie + `X-WP-Nonce`), nur eigene Notizen | `course`, `page`, `per_page`, `q` |
+| `DELETE` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | – |
 | `GET` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | – |
 | `PUT` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | `body`* |
-| `DELETE` | `/me/notes/(?P<uid>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})` | angemeldet (Cookie + `X-WP-Nonce`), nur Verfasserin/Verfasser | – |
 | `POST` | `/me/privacy-requests` | angemeldet (Cookie + `X-WP-Nonce`) | – |
 | `GET` | `/monitor` | öffentlich | – |
 | `GET` | `/reports/courses/(?P<course>[0-9a-f-]+)` | angemeldet (Cookie + `X-WP-Nonce`) | – |
@@ -183,7 +186,7 @@ Wichtige Verträge:
 - `course_captain_settings_hints_v1` (Filter, stabil, SET-CC-01, E-346 S1/S5; Merkmal `settings.hints.v1`): Hinweiszeilen am Ende eines Einstellungs-Tabs. Liste von `{id, tab, title, text, link}`; `id` `[a-z0-9_]{1,40}` (erste Registrierung gewinnt, max. 100), `tab` einer der Tabs der Einstellungsseite (auch `roles`), `title` ≤ 80 und `text` ≤ 300 Zeichen (reiner Text, bereits übersetzt), `link` leer, `https://…` oder eine Seite dieser Verwaltung. Alle anderen Schlüssel werden verworfen, Einträge mit Nicht-Text-Werten ganz. Die Kernliste ist leer (S5). Darstellung als graue Textzeile ohne Feld mit „Ausblenden“ (admin-post `ccap_settings_hint_dismiss`, Nonce `ccap_settings_hint_dismiss_<id>`); ausgeblendete IDs je Person und Website in der User-Option `course_captain_hints_dismissed` (Deinstallations-Manifest).
 - Einstellungsdatei und Add-on-Felder (SET-CC-01): Ein Abschnitt `pro` gehört dem Add-on (eigener `TransferProvider` mit Schlüssel `pro` über `course_captain_settings_transfer_providers`) und wird ihm unverändert übergeben. Ohne diesen Anbieter lässt der Import den Abschnitt, Tabs `pro.<tab>` und `pro.*`-Schlüssel in Kern-Tabs unberührt und meldet sie unter `addon` (Hinweis `addon_kept`) statt als „unbekannt“.
 - `course_captain_can_access` (Filter bei jeder Lernzugriffsentscheidung M-02; `bool $allowed, int $user_id, string $course_uid, string $scope, Decision $decision`; darf nur einschränken, E-84).
-- `course_captain_settings_transfer_providers` (Filter, experimentell; `list<CourseCaptain\Settings\TransferProvider>`; zusätzliche Abschnitte der Einstellungsdatei neben `tabs`, z. B. Mailvorlagen; eingebaut `locks` und `roles`). Einstellungs-CLI: `wp course-captain settings list|get|set|export|import|reset` (Handbuch `docs/EINSTELLUNGEN.md`).
+- `course_captain_settings_transfer_providers` (Filter, experimentell; `list<CourseCaptain\Settings\TransferProvider>`; zusätzliche Abschnitte der Einstellungsdatei neben `tabs`, z. B. Mailvorlagen; eingebaut `locks` und `roles`). Einstellungs-CLI: `wp course-captain settings list|get|set|export|import|reset|retention` (Handbuch `docs/EINSTELLUNGEN.md`).
 - `course_captain_country_profiles` (Filter, experimentell, SET-CC-07): Länderprofile `DE`, `AT`, `CH`, `EU`, `OTHER` aus `assets/data/country-profiles.json`; Rückgabe `array<ID, array<schlüssel, {value, legal?, reviewed?, open?}>>`. Schlüssel: bestehende Registerfelder `<tab>.<feld>` (nur exportierbare, nicht personenbezogene; nie `general.country_profile`) oder WordPress-Werte `wp.WPLANG`, `wp.timezone_string`, `wp.date_format`, `wp.time_format`, `wp.start_of_week`; `open.<name>` nur als Platzhalter mit `value: null` und `open: "E<n>"` (offene Inhaber-Entscheidung) oder `open: "operator"` (legt der Betreiber fest, z. B. `open.age_limit` → `enrollment.min_age`, E-386). `value: null` ohne `open` = kein Vorschlag (übersprungen). `legal: true` ohne `reviewed: true` erscheint als „ungeprüft“ mit Hinweis Rechtsprüfung. Vorschläge werden nie still übernommen: Vergleich Vorher/Nachher in Setup-Schritt 1 und Tab Allgemein, Übernahme je Wert oder alle (admin-post `ccap_country_profile_apply`, Nonce, `ccap_manage_settings`; WordPress-Werte nur mit `manage_options`; Werte mit Risiko-Bestätigung werden übersprungen), Audit `country_profile_applied` (Vorher/Nachher je Schlüssel), gewähltes Profil in `general.country_profile` (Export/Import).
 - `course_captain_protected_file_sendfile` (Filter, experimentell, E-377, MED-016; `?array $headers` (Standard `null`), `string $path` (absoluter, geprüfter Pfad im geschützten Ordner), `array $media` (Zeile `ccap_media`)): erst nach der Rechteprüfung aufgerufen. Ein Header-Array wie `['X-Accel-Redirect' => '/protected/…']` (nginx `internal`-Location) oder `['X-Sendfile' => $path]` wird mit den Inhalts-Headern gesendet (Status 200, ohne `Content-Length`/`Content-Range`, Bereiche beantwortet der Webserver), PHP sendet dann keinen Inhalt. Ungültige Namen/Werte (Zeilenumbrüche) und Inhalts-Header (`Content-Type`, `Content-Disposition`, `Cache-Control`, CSP, `nosniff`) aus dem Filter werden verworfen; ohne gültigen Header streamt PHP wie bisher. Keine Einstellung.
 - **Connector-Vertrag v1** (R3-01, E-430…E-434; Merkmal `connectors.v1`; Namensraum `CourseCaptain\Connector`, alle `@api`, stabil): Andockpunkt für Partner-Connectoren (WooCommerce, Voucher Captain, Mitgliedschaften – die Connectoren selbst liefert der Kern nicht). Ohne registrierten Connector ändert sich am Verhalten nichts.
@@ -227,12 +230,13 @@ Einstellungen SET-CC-03/-07/-08/-17 (E-383…E-386, Register `SettingsSchema`): 
 
 ## 6. Geplant (nicht Teil des aktuellen Vertrags)
 
-- `Idempotency-Key`-Header (CT-04)
+- `Idempotency-Key` als **allgemeiner Pflicht-Header** schreibender Routen (CT-04). Heute wird der Header bei `POST /answers`, Prüfungsantworten, Abgaben und der Gruppenverwaltung ausgewertet (ersatzweise Parameter `idempotency_key` bzw. `request_key`) und ist nur bei `POST /me/codes/redeem` (R-52) Pflicht.
 - JSON-Schema je Route mit `x-cc-stability`
 - UUID-Pfadparameter für Autorenrouten (derzeit numerische IDs)
-- WP-CLI `wp course-captain …`
 - PHP-API `course_captain_<verb>_<objekt>_v1()`
 - öffentliche Event-Hooks `course_captain_event_v1`, Pull-API und Webhook-Transport (Pro, E-38, E-580); Katalog, Evolutionsregeln, Zustellkontext und Signaturvertrag (R3-12) sowie der Connector-Vertrag v1 (R3-01) sind oben beschrieben
+
+Die WP-CLI-Befehle `wp course-captain …` (u. a. `settings`, `migrate`, `identity`, `hardening`, `status`, `integrations`, `import`) sind gebaut und oben bzw. im Changelog beschrieben; sie gehören nicht zum versionierten REST-/Hook-Vertrag. Die Routentabelle in §2 erzeugt `php8.5 tools/docs/api-routes-doc.php --write` aus `docs/api/routes.v1.json` (Prüfung: Unit-Test `ApiRouteDocTest`, PB-RV2-16).
 
 ## 7. Erweiterungsnähte P2 (Zertifikatsnummern, Zertifikatsvorlagen, Ergebnisse, Grant-Ereignisse 1.1, Admin-Menü)
 
