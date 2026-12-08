@@ -473,7 +473,7 @@ final class GroupsScreen {
 		$html    .= '<dt>' . esc_html__( 'Status', 'course-captain' ) . '</dt><dd>' . esc_html( self::status_label( $row['status'] ) ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Owner', 'course-captain' ) . '</dt><dd>' . esc_html( $row['owner'] ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Courses', 'course-captain' ) . '</dt><dd>' . esc_html( implode( ', ', $titles ) ) . '</dd>';
-		$html    .= '<dt>' . esc_html__( 'Seats', 'course-captain' ) . '</dt><dd>' . esc_html( sprintf( /* translators: 1: used, 2: total, 3: open invitations */ __( '%1$d of %2$d used (%3$d open invitations)', 'course-captain' ), $row['seats_used'], $row['seats_total'], $row['invites_open'] ) ) . '</dd>';
+		$html    .= '<dt>' . esc_html__( 'Seats', 'course-captain' ) . '</dt><dd>' . esc_html( sprintf( /* translators: 1: used seats, 2: total seats */ __( '%1$d of %2$d used', 'course-captain' ), $row['seats_used'], $row['seats_total'] ) . ' (' . sprintf( /* translators: %d: open invitations */ _n( '%d open invitation', '%d open invitations', $row['invites_open'], 'course-captain' ), $row['invites_open'] ) . ')' ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Valid until', 'course-captain' ) . '</dt><dd>' . esc_html( self::valid_until( $row['valid_until'] ) ) . '</dd>';
 		$html    .= '<dt>' . esc_html__( 'Who may redeem an invitation', 'course-captain' ) . '</dt><dd>' . esc_html( 'invited_address_only' === $row['claim_policy'] ? __( 'only the invited address', 'course-captain' ) : __( 'anyone with the link', 'course-captain' ) ) . '</dd></dl>';
 		$token    = get_transient( 'ccap_group_link_' . $actor->user_id );

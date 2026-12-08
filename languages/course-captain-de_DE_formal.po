@@ -16221,3 +16221,17 @@ msgstr[1] "%d Tage"
 #: src/Admin/GroupsScreen.php:453
 msgid "Group pages"
 msgstr "Gruppenseiten"
+
+#. translators: 1: used seats, 2: total seats
+#: src/Admin/GroupsScreen.php:476
+#, php-format
+msgid "%1$d of %2$d used"
+msgstr "%1$d von %2$d belegt"
+
+#. translators: %d: open invitations
+#: src/Admin/GroupsScreen.php:476
+#, php-format
+msgid "%d open invitation"
+msgid_plural "%d open invitations"
+msgstr[0] "%d offene Einladung"
+msgstr[1] "%d offene Einladungen"

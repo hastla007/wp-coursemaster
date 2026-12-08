@@ -403,6 +403,7 @@ final class PbKorrektheitTest extends SchemaTestCase {
 		self::assertSame( 1, $one['seats_ended'] );
 		self::assertSame( array( $this->course ), $one['courses'] );
 		self::assertSame( $one, array_values( array_filter( $service->overview( $actor ), static fn( array $r ): bool => $r['id'] === $group ) )[0] );
+		self::assertStringContainsString( '2 of 10 used (1 open invitation)', GroupsScreen::html( array( 'group' => $group ), $this->admin ), 'singular via _n() (PB-RV3-24, GroupsScreen part)' );
 		self::assertNull( $service->overview_one( $actor, 999999 ) );
 		self::assertRejected( fn() => $service->overview_one( Actor::user( $this->learners[0] ), $group ), 'ccap_forbidden' );
 	}

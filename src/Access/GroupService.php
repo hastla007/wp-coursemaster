@@ -250,6 +250,16 @@ final class GroupService {
 						if ( null === $db->scalar( $db->prepare( "SELECT ID FROM `{$users}` WHERE ID = %d LOCK IN SHARE MODE", $actor->user_id ) ) ) {
 							throw new CourseException( 'ccap_forbidden', 'The account no longer exists.', 403 );
 						}
+						// ID-014 on multisite: `wp_delete_user()` keeps the network account and only removes the
+						// site role (MS-R-14), between its first and second erase pass. The share lock on the
+						// role row orders this join before that removal (the second pass then erases the seat)
+						// or lets it see the removal (refused) — also when a deadlock retry repeats this unit.
+						if ( is_multisite() && ! is_super_admin( $actor->user_id ) ) {
+							$meta = $db->wpdb()->usermeta;
+							if ( null === $db->scalar( $db->prepare( "SELECT umeta_id FROM `{$meta}` WHERE user_id = %d AND meta_key = %s LOCK IN SHARE MODE", $actor->user_id, $db->wpdb()->get_blog_prefix() . 'capabilities' ) ) ) {
+								throw new CourseException( 'ccap_forbidden', 'The account is not a member of this site.', 403 );
+							}
+						}
 						$now = $db->now();
 						if ( null !== $seat ) {
 							$rows = $db->execute(
