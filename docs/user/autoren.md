@@ -140,15 +140,22 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-072 | Hinweis | Prüfungslektion verweist auf einen Regelentwurf; Lernende können die Prüfung erst nach dem Veröffentlichen der Regel ablegen | Regel veröffentlichen |
 | VAL-073 / 074 | Blocker | Bestehensregel fehlt / ungültig | Quote setzen |
 | VAL-075 | Blocker | Teilgrenze ungültig (ohne Modul, Quote außerhalb 0–100 %) oder auf ein Modul, aus dem die Prüfung nicht zieht | Teilgrenze korrigieren |
+| VAL-077 | Hinweis | Bestehensgrenze unter 50 % | prüfen |
+| VAL-078 | Blocker | Wer bei jeder Frage alle Optionen ankreuzt, besteht die Prüfung (Auswahlfragen mit nur richtigen Optionen; Befund nennt die Fragen) | Fragen korrigieren oder Bestehensgrenze erhöhen |
 | VAL-079 | Blocker | Zeitlimit außerhalb 1 s – 24 h | korrigieren |
+| VAL-080 | Warnung | Zeitlimit unter 10 Sekunden je gezogener Frage | Zeitlimit erhöhen oder bestätigen |
 | VAL-082 | Blocker | Kulanz/Toleranz außerhalb 0–600 s | korrigieren |
 | VAL-083 | Blocker | Blueprint zieht aus fremdem Modul | Modul zuordnen |
 | VAL-084 | Blocker | Blueprint mit 0 Fragen | Anzahl ≥ 1 |
 | VAL-085 | Blocker | Modul ohne auslieferbare Fragen | Fragen ergänzen |
 | VAL-086 / 087 | Blocker / Warnung | zu wenige Fragen im Pool (Nachweis- / Übungsprüfung) | Anzahl senken oder Fragen ergänzen |
+| VAL-088 | Hinweis | Pools zweier Blueprint-Module teilen sich Fragen; für das spätere Modul bleiben weniger eigene Fragen | prüfen |
 | VAL-089 | Blocker | Variante mit nicht auslieferbarer Frage | Frage ersetzen |
 | VAL-090 | Blocker | Variante leer oder mit Lücken | Positionen korrigieren |
+| VAL-091 | Blocker | Versuche = 0 oder negative Wartezeit (nur bei alten oder importierten Regeln möglich) | Versuche auf „unbegrenzt“ oder mindestens 1 setzen |
 | VAL-092 | Warnung | Fragen gehören zu keiner Teilgrenze und zählen nur für das Gesamtergebnis | Teilgrenzen ergänzen oder bestätigen |
+| VAL-095 | Warnung | Nachweisprüfung wertet Selbsteinschätzungsfragen (offene Fragen) mit | offene Fragen aus dem Pool nehmen oder bestätigen |
+| VAL-096 | Hinweis | Rückmeldung „immer“ wirkt in Prüfungen wie „nach Abgabe“ (nur bei alten oder importierten Regeln möglich) | – |
 | VAL-099 | Warnung | Pool eines Blueprint-Moduls enthält (fast) nur Karteikarten; Karteikarten kommen nie in Prüfungen | bewertbare Fragen ergänzen |
 | VAL-100 | Blocker | importierte Inhalte im Pflichtpfad mit ungeklärten Rechten (werden Lernenden nicht gezeigt) | Rechte freigeben (Import content › Rights & release) |
 | VAL-101 | Warnung | wie VAL-100, aber außerhalb des Pflichtpfads; Lernende sehen „Media not available“ | Rechte freigeben oder bestätigen |

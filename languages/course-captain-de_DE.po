@@ -16466,3 +16466,37 @@ msgstr "Die Prüfungsregel %1$s ist außer Kraft. Wähle die aktuelle Version %2
 
 msgid "The exam rule %s is still a draft. Learners can take the exam only once the rule is published."
 msgstr "Die Prüfungsregel %s ist noch ein Entwurf. Lernende können die Prüfung erst ablegen, wenn die Regel veröffentlicht ist."
+
+#, php-format
+msgid "The pass mark of %s %% is below half."
+msgstr "Die Bestehensgrenze von %s %% liegt unter der Hälfte."
+
+#, php-format
+msgid "%1$s question in %2$s seconds: that is less than 10 seconds per question."
+msgid_plural "%1$s questions in %2$s seconds: that is less than 10 seconds per question."
+msgstr[0] "%1$s Frage in %2$s Sekunden – das sind unter 10 Sekunden pro Frage."
+msgstr[1] "%1$s Fragen in %2$s Sekunden – das sind unter 10 Sekunden pro Frage."
+
+msgid "The number of attempts must be at least 1 or unlimited."
+msgstr "Die Zahl der Versuche muss mindestens 1 sein oder unbegrenzt."
+
+msgid "The waiting time between attempts cannot be negative."
+msgstr "Die Wartezeit zwischen Versuchen darf nicht negativ sein."
+
+msgid "There are no solutions during a scored exam. “Always” acts like “after submission” here."
+msgstr "Während einer bewerteten Prüfung gibt es keine Lösungen. „Immer“ wirkt hier wie „nach Abgabe“."
+
+msgid "Anyone who ticks every option of every question passes this exam. Check questions whose options are all correct."
+msgstr "Wer bei jeder Frage alles ankreuzt, besteht diese Prüfung. Prüfe Fragen mit nur richtigen Antworten."
+
+#, php-format
+msgid "Modules %1$s and %2$s share %3$s question. %4$s remain for %2$s."
+msgid_plural "Modules %1$s and %2$s share %3$s questions. %4$s remain for %2$s."
+msgstr[0] "Die Module %1$s und %2$s teilen sich %3$s Frage. Für %2$s bleiben %4$s."
+msgstr[1] "Die Module %1$s und %2$s teilen sich %3$s Fragen. Für %2$s bleiben %4$s."
+
+#, php-format
+msgid "The pools of this evidence exam hold %s self-assessment question that counts towards the result. Remove it from the pool or acknowledge this warning."
+msgid_plural "The pools of this evidence exam hold %s self-assessment questions that count towards the result. Remove them from the pool or acknowledge this warning."
+msgstr[0] "Die Pools dieser Nachweisprüfung enthalten %s Selbsteinschätzungsfrage, die im Ergebnis mitzählt. Nimm sie aus dem Pool oder bestätige diese Warnung."
+msgstr[1] "Die Pools dieser Nachweisprüfung enthalten %s Selbsteinschätzungsfragen, die im Ergebnis mitzählen. Nimm sie aus dem Pool oder bestätige diese Warnung."

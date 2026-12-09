@@ -819,6 +819,7 @@ final class CourseValidator {
 					);
 				}
 			}
+			$this->exam_rule_checks( $course_id, (int) $id, $title, $rule );
 		}
 		$this->exam_references( $course_id );
 		$variants = $db->rows( $db->prepare( 'SELECT id, variant_no FROM `' . $db->table( 'ccap_exam_variant' ) . "` WHERE course_id = %d AND status = 'published'", $course_id ) );
@@ -1079,6 +1080,80 @@ final class CourseValidator {
 	}
 
 	/**
+	 * FU-PB-01 exam rule checks (R0-22 §1.4): VAL-077, VAL-078, VAL-080,
+	 * VAL-088, VAL-091, VAL-095 and VAL-096 on one rule.
+	 *
+	 * @param int                  $course_id Course.
+	 * @param int                  $id        Rule.
+	 * @param string               $title     Rule title.
+	 * @param array<string, mixed> $rule      Rule from {@see ExamRules::get()}.
+	 * @return void
+	 */
+	private function exam_rule_checks( int $course_id, int $id, string $title, array $rule ): void {
+		$settings = (array) $rule['settings'];
+		$sections = $this->exam_sections( $course_id, $rule );
+		$passing  = is_array( $rule['passing_rule'] ) && array() === ExamRules::validate_passing_rule( $rule['passing_rule'] ) ? $rule['passing_rule'] : null;
+		if ( null !== $passing && 2 * (int) $passing['min_ratio']['num'] < (int) $passing['min_ratio']['den'] ) {
+			$percent = intdiv( 100 * (int) $passing['min_ratio']['num'], (int) $passing['min_ratio']['den'] );
+			$this->add(
+				'VAL-077',
+				'notice',
+				'exam_rule',
+				$id,
+				$title,
+				'cc.val.exam.passing_low',
+				array( 'percent' => $percent ),
+				sprintf(
+					/* translators: %s: pass mark in percent */
+					__( 'The pass mark of %s %% is below half.', 'course-captain' ),
+					number_format_i18n( $percent )
+				),
+				'passing_rule.min_ratio'
+			);
+		}
+		if ( null !== $passing && 'variants' !== ExamRules::form_mode( $rule ) ) {
+			$this->exam_select_all( $id, $title, $passing, $sections );
+		}
+		$limit = $rule['time_limit_seconds'];
+		$drawn = array_sum( array_column( $sections, 'count' ) );
+		if ( null !== $limit && (int) $limit > 0 && (int) $limit <= 86400 && $drawn > 0 && (int) $limit < 10 * $drawn ) {
+			$this->add(
+				'VAL-080',
+				'warning',
+				'exam_rule',
+				$id,
+				$title,
+				'cc.val.exam.time_per_question',
+				array(
+					'questions' => $drawn,
+					'seconds'   => (int) $limit,
+				),
+				sprintf(
+					/* translators: 1: number of questions, 2: time limit in seconds */
+					_n( '%1$s question in %2$s seconds: that is less than 10 seconds per question.', '%1$s questions in %2$s seconds: that is less than 10 seconds per question.', $drawn, 'course-captain' ),
+					number_format_i18n( $drawn ),
+					number_format_i18n( (int) $limit )
+				),
+				'time_limit_seconds'
+			);
+		}
+		$this->exam_overlap( $id, $sections );
+		$policy = (array) ( $settings['attempt_policy'] ?? array() );
+		if ( null !== ( $policy['max_attempts'] ?? null ) && (int) $policy['max_attempts'] < 1 ) {
+			$this->add( 'VAL-091', 'blocker', 'exam_rule', $id, $title, 'cc.val.exam.attempts', array( 'field' => 'max_attempts' ), __( 'The number of attempts must be at least 1 or unlimited.', 'course-captain' ), 'settings.attempt_policy.max_attempts' );
+		}
+		if ( (int) ( $policy['cooldown_seconds'] ?? 0 ) < 0 ) {
+			$this->add( 'VAL-091', 'blocker', 'exam_rule', $id, $title, 'cc.val.exam.attempts', array( 'field' => 'cooldown_seconds' ), __( 'The waiting time between attempts cannot be negative.', 'course-captain' ), 'settings.attempt_policy.cooldown_seconds' );
+		}
+		if ( 'evidence' === ( $settings['purpose'] ?? 'evidence' ) && ! empty( $settings['open_text_in_score'] ) ) {
+			$this->exam_open_text( $course_id, $id, $title, $rule, $sections );
+		}
+		if ( 'always' === ( $settings['feedback']['feedback_visibility'] ?? null ) ) {
+			$this->add( 'VAL-096', 'notice', 'exam_rule', $id, $title, 'cc.val.exam.feedback_always', array(), __( 'There are no solutions during a scored exam. “Always” acts like “after submission” here.', 'course-captain' ), 'settings.feedback.feedback_visibility' );
+		}
+	}
+
+	/**
 	 * Questions the course's evidence exams can show (VAL-061): pools of
 	 * the blueprint modules of evidence rules plus the fixed variants.
 	 *
@@ -1207,6 +1282,199 @@ final class CourseValidator {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Blueprint sections of a rule that draw from a module of the course,
+	 * in blueprint order, with their pool (scorable, as VAL-085 counts it).
+	 *
+	 * @param int                  $course_id Course.
+	 * @param array<string, mixed> $rule      Rule.
+	 * @return list<array{module: int, count: int, points: int, pool: array<int, int>}>
+	 */
+	private function exam_sections( int $course_id, array $rule ): array {
+		$relations = new Relations( Database::current() );
+		$out       = array();
+		foreach ( (array) $rule['blueprints'] as $blueprint ) {
+			$module = (int) $blueprint['module_id'];
+			$count  = (int) $blueprint['question_count'];
+			if ( $count < 1 || ! in_array( $course_id, $relations->courses_of_module( $module ), true ) ) {
+				continue;
+			}
+			$meta  = json_decode( (string) $blueprint['rules'], true );
+			$out[] = array(
+				'module' => $module,
+				'count'  => $count,
+				'points' => max( 1, (int) ( is_array( $meta ) ? ( $meta['points'] ?? 1 ) : 1 ) ),
+				'pool'   => QuestionRepository::current()->pool_revisions( $module, true, true ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * VAL-078 (R0-08 §3.2, INV-E-008): someone who ticks every option of
+	 * every question passes. Upper bound over all draws: per section the
+	 * best `k` questions by the points that "select all" earns with the
+	 * question's scoring; only choice types earn points this way. The
+	 * parts of the rule must be reached as well.
+	 *
+	 * @param int                                                                      $id       Rule.
+	 * @param string                                                                   $title    Rule title.
+	 * @param array<string, mixed>                                                     $passing  Valid passing rule.
+	 * @param list<array{module: int, count: int, points: int, pool: array<int, int>}> $sections Sections.
+	 * @return void
+	 */
+	private function exam_select_all( int $id, string $title, array $passing, array $sections ): void {
+		$choice    = array( QuestionTypes::SINGLE, QuestionTypes::TRUE_FALSE, QuestionTypes::MULTI );
+		$revisions = QuestionRepository::current()->revisions( array_values( array_merge( array(), ...array_map( static fn( array $s ): array => array_values( $s['pool'] ), $sections ) ) ) );
+		$best      = array();
+		$max       = array();
+		$affected  = array();
+		foreach ( $sections as $section ) {
+			$scores = array();
+			foreach ( $section['pool'] as $question => $revision_id ) {
+				$revision = (array) ( $revisions[ $revision_id ] ?? array() );
+				$score    = 0;
+				if ( in_array( $revision['question_type'] ?? '', $choice, true ) ) {
+					$keys  = array_map( static fn( $a ): string => (string) ( (array) $a )['key'], (array) ( $revision['answers'] ?? array() ) );
+					$score = QuestionTypes::evaluate( $revision, $keys, array(), 1000 )->points_milli;
+				}
+				if ( $score > 0 ) {
+					$affected[] = (int) $question;
+				}
+				$scores[] = $score;
+			}
+			rsort( $scores );
+			$k = min( $section['count'], count( $scores ) );
+			if ( 0 === $k ) {
+				continue;
+			}
+			$best[ $section['module'] ] = array_sum( array_slice( $scores, 0, $k ) ) * $section['points'];
+			$max[ $section['module'] ]  = $k * 1000 * $section['points'];
+		}
+		if ( array() === $max || array() === $affected || ! self::ratio_reached( array_sum( $best ), array_sum( $max ), $passing['min_ratio'] ) ) {
+			return;
+		}
+		foreach ( ExamRules::parts( $passing ) as $part ) {
+			$in = array_flip( $part['sections'] );
+			if ( array() !== array_intersect_key( $max, $in ) && ! self::ratio_reached( array_sum( array_intersect_key( $best, $in ) ), array_sum( array_intersect_key( $max, $in ) ), $part['min_ratio'] ) ) {
+				return;
+			}
+		}
+		$affected = array_values( array_unique( $affected ) );
+		sort( $affected );
+		$this->add( 'VAL-078', 'blocker', 'exam_rule', $id, $title, 'cc.val.exam.select_all_passes', array( 'questions' => $affected ), __( 'Anyone who ticks every option of every question passes this exam. Check questions whose options are all correct.', 'course-captain' ), 'passing_rule.min_ratio' );
+	}
+
+	/**
+	 * Whether `points / max` reaches `num / den` (integers, R0-08 §4.1).
+	 *
+	 * @param int                $points Points.
+	 * @param int                $max    Maximum.
+	 * @param array<string, int> $ratio  `num`, `den`.
+	 * @return bool
+	 */
+	private static function ratio_reached( int $points, int $max, array $ratio ): bool {
+		return $max > 0 && $points * (int) $ratio['den'] >= (int) $ratio['num'] * $max;
+	}
+
+	/**
+	 * VAL-088: pools of two sections overlap. Counted with the questions of
+	 * earlier sections excluded, in section order (ES:237-252).
+	 *
+	 * @param int                                                                      $id       Rule.
+	 * @param list<array{module: int, count: int, points: int, pool: array<int, int>}> $sections Sections.
+	 * @return void
+	 */
+	private function exam_overlap( int $id, array $sections ): void {
+		foreach ( $sections as $b => $later ) {
+			$earlier = array_slice( $sections, 0, $b );
+			if ( array() === $earlier ) {
+				continue;
+			}
+			$left = count( array_diff_key( $later['pool'], ...array_map( static fn( array $s ): array => $s['pool'], $earlier ) ) );
+			foreach ( $earlier as $first ) {
+				$shared = count( array_intersect_key( $first['pool'], $later['pool'] ) );
+				if ( 0 === $shared ) {
+					continue;
+				}
+				$a = wp_strip_all_tags( (string) get_the_title( $first['module'] ) );
+				$c = wp_strip_all_tags( (string) get_the_title( $later['module'] ) );
+				$this->add(
+					'VAL-088',
+					'notice',
+					'blueprint',
+					$later['module'],
+					$c,
+					'cc.val.exam.pool_overlap',
+					array(
+						'module'    => $first['module'],
+						'remaining' => $left,
+						'rule'      => $id,
+						'shared'    => $shared,
+					),
+					sprintf(
+						/* translators: 1: first module, 2: second module, 3: shared questions, 4: questions left for the second module */
+						_n( 'Modules %1$s and %2$s share %3$s question. %4$s remain for %2$s.', 'Modules %1$s and %2$s share %3$s questions. %4$s remain for %2$s.', $shared, 'course-captain' ),
+						$a,
+						$c,
+						number_format_i18n( $shared ),
+						number_format_i18n( $left )
+					)
+				);
+			}
+		}
+	}
+
+	/**
+	 * VAL-095 (R0-08 §3.3): an evidence exam scores self-assessment
+	 * questions (`open_text` with `open_text_in_score`). Looks at the
+	 * blueprint pools and, unless the rule draws only at random, at the
+	 * published fixed variants of the course.
+	 *
+	 * @param int                                                                      $course_id Course.
+	 * @param int                                                                      $id        Rule.
+	 * @param string                                                                   $title     Rule title.
+	 * @param array<string, mixed>                                                     $rule      Rule.
+	 * @param list<array{module: int, count: int, points: int, pool: array<int, int>}> $sections  Sections.
+	 * @return void
+	 */
+	private function exam_open_text( int $course_id, int $id, string $title, array $rule, array $sections ): void {
+		$current = array();
+		foreach ( $sections as $section ) {
+			$current += $section['pool'];
+		}
+		if ( 'random' !== ExamRules::form_mode( $rule ) ) {
+			$db = Database::current();
+			foreach ( $db->rows( $db->prepare( 'SELECT q.id, q.current_revision_id FROM `' . $db->table( 'ccap_exam_variant_question' ) . '` v JOIN `' . $db->table( 'ccap_exam_variant' ) . '` e ON e.id = v.variant_id JOIN `' . $db->table( 'ccap_question' ) . "` q ON q.id = v.question_id WHERE e.course_id = %d AND e.status = 'published'", $course_id ) ) as $row ) {
+				$current[ (int) $row['id'] ] = (int) $row['current_revision_id'];
+			}
+		}
+		$open = 0;
+		foreach ( QuestionRepository::current()->revisions( array_values( $current ) ) as $revision ) {
+			if ( QuestionTypes::OPEN_TEXT === ( $revision['question_type'] ?? '' ) ) {
+				++$open;
+			}
+		}
+		if ( 0 === $open ) {
+			return;
+		}
+		$this->add(
+			'VAL-095',
+			'warning',
+			'exam_rule',
+			$id,
+			$title,
+			'cc.val.exam.open_text_scored',
+			array( 'questions' => $open ),
+			sprintf(
+				/* translators: %s: number of self-assessment questions */
+				_n( 'The pools of this evidence exam hold %s self-assessment question that counts towards the result. Remove it from the pool or acknowledge this warning.', 'The pools of this evidence exam hold %s self-assessment questions that count towards the result. Remove them from the pool or acknowledge this warning.', $open, 'course-captain' ),
+				number_format_i18n( $open )
+			),
+			'settings.open_text_in_score'
+		);
 	}
 
 	/**
