@@ -16500,3 +16500,29 @@ msgid "The pools of this evidence exam hold %s self-assessment question that cou
 msgid_plural "The pools of this evidence exam hold %s self-assessment questions that count towards the result. Remove them from the pool or acknowledge this warning."
 msgstr[0] "Die Pools dieser Nachweisprüfung enthalten %s Selbsteinschätzungsfrage, die im Ergebnis mitzählt. Nehmen Sie sie aus dem Pool oder bestätigen Sie diese Warnung."
 msgstr[1] "Die Pools dieser Nachweisprüfung enthalten %s Selbsteinschätzungsfragen, die im Ergebnis mitzählen. Nehmen Sie sie aus dem Pool oder bestätigen Sie diese Warnung."
+
+msgid "The validity must be between 1 day and 10 years, or unlimited."
+msgstr "Die Gültigkeit muss zwischen 1 Tag und 10 Jahren liegen oder unbegrenzt sein."
+
+msgid "Nobody can receive a certificate with the exam \"%s\": it can only run shortened or cannot start at all. Fix the exam first."
+msgstr "Mit der Prüfung „%s“ kann niemand ein Zertifikat erhalten: Sie kann nur verkürzt oder gar nicht laufen. Korrigieren Sie zuerst die Prüfung."
+
+msgid "The certificate names the objective \"%s\", but no question of the exam checks it. Tag a question of the exam with this competency or remove the objective."
+msgstr "Das Zertifikat nennt das Lernziel „%s“, aber keine Frage der Prüfung weist es nach. Versehen Sie eine Frage der Prüfung mit dieser Kompetenz oder entfernen Sie das Lernziel."
+
+msgid "Certificates are issued automatically, but the course has no required activity: the certificate would be issued without any achievement. Mark a module with content as required."
+msgstr "Zertifikate werden automatisch ausgestellt, aber der Kurs hat keine Pflicht-Activity: Das Zertifikat würde ohne jede Leistung ausgestellt. Markieren Sie ein Modul mit Inhalt als Pflicht."
+
+msgid "The certificate only confirms that the content was worked through, not that anything was checked: the required path has no graded activity (quiz, exam or assignment)."
+msgstr "Das Zertifikat bestätigt nur, dass Inhalte bearbeitet wurden, nicht dass etwas geprüft wurde: Im Pflichtpfad gibt es keine bewertete Activity (Quiz, Prüfung oder Aufgabe)."
+
+msgid "The certificate names no issuer. Enter the name of your organisation in the certificate template or give the website a title."
+msgstr "Auf dem Zertifikat steht kein Aussteller. Tragen Sie den Namen Ihrer Organisation in der Zertifikatsvorlage ein oder geben Sie der Website einen Titel."
+
+msgid "The captions file \"%s\" is not a valid WebVTT file. Learners may see no captions. Upload the file again in WebVTT format."
+msgstr "Die Untertiteldatei „%s“ ist keine gültige WebVTT-Datei. Lernende sehen dann womöglich keine Untertitel. Laden Sie die Datei im WebVTT-Format neu hoch."
+
+msgid "Option %s has no text. Learners, also with a screen reader, cannot tell what it means. Enter a text for the option."
+msgid_plural "Options %s have no text. Learners, also with a screen reader, cannot tell what they mean. Enter a text for each option."
+msgstr[0] "Option %s hat keinen Text. Lernende, auch mit Screenreader, erkennen nicht, was sie bedeutet. Tragen Sie einen Text für die Option ein."
+msgstr[1] "Die Optionen %s haben keinen Text. Lernende, auch mit Screenreader, erkennen nicht, was sie bedeuten. Tragen Sie für jede Option einen Text ein."

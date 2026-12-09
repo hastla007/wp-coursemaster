@@ -165,14 +165,22 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-105 | Warnung | Lizenz verlangt eine Namensnennung, die fehlt | Namensnennung ergänzen |
 | VAL-120 | Blocker | Voraussetzungen bilden einen Zyklus | Zyklus auflösen |
 | VAL-121 / 127 | Blocker | Voraussetzung zeigt auf fehlende Activity / auf Objekt außerhalb des Kurses | Verweis korrigieren |
+| VAL-131 | Blocker | Zertifikate werden automatisch ausgestellt (`certificates.auto_issue`), aber eine Nachweisprüfung kann nur verkürzt oder gar nicht laufen | Prüfung korrigieren (Pool, Blueprint, Bestehensregel) |
+| VAL-132 | Blocker | automatische Zertifikate, aber keine Pflicht-Activity: das Zertifikat käme ohne jede Leistung | Pflichtmodul mit Inhalt anlegen |
+| VAL-133 | Warnung | automatische Zertifikate, aber im Pflichtpfad keine bewertete Activity (Quiz, Prüfung, Aufgabe) | bewertete Activity aufnehmen oder bestätigen |
+| VAL-134 | Warnung | automatische Zertifikate; die Prüfung bescheinigt ein Lernziel (`certifies_objectives`), das keine Frage ihres Pools als Kompetenz trägt | Frage mit `competency:`-Tag ergänzen oder Lernziel entfernen |
+| VAL-136 | Blocker | Gültigkeit der Kompetenz (`competency_validity_days`) außerhalb 1 Tag – 10 Jahre | Wert korrigieren oder leer lassen (unbegrenzt) |
+| VAL-137 | Warnung | Zertifikat ohne Aussteller: Vorlage ohne Organisationsnamen und Website ohne Titel | Aussteller in der Zertifikatsvorlage oder Website-Titel eintragen |
 | VAL-140 | Blocker | Bilder in Kurs, Modul oder Lektion ohne Alternativtext | Alternativtext eintragen (oder als dekorativ markieren) |
 | VAL-141 | Blocker | Fragebild, ohne das die Frage nicht lösbar ist, ohne Beschreibung („dekorativ“ reicht nicht) | Alternativtext eintragen |
 | VAL-142 | Hinweis / Blocker | Video ohne Untertitel (Blocker mit `display.require_captions`); bei Videodiensten nur Hinweis, Untertitel dort einschalten | WebVTT-Datei ergänzen |
+| VAL-143 | Warnung | Untertiteldatei einer Lektion ist kein gültiges WebVTT (keine Kopfzeile `WEBVTT` oder kein Zeitstempel `-->`) | Datei im WebVTT-Format neu hochladen |
 | VAL-144 | Hinweis / Blocker | Videolektion ohne Transkript (Blocker mit `display.require_transcripts`) | Transkript als Text oder Link eintragen |
+| VAL-145 | Warnung | Antwortoption einer Auswahlfrage ohne Text (leer oder nur ein Bild) | Text für die Option eintragen |
 
 Jeder Befund im Kasten *Publish revision* hat einen Link zum betroffenen Objekt („Edit …“, bei Rechtebefunden „Check rights“). Korrekturvorschläge mit Vorschau gibt es nicht.
 
-**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), Zertifikatsregeln (VAL-130…137), Barrierefreiheit VAL-143/145. Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
+**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), die Zertifikatsregel VAL-130 (der Kurs speichert keine eigene Nachweisart, siehe `docs/r1/FU-PB-01-zertifikat-a11y.md`). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
 
 Aus den Kurs- und Strukturregeln fehlen noch VAL-005 (Katalog bei rein manuellem Zugang), VAL-009 (gleichzeitige Bearbeitung), VAL-010 (Reaktivierung mit Begründung), VAL-011 (Lernziele), VAL-022 (Pflichtmodul nur mit optionalen Lektionen) und VAL-036 (erneuter Abschluss); Gründe in `docs/r1/FU-PB-01-kurs-struktur.md`.
 
