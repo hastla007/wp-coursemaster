@@ -58,22 +58,27 @@ final class AutoUpdateDeferral {
 
 	/**
 	 * Whether a `strict` attempt runs on this site or, in a network, on any
-	 * site where this plugin is active (the updater runs once per network).
+	 * other site where this plugin is active (the updater runs once per
+	 * network).
 	 *
 	 * @param string $basename Basename of this plugin.
 	 * @return bool
 	 */
 	private static function strict_running( string $basename ): bool {
-		if ( ! is_multisite() ) {
-			return self::strict_running_here();
+		if ( self::strict_running_here() ) {
+			return true;
 		}
+		if ( ! is_multisite() ) {
+			return false;
+		}
+		$current = get_current_blog_id();
 		foreach ( get_sites(
 			array(
 				'fields' => 'ids',
 				'number' => 0,
 			)
 		) as $site ) {
-			if ( ! in_array( $basename, (array) get_blog_option( (int) $site, 'active_plugins', array() ), true ) ) {
+			if ( $current === (int) $site || ! in_array( $basename, (array) get_blog_option( (int) $site, 'active_plugins', array() ), true ) ) {
 				continue;
 			}
 			switch_to_blog( (int) $site );
@@ -91,8 +96,9 @@ final class AutoUpdateDeferral {
 
 	/**
 	 * Check of the current site; tables missing or the database busy never
-	 * block an update.
+	 * block an update. The result depends on the site switched to.
 	 *
+	 * @phpstan-impure
 	 * @return bool
 	 */
 	private static function strict_running_here(): bool {
