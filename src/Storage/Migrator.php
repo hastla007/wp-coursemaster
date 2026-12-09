@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace CourseCaptain\Storage;
 
+use CourseCaptain\Exam\MaintenanceWindow;
 use CourseCaptain\Infrastructure\Migration\MigrationRunner;
 use CourseCaptain\Kernel\CronHooks;
 use CourseCaptain\Kernel\NetworkGuard;
@@ -265,6 +266,10 @@ final class Migrator implements MigrationRunner {
 	 */
 	public function on_request(): void {
 		if ( $this->operational() ) {
+			// E-173: the first request after W1 closes a window that the migration run did not close.
+			if ( MaintenanceWindow::is_open() ) {
+				MaintenanceWindow::close( $this->db->time() );
+			}
 			return;
 		}
 		add_filter( 'rest_pre_dispatch', array( $this, 'filter_rest_maintenance' ), 5, 3 );
@@ -307,6 +312,8 @@ final class Migrator implements MigrationRunner {
 			);
 		}
 		$this->schedule();
+		// E-173 (R0-37 §3.3): log the window and the rejected writes of running exam attempts.
+		MaintenanceWindow::record( $request->get_route(), $this->db->time() );
 		return new WP_REST_Response(
 			array(
 				'code'    => 'ccap_maintenance',
@@ -536,6 +543,10 @@ final class Migrator implements MigrationRunner {
 				delete_option( self::BOOTSTRAP_LOCK );
 			}
 			$lock->release();
+			// E-173: end of the maintenance window once the schema is current again (also after an early return).
+			if ( MaintenanceWindow::is_open() && $this->operational() ) {
+				MaintenanceWindow::close( $this->db->time() );
+			}
 		}
 		return $result;
 	}

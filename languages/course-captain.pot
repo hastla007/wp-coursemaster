@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-09T04:10:06+00:00\n"
+"POT-Creation-Date: 2026-12-09T04:23:38+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -3203,9 +3203,9 @@ msgstr ""
 #: src/Admin/ImportScreen.php:444
 #: src/Admin/MailTextsScreen.php:430
 #: src/Admin/QuestionsScreen.php:1354
-#: src/Ops/AuditView.php:422
-#: src/Ops/AuditView.php:446
-#: src/Ops/AuditView.php:462
+#: src/Ops/AuditView.php:423
+#: src/Ops/AuditView.php:447
+#: src/Ops/AuditView.php:463
 msgid "changed"
 msgstr ""
 
@@ -4096,12 +4096,12 @@ msgid "Group invitation"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:277
-#: src/Ops/AuditView.php:145
+#: src/Ops/AuditView.php:146
 msgid "Certificate corrected"
 msgstr ""
 
 #: src/Admin/MailTextsScreen.php:278
-#: src/Ops/AuditView.php:146
+#: src/Ops/AuditView.php:147
 msgid "Certificate revoked"
 msgstr ""
 
@@ -10341,7 +10341,7 @@ msgstr ""
 msgid "Course Captain cannot be network activated. Activate it on each site individually instead. Nothing has been changed."
 msgstr ""
 
-#: src/Kernel/Plugin.php:415
+#: src/Kernel/Plugin.php:429
 msgid "Course Captain is inactive because the site does not meet its requirements:"
 msgstr ""
 
@@ -12530,7 +12530,7 @@ msgid "Assignment returned"
 msgstr ""
 
 #: src/Notification/NotificationPrefs.php:247
-#: src/Ops/AuditView.php:63
+#: src/Ops/AuditView.php:64
 msgid "Assignment graded"
 msgstr ""
 
@@ -12761,456 +12761,460 @@ msgstr ""
 msgid "Exam attempt re-evaluated"
 msgstr ""
 
-#: src/Ops/AuditView.php:64
-msgid "Assignment re-graded"
+#: src/Ops/AuditView.php:63
+msgid "Exam deadline extended after maintenance"
 msgstr ""
 
 #: src/Ops/AuditView.php:65
-msgid "Assignment returned for revision"
+msgid "Assignment re-graded"
 msgstr ""
 
 #: src/Ops/AuditView.php:66
-msgid "Assignment file opened by a grader"
+msgid "Assignment returned for revision"
 msgstr ""
 
 #: src/Ops/AuditView.php:67
-msgid "Settings saved"
+msgid "Assignment file opened by a grader"
 msgstr ""
 
 #: src/Ops/AuditView.php:68
-msgid "Settings reset"
+msgid "Settings saved"
 msgstr ""
 
 #: src/Ops/AuditView.php:69
-msgid "Setting locked for all courses"
+msgid "Settings reset"
 msgstr ""
 
 #: src/Ops/AuditView.php:70
-msgid "Setting lock removed"
+msgid "Setting locked for all courses"
 msgstr ""
 
 #: src/Ops/AuditView.php:71
-msgid "Course and exam overrides reset to inherit"
+msgid "Setting lock removed"
 msgstr ""
 
 #: src/Ops/AuditView.php:72
-msgid "Settings exported"
+msgid "Course and exam overrides reset to inherit"
 msgstr ""
 
 #: src/Ops/AuditView.php:73
-msgid "Audit log exported"
+msgid "Settings exported"
 msgstr ""
 
 #: src/Ops/AuditView.php:74
-msgid "Course settings saved"
+msgid "Audit log exported"
 msgstr ""
 
 #: src/Ops/AuditView.php:75
-msgid "Course settings reset to the defaults"
+msgid "Course settings saved"
 msgstr ""
 
 #: src/Ops/AuditView.php:76
-msgid "Settings imported"
+msgid "Course settings reset to the defaults"
 msgstr ""
 
 #: src/Ops/AuditView.php:77
-msgid "Country profile suggestions applied"
+msgid "Settings imported"
 msgstr ""
 
 #: src/Ops/AuditView.php:78
-msgid "Role permissions changed"
+msgid "Country profile suggestions applied"
 msgstr ""
 
 #: src/Ops/AuditView.php:79
-msgid "Data request processed automatically"
+msgid "Role permissions changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:80
-msgid "Data request filed by the person"
+msgid "Data request processed automatically"
 msgstr ""
 
 #: src/Ops/AuditView.php:81
-msgid "Event delivery replayed"
+msgid "Data request filed by the person"
 msgstr ""
 
 #: src/Ops/AuditView.php:82
-msgid "Import approved"
+msgid "Event delivery replayed"
 msgstr ""
 
 #: src/Ops/AuditView.php:83
-msgid "Import conflict: package version taken over"
+msgid "Import approved"
 msgstr ""
 
 #: src/Ops/AuditView.php:84
-msgid "Import published"
+msgid "Import conflict: package version taken over"
 msgstr ""
 
 #: src/Ops/AuditView.php:85
-msgid "Import rollback started"
+msgid "Import published"
 msgstr ""
 
 #: src/Ops/AuditView.php:86
-msgid "Import resumed"
+msgid "Import rollback started"
 msgstr ""
 
 #: src/Ops/AuditView.php:87
-msgid "Import resumed automatically"
+msgid "Import resumed"
 msgstr ""
 
 #: src/Ops/AuditView.php:88
-msgid "Import cancellation requested"
+msgid "Import resumed automatically"
 msgstr ""
 
 #: src/Ops/AuditView.php:89
-msgid "Import stopped: too many failed objects"
+msgid "Import cancellation requested"
 msgstr ""
 
 #: src/Ops/AuditView.php:90
-msgid "Imported course held back by the course check"
+msgid "Import stopped: too many failed objects"
 msgstr ""
 
 #: src/Ops/AuditView.php:91
-msgid "Import discarded"
+msgid "Imported course held back by the course check"
 msgstr ""
 
 #: src/Ops/AuditView.php:92
-msgid "Import report exported"
+msgid "Import discarded"
 msgstr ""
 
 #: src/Ops/AuditView.php:93
-msgid "Import package downloaded from a link"
+msgid "Import report exported"
 msgstr ""
 
 #: src/Ops/AuditView.php:94
-msgid "Rights status of a content item changed"
+msgid "Import package downloaded from a link"
 msgstr ""
 
 #: src/Ops/AuditView.php:95
-msgid "Unclear rights of an import released"
+msgid "Rights status of a content item changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:96
-msgid "Disallowed legacy media files moved to the quarantine"
+msgid "Unclear rights of an import released"
 msgstr ""
 
 #: src/Ops/AuditView.php:97
-msgid "Website hardening state changed"
+msgid "Disallowed legacy media files moved to the quarantine"
 msgstr ""
 
 #: src/Ops/AuditView.php:98
-msgid "Website hardening switched off by constant"
+msgid "Website hardening state changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:99
-msgid "Maintenance action"
+msgid "Website hardening switched off by constant"
 msgstr ""
 
 #: src/Ops/AuditView.php:100
-msgid "Personal data erased"
+msgid "Maintenance action"
 msgstr ""
 
 #: src/Ops/AuditView.php:101
-msgid "Retention applied"
+msgid "Personal data erased"
 msgstr ""
 
 #: src/Ops/AuditView.php:102
-msgid "Old audit entries removed"
+msgid "Retention applied"
 msgstr ""
 
 #: src/Ops/AuditView.php:103
-msgid "Audit chain re-sealed with pseudonyms"
+msgid "Old audit entries removed"
 msgstr ""
 
 #: src/Ops/AuditView.php:104
-msgid "Maintenance task failed"
+msgid "Audit chain re-sealed with pseudonyms"
 msgstr ""
 
 #: src/Ops/AuditView.php:105
-msgid "Mail template saved"
+msgid "Maintenance task failed"
 msgstr ""
 
 #: src/Ops/AuditView.php:106
-msgid "Built-in mail text restored"
+msgid "Mail template saved"
 msgstr ""
 
 #: src/Ops/AuditView.php:107
-msgid "Mail texts imported"
+msgid "Built-in mail text restored"
 msgstr ""
 
 #: src/Ops/AuditView.php:108
-msgid "Notification opt-out changed"
+msgid "Mail texts imported"
 msgstr ""
 
 #: src/Ops/AuditView.php:109
-msgid "Notification sent again"
+msgid "Notification opt-out changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:110
-msgid "Group invitation sent again"
+msgid "Notification sent again"
 msgstr ""
 
 #: src/Ops/AuditView.php:111
-msgid "Held notifications released"
+msgid "Group invitation sent again"
 msgstr ""
 
 #: src/Ops/AuditView.php:112
-msgid "Held notifications discarded"
+msgid "Held notifications released"
 msgstr ""
 
 #: src/Ops/AuditView.php:113
-msgid "Course revision published"
+msgid "Held notifications discarded"
 msgstr ""
 
 #: src/Ops/AuditView.php:114
-msgid "Enrollment of a course closed"
+msgid "Course revision published"
 msgstr ""
 
 #: src/Ops/AuditView.php:115
-msgid "Enrollment of a course reopened"
+msgid "Enrollment of a course closed"
 msgstr ""
 
 #: src/Ops/AuditView.php:116
-msgid "Course duplicated as a draft"
+msgid "Enrollment of a course reopened"
 msgstr ""
 
 #: src/Ops/AuditView.php:117
-msgid "Course created from a template"
+msgid "Course duplicated as a draft"
 msgstr ""
 
 #: src/Ops/AuditView.php:118
-msgid "Progress report exported as CSV"
+msgid "Course created from a template"
 msgstr ""
 
 #: src/Ops/AuditView.php:119
-msgid "Question saved"
+msgid "Progress report exported as CSV"
 msgstr ""
 
 #: src/Ops/AuditView.php:120
-msgid "Question published"
+msgid "Question saved"
 msgstr ""
 
 #: src/Ops/AuditView.php:121
-msgid "Question archived"
+msgid "Question published"
 msgstr ""
 
 #: src/Ops/AuditView.php:122
-msgid "Questions of a module changed"
+msgid "Question archived"
 msgstr ""
 
 #: src/Ops/AuditView.php:123
-msgid "Exam saved"
+msgid "Questions of a module changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:124
-msgid "Exam published"
+msgid "Exam saved"
 msgstr ""
 
 #: src/Ops/AuditView.php:125
-msgid "Fixed exam form saved"
+msgid "Exam published"
 msgstr ""
 
 #: src/Ops/AuditView.php:126
-msgid "Fixed exam form frozen"
+msgid "Fixed exam form saved"
 msgstr ""
 
 #: src/Ops/AuditView.php:127
-msgid "Fixed exam form retired"
+msgid "Fixed exam form frozen"
 msgstr ""
 
 #: src/Ops/AuditView.php:128
-msgid "Question type changed (new version)"
+msgid "Fixed exam form retired"
 msgstr ""
 
 #: src/Ops/AuditView.php:129
-msgid "Course exported as a package"
+msgid "Question type changed (new version)"
 msgstr ""
 
 #: src/Ops/AuditView.php:130
-msgid "Course exported with foreign content"
+msgid "Course exported as a package"
 msgstr ""
 
 #: src/Ops/AuditView.php:131
-msgid "Rights information of a course changed"
+msgid "Course exported with foreign content"
 msgstr ""
 
 #: src/Ops/AuditView.php:132
-msgid "Unclear rights of a course released"
+msgid "Rights information of a course changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:133
-msgid "Access ended manually"
+msgid "Unclear rights of a course released"
 msgstr ""
 
 #: src/Ops/AuditView.php:134
-msgid "Access suspended manually"
+msgid "Access ended manually"
 msgstr ""
 
 #: src/Ops/AuditView.php:135
-msgid "Access resumed manually"
+msgid "Access suspended manually"
 msgstr ""
 
 #: src/Ops/AuditView.php:136
-msgid "Access rule of a course changed"
+msgid "Access resumed manually"
 msgstr ""
 
 #: src/Ops/AuditView.php:137
-msgid "Added to a course team"
+msgid "Access rule of a course changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:138
-msgid "Removed from a course team"
+msgid "Added to a course team"
 msgstr ""
 
 #: src/Ops/AuditView.php:139
-msgid "Question tags changed"
+msgid "Removed from a course team"
 msgstr ""
 
 #: src/Ops/AuditView.php:140
-msgid "Question duplicated"
+msgid "Question tags changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:141
-msgid "Older question version restored as draft"
+msgid "Question duplicated"
 msgstr ""
 
 #: src/Ops/AuditView.php:142
-msgid "Questions of a lesson changed"
+msgid "Older question version restored as draft"
 msgstr ""
 
 #: src/Ops/AuditView.php:143
-msgid "Order of the lessons of a module changed"
+msgid "Questions of a lesson changed"
 msgstr ""
 
 #: src/Ops/AuditView.php:144
+msgid "Order of the lessons of a module changed"
+msgstr ""
+
+#: src/Ops/AuditView.php:145
 msgid "Certificate issued manually"
 msgstr ""
 
-#: src/Ops/AuditView.php:147
+#: src/Ops/AuditView.php:148
 msgid "Certificate list exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:148
+#: src/Ops/AuditView.php:149
 msgid "Certificate needs review after re-evaluation"
 msgstr ""
 
-#: src/Ops/AuditView.php:149
+#: src/Ops/AuditView.php:150
 msgid "Job retried"
 msgstr ""
 
-#: src/Ops/AuditView.php:150
+#: src/Ops/AuditView.php:151
 msgid "Dead letters discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:151
+#: src/Ops/AuditView.php:152
 msgid "Cache emptied"
 msgstr ""
 
-#: src/Ops/AuditView.php:152
+#: src/Ops/AuditView.php:153
 msgid "Diagnostics package exported"
 msgstr ""
 
-#: src/Ops/AuditView.php:153
+#: src/Ops/AuditView.php:154
 msgid "Connector enabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:154
+#: src/Ops/AuditView.php:155
 msgid "Connector disabled"
 msgstr ""
 
-#: src/Ops/AuditView.php:155
+#: src/Ops/AuditView.php:156
 msgid "Connector took over a Course Captain flow"
 msgstr ""
 
-#: src/Ops/AuditView.php:156
+#: src/Ops/AuditView.php:157
 msgid "Connector settings changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:157
+#: src/Ops/AuditView.php:158
 msgid "Flow takeover by a connector ended"
 msgstr ""
 
-#: src/Ops/AuditView.php:158
+#: src/Ops/AuditView.php:159
 msgid "Connector state changed"
 msgstr ""
 
-#: src/Ops/AuditView.php:159
+#: src/Ops/AuditView.php:160
 msgid "Connector connection tested"
 msgstr ""
 
-#: src/Ops/AuditView.php:160
+#: src/Ops/AuditView.php:161
 msgid "Connector delivery paused"
 msgstr ""
 
-#: src/Ops/AuditView.php:161
+#: src/Ops/AuditView.php:162
 msgid "Connector delivery resumed"
 msgstr ""
 
-#: src/Ops/AuditView.php:162
+#: src/Ops/AuditView.php:163
 msgid "Connector events retried"
 msgstr ""
 
-#: src/Ops/AuditView.php:163
+#: src/Ops/AuditView.php:164
 msgid "Connector events discarded"
 msgstr ""
 
-#: src/Ops/AuditView.php:164
+#: src/Ops/AuditView.php:165
 msgid "Connector source reconciled"
 msgstr ""
 
-#: src/Ops/AuditView.php:165
+#: src/Ops/AuditView.php:166
 msgid "Connector events replayed"
 msgstr ""
 
-#: src/Ops/AuditView.php:166
+#: src/Ops/AuditView.php:167
 msgid "Site identity confirmed after restore, move or copy"
 msgstr ""
 
-#: src/Ops/AuditView.php:167
+#: src/Ops/AuditView.php:168
 msgid "Protected folders moved"
 msgstr ""
 
-#: src/Ops/AuditView.php:168
+#: src/Ops/AuditView.php:169
 msgid "Moving the protected folders failed"
 msgstr ""
 
-#: src/Ops/AuditView.php:227
-#: src/Ops/AuditView.php:403
+#: src/Ops/AuditView.php:228
+#: src/Ops/AuditView.php:404
 msgid "Deleted user"
 msgstr ""
 
-#: src/Ops/AuditView.php:227
-#: src/Ops/AuditView.php:403
+#: src/Ops/AuditView.php:228
+#: src/Ops/AuditView.php:404
 msgid "System"
 msgstr ""
 
-#: src/Ops/AuditView.php:422
-#: src/Ops/AuditView.php:430
-#: src/Ops/AuditView.php:462
+#: src/Ops/AuditView.php:423
+#: src/Ops/AuditView.php:431
+#: src/Ops/AuditView.php:463
 msgid "(not shown)"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:432
-#: src/Ops/AuditView.php:435
+#: src/Ops/AuditView.php:433
+#: src/Ops/AuditView.php:436
 msgid "not locked"
 msgstr ""
 
 #. translators: 1: locked value, 2: reason
-#: src/Ops/AuditView.php:432
+#: src/Ops/AuditView.php:433
 #, php-format
 msgid "locked to %1$s (%2$s)"
 msgstr ""
 
-#: src/Ops/AuditView.php:435
+#: src/Ops/AuditView.php:436
 msgid "locked"
 msgstr ""
 
-#: src/Ops/AuditView.php:438
-#: src/Ops/AuditView.php:446
+#: src/Ops/AuditView.php:439
+#: src/Ops/AuditView.php:447
 msgid "inherit"
 msgstr ""
 
-#: src/Ops/AuditView.php:446
+#: src/Ops/AuditView.php:447
 msgid "(own value of the course)"
 msgstr ""
 
@@ -16750,11 +16754,11 @@ msgstr ""
 msgid "Invalid identifier."
 msgstr ""
 
-#: src/Storage/Migrator.php:300
+#: src/Storage/Migrator.php:305
 msgid "Course Captain is in maintenance mode: the database belongs to a newer plugin version. Changes are not possible until that version is installed again."
 msgstr ""
 
-#: src/Storage/Migrator.php:313
+#: src/Storage/Migrator.php:320
 msgid "Course Captain is updating its database. Please try again in a few seconds."
 msgstr ""
 

@@ -99,7 +99,8 @@ R-A (Downgrade gefahrlos) / R-B (Downgrade nur mit Backup) / R-C (kein Downgrade
 
 ## Vor dem Update
 - Backup von Datenbank und `uploads/course-captain` anlegen.
-- Während strenger Prüfungen nicht aktualisieren.
+- Während strenger Prüfungen nicht von Hand aktualisieren. Automatische Updates von Course Captain werden aufgeschoben, solange Versuche im Zeitmodus „streng“ laufen, höchstens 24 Stunden.
+- Läuft während einer Datenbankmigration ein Prüfungsversuch, dessen Frist in das Wartungsfenster fällt und dessen Antworten abgewiesen wurden, endet seine Frist 120 Sekunden nach dem Wartungsfenster (höchstens 30 Minuten Verlängerung, im Protokoll vermerkt).
 
 ## Prüfung der Signatur
 sha256sum -c SHA256SUMS
@@ -110,4 +111,4 @@ gh attestation verify course-captain-<version>.zip --repo <owner>/<repo>
 - <Liste>
 ```
 
-Hinweis: Das Aufschieben automatischer Updates während strenger Prüfungen (E-174) und die Fristverlängerung nach einer Migration während eines Versuchs (E-173) sind nicht umgesetzt (offene Aufgabe FU-PB-02 in der TODO). Bis dahin gehört der Satz „automatische Updates werden aufgeschoben“ nicht in Release-Notes.
+Hinweis: Das Aufschieben automatischer Updates während strenger Prüfungen (E-174, Filter `auto_update_plugin`) und die Fristverlängerung nach einer Migration während eines Versuchs (E-173) sind umgesetzt (FU-PB-02, Tests MIG-015/MIG-027). Manuelle Updates werden nie aufgeschoben; deshalb bleibt der Satz „Während strenger Prüfungen nicht von Hand aktualisieren“ in der Vorlage. In einem Netzwerk zählen laufende Versuche aller Websites, auf denen das Plugin aktiv ist.

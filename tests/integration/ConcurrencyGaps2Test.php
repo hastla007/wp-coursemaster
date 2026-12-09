@@ -364,7 +364,7 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 			'src/Course/CourseStaff.php'             => array( 2, 'review: full UNIQUE course_user_role (course_id,user_id,role,group_id); row by PK + course_id' ),
 			'src/Event/AuditLog.php'                 => array( 2, 'review: audit chain lock (PB-RV1-01): anchor row by its full primary key name (insert only when missing), then the newest row of the epoch (prefix of chain_epoch, ORDER BY … LIMIT 1); serialises audit writers until commit' ),
 			'src/Exam/ExamRules.php'                 => array( 1, 'review: MAX(variant_no) by course_id (prefix of course_variant)' ),
-			'src/Exam/ExamSessions.php'              => array( 4, 'pk' ),
+			'src/Exam/ExamSessions.php'              => array( 5, 'pk' ),
 			'src/Import/ImportRunner.php'            => array( 1, 'pk' ),
 			'src/Learning/Flashcards.php'            => array( 1, 'review: full unique key user_question after INSERT IGNORE (R-2)' ),
 			'src/Learning/Notes.php'                 => array( 1, 'review: rows of one user (prefix of user_lesson) to keep the note limits exact; gap-lock deadlocks are retried (NFR-011)' ),

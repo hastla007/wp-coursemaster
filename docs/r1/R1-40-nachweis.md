@@ -79,7 +79,7 @@ phpcs 0 Fehler (1 bekannte Warnung `ImportTest.php:318`) · PHPStan L8 0 · Unit
 |---|---|---|
 | O-1 | P4-Datenschritte, Contract P6 (MIG-018, E-172, `--allow-contract`), Verify-`reopen` beim Re-Upgrade (MIG-019); Downgrade MIG-019 (b)(c) mit `newer_compatible`/`newer` seit 30.11.2026 umgesetzt (E-520, R0-37 §6.2 „Umsetzung“) | sobald es Schritte gibt (frühestens Schema 1.1/1.2) |
 | O-2 | CLI `--dry-run` (MIG-022 voll), `--step`, `--all-sites`/`--parallel` (MIG-020 Massenlauf, Netzwerkaktivierungs-Teil liegt in MS-001/MS-002) | R1-28 / R1-24 |
-| O-3 | Fristverlängerung E-173 und Prüfungs-Endpunkte in W1 (MIG-015), Auto-Update-Aufschub E-174 (MIG-027), Overdue-Fallback mit 30 parallelen Frontend-Requests (MIG-014; Entscheidung bereits durch Unit-Tests der Entscheidungsfunktion belegt) | R1-08/R1-20, R1-23 |
+| O-3 | Fristverlängerung E-173 und Prüfungs-Endpunkte in W1 (MIG-015), Auto-Update-Aufschub E-174 (MIG-027), Overdue-Fallback mit 30 parallelen Frontend-Requests (MIG-014; Entscheidung bereits durch Unit-Tests der Entscheidungsfunktion belegt). **Nachtrag 09.12.2026 (FU-PB-02):** E-173 (`MaintenanceWindow`, `ExamSessions::extend_after_maintenance()`, MIG-015) und E-174 (`AutoUpdateDeferral`, MIG-027) umgesetzt, Tests in `tests/integration/MigrationDuringExamTest.php`; MIG-014 bleibt offen | R1-08/R1-20, R1-23 |
 | O-4 | K-2-Smoke-Suite „Code N+1 gegen Schema N“ (MIG-016), CI-Prüfsummenliste (MIG-023 CI-Teil) | sobald eine zweite Schemaversion existiert |
 | O-5 | `ccap_task_continue`-Ketten in W1: nicht pausiert, weil ein übersprungenes Ereignis die Kette beenden würde; Admin-Hinweise W1/W2 und Knopf „Jetzt erneut versuchen“ | R1-38 |
 

@@ -44,6 +44,12 @@ final class ExamSessions {
 	/** Default of `exams.starts_per_hour` (SET-CC-13); the effective value comes from BusinessRules. */
 	public const START_LIMIT_HOUR = 40;
 
+	/** E-173: seconds after the end of a maintenance window. */
+	public const MAINTENANCE_SLACK = 120;
+
+	/** E-173: largest deadline extension after a maintenance window (30 min). */
+	public const MAINTENANCE_MAX_EXTENSION = 1800;
+
 	/**
 	 * Clock override (tests).
 	 *
@@ -485,6 +491,80 @@ final class ExamSessions {
 			}
 		}
 		return $count;
+	}
+
+	/**
+	 * E-173 (R0-37 §3.3 / D37-3, MIG-015): after a maintenance window
+	 * (W1) the deadline of a running attempt becomes window end + 120 s,
+	 * extended by at most 30 min, when its deadline fell into the window
+	 * (deadline ≤ window end) and one of its writes was rejected while it
+	 * would still have been accepted (before deadline + grace). The snapshot
+	 * and its hash stay unchanged (R0-28 SN-2); each extension is an audit
+	 * entry `attempt_deadline_extended` with old and new deadline.
+	 *
+	 * @param int             $start    Window start (Unix time).
+	 * @param int             $end      Window end (Unix time).
+	 * @param array<int, int> $rejected Session ID → first rejected write (Unix time).
+	 * @return int Number of extended attempts.
+	 */
+	public function extend_after_maintenance( int $start, int $end, array $rejected ): int {
+		$count = 0;
+		foreach ( $rejected as $session => $rejected_at ) {
+			$extended = $this->db->transaction(
+				function ( Database $db ) use ( $session, $rejected_at, $start, $end ): bool {
+					$table = $db->table( 'ccap_exam_session' );
+					$row   = (array) $db->row( $db->prepare( "SELECT id, uid, user_id, status, snapshot, deadline_at, row_version FROM `{$table}` WHERE id = %d FOR UPDATE", (int) $session ) );
+					if ( 'in_progress' !== ( $row['status'] ?? null ) || null === $row['deadline_at'] ) {
+						return false;
+					}
+					$snapshot = json_decode( (string) $row['snapshot'], true );
+					$grace    = is_array( $snapshot ) ? (int) ( $snapshot['timing']['grace_seconds'] ?? 5 ) : 5;
+					$deadline = (int) strtotime( $row['deadline_at'] . ' UTC' );
+					if ( $deadline > $end || (int) $rejected_at > $deadline + $grace ) {
+						return false;
+					}
+					$new = min( $end + self::MAINTENANCE_SLACK, $deadline + self::MAINTENANCE_MAX_EXTENSION );
+					if ( $new <= $deadline ) {
+						return false;
+					}
+					if ( ! $db->compare_and_swap( 'ccap_exam_session', (int) $row['id'], (int) $row['row_version'], array( 'deadline_at' => gmdate( 'Y-m-d H:i:s', $new ) ) ) ) {
+						return false;
+					}
+					AuditLog::write(
+						$db,
+						Actor::cron(),
+						'attempt_deadline_extended',
+						'exam_session',
+						(string) $row['uid'],
+						null,
+						array(
+							'decision'     => 'E-173',
+							'deadline_old' => gmdate( 'c', $deadline ),
+							'deadline_new' => gmdate( 'c', $new ),
+							'window_start' => gmdate( 'c', $start ),
+							'window_end'   => gmdate( 'c', $end ),
+						),
+						(int) $row['user_id']
+					);
+					return true;
+				}
+			);
+			if ( $extended ) {
+				++$count;
+			}
+		}
+		return $count;
+	}
+
+	/**
+	 * Whether an attempt in `strict` timer mode is running on this site
+	 * (E-174). Snapshots without a timer mode count as `strict` (default).
+	 *
+	 * @return bool
+	 */
+	public function strict_running(): bool {
+		$table = $this->db->table( 'ccap_exam_session' );
+		return null !== $this->db->scalar( "SELECT id FROM `{$table}` WHERE status = 'in_progress' AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.timing.timer_mode')), 'strict') = 'strict' LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name and a fixed JSON expression.
 	}
 
 	/**
