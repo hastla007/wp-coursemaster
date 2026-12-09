@@ -81,7 +81,7 @@ final class CourseValidator {
 		$post = get_post( $course_id );
 		$uid  = $post instanceof \WP_Post ? ( new ObjectIdentity( $db ) )->ensure( $post ) : '';
 		$hash = '';
-		foreach ( array( 'course', 'structure', 'questions', 'exams', 'prerequisites', 'media', 'rights' ) as $group ) {
+		foreach ( array( 'course', 'structure', 'questions', 'exams', 'prerequisites', 'unlock', 'media', 'media_files', 'rights' ) as $group ) {
 			try {
 				switch ( $group ) {
 					case 'course':
@@ -99,8 +99,15 @@ final class CourseValidator {
 					case 'prerequisites':
 						$self->prerequisites( $course_id );
 						break;
+					case 'unlock':
+						$self->unlock( $course_id );
+						break;
 					case 'media':
 						$self->alt_texts( $course_id, $post instanceof \WP_Post ? $post : null );
+						break;
+					case 'media_files':
+						$self->media_files( $course_id );
+						$self->external_media( $course_id );
 						break;
 					case 'rights':
 						$self->rights( $course_id );
@@ -712,6 +719,389 @@ final class CourseValidator {
 		$this->issues[ $last ]['target']['page']   = 'rights';
 		$this->issues[ $last ]['target']['course'] = $course_id;
 		$this->issues[ $last ]['target']['url']    = \CourseCaptain\Admin\RightsArea::url( $course_id );
+	}
+
+	/**
+	 * Active media of the course (FU-PB-01): media linked to the course, its
+	 * modules, published lessons and the current revisions of the pool
+	 * questions, once per medium with the first object that uses it.
+	 * `bound` = linked to content behind the access gate (module, lesson,
+	 * question), not only to the course itself (catalogue).
+	 *
+	 * @param int $course_id Course.
+	 * @return array<int, array<string, mixed>> Rows of `ccap_media` plus `bound`.
+	 */
+	private function course_media( int $course_id ): array {
+		$db      = Database::current();
+		$objects = array( array( 'course', $course_id ) );
+		foreach ( CourseStructure::current()->modules( $course_id ) as $link ) {
+			$module    = (int) $link['module_id'];
+			$objects[] = array( 'module', $module );
+			foreach ( CourseStructure::current()->lessons( $module ) as $lesson ) {
+				if ( 'publish' === $lesson->post_status ) {
+					$objects[] = array( 'lesson', (int) $lesson->ID );
+				}
+			}
+			$revisions = $db->wpdb()->get_col( $db->prepare( 'SELECT q.current_revision_id FROM `' . $db->table( 'ccap_module_question' ) . '` mq JOIN `' . $db->table( 'ccap_question' ) . "` q ON q.id = mq.question_id WHERE mq.module_id = %d AND q.status <> 'archived' AND q.current_revision_id IS NOT NULL ORDER BY q.id", $module ) );
+			foreach ( $revisions as $revision ) {
+				$objects[] = array( 'question_revision', (int) $revision );
+			}
+		}
+		$out = array();
+		foreach ( $objects as $object ) {
+			$rows = $db->rows( $db->prepare( 'SELECT m.id, m.attachment_id, m.storage_key, m.package_path, m.mime_type, m.size_bytes, m.sha256, m.access, m.source_system, m.rights_status, m.license_reference FROM `' . $db->table( 'ccap_content_media' ) . '` cm JOIN `' . $db->table( 'ccap_media' ) . "` m ON m.id = cm.media_id WHERE cm.object_type = %s AND cm.object_id = %d AND m.status = 'active' ORDER BY cm.sort_order, m.id", $object[0], $object[1] ) );
+			foreach ( $rows as $row ) {
+				$id = (int) $row['id'];
+				if ( isset( $out[ $id ] ) ) {
+					$out[ $id ]['bound'] = $out[ $id ]['bound'] || 'course' !== $object[0];
+					continue;
+				}
+				$out[ $id ] = $row + array( 'bound' => 'course' !== $object[0] );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * VAL-106…VAL-109 (R0-22 "Medium und Rechte", R0-10 §3.2 V4, E-65) on
+	 * the media of the course: a foreign licence that ends within 30 days
+	 * (VAL-106, notice), a missing file or a file whose size or SHA-256
+	 * differs from the media row (VAL-107, blocker), a type outside the
+	 * allowlist or an extension that does not match the stored or detected
+	 * MIME type (VAL-108, blocker; allowlist = upload types of
+	 * {@see \CourseCaptain\Activity\MediaLibrary::allowed_mime_types()} and
+	 * package types of {@see \CourseCaptain\Import\PackageValidator}) and a
+	 * medium of gated content in the storage class `public` (VAL-109,
+	 * warning).
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function media_files( int $course_id ): void {
+		$db      = Database::current();
+		$today   = gmdate( 'Y-m-d', $db->time() );
+		$horizon = gmdate( 'Y-m-d', $db->time() + 30 * DAY_IN_SECONDS );
+		$rights  = \CourseCaptain\Import\Rights::current();
+		$package = \CourseCaptain\Import\PackageValidator::MEDIA_TYPES;
+		$allowed = array_values( array_unique( array_merge( \CourseCaptain\Activity\MediaLibrary::allowed_mime_types(), array_values( $package ) ) ) );
+		foreach ( $this->course_media( $course_id ) as $id => $row ) {
+			$attachment = (int) $row['attachment_id'];
+			$path       = $attachment > 0 ? (string) get_attached_file( $attachment, true ) : '';
+			$name       = basename( '' !== $path ? $path : (string) ( $row['package_path'] ?? $row['storage_key'] ?? '' ) );
+			$title      = $attachment > 0 && '' !== (string) get_the_title( $attachment ) ? (string) get_the_title( $attachment ) : ( '' !== $name ? $name : '#' . $id );
+			$mime       = (string) $row['mime_type'];
+			$license    = (array) json_decode( (string) ( $row['license_reference'] ?? '' ), true );
+			$until      = is_scalar( $license['valid_until'] ?? null ) ? (string) $license['valid_until'] : '';
+			if ( 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) && $until >= $today && $until <= $horizon && $rights->media_foreign( (string) $row['source_system'], (string) $row['rights_status'] ) ) {
+				$this->add(
+					'VAL-106',
+					'notice',
+					'media',
+					$id,
+					$title,
+					'cc.val.media.license_ending',
+					array( 'date' => $until ),
+					/* translators: 1: title of the file, 2: date */
+					sprintf( __( 'The licence for "%1$s" ends on %2$s.', 'course-captain' ), $title, date_i18n( (string) get_option( 'date_format' ), (int) strtotime( $until . ' 00:00:00 UTC' ), true ) ),
+					'license.valid_until'
+				);
+			}
+			$exists = '' !== $path && is_file( $path );
+			if ( ! $exists || (int) filesize( $path ) !== (int) $row['size_bytes'] || ! hash_equals( strtolower( (string) $row['sha256'] ), (string) hash_file( 'sha256', $path ) ) ) {
+				/* translators: %s: title of the file */
+				$this->add( 'VAL-107', 'blocker', 'media', $id, $title, 'cc.val.media.file_missing', array( 'reason' => $exists ? 'differs' : 'missing' ), sprintf( __( 'The file "%s" is missing or damaged. Upload it again.', 'course-captain' ), $title ) );
+			}
+			$parts = explode( '.', strtolower( $name ) );
+			$ext   = count( $parts ) > 1 ? (string) end( $parts ) : '';
+			if ( isset( $package[ $ext ] ) ) {
+				$type_ok = $package[ $ext ] === $mime && ( ! $exists || null === \CourseCaptain\Import\PackageValidator::file_error( $name, $path ) );
+			} else {
+				$type_ok = '' !== $ext && wp_check_filetype( $name )['type'] === $mime;
+			}
+			if ( ! in_array( $mime, $allowed, true ) || ( '' !== $name && ! $type_ok ) ) {
+				/* translators: 1: title of the file, 2: MIME type such as image/svg+xml */
+				$this->add( 'VAL-108', 'blocker', 'media', $id, $title, 'cc.val.media.file_type', array( 'mime' => $mime ), sprintf( __( '"%1$s" has a file type that is not allowed (%2$s). Remove the file or upload it in an allowed format.', 'course-captain' ), $title, '' === $mime ? '?' : $mime ) );
+			}
+			if ( $row['bound'] && 'public' === (string) $row['access'] ) {
+				/* translators: %s: title of the file */
+				$this->add( 'VAL-109', 'warning', 'media', $id, $title, 'cc.val.media.public_storage', array(), sprintf( __( '"%s" can be opened publicly, although it belongs to protected course content. Store it as protected.', 'course-captain' ), $title ), 'access' );
+			}
+		}
+	}
+
+	/**
+	 * VAL-112…VAL-114 (R0-22 "Medium und Rechte", R0-10 §5, E-45a) on the
+	 * video lessons whose address lies on a foreign host
+	 * ({@see \CourseCaptain\Activity\ExternalMedia}): in the default mode
+	 * `always_load` one notice per service, which is loaded without consent
+	 * (VAL-112 a); in `click_to_load` without the WP Consent API one notice
+	 * that learners load each medium by click (VAL-112 b). A completion rule
+	 * `position_ratio` on an embedded service (YouTube/Vimeo, no player API)
+	 * or on any foreign video in `link_only` is a warning (VAL-113). In
+	 * `click_to_load` a lesson without an own poster medium is a notice: the
+	 * placeholder shows a neutral graphic (VAL-114).
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function external_media( int $course_id ): void {
+		$mode     = \CourseCaptain\Activity\ExternalMedia::mode();
+		$db       = Database::current();
+		$services = array();
+		foreach ( CourseStructure::current()->modules( $course_id ) as $link ) {
+			foreach ( CourseStructure::current()->lessons( (int) $link['module_id'] ) as $lesson ) {
+				if ( 'publish' !== $lesson->post_status ) {
+					continue;
+				}
+				$definition = ActivityService::definition( (int) $lesson->ID );
+				$url        = (string) ( $definition['settings']['url'] ?? '' );
+				if ( 'video' !== $definition['type'] || ! empty( $definition['settings']['placeholder'] ) || ! \CourseCaptain\Activity\SettingsSchema::is_https_url( $url ) ) {
+					continue;
+				}
+				$host = \CourseCaptain\Activity\ExternalMedia::foreign_hosts( array( $url ) )[0] ?? null;
+				if ( null === $host ) {
+					continue;
+				}
+				$service              = \CourseCaptain\Activity\ExternalMedia::service( $host )['name'];
+				$services[ $service ] = true;
+				$embedded             = null !== \CourseCaptain\Activity\ExternalMedia::embed_url( $url );
+				if ( 'position_ratio' === ( $definition['rule']['type'] ?? '' ) && ( $embedded || \CourseCaptain\Activity\ExternalMedia::LINK_ONLY === $mode ) ) {
+					/* translators: %s: name of the video service such as YouTube */
+					$this->add( 'VAL-113', 'warning', 'activity', (int) $lesson->ID, $lesson->post_title, 'cc.val.external.no_position', array( 'provider' => $service ), sprintf( __( '%s does not report the playback position. Learners can only confirm the lesson. Use completion by confirmation.', 'course-captain' ), $service ), 'completion_rule' );
+				}
+				if ( \CourseCaptain\Activity\ExternalMedia::CLICK_TO_LOAD === $mode && null === $db->scalar( $db->prepare( 'SELECT 1 FROM `' . $db->table( 'ccap_content_media' ) . "` WHERE object_type = 'lesson' AND object_id = %d AND role = 'poster' LIMIT 1", (int) $lesson->ID ) ) ) {
+					$this->add( 'VAL-114', 'notice', 'activity', (int) $lesson->ID, $lesson->post_title, 'cc.val.external.poster', array(), __( 'Without an own preview image the placeholder shows a neutral graphic.', 'course-captain' ), 'poster' );
+				}
+			}
+		}
+		if ( array() === $services ) {
+			return;
+		}
+		$title = (string) get_the_title( $course_id );
+		if ( \CourseCaptain\Activity\ExternalMedia::ALWAYS_LOAD === $mode ) {
+			foreach ( array_keys( $services ) as $service ) {
+				/* translators: %s: name of the video service such as YouTube */
+				$this->add( 'VAL-112', 'notice', 'course', $course_id, $title, 'cc.val.external.no_consent', array( 'provider' => (string) $service ), sprintf( __( '%s is loaded without consent when learners open the lesson. Name the service in your privacy policy.', 'course-captain' ), (string) $service ) );
+			}
+		} elseif ( \CourseCaptain\Activity\ExternalMedia::CLICK_TO_LOAD === $mode && ! \CourseCaptain\Activity\ExternalMedia::consent()['consent_api'] ) {
+			$this->add( 'VAL-112', 'notice', 'course', $course_id, $title, 'cc.val.external.no_consent_tool', array(), __( 'No consent tool is connected. Learners load external media one by one with a click.', 'course-captain' ) );
+		}
+	}
+
+	/**
+	 * VAL-122, VAL-125, VAL-126, VAL-128 (R0-22 "Freischaltung,
+	 * Voraussetzungen, Erreichbarkeit"), simulated for a newly enrolled
+	 * learner with full access. Prerequisites are module rules; an activity
+	 * or exam prerequisite counts as an edge to the module of that lesson.
+	 * Drip days per module as {@see \CourseCaptain\Access\ContentGate}
+	 * computes them (strongest rule, else the drip plan).
+	 *
+	 * - VAL-122 (blocker): `passed_exam` on an exam that cannot be passed
+	 *   (rule missing, a blocker on the rule, or a blueprint that can only
+	 *   run reduced or not at all);
+	 * - VAL-125 (notice): a module unlocks by drip before a module it requires;
+	 * - VAL-126 (notice): an exam is open before a blueprint module unlocks;
+	 * - VAL-128 (warning): a prerequisite chain longer than 50 steps or more
+	 *   than 500 prerequisites.
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function unlock( int $course_id ): void {
+		$links = \CourseCaptain\Access\ContentGate::current()->course_modules( $course_id );
+		if ( array() === $links ) {
+			return;
+		}
+		$plan  = EffectiveSettings::resolve( 'enrollment.default_drip_days' )['value'];
+		$plan  = is_int( $plan ) && $plan > 0 ? $plan : 0;
+		$drip  = array();
+		$index = 0;
+		foreach ( $links as $module => $link ) {
+			$drip[ $module ] = null === $link['drip'] ? $index * $plan : max( 0, (int) $link['drip']['limit_value'] );
+			++$index;
+		}
+		$edges = array();
+		$count = 0;
+		foreach ( $links as $module => $link ) {
+			$rules = null === $link['rules'] ? array() : (array) ( json_decode( (string) $link['rules'], true )['prerequisites'] ?? array() );
+			foreach ( $rules as $rule ) {
+				$type   = (string) ( $rule['type'] ?? '' );
+				$ref    = (int) ( $rule['id'] ?? 0 );
+				$target = 'completed_module' === $type ? $ref : 0;
+				if ( in_array( $type, array( 'completed_activity', 'passed_exam' ), true ) ) {
+					$lesson = get_post( $ref );
+					$target = $lesson instanceof \WP_Post && 'publish' === $lesson->post_status ? (int) $lesson->post_parent : 0;
+				}
+				if ( ! isset( $links[ $target ] ) ) {
+					continue;
+				}
+				++$count;
+				$edges[ $module ][ $target ] = true;
+				if ( 'passed_exam' === $type ) {
+					$exam = $this->unpassable_exam( $course_id, $ref );
+					if ( null !== $exam ) {
+						$this->add(
+							'VAL-122',
+							'blocker',
+							'module',
+							$module,
+							(string) get_the_title( $module ),
+							'cc.val.prerequisite.exam_unpassable',
+							array( 'exam' => $ref ),
+							/* translators: 1: module title, 2: exam lesson title */
+							sprintf( __( '"%1$s" can never be reached because the exam "%2$s" cannot be passed. Correct the exam first.', 'course-captain' ), (string) get_the_title( $module ), $exam )
+						);
+					}
+				}
+				if ( $drip[ $target ] > $drip[ $module ] ) {
+					$this->add(
+						'VAL-125',
+						'notice',
+						'module',
+						$module,
+						(string) get_the_title( $module ),
+						'cc.val.prerequisite.drip_order',
+						array(
+							'day'          => $drip[ $module ],
+							'required'     => $target,
+							'required_day' => $drip[ $target ],
+						),
+						/* translators: 1: module title, 2: day, 3: title of the required module, 4: day */
+						sprintf( __( '"%1$s" is visible from day %2$s, but can only be worked on after "%3$s" (from day %4$s).', 'course-captain' ), (string) get_the_title( $module ), number_format_i18n( $drip[ $module ] ), (string) get_the_title( $target ), number_format_i18n( $drip[ $target ] ) )
+					);
+				}
+			}
+		}
+		$this->exam_drip( $course_id, $drip );
+		$depth   = array();
+		$walk    = function ( int $node ) use ( &$walk, &$depth, $edges ): int {
+			if ( isset( $depth[ $node ] ) ) {
+				return max( 0, $depth[ $node ] );
+			}
+			$depth[ $node ] = -1;
+			$best           = 0;
+			foreach ( array_keys( $edges[ $node ] ?? array() ) as $next ) {
+				$best = max( $best, 1 + $walk( (int) $next ) );
+			}
+			$depth[ $node ] = $best;
+			return $best;
+		};
+		$longest = 0;
+		foreach ( array_keys( $edges ) as $node ) {
+			$longest = max( $longest, $walk( (int) $node ) );
+		}
+		if ( $longest > 50 || $count > 500 ) {
+			$this->add(
+				'VAL-128',
+				'warning',
+				'course',
+				$course_id,
+				(string) get_the_title( $course_id ),
+				'cc.val.prerequisite.chain_long',
+				array(
+					'depth' => $longest,
+					'edges' => $count,
+				),
+				/* translators: %s: number of steps */
+				sprintf( _n( 'The unlock chain is very long (%s step). Check whether all prerequisites are needed.', 'The unlock chain is very long (%s steps). Check whether all prerequisites are needed.', $longest, 'course-captain' ), number_format_i18n( $longest ) )
+			);
+		}
+	}
+
+	/**
+	 * Exam rule of an exam lesson of the course (`rule_uid`), or null.
+	 *
+	 * @param int $course_id Course.
+	 * @param int $lesson_id Exam lesson.
+	 * @return array<string, mixed>|null
+	 */
+	private function lesson_exam_rule( int $course_id, int $lesson_id ): ?array {
+		$uid = (string) ( ActivityService::definition( $lesson_id )['settings']['rule_uid'] ?? '' );
+		if ( '' === $uid ) {
+			return null;
+		}
+		$db = Database::current();
+		$id = (int) $db->scalar( $db->prepare( 'SELECT id FROM `' . $db->table( 'ccap_exam_rule' ) . "` WHERE uid = %s AND course_id = %d AND status IN ('draft', 'published')", $uid, $course_id ) );
+		return $id > 0 ? ExamRules::current()->get( $id ) : null;
+	}
+
+	/**
+	 * Title of an exam lesson that can never be passed (VAL-122), else null:
+	 * no exam rule, a blocker of the exam checks on the rule, or a blueprint
+	 * outside the course, with fewer than one question or with more
+	 * questions than the deliverable pool (reduced run, never evidence).
+	 *
+	 * @param int $course_id Course.
+	 * @param int $lesson_id Exam lesson.
+	 * @return string|null
+	 */
+	private function unpassable_exam( int $course_id, int $lesson_id ): ?string {
+		$title = (string) get_the_title( $lesson_id );
+		$rule  = $this->lesson_exam_rule( $course_id, $lesson_id );
+		if ( null === $rule || array() === (array) $rule['blueprints'] ) {
+			return $title;
+		}
+		foreach ( $this->issues as $issue ) {
+			if ( 'blocker' === $issue['severity'] && 'exam_rule' === $issue['object']['type'] && (int) $rule['id'] === $issue['object']['id'] ) {
+				return $title;
+			}
+		}
+		$relations = new Relations( Database::current() );
+		foreach ( (array) $rule['blueprints'] as $blueprint ) {
+			$module = (int) $blueprint['module_id'];
+			$count  = (int) $blueprint['question_count'];
+			if ( $count < 1 || ! in_array( $course_id, $relations->courses_of_module( $module ), true ) || $count > count( QuestionRepository::current()->pool_revisions( $module, true, true ) ) ) {
+				return $title;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * VAL-126: an exam lesson is open (drip of its module) before a module
+	 * of its blueprint unlocks, so the exam starts only from that day.
+	 *
+	 * @param int             $course_id Course.
+	 * @param array<int, int> $drip      Drip days per module.
+	 * @return void
+	 */
+	private function exam_drip( int $course_id, array $drip ): void {
+		foreach ( array_keys( $drip ) as $module ) {
+			foreach ( CourseStructure::current()->lessons( (int) $module ) as $lesson ) {
+				if ( 'publish' !== $lesson->post_status || 'exam' !== ActivityService::definition( (int) $lesson->ID )['type'] ) {
+					continue;
+				}
+				$rule = $this->lesson_exam_rule( $course_id, (int) $lesson->ID );
+				if ( null === $rule ) {
+					continue;
+				}
+				$latest = 0;
+				$day    = $drip[ $module ];
+				foreach ( (array) $rule['blueprints'] as $blueprint ) {
+					$from = (int) $blueprint['module_id'];
+					if ( isset( $drip[ $from ] ) && $drip[ $from ] > $day ) {
+						$day    = $drip[ $from ];
+						$latest = $from;
+					}
+				}
+				if ( $latest > 0 ) {
+					$this->add(
+						'VAL-126',
+						'notice',
+						'activity',
+						(int) $lesson->ID,
+						$lesson->post_title,
+						'cc.val.exam.drip_start',
+						array(
+							'day'    => $day,
+							'module' => $latest,
+						),
+						/* translators: 1: exam title, 2: day, 3: module title */
+						sprintf( __( 'The exam "%1$s" can only be started from day %2$s, because "%3$s" is locked until then.', 'course-captain' ), $lesson->post_title, number_format_i18n( $day ), (string) get_the_title( $latest ) )
+					);
+				}
+			}
+		}
 	}
 
 	/**

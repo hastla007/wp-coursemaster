@@ -135,8 +135,19 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-103 | Hinweis | Rechte eines eigenen Materials nicht dokumentiert | Rechte eintragen |
 | VAL-104 | Warnung | Material noch in der Rechteprüfung | Prüfung abschließen |
 | VAL-105 | Warnung | Lizenz verlangt eine Namensnennung, die fehlt | Namensnennung ergänzen |
+| VAL-106 | Hinweis | Lizenz eines fremden Mediums endet in höchstens 30 Tagen | Lizenz verlängern oder Medium ersetzen |
+| VAL-107 | Blocker | Datei eines Mediums fehlt oder Größe/SHA-256 stimmen nicht | Datei neu hochladen |
+| VAL-108 | Blocker | Dateityp nicht erlaubt oder Endung passt nicht zum MIME-Typ | Medium entfernen oder in erlaubtem Format hochladen |
+| VAL-109 | Warnung | Medium einer Lektion, eines Moduls oder einer Frage liegt öffentlich statt geschützt | geschützt speichern |
+| VAL-112 | Hinweis | externes Video: im Standard „immer laden“ wird der Dienst ohne Einwilligung geladen (Hinweis je Dienst); bei „Klick zum Laden“ ohne Einwilligungs-Tool laden Lernende jedes Medium per Klick | Dienst in der Datenschutzerklärung nennen bzw. Consent-Tool verbinden |
+| VAL-113 | Warnung | Abschluss nach Abspielposition bei einem eingebetteten Dienst (YouTube/Vimeo) ohne Player-Schnittstelle | Abschluss per Bestätigung |
+| VAL-114 | Hinweis | „Klick zum Laden“: externes Video ohne eigenes Vorschaubild (Rolle `poster`) | Vorschaubild ergänzen |
 | VAL-120 | Blocker | Voraussetzungen bilden einen Zyklus | Zyklus auflösen |
 | VAL-121 / 127 | Blocker | Voraussetzung zeigt auf fehlende Activity / auf Objekt außerhalb des Kurses | Verweis korrigieren |
+| VAL-122 | Blocker | Voraussetzung „Prüfung bestanden“ auf eine Prüfung, die nicht bestanden werden kann (Blocker an der Regel, Pool zu klein, nur verkürzt) | Prüfung korrigieren |
+| VAL-125 | Hinweis | Modul wird per Drip früher sichtbar als ein Modul, das es voraussetzt | Drip-Tage angleichen |
+| VAL-126 | Hinweis | Prüfung ist frei, ein Blueprint-Modul aber per Drip länger gesperrt | Drip-Tage angleichen |
+| VAL-128 | Warnung | Freischaltkette länger als 50 Schritte oder mehr als 500 Voraussetzungen | Voraussetzungen prüfen |
 | VAL-140 | Blocker | Bilder in Kurs, Modul oder Lektion ohne Alternativtext | Alternativtext eintragen (oder als dekorativ markieren) |
 | VAL-141 | Blocker | Fragebild, ohne das die Frage nicht lösbar ist, ohne Beschreibung („dekorativ“ reicht nicht) | Alternativtext eintragen |
 | VAL-142 | Hinweis / Blocker | Video ohne Untertitel (Blocker mit `display.require_captions`); bei Videodiensten nur Hinweis, Untertitel dort einschalten | WebVTT-Datei ergänzen |
@@ -144,7 +155,7 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 
 Jeder Befund im Kasten *Publish revision* hat einen Link zum betroffenen Objekt („Edit …“, bei Rechtebefunden „Check rights“). Korrekturvorschläge mit Vorschau gibt es nicht.
 
-**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), Zertifikatsregeln (VAL-130…137), Barrierefreiheit VAL-143/145 und Aufgabenregeln (VAL-037…039). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
+**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Anbieter-Registry externer Medien (VAL-110/111), Drip gegen Zugangsdauer und optionale gesperrte Voraussetzungen (VAL-123/124), Zertifikatsregeln (VAL-130…137), Barrierefreiheit VAL-143/145 und Aufgabenregeln (VAL-037…039). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
 
 ## 7. Veröffentlichen und Revisionen
 
