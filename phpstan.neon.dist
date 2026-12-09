@@ -11,6 +11,7 @@ parameters:
 		- uninstall.php
 		- src
 		- tests/guards
+		- docs/sdk/example-connector
 	excludePaths:
 		- tests/guards/fixtures
 	bootstrapFiles:

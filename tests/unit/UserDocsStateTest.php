@@ -28,7 +28,7 @@ final class UserDocsStateTest extends TestCase {
 	 *
 	 * @var list<string>
 	 */
-	private const PAGES = array( 'README.md', 'admin.md', 'autoren.md', 'entwickler.md', 'installation.md', 'lernende.md', 'release.md', 'troubleshooting.md' );
+	private const PAGES = array( 'README.md', 'admin.md', 'autoren.md', 'betrieb.md', 'entwickler.md', 'installation.md', 'integrationen.md', 'lernende.md', 'release.md', 'troubleshooting.md' );
 
 	/**
 	 * File content.

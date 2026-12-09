@@ -37,7 +37,7 @@ Liste aller öffentlichen Hooks (Snapshot `docs/api/hooks.v1.json`) mit Art und 
 ## 5. Ereignisse
 
 - **Intern** (Outbox, Envelope v1 in `ccap_outbox_event`): Kernabonnenten `cache`, `notification`, `certificates`; gespeichert wird ein Ereignis nur, wenn ein Abonnent existiert. Zustellung mit Lease, Reihenfolge je Objekt, Backoff bis 8 Versuche, dann `dead`.
-- **Für Connectoren:** Der Connector-Vertrag v1 (`course_captain_register_connectors_v1`, Namensraum `CourseCaptain\Connector`) erhält Ereignisse aus dem öffentlichen Ereigniskatalog `CourseCaptain\Event\EventCatalog` (Snapshot `docs/api/events.v1.json`; `assignment.*` bleibt intern) über dieselbe Outbox, nur für vom Betreiber freigegebene Connectoren. Einzelheiten: `docs/API.md` §4 „Connector-Vertrag v1“ und §7.4.
+- **Für Connectoren:** Der Connector-Vertrag v1 (`course_captain_register_connectors_v1`, Namensraum `CourseCaptain\Connector`) erhält Ereignisse aus dem öffentlichen Ereigniskatalog `CourseCaptain\Event\EventCatalog` (Snapshot `docs/api/events.v1.json`; `assignment.*` bleibt intern) über dieselbe Outbox, nur für vom Betreiber freigegebene Connectoren. Einzelheiten: `docs/API.md` §4 „Connector-Vertrag v1“ und §7.4. Anleitung mit lauffähigem Beispiel-Connector und Datenflussbild: [`docs/sdk/README.md`](../sdk/README.md).
 - **Nicht im Free-Kern:** öffentlicher Ereignis-Hook `course_captain_event_v1`, Pull-API und Webhook-Transport (Pro, E-38, E-580).
 
 ## 6. Konstanten
@@ -58,4 +58,4 @@ Nur lesen (vom Plugin gesetzt): `COURSE_CAPTAIN_VERSION`, `COURSE_CAPTAIN_CONTRA
 
 ## 7. Entwicklung und QA
 
-`composer lint`, `composer analyse` (PHPStan), `composer test` (Unit), `composer test:integration`, `composer test:integration-ms`, `composer guard:free` (keine Updater/Lizenzclients in Free), `composer guard:textdomain`, `php tools/docs/settings-doc.php --check` (Einstellungshandbuch aktuell). Präfixe: `ccap_` für Rollen, Rechte, Tabellen, Cron und Meta; `course_captain_` für Optionen und Hooks; Textdomain `course-captain`.
+`composer lint`, `composer analyse` (PHPStan), `composer test` (Unit), `composer test:integration`, `composer test:integration-ms`, `composer guard:free` (keine Updater/Lizenzclients in Free), `composer guard:textdomain`, `php tools/docs/settings-doc.php --check` (Einstellungshandbuch aktuell). Was die CI davon ausführt: [`docs/CI-MATRIX.md`](../CI-MATRIX.md). Präfixe: `ccap_` für Rollen, Rechte, Tabellen, Cron und Meta; `course_captain_` für Optionen und Hooks; Textdomain `course-captain`.
