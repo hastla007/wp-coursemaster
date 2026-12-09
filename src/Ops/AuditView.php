@@ -60,6 +60,7 @@ final class AuditView {
 			'group.seats_changed'            => array( 'groups', __( 'Group seats changed', 'course-captain' ) ),
 			'progress_reset'                 => array( 'learner', __( 'Learning progress reset', 'course-captain' ) ),
 			'attempt_graded'                 => array( 'attempt', __( 'Exam attempt re-evaluated', 'course-captain' ) ),
+			'attempt_deadline_extended'      => array( 'attempt', __( 'Exam deadline extended after maintenance', 'course-captain' ) ),
 			'assignment_graded'              => array( 'attempt', __( 'Assignment graded', 'course-captain' ) ),
 			'assignment_regraded'            => array( 'attempt', __( 'Assignment re-graded', 'course-captain' ) ),
 			'assignment_returned'            => array( 'attempt', __( 'Assignment returned for revision', 'course-captain' ) ),

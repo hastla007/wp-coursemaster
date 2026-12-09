@@ -12163,6 +12163,10 @@ msgstr "Lernfortschritt zurückgesetzt"
 msgid "Exam attempt re-evaluated"
 msgstr "Prüfungsversuch neu bewertet"
 
+#: src/Ops/AuditView.php:63
+msgid "Exam deadline extended after maintenance"
+msgstr "Prüfungsfrist nach Wartung verlängert"
+
 #: src/Ops/AuditView.php:64
 msgid "Assignment re-graded"
 msgstr "Aufgabe neu bewertet"

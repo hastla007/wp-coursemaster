@@ -64,6 +64,9 @@ final class UninstallManifest {
 		'course_captain_migration_failed',
 		// Counter of runs without GET_LOCK (R1-40, R0-21 §2.5).
 		'course_captain_named_lock_unavailable',
+		// Maintenance window log (E-173) and auto-update deferral start (E-174), R1-40 O-3.
+		'course_captain_maintenance_window',
+		'course_captain_auto_update_deferred_since',
 		'course_captain_cron_state',
 		'course_captain_lock_import',
 		'course_captain_lock_retention',
