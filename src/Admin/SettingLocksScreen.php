@@ -40,7 +40,7 @@ final class SettingLocksScreen {
 		add_action(
 			'admin_menu',
 			static function (): void {
-				AdminUi::settings_assets( add_submenu_page( '', __( 'Locks and course overrides', 'course-captain' ), __( 'Locks and course overrides', 'course-captain' ), Settings::CAP, self::SLUG, array( self::class, 'render' ) ) );
+				AdminUi::settings_assets( AdminUi::hidden_page_title( add_submenu_page( '', __( 'Locks and course overrides', 'course-captain' ), __( 'Locks and course overrides', 'course-captain' ), Settings::CAP, self::SLUG, array( self::class, 'render' ) ), __( 'Locks and course overrides', 'course-captain' ) ) );
 			},
 			19
 		);

@@ -48,7 +48,7 @@ final class SetupWizard {
 			'admin_menu',
 			static function (): void {
 				// Hidden page (no menu entry, R0-30 §1.3).
-				$hook = add_submenu_page( '', __( 'Setup', 'course-captain' ), __( 'Setup', 'course-captain' ), Settings::CAP, self::SLUG, array( self::class, 'render' ) );
+				$hook = AdminUi::hidden_page_title( add_submenu_page( '', __( 'Setup', 'course-captain' ), __( 'Setup', 'course-captain' ), Settings::CAP, self::SLUG, array( self::class, 'render' ) ), __( 'Setup', 'course-captain' ) );
 				AdminUi::settings_assets( $hook );
 			},
 			19

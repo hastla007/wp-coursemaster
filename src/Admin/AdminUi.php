@@ -297,6 +297,29 @@ final class AdminUi {
 	}
 
 	/**
+	 * Page title of a hidden admin page (LT-CC-01). A page registered with an
+	 * empty parent has no menu entry, so `get_admin_page_title()` finds no
+	 * title and `admin-header.php` passes `null` to `strip_tags()` (PHP 8.1+
+	 * deprecation, empty `<title>`). Sets the global `$title` on
+	 * `load-{$hook}`, before the header is printed.
+	 *
+	 * @param string|false $hook  Page hook suffix of `add_submenu_page()`.
+	 * @param string       $title Translated page title.
+	 * @return string|false The hook suffix, for chaining.
+	 */
+	public static function hidden_page_title( $hook, string $title ) {
+		if ( is_string( $hook ) && '' !== $hook ) {
+			add_action(
+				'load-' . $hook,
+				static function () use ( $title ): void {
+					$GLOBALS['title'] = $title; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The admin header reads the page title from this global.
+				}
+			);
+		}
+		return $hook;
+	}
+
+	/**
 	 * Inline layout rules (no stylesheet file, no extra request).
 	 *
 	 * @return void

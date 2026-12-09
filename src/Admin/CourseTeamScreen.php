@@ -40,7 +40,7 @@ final class CourseTeamScreen {
 			'admin_menu',
 			static function (): void {
 				// Hidden page (no menu entry); opened from the course editor.
-				add_submenu_page( '', __( 'Course team', 'course-captain' ), '', 'read', self::SLUG, array( self::class, 'render' ) );
+				AdminUi::hidden_page_title( add_submenu_page( '', __( 'Course team', 'course-captain' ), '', 'read', self::SLUG, array( self::class, 'render' ) ), __( 'Course team', 'course-captain' ) );
 			},
 			20
 		);

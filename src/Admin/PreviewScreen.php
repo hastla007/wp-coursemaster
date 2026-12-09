@@ -49,7 +49,7 @@ final class PreviewScreen {
 			'admin_menu',
 			static function (): void {
 				// Hidden page (no menu entry); highlighted under "Courses".
-				add_submenu_page( '', __( 'Preview as learner', 'course-captain' ), '', 'ccap_edit_courses', self::SLUG, array( self::class, 'render' ) );
+				AdminUi::hidden_page_title( add_submenu_page( '', __( 'Preview as learner', 'course-captain' ), '', 'ccap_edit_courses', self::SLUG, array( self::class, 'render' ) ), __( 'Preview as learner', 'course-captain' ) );
 			},
 			20
 		);

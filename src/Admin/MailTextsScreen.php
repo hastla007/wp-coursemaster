@@ -53,7 +53,7 @@ final class MailTextsScreen {
 		add_action(
 			'admin_menu',
 			static function (): void {
-				AdminUi::settings_assets( add_submenu_page( '', __( 'Mail texts', 'course-captain' ), __( 'Mail texts', 'course-captain' ), Settings::CAP, self::SLUG, array( self::class, 'render' ) ) );
+				AdminUi::settings_assets( AdminUi::hidden_page_title( add_submenu_page( '', __( 'Mail texts', 'course-captain' ), __( 'Mail texts', 'course-captain' ), Settings::CAP, self::SLUG, array( self::class, 'render' ) ), __( 'Mail texts', 'course-captain' ) ) );
 			},
 			19
 		);
