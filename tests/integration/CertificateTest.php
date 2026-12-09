@@ -778,8 +778,13 @@ final class CertificateTest extends SchemaTestCase {
 	 * CRT-029 and R-42/R-40 over REST: token minimal, UID without right not found, manager full;
 	 * cache headers; rate limit fail-closed bucket.
 	 *
+	 * RBAC-061: the guest verification returns minimal data only, a
+	 * numeric certificate ID instead of the token is 404, the rate limit
+	 * applies.
+	 *
 	 * @group CRT-029
 	 * @group SEC-034
+	 * @group RBAC-061
 	 */
 	public function test_CRT_029_reference_and_rest(): void {
 		$cert    = $this->exam_certificate();
@@ -799,6 +804,12 @@ final class CertificateTest extends SchemaTestCase {
 		self::assertSame( 'no-store', $response->get_headers()['Cache-Control'] );
 		self::assertSame( 'valid', $response->get_data()['status'] );
 		self::assertSame( 404, rest_do_request( new \WP_REST_Request( 'GET', '/course-captain/v1/certificates/verify/' . str_repeat( 'b', 40 ) ) )->get_status() );
+		foreach ( array( 'snapshot', 'user_id', 'evidence_id', 'course_revision_id', 'verify_token_hash' ) as $field ) {
+			self::assertArrayNotHasKey( $field, $response->get_data(), 'RBAC-061: minimal data' );
+		}
+		$numeric = (int) Database::current()->scalar( Database::current()->prepare( 'SELECT id FROM `' . Database::current()->table( 'ccap_certificate' ) . '` WHERE certificate_uid = %s', $cert['uid'] ) );
+		self::assertGreaterThan( 0, $numeric );
+		self::assertSame( 404, rest_do_request( new \WP_REST_Request( 'GET', '/course-captain/v1/certificates/verify/' . $numeric ) )->get_status(), 'RBAC-061: numeric ID' );
 
 		wp_set_current_user( $this->learner );
 		$mine = rest_do_request( new \WP_REST_Request( 'GET', '/course-captain/v1/me/certificates' ) );

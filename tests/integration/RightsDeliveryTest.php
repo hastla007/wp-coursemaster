@@ -548,7 +548,9 @@ final class RightsDeliveryTest extends SchemaTestCase {
 		CoursePublisher::current()->publish( $admin, $this->course );
 
 		$learner = Actor::user( $this->learner );
-		$page    = LessonView::render( $learner, $this->course, $plain );
+		// The lesson text runs through `the_content`, whose protection reads the current user (RBAC-015/016).
+		wp_set_current_user( $this->learner );
+		$page = LessonView::render( $learner, $this->course, $plain );
 		self::assertSame( 200, $page['status'] );
 		self::assertStringContainsString( 'This content is not available at the moment.', $page['body'] );
 		self::assertStringNotContainsString( 'Secret foreign text.', $page['body'] );
@@ -567,7 +569,6 @@ final class RightsDeliveryTest extends SchemaTestCase {
 		$page = LessonView::render( $learner, $this->course, $video_lesson );
 		self::assertStringContainsString( 'Media not available', $page['body'], 'a local upload marked unknown counts as foreign (R0-10 §2.2)' );
 		self::assertStringNotContainsString( $video['uid'], $page['body'] );
-		wp_set_current_user( $this->learner );
 		$post = array(
 			'_wpnonce' => wp_create_nonce( LessonView::NONCE . ':' . $file_lesson ),
 			'ccap_do'  => 'download',
