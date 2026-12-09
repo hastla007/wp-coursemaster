@@ -12,7 +12,7 @@ Registerversion (`settings_version`): 4.
 - **Recht**: `settings` = Recht „Einstellungen verwalten“ (`ccap_manage_settings`); `admin` = zusätzlich Administrator (`manage_options`).
 - **Datenklasse**: `public`/`internal` erscheinen im Protokoll mit Vorher/Nachher; `personal` nur als „geändert“ und im Export nur mit Opt-in; `secret` nie lesbar.
 - **Export**: `ja` = in der Einstellungsdatei; `nein` = nie exportiert oder importiert (umgebungsgebunden).
-- **Rechtsprüfung**: Werte mit rechtlicher Wirkung (Bezeichnung mit „Rechtsprüfung“). Ob sie für die eigene Website Pflicht sind und was sie enthalten müssen, entscheidet der Betreiber mit seiner Rechtsberatung; Course Captain prüft das nicht.
+- **Rechtsprüfung**: Werte mit rechtlicher Wirkung (Bezeichnung mit „Rechtsprüfung“). Ob sie für die eigene Website Pflicht sind und was sie enthalten müssen, entscheidet der Betreiber mit seiner Rechtsberatung; Course Captain prüft das nicht. „ungeprüft – Rechtsprüfung“: vorgeschlagener Text oder vorgeschlagene Regel, die noch niemand rechtlich geprüft hat (E-383, E-386).
 - **Übersteuerbar**: Ebenen, die abweichen dürfen (Kurs, Aktivität, Prüfung, Gruppe, Medium); „sperrbar“ = eine Sperre für alle Kurse ist möglich (Einstellungen → Sperren und Kurs-Übersteuerungen).
 
 ## Inhalt
@@ -61,7 +61,7 @@ Registerversion (`settings_version`): 4.
 - `general.use_profile_locale` – Automatic: learners see the learning area in their profile language as soon as more than one language is installed.
 - `general.catalog_indexing` – Public catalogue and course pages may appear in search engines. Learning area, lessons, certificates and invitations never appear.
 - `general.legal_links` – Links to your imprint, terms and conditions, right of withdrawal and privacy policy in the footer of the learning area and of all mails. `imprint`: Imprint (address) – Address of your imprint page, for example https://example.org/imprint. Empty = no link. `terms`: Terms and conditions (address) – Address of your terms and conditions. Empty = no link. `withdrawal`: Right of withdrawal (address) – Address of your information on the right of withdrawal. Empty = no link. `privacy`: Privacy policy (address) – Empty = the privacy policy page of WordPress (Settings › Privacy), if one is published. Enter an address only if your privacy policy is somewhere else.
-- `general.delete_data_on_uninstall` – When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions and uploaded files, logs and settings. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type LÖSCHEN or DELETE below; switching it off needs no confirmation.
+- `general.delete_data_on_uninstall` – When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions with their uploaded files, export files, logs and settings. Files in the media library and other folders of the protected storage (for example import packages) stay; remove them by hand if needed. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type LÖSCHEN or DELETE below; switching it off needs no confirmation.
 - `general.country_profile` – Records which country profile you work with. It is set when you apply suggestions of a profile and kept in the settings export. Choosing a profile here changes no other setting; compare and apply its suggestions below.
 
 <a id="tab-display"></a>
@@ -178,6 +178,9 @@ Registerversion (`settings_version`): 4.
 | `enrollment.claim_policy` | Who may accept an invitation? | enum: `transferable`, `invited_address_only` | `"transferable"` | settings | internal | ja | group (sperrbar) |
 | `enrollment.pending_grant_timeout_hours` | Waiting enrollments count as failed after | int 1–168 | `24` | settings | internal | ja | – |
 | `enrollment.source_disabled_policy` | When an access source disappears | enum: `keep`, `keep_and_flag` | `"keep"` | settings | internal | ja | – |
+| `enrollment.withdrawal_consent` | Ask for consent to start at once (right of withdrawal) (ungeprüft – Rechtsprüfung) | bool | `false` | settings | internal | ja | – |
+| `enrollment.withdrawal_consent_text` | Text of the consent box (ungeprüft – Rechtsprüfung) | text (max. 1000) | `""` | settings | internal | ja | – |
+| `enrollment.min_age` | Minimum age for self-enrollment (ungeprüft – Rechtsprüfung) | int 1–99, null | `null` | settings | internal | ja | – |
 
 **Hilfetexte**
 
@@ -189,6 +192,9 @@ Registerversion (`settings_version`): 4.
 - `enrollment.claim_policy` – An email address does not prove who someone is.
 - `enrollment.pending_grant_timeout_hours` – Applies to enrollments from external sources that were not confirmed in time.
 - `enrollment.source_disabled_policy` – Access is never withdrawn automatically.
+- `enrollment.withdrawal_consent` – When switched on, people who enroll themselves must tick a box that they want to start at once and know that they lose their right of withdrawal. Course Captain stores the time and the text version with the enrollment; it appears in the personal data export. Whether you need this, and for which offers, is your decision. A shop add-on can show its own checkout text.
+- `enrollment.withdrawal_consent_text` – Leave empty to use the standard text: “I want to start the course at once. I know that I lose my right of withdrawal once access begins.” Every change of the text is stored as a new text version.
+- `enrollment.min_age` – Empty = no limit. When set, people who enroll themselves must confirm: “I am at least 16 years old or have the consent of a parent or guardian.” Course Captain does not check the age; it stores the confirmation with the enrollment. Which age applies is your decision.
 
 <a id="tab-roles"></a>
 ## Roles & permissions (`roles`)
@@ -272,7 +278,7 @@ Eigener Speicher (WordPress-Rollen), nicht Teil des Registers. Export nur mit ei
 
 - `privacy.auto_export_on_confirm` – The person receives the download link at their confirmed address.
 - `privacy.auto_erase_on_confirm` – Accounts with administrative permissions are excluded.
-- `privacy.backup_max_age_days` – So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days.
+- `privacy.backup_max_age_days` – No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days.
 - `privacy.external_media_mode` – By default the learning area loads external videos immediately. The browser of your learners then transfers at least the IP address to the video service without prior consent. Check with your privacy advisor whether you want this. With “Load after click” the connection is only made after a click or a consent in your consent tool.
 - `privacy.consent_category` – Only effective with “Load after click”: Course Captain asks for consent in this category via the WP Consent API.
 - `privacy.external_media_remember` – Only effective with “Load after click”. The box is never pre-ticked for learners.

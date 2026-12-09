@@ -42,11 +42,12 @@ final class CertificateNumberTest extends SchemaTestCase {
 	 * Rows of a table.
 	 *
 	 * @param string $table Table.
+	 * @param string $where Condition.
 	 * @return int
 	 */
-	private static function count_rows( string $table ): int {
+	private static function count_rows( string $table, string $where = '1=1' ): int {
 		$db = Database::current();
-		return (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( $table ) . '`' );
+		return (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( $table ) . '` WHERE ' . $where );
 	}
 
 	/**
@@ -97,7 +98,7 @@ final class CertificateNumberTest extends SchemaTestCase {
 		$legacy  = self::certificate_snapshot( $first['certificate_uid'] );
 		$hash_v1 = (string) self::certificate_row( $first['certificate_uid'] )['snapshot_hash'];
 		self::assertSame( CertificateSnapshot::display_id( $first['certificate_uid'] ), $legacy['display_id'], 'default: number from the UID' );
-		self::assertSame( 0, self::count_rows( 'ccap_counter' ) );
+		self::assertSame( 0, self::count_rows( 'ccap_counter', "name LIKE 'certificate\\_no%'" ), 'no certificate counter (the audit chain anchor lives here too, PB-RV1-01)' );
 		self::assertSame( 0, self::count_rows( 'ccap_certificate_number' ) );
 
 		$this->certificate_settings( array( 'number_scheme' => 'CERT-{YEAR}-{SEQ:4}' ) );
@@ -125,7 +126,7 @@ final class CertificateNumberTest extends SchemaTestCase {
 		$service->correct( $manager, $uids[0], 'Tippfehler im Namen korrigiert', array( 'holder_name' => 'Berta Neu' ) );
 		self::assertSame( "CERT-{$year}-0001", self::certificate_snapshot( $uids[0] )['display_id'], 'a correction keeps the number' );
 		self::assertSame( 2, (int) self::certificate_row( $uids[0] )['revision_no'] );
-		$service->revoke( $manager, $uids[1], 'issued_in_error' );
+		$service->revoke( $manager, $uids[1], 'issued_in_error', 'Irrtümlich ausgestellt im Test' );
 
 		$verify = $service->verify( CertificateService::token( $uids[2], 1 ) );
 		self::assertSame( "CERT-{$year}-0003", $verify['display_id'] );

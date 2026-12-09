@@ -192,7 +192,7 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 	 */
 	private function learner(): int {
 		$user = $this->user();
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'fixture' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $user, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		PolicyService::flush();
 		return $user;
 	}
@@ -355,14 +355,16 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 		// File => [count, rule]. `pk`: every locking read has `id = %d` (or `ID = %d`) equality.
 		$reviewed = array(
 			'src/Access/TrialLimits.php'             => array( 1, 'review: migration of legacy rules, course + module equality (no interactive path)' ),
-			'src/Access/GroupService.php'            => array( 2, 'pk: group row by id, then wp_users by ID share lock (R-12, ID-014); lock order group row before account' ),
+			'src/Access/GroupService.php'            => array( 3, 'review: group row by id, then wp_users by ID share lock (R-12, ID-014), on multisite the site role row (usermeta user_id + meta_key, prefix of the user_id key) share lock; lock order group row before account' ),
 			'src/Access/GrantService.php'            => array( 1, 'review: parent row wp_users by PK, share lock against a parallel account deletion (R-12, CON-014)' ),
 			'src/Assignment/AssignmentService.php'   => array( 2, 'review: row by PK; latest submission by user + activity (prefix of user_activity_no, ORDER BY … LIMIT 1)' ),
 			'src/Certificate/CertificateNumber.php'  => array( 1, 'review: counter row by its full primary key name after INSERT IGNORE (R-2, E-822); only taken in CertificateService::issue, always before the evidence row, so one lock order' ),
 			'src/Certificate/CertificateService.php' => array( 3, 'review: revisions by certificate_uid (prefix of cert_rev), evidence (prefix of evidence_rev)' ),
 			'src/Course/CoursePublisher.php'         => array( 1, 'review: revisions by course_id (prefix of course_rev), course publish lock M5 held' ),
+			'src/Course/CourseStaff.php'             => array( 2, 'review: full UNIQUE course_user_role (course_id,user_id,role,group_id); row by PK + course_id' ),
+			'src/Event/AuditLog.php'                 => array( 2, 'review: audit chain lock (PB-RV1-01): anchor row by its full primary key name (insert only when missing), then the newest row of the epoch (prefix of chain_epoch, ORDER BY … LIMIT 1); serialises audit writers until commit' ),
 			'src/Exam/ExamRules.php'                 => array( 1, 'review: MAX(variant_no) by course_id (prefix of course_variant)' ),
-			'src/Exam/ExamSessions.php'              => array( 4, 'pk' ),
+			'src/Exam/ExamSessions.php'              => array( 5, 'pk' ),
 			'src/Import/ImportRunner.php'            => array( 1, 'pk' ),
 			'src/Learning/Flashcards.php'            => array( 1, 'review: full unique key user_question after INSERT IGNORE (R-2)' ),
 			'src/Learning/Notes.php'                 => array( 1, 'review: rows of one user (prefix of user_lesson) to keep the note limits exact; gap-lock deadlocks are retried (NFR-011)' ),
@@ -614,7 +616,7 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 				'write'  => 'grant' === $scenario
 					? static function () use ( $delay, $admin, $user, $course ): int {
 						$delay( 'ccap_grant' );
-						return GrantService::current()->grant_manual( Actor::user( $admin ), $user, $course, wp_generate_uuid4(), 'CON-014' );
+						return GrantService::current()->grant_manual( Actor::user( $admin ), $user, $course, wp_generate_uuid4(), 'Test fixture: manual grant CON-014' );
 					}
 					: static function () use ( $delay, $user, $link ): int {
 						$delay( 'ccap_seat' );
@@ -810,7 +812,7 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 		self::assertSame( 'valid', $before->get_data()['status'] );
 		$stale   = clone $GLOBALS['wp_object_cache'];
 		$manager = $this->manager;
-		$results = RaceRunner::run( 'CON-037-revoke', array( 'revoke' => static fn() => CertificateService::current()->revoke( Actor::user( $manager ), $uid, 'fraud', 'CON-037' ) ) );
+		$results = RaceRunner::run( 'CON-037-revoke', array( 'revoke' => static fn() => CertificateService::current()->revoke( Actor::user( $manager ), $uid, 'fraud', 'Test reason: CON-037' ) ) );
 		self::assertTrue( $results['revoke']['value'] ?? false, (string) wp_json_encode( $results ) );
 		$GLOBALS['wp_object_cache'] = $stale; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		PolicyService::flush();
@@ -1009,8 +1011,8 @@ final class ConcurrencyGaps2Test extends SchemaTestCase {
 		$db      = Database::current();
 		$service = GrantService::current();
 		$admin   = Actor::user( $this->admin );
-		$soon    = $service->grant_manual( $admin, $this->user(), $this->course, wp_generate_uuid4(), 'CON-048', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ) );
-		$past    = $service->grant_manual( $admin, $this->user(), $this->course, wp_generate_uuid4(), 'CON-048', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) ) );
+		$soon    = $service->grant_manual( $admin, $this->user(), $this->course, wp_generate_uuid4(), 'Test fixture: manual grant CON-048', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 60 ) ) );
+		$past    = $service->grant_manual( $admin, $this->user(), $this->course, wp_generate_uuid4(), 'Test fixture: manual grant CON-048', array( 'valid_until' => gmdate( 'Y-m-d H:i:s', time() + 3600 ) ) );
 		$db->execute( $db->prepare( 'UPDATE `' . $db->table( 'ccap_grant' ) . '` SET valid_until = %s WHERE id = %d', gmdate( 'Y-m-d H:i:s', time() - 60 ), $past ) );
 		$rule    = $this->rule();
 		$learner = $this->learner();

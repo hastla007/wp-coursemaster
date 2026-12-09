@@ -34,9 +34,11 @@ final class Schema {
 	 * 1.0.0 = R1 release (E-396); 1.1.0 = R2-01 learning notes (`ccap_note`, additive);
 	 * 1.2.0 = R3-01 connector contract (`ccap_integration`, command columns in
 	 * `ccap_inbox_event`, additive); 1.3.0 = SET-CC-08 certificate number scheme
-	 * (`ccap_counter`, `ccap_certificate_number`, additive, E-822).
+	 * (`ccap_counter`, `ccap_certificate_number`, additive, E-822); 1.4.0 = plain
+	 * keys for hot lookups (`ccap_notification.event_type`/`type_recipient_ref`,
+	 * `ccap_outbox_delivery.subscriber_status`; PB-RV3-09/-10/-11, additive).
 	 */
-	public const VERSION = '1.3.0';
+	public const VERSION = '1.4.0';
 
 	/**
 	 * Lowest code version that can work with this schema (E-90, R0-37 §6.2).
@@ -1062,6 +1064,8 @@ final class Schema {
 					'PRIMARY KEY  (id)',
 					'UNIQUE KEY event_subscriber (event_uuid,subscriber_id)',
 					'KEY status_next (status,next_attempt_at)',
+					// Schema 1.4.0 (PB-RV3-09): connector health aggregates per subscriber and status.
+					'KEY subscriber_status (subscriber_id,status)',
 				),
 			),
 
@@ -1319,6 +1323,10 @@ final class Schema {
 					'KEY status_next (status,next_attempt_at)',
 					'KEY recipient (recipient_user_id)',
 					'KEY created_at (created_at)',
+					// Schema 1.4.0 (PB-RV3-10): hand-over claims by event and type.
+					'KEY event_type (event_uuid,type)',
+					// Schema 1.4.0 (PB-RV3-11): seat invitations by `seat:<id>` reference.
+					'KEY type_recipient_ref (type,recipient_ref)',
 				),
 			),
 			'ccap_reset_journal'         => array(

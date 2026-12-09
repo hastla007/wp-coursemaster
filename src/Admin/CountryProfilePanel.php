@@ -60,7 +60,7 @@ final class CountryProfilePanel {
 			'wp.date_format'     => __( 'Date format (WordPress)', 'course-captain' ),
 			'wp.time_format'     => __( 'Time format (WordPress)', 'course-captain' ),
 			'wp.start_of_week'   => __( 'Week starts on (WordPress)', 'course-captain' ),
-			'open.age_limit'     => __( 'Age limit and parental consent', 'course-captain' ),
+			'open.age_limit'     => __( 'Age limit and parental consent (Enrollment › Minimum age for self-enrollment)', 'course-captain' ),
 		);
 		if ( isset( $wp[ $key ] ) ) {
 			return $wp[ $key ];
@@ -81,8 +81,12 @@ final class CountryProfilePanel {
 	 * @return string
 	 */
 	public static function value_text( string $key, $value ): string {
+		if ( 'open.age_limit' === $key ) {
+			// SET-CC-17 / E-386: the operator's own setting `enrollment.min_age`.
+			return is_int( $value ) ? SettingsForm::display( SettingsFields::ui( 'enrollment', 'min_age' ), (array) SettingsFields::schema( 'enrollment', 'min_age' ), $value ) : __( 'No limit', 'course-captain' );
+		}
 		if ( null === $value ) {
-			return 'open.age_limit' === $key ? __( 'No setting yet', 'course-captain' ) : __( 'none', 'course-captain' );
+			return __( 'none', 'course-captain' );
 		}
 		switch ( $key ) {
 			case 'wp.date_format':
@@ -113,6 +117,9 @@ final class CountryProfilePanel {
 			case 'same':
 				return __( 'Already set', 'course-captain' );
 			case 'open':
+				if ( CountryProfiles::OPEN_OPERATOR === $row['open'] ) {
+					return __( 'set by the operator; no suggestion, never applied', 'course-captain' );
+				}
 				/* translators: %s: number of the owner decision, for example E4 */
 				return sprintf( __( 'open – decision by the owner (%s); never applied', 'course-captain' ), (string) $row['open'] );
 		}
@@ -178,8 +185,8 @@ final class CountryProfilePanel {
 			if ( $row['legal'] && ! $row['reviewed'] ) {
 				$status .= '<br><strong>' . esc_html__( 'unreviewed', 'course-captain' ) . '</strong> – ' . esc_html__( 'legal review needed', 'course-captain' );
 			}
-			$open += 'open' === $row['status'] ? 1 : 0;
-			$body .= '<tr data-ccap-profile-key="' . esc_attr( $row['key'] ) . '" data-ccap-profile-status="' . esc_attr( $row['status'] ) . '"><td>' . $cell . '</td><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( 'open.age_limit' === $row['key'] ? self::value_text( $row['key'], null ) : self::value_text( $row['key'], $row['current'] ) ) . '</td><td>' . esc_html( 'open' === $row['status'] ? '–' : self::value_text( $row['key'], $row['suggested'] ) ) . '</td><td>' . $status . '</td></tr>';
+			$open += 'open' === $row['status'] && CountryProfiles::OPEN_OPERATOR !== $row['open'] ? 1 : 0;
+			$body .= '<tr data-ccap-profile-key="' . esc_attr( $row['key'] ) . '" data-ccap-profile-status="' . esc_attr( $row['status'] ) . '"><td>' . $cell . '</td><th scope="row">' . esc_html( $label ) . '</th><td>' . esc_html( self::value_text( $row['key'], $row['current'] ) ) . '</td><td>' . esc_html( 'open' === $row['status'] ? '–' : self::value_text( $row['key'], $row['suggested'] ) ) . '</td><td>' . $status . '</td></tr>';
 		}
 		/* translators: %s: country profile name */
 		$caption = sprintf( __( 'Suggestions of the profile “%s” compared with your current values', 'course-captain' ), self::label( $profile ) );

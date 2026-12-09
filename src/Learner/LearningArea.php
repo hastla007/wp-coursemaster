@@ -10,13 +10,16 @@ declare(strict_types=1);
 namespace CourseCaptain\Learner;
 
 use CourseCaptain\Access\ContentProtection;
+use CourseCaptain\Access\EnrollmentConfirmations;
 use CourseCaptain\Access\SelfEnrollment;
+use CourseCaptain\Cache\StructureCache;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Course\CourseStructure;
 use CourseCaptain\Kernel\Locale;
 use CourseCaptain\Course\ObjectIdentity;
 use CourseCaptain\Ops\Compatibility;
 use CourseCaptain\Policy\Actor;
+use CourseCaptain\Policy\Relations;
 use CourseCaptain\Rest\RestContract;
 use CourseCaptain\Settings\EffectiveSettings;
 use CourseCaptain\Settings\Settings;
@@ -347,7 +350,7 @@ final class LearningArea {
 				$room                 = LearnerQueries::current()->course( $actor, $course );
 				$result['title']      = $room['title'];
 				$result['title_attr'] = Locale::content_attributes( CourseStructure::course_language( $course ) );
-				$result['body']       = ExamRoom::take_flash( $actor->user_id ) . self::course_status( $status ) . GrantNotices::html( $actor, $course ) . self::enrollment( $actor, $room ) . self::code_hint( $room ) . self::course_room( $room ) . self::dimensions( $actor, $room ) . self::practice( $room ) . ExamRoom::course_exams( $actor, $course );
+				$result['body']       = ExamRoom::take_flash( $actor->user_id ) . self::course_status( $status ) . GrantNotices::html( $actor, $course ) . self::enrollment( $actor, $room, $status ) . self::code_hint( $room ) . self::course_room( $room ) . self::dimensions( $actor, $room ) . self::practice( $room ) . ExamRoom::course_exams( $actor, $course );
 			} elseif ( 1 === preg_match( '#^(?:exam|pruefung)/(\d+)$#', $path, $m ) ) {
 				$exam            = ExamRoom::render( $actor, (int) $m[1], $status );
 				$result['title'] = $exam['title'];
@@ -567,6 +570,10 @@ final class LearningArea {
 		if ( 'enrolled' === $status ) {
 			return '<p class="ccap-status" role="status">' . esc_html__( 'You are enrolled. You can start learning now.', 'course-captain' ) . '</p>';
 		}
+		if ( 'confirmation_required' === $status ) {
+			// SET-CC-03 / SET-CC-17: a required box was not ticked; the boxes below are marked invalid.
+			return '<p class="ccap-error" role="alert">' . esc_html__( 'Please tick the required confirmations to enroll.', 'course-captain' ) . '</p>';
+		}
 		return '<p class="ccap-error" role="alert">' . esc_html( RestContract::user_message( $status ) ) . '</p>';
 	}
 
@@ -574,11 +581,15 @@ final class LearningArea {
 	 * Self-enrollment (R0-11 L-02, F2.1): form when the course is open for it
 	 * and the learner has no full access; otherwise the contact hint.
 	 *
-	 * @param Actor                $actor Learner.
-	 * @param array<string, mixed> $room  Course room.
+	 * Required confirmations (SET-CC-03 / E-383, SET-CC-17 / E-386) appear as
+	 * check boxes in a fieldset; the server checks them again.
+	 *
+	 * @param Actor                $actor  Learner.
+	 * @param array<string, mixed> $room   Course room.
+	 * @param string               $status Status of the last request (`confirmation_required` marks the boxes).
 	 * @return string
 	 */
-	public static function enrollment( Actor $actor, array $room ): string {
+	public static function enrollment( Actor $actor, array $room, string $status = '' ): string {
 		$state = (string) $room['access']['state'];
 		if ( ! in_array( $state, array( 'not_granted', 'limited', 'expired' ), true ) ) {
 			return '';
@@ -607,8 +618,30 @@ final class LearningArea {
 				: __( 'You can enroll yourself for free and get access at once.', 'course-captain' )
 		) . '</p>';
 		$html .= '<form method="post" action="' . esc_url( self::url( 'kurs/' . self::course_uid( $course ) ) ) . '">' . wp_nonce_field( self::ENROLL_NONCE . ':' . $course, '_wpnonce', false, false ) . '<input type="hidden" name="ccap_do" value="enroll">';
+		$html .= self::confirmations( $course, 'confirmation_required' === $status );
 		$html .= '<button type="submit" class="ccap-button" aria-describedby="ccap-enroll-hint">' . esc_html( self::button_label( 'enroll', __( 'Enroll for free', 'course-captain' ) ) ) . '</button></form>';
 		return $html . '</section>';
+	}
+
+	/**
+	 * Required confirmation boxes of the enrollment form.
+	 *
+	 * @param int  $course  Course.
+	 * @param bool $invalid Mark them invalid (last request without them).
+	 * @return string
+	 */
+	private static function confirmations( int $course, bool $invalid ): string {
+		$kinds = EnrollmentConfirmations::required();
+		if ( array() === $kinds ) {
+			return '';
+		}
+		$html = '<fieldset class="ccap-enroll-confirmations"><legend>' . esc_html__( 'Required confirmations', 'course-captain' ) . '</legend>';
+		foreach ( $kinds as $kind ) {
+			$param = EnrollmentConfirmations::PARAMS[ $kind ];
+			$id    = 'ccap-' . str_replace( '_', '-', $param );
+			$html .= '<p><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $param ) . '" value="1" required' . ( $invalid ? ' aria-invalid="true"' : '' ) . '> <label for="' . esc_attr( $id ) . '">' . esc_html( EnrollmentConfirmations::text( $kind, $course ) ) . '</label></p>';
+		}
+		return $html . '</fieldset>';
 	}
 
 	/**
@@ -624,9 +657,9 @@ final class LearningArea {
 			return 'ccap_invalid_token';
 		}
 		try {
-			SelfEnrollment::current()->enroll( $actor, $course );
+			SelfEnrollment::current()->enroll( $actor, $course, array_intersect_key( $post, array_flip( EnrollmentConfirmations::PARAMS ) ) );
 		} catch ( CourseException $e ) {
-			return $e->error_code;
+			return 'confirmation_required' === ( $e->data['reason'] ?? '' ) ? 'confirmation_required' : $e->error_code;
 		}
 		return 'enrolled';
 	}
@@ -742,20 +775,31 @@ final class LearningArea {
 	public static function render_catalog( $attributes ): string {
 		$attributes = (array) $attributes;
 		$queries    = LearnerQueries::current();
-		$actor      = Actor::user( get_current_user_id() );
-		$enrolled   = array_column( $queries->my_courses( $actor ), null, 'course_id' );
-		$html       = '<ul class="ccap-catalog">';
+		$user       = get_current_user_id();
+		$only       = ! empty( $attributes['showOnlyEnrolled'] );
+		// PB-RV3-07 (R0-21 H-2/H-5, CON-038): a signed-in render carries progress, enrollment state and
+		// personal links, and `showOnlyEnrolled` makes the whole list per user (also for guests): no page/CDN cache.
+		if ( $user > 0 || $only ) {
+			ContentProtection::mark_uncacheable();
+		}
+		$enrolled = array_column( $queries->my_courses( Actor::user( $user ) ), null, 'course_id' );
+		// SET-CC-P1: without an explicit block order the site setting `display.catalog_sort` decides.
+		$orderby = (string) ( $attributes['orderBy'] ?? '' );
+		$orderby = '' === $orderby ? self::CATALOG_SORT[ (string) Settings::get( 'display.catalog_sort' ) ] ?? 'menu_order' : $orderby;
+		// PB-RV3-15: `showOnlyEnrolled` restricts the query itself, not the first `perPage` courses.
+		$courses = $queries->catalog( (int) ( $attributes['perPage'] ?? 12 ), $orderby, $only ? array_map( 'intval', array_keys( $enrolled ) ) : null );
+		if ( array() === $courses && $only ) {
+			return '<p class="ccap-catalog-empty">' . esc_html__( 'You are not enrolled in any course yet.', 'course-captain' ) . '</p>';
+		}
+		$elements   = (array) Settings::get( 'display.card_elements' );
+		$ids        = array_map( static fn( \WP_Post $p ): int => (int) $p->ID, $courses );
+		$uids       = self::course_uids( $ids );
+		$lessons    = in_array( 'lesson_count', $elements, true ) ? self::lesson_counts( $ids ) : array();
 		$identity   = new ObjectIdentity( Database::current() );
 		$enrollment = SelfEnrollment::current();
-		// SET-CC-P1: without an explicit block order the site setting `display.catalog_sort` decides.
-		$orderby   = (string) ( $attributes['orderBy'] ?? '' );
-		$orderby   = '' === $orderby ? self::CATALOG_SORT[ (string) Settings::get( 'display.catalog_sort' ) ] ?? 'menu_order' : $orderby;
-		$elements  = (array) Settings::get( 'display.card_elements' );
-		$structure = CourseStructure::current();
-		foreach ( $queries->catalog( (int) ( $attributes['perPage'] ?? 12 ), $orderby ) as $course ) {
-			if ( ! empty( $attributes['showOnlyEnrolled'] ) && ! isset( $enrolled[ (int) $course->ID ] ) ) {
-				continue;
-			}
+		$html       = '<ul class="ccap-catalog">';
+		foreach ( $courses as $course ) {
+			$id    = (int) $course->ID;
 			$html .= '<li>';
 			// `display.card_elements` (SET-CC-P1): cover, summary, lesson count, progress; empty = title only.
 			if ( in_array( 'cover', $elements, true ) && has_post_thumbnail( $course ) ) {
@@ -773,19 +817,16 @@ final class LearningArea {
 				$html .= ' <span class="ccap-card-summary">' . esc_html( wp_strip_all_tags( $course->post_excerpt ) ) . '</span>';
 			}
 			if ( in_array( 'lesson_count', $elements, true ) ) {
-				$lessons = 0;
-				foreach ( $structure->lessons_of( array_map( static fn( array $m ): int => (int) $m['module_id'], $structure->modules( (int) $course->ID ) ) ) as $list ) {
-					$lessons += count( array_filter( $list, static fn( \WP_Post $lesson ): bool => 'publish' === $lesson->post_status ) );
-				}
+				$count = $lessons[ $id ] ?? 0;
 				/* translators: %s: number of lessons */
-				$html .= ' <span class="ccap-card-lessons">' . esc_html( sprintf( _n( '%s lesson', '%s lessons', $lessons, 'course-captain' ), number_format_i18n( $lessons ) ) ) . '</span>';
+				$html .= ' <span class="ccap-card-lessons">' . esc_html( sprintf( _n( '%s lesson', '%s lessons', $count, 'course-captain' ), number_format_i18n( $count ) ) ) . '</span>';
 			}
-			if ( in_array( 'progress', $elements, true ) && ( $attributes['showProgress'] ?? true ) && isset( $enrolled[ (int) $course->ID ] ) ) {
-				$html .= ' <span class="ccap-progress">' . esc_html( sprintf( /* translators: %s: percentage, e.g. "75 %" */ __( '%s completed', 'course-captain' ), Locale::percent( (int) $enrolled[ (int) $course->ID ]['progress']['completion_percent'] ) ) ) . '</span>';
+			if ( in_array( 'progress', $elements, true ) && ( $attributes['showProgress'] ?? true ) && isset( $enrolled[ $id ] ) ) {
+				$html .= ' <span class="ccap-progress">' . esc_html( sprintf( /* translators: %s: percentage, e.g. "75 %" */ __( '%s completed', 'course-captain' ), Locale::percent( (int) $enrolled[ $id ]['progress']['completion_percent'] ) ) ) . '</span>';
 			}
-			$room   = self::url( 'kurs/' . $identity->ensure( $course ) );
-			$active = isset( $enrolled[ (int) $course->ID ] ) && in_array( $enrolled[ (int) $course->ID ]['access']['state'], array( 'active', 'limited', 'suspended', 'pending' ), true );
-			if ( ! $active && $enrollment->open( (int) $course->ID ) ) {
+			$room   = self::url( 'kurs/' . ( $uids[ $id ] ?? $identity->ensure( $course ) ) );
+			$active = isset( $enrolled[ $id ] ) && in_array( $enrolled[ $id ]['access']['state'], array( 'active', 'limited', 'suspended', 'pending' ), true );
+			if ( ! $active && $enrollment->open( $id ) ) {
 				// L-02: visible entry to self-enrollment (the course room asks guests to log in first).
 				$html .= ' <a class="ccap-enroll-link" href="' . esc_url( $room ) . '">' . esc_html( sprintf( /* translators: %s: course */ __( 'Enroll in %s for free', 'course-captain' ), $course->post_title ) ) . '</a></li>';
 				continue;
@@ -796,6 +837,59 @@ final class LearningArea {
 	}
 
 	/**
+	 * Course UIDs of the catalog in one query (PB-RV3-06; same pattern as `my_courses()`).
+	 *
+	 * @param array $ids Courses.
+	 * @phpstan-param list<int> $ids
+	 * @return array<int, string>
+	 */
+	private static function course_uids( array $ids ): array {
+		if ( array() === $ids ) {
+			return array();
+		}
+		$db  = Database::current();
+		$in  = implode( ',', array_map( 'intval', $ids ) );
+		$out = array();
+		foreach ( $db->rows( 'SELECT object_id, uid FROM `' . $db->table( 'ccap_source_map' ) . "` WHERE object_type = 'course' AND object_id IN ({$in})" ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integer list.
+			$out[ (int) $row['object_id'] ] = (string) $row['uid'];
+		}
+		return $out;
+	}
+
+	/**
+	 * Published lessons per catalog course (PB-RV3-06): modules from the cached
+	 * structure index (K1g, {@see StructureCache}), the lessons counted with one
+	 * aggregated query instead of loading every lesson post per course.
+	 *
+	 * @param array $ids Courses.
+	 * @phpstan-param list<int> $ids
+	 * @return array<int, int>
+	 */
+	private static function lesson_counts( array $ids ): array {
+		$wanted  = array_flip( $ids );
+		$modules = array();
+		foreach ( StructureCache::all() as $course ) {
+			if ( isset( $wanted[ $course['course_id'] ] ) ) {
+				foreach ( $course['modules'] as $module ) {
+					$modules[ $module['module_id'] ][] = $course['course_id'];
+				}
+			}
+		}
+		if ( array() === $modules ) {
+			return array();
+		}
+		$db  = Database::current();
+		$in  = implode( ',', array_map( 'intval', array_keys( $modules ) ) );
+		$out = array();
+		foreach ( $db->rows( $db->prepare( 'SELECT post_parent, COUNT(*) AS n FROM `' . $db->wpdb()->posts . "` WHERE post_type = %s AND post_status = 'publish' AND post_parent IN ({$in}) GROUP BY post_parent", Relations::LESSON_TYPE ) ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integer list.
+			foreach ( $modules[ (int) $row['post_parent'] ] ?? array() as $course ) {
+				$out[ $course ] = ( $out[ $course ] ?? 0 ) + (int) $row['n'];
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * `course-captain/learning-link` and `[ccap_learning_link]`.
 	 *
 	 * @param array<string, mixed> $attributes Attributes.
@@ -803,8 +897,12 @@ final class LearningArea {
 	 */
 	public static function render_link( $attributes ): string {
 		$attributes = (array) $attributes;
-		if ( ! is_user_logged_in() && isset( $attributes['showWhenLoggedOut'] ) && false === $attributes['showWhenLoggedOut'] ) {
-			return '';
+		if ( isset( $attributes['showWhenLoggedOut'] ) && false === $attributes['showWhenLoggedOut'] ) {
+			// PB-RV3-07 (H-2): the output depends on the login state, so no page cache may keep either variant.
+			ContentProtection::mark_uncacheable();
+			if ( ! is_user_logged_in() ) {
+				return '';
+			}
 		}
 		$label = '' !== (string) ( $attributes['label'] ?? '' ) ? (string) $attributes['label'] : __( 'Go to the learning area', 'course-captain' );
 		// SET-CC-P1: learners land on `general.learner_home_page_id` when set (fallback: the learning area).

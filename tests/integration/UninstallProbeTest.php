@@ -128,7 +128,7 @@ final class UninstallProbeTest extends SchemaTestCase {
 		update_post_meta( $this->foreign_post, '_ccap_foreign_meta', 'stays' );
 		update_post_meta( $this->foreign_post, '_ccap_seo_index', 'own key on a foreign post' );
 
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: x' );
 		update_user_option( $this->learner, 'course_captain_notification_prefs', array( 'course_completed' => false ) );
 		update_user_meta( $this->learner, 'ccap_notice_state', array( 'x' => 1 ) );
 		update_user_meta( $this->learner, 'ccap_foreign_user_meta', 'stays' );

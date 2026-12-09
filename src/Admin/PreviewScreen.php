@@ -19,6 +19,7 @@ use CourseCaptain\Policy\Relations;
 use CourseCaptain\Question\QuestionRepository;
 use CourseCaptain\Question\QuestionTypes;
 use CourseCaptain\Question\Randomizer;
+use CourseCaptain\Question\SolutionMedia;
 use CourseCaptain\Storage\Database;
 
 defined( 'ABSPATH' ) || exit;
@@ -48,7 +49,7 @@ final class PreviewScreen {
 			'admin_menu',
 			static function (): void {
 				// Hidden page (no menu entry); highlighted under "Courses".
-				add_submenu_page( '', __( 'Preview as learner', 'course-captain' ), '', 'ccap_edit_courses', self::SLUG, array( self::class, 'render' ) );
+				AdminUi::hidden_page_title( add_submenu_page( '', __( 'Preview as learner', 'course-captain' ), '', 'ccap_edit_courses', self::SLUG, array( self::class, 'render' ) ), __( 'Preview as learner', 'course-captain' ) );
 			},
 			20
 		);
@@ -165,7 +166,7 @@ final class PreviewScreen {
 					}
 					if ( isset( $revisions[ $revision ] ) && array() === QuestionTypes::validate( $revisions[ $revision ] ) ) {
 						$payload = QuestionTypes::deliver( $revisions[ $revision ], new Randomizer( 'preview' ), 'preview:' . $question )['payload'];
-						$body   .= self::question_html( $payload, ++$n, 'ccap-pv-q' . $question, $lang );
+						$body   .= self::question_html( $payload, ++$n, 'ccap-pv-q' . $question, $lang ) . self::solution_notice( $revision );
 					}
 				}
 				if ( count( $pool ) > self::MAX_QUESTIONS ) {
@@ -328,6 +329,26 @@ final class PreviewScreen {
 			'assignment' => __( 'assignment', 'course-captain' ),
 		);
 		return $labels[ $type ] ?? $type;
+	}
+
+	/**
+	 * Editorial notice with the solution media of a revision (E-376):
+	 * learners do not see them with the question, only after the feedback
+	 * is released.
+	 *
+	 * @param int $revision_id Revision.
+	 * @return string Empty without solution media.
+	 */
+	public static function solution_notice( int $revision_id ): string {
+		$media = SolutionMedia::current()->of_revisions( array( $revision_id ) )[ $revision_id ] ?? array();
+		if ( array() === $media ) {
+			return '';
+		}
+		$html = '<div class="notice notice-info inline ccap-pv-solution"><p>' . esc_html__( 'Solution media: learners get them only after the feedback for this question is released.', 'course-captain' ) . '</p><ul>';
+		foreach ( $media as $item ) {
+			$html .= '<li><a href="' . esc_url( $item['url'] ) . '">' . esc_html( $item['name'] ) . '</a></li>';
+		}
+		return $html . '</ul></div>';
 	}
 
 	/**

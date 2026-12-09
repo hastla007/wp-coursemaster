@@ -134,7 +134,7 @@ final class UpgradeProbeTest extends SchemaTestCase {
 	 * Learning data: grant (events, outbox), progress, a completed attempt-free course row.
 	 */
 	private function seed(): void {
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'seed' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: seed' );
 		$db = Database::current();
 		$db->insert(
 			'ccap_course_progress',

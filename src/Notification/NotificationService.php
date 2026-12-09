@@ -103,9 +103,10 @@ final class NotificationService {
 		);
 		add_action( CronHooks::TASK_CONTINUE, array( self::class, 'run_task' ), 10, 2 );
 		add_filter( 'site_status_tests', array( self::class, 'health_tests' ) );
-		add_action( 'admin_init', array( self::class, 'admin_notice' ) );
+		// PB-RV3-09: notices only on real admin page views, not on admin-ajax.php/admin-post.php.
+		add_action( 'current_screen', array( self::class, 'admin_notice' ) );
 		// R3-17 (E-259): visible notice while a connector performs Course Captain flows.
-		add_action( 'admin_init', array( FlowOwnership::class, 'admin_notice' ) );
+		add_action( 'current_screen', array( FlowOwnership::class, 'admin_notice' ) );
 		NotificationPrefs::register();
 	}
 
@@ -916,16 +917,19 @@ final class NotificationService {
 		$notes = $this->db->table( 'ccap_notification' );
 		$since = $this->db->now( -DAY_IN_SECONDS );
 		$limit = max( 20, 2 * (int) $this->db->scalar( $this->db->prepare( 'SELECT seats FROM `' . $this->db->table( 'ccap_group' ) . '` WHERE id = %d', $group_id ) ) );
+		// PB-RV3-11: both lookups go through `type_recipient_ref`; the NOT EXISTS probe only
+		// looks at mails of the window (an older mail belongs to an earlier invitation).
 		$times = array_map(
 			'strval',
 			$this->db->wpdb()->get_col(
 				$this->db->prepare(
 					"SELECT n.created_at FROM `{$notes}` n JOIN `{$seats}` s ON n.recipient_ref = CONCAT('seat:', s.id) WHERE s.group_id = %d AND n.type = 'seat_invitation' AND n.status IN ('queued', 'retry_wait', 'sending', 'sent', 'caught') AND n.created_at > %s
 					UNION ALL
-					SELECT s.invited_at FROM `{$seats}` s WHERE s.group_id = %d AND s.invited_at > %s AND NOT EXISTS (SELECT 1 FROM `{$notes}` n WHERE n.type = 'seat_invitation' AND n.recipient_ref = CONCAT('seat:', s.id))",
+					SELECT s.invited_at FROM `{$seats}` s WHERE s.group_id = %d AND s.invited_at > %s AND NOT EXISTS (SELECT 1 FROM `{$notes}` n WHERE n.type = 'seat_invitation' AND n.recipient_ref = CONCAT('seat:', s.id) AND n.created_at > %s)",
 					$group_id,
 					$since,
 					$group_id,
+					$since,
 					$since
 				)
 			)

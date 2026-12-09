@@ -13,6 +13,7 @@ namespace CourseCaptain\Ops;
 use CourseCaptain\Admin\EditorScreens;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -350,7 +351,7 @@ final class OpsScreen {
 			'ccap_invalid_nonce'             => __( 'The form has expired. Reload the page and try again.', 'course-captain' ),
 			'ccap_forbidden'                 => __( 'You are not allowed to run this action.', 'course-captain' ),
 			'ccap_confirmation_required'     => __( 'This action needs a confirmation. Tick the confirmation box and submit again.', 'course-captain' ),
-			'ccap_reason_required'           => __( 'Reason: required, at least 10 characters (for example the ticket number and the cause).', 'course-captain' ),
+			'ccap_reason_required'           => Reason::message(),
 			'ccap_not_found'                 => __( 'The user, course or action was not found.', 'course-captain' ),
 			'ccap_idempotency_conflict'      => __( 'This form was already used for another action. Reload the page.', 'course-captain' ),
 			'ccap_request_in_progress'       => __( 'The action is still running. Reload the page in a moment.', 'course-captain' ),
@@ -363,12 +364,13 @@ final class OpsScreen {
 			'ccap_conflict'                  => __( 'Another connector already performs this flow. End the takeover there first.', 'course-captain' ),
 		);
 		$infos    = array(
-			'connector_test_ok'   => __( 'The connection test was successful.', 'course-captain' ),
-			'integration_paused'  => __( 'The delivery to the connector is paused.', 'course-captain' ),
-			'integration_resumed' => __( 'The delivery to the connector runs again.', 'course-captain' ),
-			'flow_accepted'       => __( 'The connector now performs this flow for occurrences it confirms.', 'course-captain' ),
-			'flow_withdrawn'      => __( 'Course Captain performs this flow itself again.', 'course-captain' ),
-			'unchanged'           => __( 'Nothing to do: the connector was already in this state.', 'course-captain' ),
+			'connector_test_ok'          => __( 'The connection test was successful.', 'course-captain' ),
+			'integration_paused'         => __( 'The delivery to the connector is paused.', 'course-captain' ),
+			'integration_resumed'        => __( 'The delivery to the connector runs again.', 'course-captain' ),
+			'flow_accepted'              => __( 'The connector now performs this flow for occurrences it confirms.', 'course-captain' ),
+			'flow_withdrawn'             => __( 'Course Captain performs this flow itself again.', 'course-captain' ),
+			'integration_settings_saved' => __( 'The connector settings were saved.', 'course-captain' ),
+			'unchanged'                  => __( 'Nothing to do: the connector was already in this state.', 'course-captain' ),
 		);
 		if ( isset( $infos[ $code ] ) ) {
 			$text = $infos[ $code ];

@@ -50,6 +50,9 @@ final class ExamsScreen {
 	public const ACTION   = 'ccap_exam_admin';
 	public const MENU_CAP = 'ccap_menu_exams';
 	public const CAP      = 'ccap_edit_courses';
+
+	/** Rows per page of the exam list (PB-RV3-05). */
+	public const PER_PAGE = 50;
 	public const OPS      = array( 'create', 'save', 'publish', 'new_version', 'variant_create', 'variant_save', 'variant_freeze', 'variant_retire' );
 
 	/**
@@ -478,9 +481,30 @@ final class ExamsScreen {
 			$time = sprintf( _n( '%d minute', '%d minutes', $mins, 'course-captain' ), $mins );
 		}
 		$times = null === $tries ? __( 'unlimited', 'course-captain' ) : (string) (int) $tries;
-		$pass  = isset( $ratio['num'], $ratio['den'] ) ? AdminUi::percent( (int) $ratio['num'], (int) $ratio['den'] ) : '–';
-		/* translators: 1: version, 2: questions, 3: pass mark, 4: time limit, 5: attempts */
-		return sprintf( __( '%1$s: %2$d questions, pass mark %3$s %%, time limit %4$s, attempts %5$s', 'course-captain' ), (string) $rule['version'], $count, $pass, $time, $times );
+		$pass  = isset( $ratio['num'], $ratio['den'] ) ? self::percent_text( (int) $ratio['num'], (int) $ratio['den'] ) : '–';
+		/* translators: %d: number of questions */
+		$questions = sprintf( _n( '%d question', '%d questions', $count, 'course-captain' ), $count );
+		/* translators: 1: version, 2: "n questions", 3: pass mark, 4: time limit, 5: attempts */
+		return sprintf( __( '%1$s: %2$s, pass mark %3$s %%, time limit %4$s, attempts %5$s', 'course-captain' ), (string) $rule['version'], $questions, $pass, $time, $times );
+	}
+
+	/**
+	 * Percentage for display texts in the site language (PB-RV3-25):
+	 * up to two decimals with the local decimal separator, e.g. "66,67" in
+	 * German. Input fields keep {@see AdminUi::percent()} (the input takes
+	 * comma and point).
+	 *
+	 * @param int $num Numerator.
+	 * @param int $den Denominator.
+	 * @return string
+	 */
+	public static function percent_text( int $num, int $den ): string {
+		if ( $den <= 0 ) {
+			return '';
+		}
+		$value    = round( 100 * $num / $den, 2 );
+		$decimals = round( $value ) === $value ? 0 : ( round( $value, 1 ) === $value ? 1 : 2 );
+		return number_format_i18n( $value, $decimals );
 	}
 
 	/**
@@ -521,26 +545,49 @@ final class ExamsScreen {
 	 * @return string
 	 */
 	private static function listing( array $request, int $user_id ): string {
-		$course = absint( $request['course'] ?? 0 );
-		$html   = self::notice( $request, $user_id );
-		$html  .= '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '"><input type="hidden" name="area" value="exams"><p><label for="ccap-e-course">' . esc_html__( 'Course', 'course-captain' ) . '</label> ' . AdminUi::course_select( 'ccap-e-course', 'course', $course, $user_id, __( 'All courses', 'course-captain' ) ) . ' <button type="submit" class="button">' . esc_html__( 'Show', 'course-captain' ) . '</button></p></form>';
-		$db     = Database::current();
-		$ids    = array_map( static fn( \WP_Post $p ): int => (int) $p->ID, AdminUi::courses( $user_id ) );
-		$ids    = $course > 0 ? array_values( array_intersect( $ids, array( $course ) ) ) : $ids;
-		$rows   = array() === $ids ? array() : $db->rows( 'SELECT id FROM `' . $db->table( 'ccap_exam_rule' ) . '` WHERE course_id IN (' . implode( ',', array_map( 'intval', $ids ) ) . ") AND status <> 'archived' ORDER BY course_id, id DESC" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Integer list.
-		$html  .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Exams', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Exam', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Course', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th></tr></thead><tbody>';
-		if ( array() === $rows ) {
+		$course  = absint( $request['course'] ?? 0 );
+		$html    = self::notice( $request, $user_id );
+		$html   .= '<form method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '"><input type="hidden" name="page" value="' . esc_attr( self::SLUG ) . '"><input type="hidden" name="area" value="exams"><p><label for="ccap-e-course">' . esc_html__( 'Course', 'course-captain' ) . '</label> ' . AdminUi::course_select( 'ccap-e-course', 'course', $course, $user_id, __( 'All courses', 'course-captain' ) ) . ' <button type="submit" class="button">' . esc_html__( 'Show', 'course-captain' ) . '</button></p></form>';
+		$db      = Database::current();
+		$courses = AdminUi::courses( $user_id );
+		$ids     = array_map( static fn( \WP_Post $p ): int => (int) $p->ID, $courses );
+		$ids     = $course > 0 ? array_values( array_intersect( $ids, array( $course ) ) ) : $ids;
+		// PB-RV3-05: count and page in SQL; the rules of the page with their blueprints in one query.
+		$from    = array() === $ids ? '' : ' FROM `' . $db->table( 'ccap_exam_rule' ) . '` WHERE course_id IN (' . implode( ',', array_map( 'intval', $ids ) ) . ") AND status <> 'archived'";
+		$total   = '' === $from ? 0 : (int) $db->scalar( 'SELECT COUNT(*)' . $from ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Integer list.
+		$page    = Pager::clamp( Pager::requested( $request['paged'] ?? 1 ), $total, self::PER_PAGE );
+		$page_id = 0 === $total ? array() : array_map( 'intval', $db->wpdb()->get_col( 'SELECT id' . $from . ' ORDER BY course_id, id DESC LIMIT ' . self::PER_PAGE . ' OFFSET ' . Pager::offset( $page, self::PER_PAGE ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Integer list and integers.
+		$rules   = ExamRules::current()->many( $page_id );
+		$html   .= '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Exams', 'course-captain' ) . '</caption><thead><tr><th scope="col">' . esc_html__( 'Exam', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Course', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th></tr></thead><tbody>';
+		if ( array() === $rules ) {
 			$html .= '<tr><td colspan="3">' . esc_html__( 'No exams yet.', 'course-captain' ) . '</td></tr>';
 		}
-		foreach ( $rows as $row ) {
-			$rule = ExamRules::current()->get( (int) $row['id'] );
+		foreach ( $page_id as $id ) {
+			$rule = $rules[ $id ] ?? null;
 			if ( null === $rule ) {
 				continue;
 			}
 			$url   = self::rule_url( (int) $rule['id'] );
 			$html .= '<tr><th scope="row"><a href="' . esc_url( $url ) . '">' . esc_html( self::summary( $rule ) ) . '</a></th><td>' . esc_html( (string) get_the_title( (int) $rule['course_id'] ) ) . '</td><td>' . esc_html( self::status_label( (string) $rule['status'] ) ) . '</td></tr>';
 		}
-		$html   .= '</tbody></table><h2>' . esc_html__( 'New exam', 'course-captain' ) . '</h2>';
+		$html .= '</tbody></table>' . Pager::nav(
+			__( 'Exam pages', 'course-captain' ),
+			$page,
+			$total,
+			self::PER_PAGE,
+			array(
+				'page'   => self::SLUG,
+				'area'   => 'exams',
+				'course' => $course,
+			)
+		);
+		$html .= '<h2>' . esc_html__( 'New exam', 'course-captain' ) . '</h2>';
+		if ( array() === $courses ) {
+			// PB-RV3-18: without an editable course the form cannot work; say what to do first.
+			$type = get_post_type_object( \CourseCaptain\Policy\Relations::COURSE_TYPE );
+			$link = null !== $type && user_can( $user_id, (string) $type->cap->create_posts ) ? ' <a href="' . esc_url( admin_url( 'post-new.php?post_type=' . \CourseCaptain\Policy\Relations::COURSE_TYPE ) ) . '">' . esc_html__( 'Create course', 'course-captain' ) . '</a>' : '';
+			return $html . '<p>' . esc_html__( 'An exam belongs to a course. There is no course you may edit yet: create a course first, then add the exam to it.', 'course-captain' ) . $link . '</p>';
+		}
 		$fields  = '<p><label for="ccap-new-course">' . esc_html__( 'Course', 'course-captain' ) . '</label><br>' . AdminUi::course_select( 'ccap-new-course', 'course', $course, $user_id ) . '</p>';
 		$fields .= '<p><label for="ccap-new-version">' . esc_html__( 'Name of the exam', 'course-captain' ) . '</label><br><input id="ccap-new-version" type="text" name="version" class="regular-text" value="' . esc_attr__( 'Final exam', 'course-captain' ) . '"></p>';
 		// SET-CC-P1: prefilled with `exams.passing_ratio_proposal` (a suggestion; every exam stores its own threshold).
@@ -745,14 +792,14 @@ final class ExamsScreen {
 		$html  = '<p>' . esc_html( 'variants' === ExamRules::form_mode( $rule ) ? __( 'How questions are chosen: fixed exam forms', 'course-captain' ) : __( 'How questions are chosen: random draw per attempt', 'course-captain' ) ) . '</p>';
 		$html .= '<h3>' . esc_html__( 'Questions per module', 'course-captain' ) . '</h3><ul>';
 		foreach ( (array) $rule['blueprints'] as $bp ) {
-			$html .= '<li>' . esc_html( sprintf( /* translators: 1: module, 2: questions */ __( '%1$s: %2$d questions', 'course-captain' ), (string) get_the_title( (int) $bp['module_id'] ), (int) $bp['question_count'] ) ) . '</li>';
+			$html .= '<li>' . esc_html( sprintf( /* translators: 1: module, 2: number of questions */ _n( '%1$s: %2$d question', '%1$s: %2$d questions', (int) $bp['question_count'], 'course-captain' ), (string) get_the_title( (int) $bp['module_id'] ), (int) $bp['question_count'] ) ) . '</li>';
 		}
 		$html .= '</ul>';
 		$parts = ExamRules::parts( (array) $rule['passing_rule'] );
 		if ( array() !== $parts ) {
 			$html .= '<h3>' . esc_html__( 'Part pass marks', 'course-captain' ) . '</h3><ul>';
 			foreach ( $parts as $part ) {
-				$html .= '<li>' . esc_html( sprintf( /* translators: 1: part, 2: modules, 3: percent */ __( '%1$s (%2$s): %3$s %%', 'course-captain' ), $part['label'] ?? $part['key'], implode( ', ', array_map( static fn( int $m ): string => (string) get_the_title( $m ), $part['sections'] ) ), AdminUi::percent( $part['min_ratio']['num'], $part['min_ratio']['den'] ) ) ) . '</li>';
+				$html .= '<li>' . esc_html( sprintf( /* translators: 1: part, 2: modules, 3: percent */ __( '%1$s (%2$s): %3$s %%', 'course-captain' ), $part['label'] ?? $part['key'], implode( ', ', array_map( static fn( int $m ): string => (string) get_the_title( $m ), $part['sections'] ) ), self::percent_text( (int) $part['min_ratio']['num'], (int) $part['min_ratio']['den'] ) ) ) . '</li>';
 			}
 			$html .= '</ul>';
 		}

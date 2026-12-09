@@ -255,7 +255,7 @@ final class CertificateTemplateSeamTest extends SchemaTestCase {
 		self::assertSame( 'corrected', $service->verify( CertificateService::token( $old, 1 ) )['status'] );
 		self::assertArrayNotHasKey( 'fields', $verify, 'public fields unchanged (R0-29 §2.5)' );
 
-		self::assertTrue( $service->revoke( $manager, $new, 'invalid_assessment' ) );
+		self::assertTrue( $service->revoke( $manager, $new, 'invalid_assessment', 'Bewertung ungültig im Test' ) );
 		self::assertSame( 'revoked', $service->verify( CertificateService::token( $new, 1 ) )['status'] );
 		self::assertSame( 2, self::certificate_snapshot( $new )['template']['version'], 'revocation keeps the template' );
 	}

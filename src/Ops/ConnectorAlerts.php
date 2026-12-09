@@ -40,6 +40,8 @@ final class ConnectorAlerts {
 	public const MAIL_INTERVAL = DAY_IN_SECONDS;
 	public const PAUSE_REMIND  = 7 * DAY_IN_SECONDS;
 	public const DEAD_REMIND   = DAY_IN_SECONDS;
+	public const NOTICE_CACHE  = 'course_captain_connector_notices';
+	public const NOTICE_TTL    = 300;
 
 	/**
 	 * Clock override (tests).
@@ -56,7 +58,9 @@ final class ConnectorAlerts {
 	public static function register(): void {
 		add_action( 'course_captain_connector_status_changed', array( self::class, 'status_changed' ), 10, 3 );
 		add_action( CronHooks::HOURLY, array( self::class, 'hourly' ), 20 );
-		add_action( 'admin_init', array( self::class, 'admin_notices' ) );
+		// PB-RV3-09: real admin page views only (`current_screen` does not fire for
+		// admin-ajax.php/heartbeat or admin-post.php), states cached for at most 300 s.
+		add_action( 'current_screen', array( self::class, 'admin_notices' ) );
 	}
 
 	/**
@@ -79,6 +83,7 @@ final class ConnectorAlerts {
 	 */
 	public static function status_changed( $id, $from, $to ): void {
 		unset( $from );
+		delete_transient( self::NOTICE_CACHE );
 		if ( ConnectorRegistry::FAILED !== $to || ! is_string( $id ) || 1 !== preg_match( ConnectorRegistry::ID_PATTERN, $id ) ) {
 			return;
 		}
@@ -177,16 +182,26 @@ final class ConnectorAlerts {
 	}
 
 	/**
-	 * Admin notices for viewers of the system status (`admin_init`).
+	 * Admin notices for viewers of the system status (`current_screen`).
+	 * The connector states are cached for {@see self::NOTICE_TTL} seconds
+	 * (dropped on every state change).
 	 *
 	 * @return void
 	 */
 	public static function admin_notices(): void {
-		if ( ! current_user_can( ConnectorRegistry::VIEW_CAP ) ) {
+		if ( ! current_user_can( ConnectorRegistry::VIEW_CAP ) || wp_doing_ajax() ) {
 			return;
 		}
-		foreach ( self::notices() as $code => $notice ) {
-			Notices::add( $code, $notice['severity'], $notice['message'] );
+		$notices = get_transient( self::NOTICE_CACHE );
+		if ( ! is_array( $notices ) ) {
+			$notices = self::notices();
+			set_transient( self::NOTICE_CACHE, $notices, self::NOTICE_TTL );
+		}
+		foreach ( $notices as $code => $notice ) {
+			if ( ! is_array( $notice ) ) {
+				continue;
+			}
+			Notices::add( (string) $code, (string) ( $notice['severity'] ?? 'warning' ), (string) ( $notice['message'] ?? '' ) );
 		}
 	}
 

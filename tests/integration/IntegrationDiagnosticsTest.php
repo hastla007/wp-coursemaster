@@ -156,7 +156,7 @@ final class IntegrationDiagnosticsTest extends SchemaTestCase {
 		self::assertIsArray( $command );
 		OutboxDispatcher::current()->dispatch();
 		for ( $i = 0; $i < $grants; $i++ ) {
-			GrantService::current()->grant_manual( Actor::user( $this->admin ), (int) self::factory()->user->create( array( 'user_email' => 'g' . $i . wp_rand( 100, 99999 ) . self::CANARY_MAIL ) ), $this->course, wp_generate_uuid4(), 'manual' );
+			GrantService::current()->grant_manual( Actor::user( $this->admin ), (int) self::factory()->user->create( array( 'user_email' => 'g' . $i . wp_rand( 100, 99999 ) . self::CANARY_MAIL ) ), $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		}
 		$db    = Database::current();
 		$table = $db->table( 'ccap_outbox_delivery' );

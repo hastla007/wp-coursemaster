@@ -71,6 +71,7 @@ final class Api {
 		// R3-01: connector contract v1 (registry, commands, queries, event subscribers).
 		// R3-17: capability `flow_owner` of the connector contract (handover of native flows).
 		// R3-06: source-bound seat groups in the `grants` query (E-687).
-		return array( 'certificates', 'settings.fields.v1', 'settings.hints.v1', 'connectors.v1', 'connectors.flow_owner.v1', 'connectors.source_groups.v1' );
+		// R3-14: connector settings and partner checks hosted by the core (K-11).
+		return array( 'certificates', 'settings.fields.v1', 'settings.hints.v1', 'connectors.v1', 'connectors.flow_owner.v1', 'connectors.source_groups.v1', 'connectors.settings.v1', 'connectors.diagnostics.v1' );
 	}
 }

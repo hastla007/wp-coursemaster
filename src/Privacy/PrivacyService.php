@@ -280,6 +280,7 @@ final class PrivacyService {
 				),
 			);
 		}
+		$data = array_merge( $data, self::confirmations( $db, (int) $user->ID ) );
 		// Certificates with their snapshot data, without hashes or tokens (R0-29 CF-12).
 		// Assignment versions with text, return comments, file metadata and evaluations (R0-08 §2.5).
 		$data = array_merge( $data, AssignmentService::export_items( $db, (int) $user->ID ), CertificateService::current()->export_items( (int) $user->ID ), self::invitations( (string) $user->user_email ) );
@@ -287,6 +288,47 @@ final class PrivacyService {
 			'data' => $data,
 			'done' => true,
 		);
+	}
+
+	/**
+	 * Confirmations given at self-enrollment (SET-CC-03 / SET-CC-17): kind,
+	 * time, text version and the confirmed text, per grant.
+	 *
+	 * @param Database $db      Database.
+	 * @param int      $user_id User.
+	 * @return list<array<string, mixed>>
+	 */
+	private static function confirmations( Database $db, int $user_id ): array {
+		$out = array();
+		foreach ( $db->rows( $db->prepare( 'SELECT id, course_id, meta FROM `' . $db->table( 'ccap_grant' ) . '` WHERE user_id = %d AND meta IS NOT NULL ORDER BY id LIMIT 5000', $user_id ) ) as $row ) {
+			foreach ( \CourseCaptain\Access\EnrollmentConfirmations::from_meta( (string) $row['meta'] ) as $kind => $record ) {
+				$item = array(
+					array(
+						'name'  => 'course_id',
+						'value' => (string) $row['course_id'],
+					),
+					array(
+						'name'  => 'confirmation',
+						'value' => $kind,
+					),
+				);
+				foreach ( array( 'confirmed_at', 'version', 'text', 'locale', 'min_age' ) as $field ) {
+					if ( isset( $record[ $field ] ) && is_scalar( $record[ $field ] ) ) {
+						$item[] = array(
+							'name'  => $field,
+							'value' => (string) $record[ $field ],
+						);
+					}
+				}
+				$out[] = array(
+					'group_id'    => 'cc-enrollment-confirmations',
+					'group_label' => 'Enrollment confirmations',
+					'item_id'     => 'cc-enrollment-confirmations-' . (int) $row['id'] . '-' . $kind,
+					'data'        => $item,
+				);
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -672,7 +714,7 @@ final class PrivacyService {
 			__( 'Learners can submit assignments as text or files. A submission, its files, feedback and grade can be seen by the learner and by the trainers, authors and course managers of the course who grade it. Submissions and their files are kept for %s after the end of a course and are part of the personal data export and erasure.', 'course-captain' ),
 			self::years( $p['raw_answers_years_after_course_end'] )
 		);
-		$parts = array( $text, $assignments, $notes, self::media_text() );
+		$parts = array( $text, $assignments, $notes, self::media_text(), self::storage_text() );
 		if ( self::groups_relevant() ) {
 			// GM-103 / RT-15: invitation addresses; RT-17 / RT-18, GR-7, E-81: group owner and seats.
 			$parts[] = sprintf(
@@ -704,6 +746,33 @@ final class PrivacyService {
 			return __( 'Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded only after the learner clicks on it or has agreed in the consent tool of the website; only then does the browser transfer at least the IP address to the video service. If learners choose to always load videos of a service, this choice is stored in their browser without personal data. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option.', 'course-captain' );
 		}
 		return __( 'Lessons can contain videos of external services such as YouTube or Vimeo. Such a video is loaded as soon as the lesson is opened; the browser of the learner then transfers at least the IP address to the video service without prior consent. YouTube videos are embedded in the privacy-enhanced mode, Vimeo videos with the “do not track” option.', 'course-captain' );
+	}
+
+	/**
+	 * Section on own cookies and browser storage (PB-RV2-02/03, R0-31 §4,
+	 * PRIV-018): the marker cookie `ccap_exam_purge` and the offline exam
+	 * buffer in `localStorage` always; the known-device cookie `ccap_device`
+	 * only while the login limit is active and `hardening.known_device` is on
+	 * (E-242), with its configured lifetime.
+	 *
+	 * @return string
+	 */
+	private static function storage_text(): string {
+		$text = __( 'During an exam, answers that could not be sent yet because the connection was lost are kept in the local storage of the browser until they are sent; when the learner logs out, Course Captain sets the cookie “ccap_exam_purge” without personal data for at most 30 days, which makes the browser delete such answers on this device.', 'course-captain' );
+		try {
+			$device = (bool) Settings::get( 'hardening.known_device' ) && 'active' === ( \CourseCaptain\Security\Hardening::states()['login_limit'] ?? '' );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+			$device = false;
+		}
+		if ( $device ) {
+			$text .= ' ' . sprintf(
+				/* translators: %s: lifetime of the cookie (e.g. "180 days") */
+				__( 'After a successful login, Course Captain sets the cookie “ccap_device” for %s. It contains the account number, its expiry time and a signature and marks the device as known, so that limits against failed logins from other addresses do not lock the person out on this device.', 'course-captain' ),
+				self::days( \CourseCaptain\Settings\BusinessRules::known_device_days() )
+			);
+		}
+		return $text;
 	}
 
 	/**

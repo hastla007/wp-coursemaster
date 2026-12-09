@@ -46,6 +46,12 @@ final class CourseTemplates {
 	public const FAQ_COUNT     = 5;
 
 	/**
+	 * Audit reason when the temporary import batch of a template is
+	 * discarded (dry run or failed check; E-372 needs at least 10 characters).
+	 */
+	public const DISCARD_REASON = 'Course template: temporary import batch discarded';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Database      $db      Database access.
@@ -384,7 +390,7 @@ final class CourseTemplates {
 		}
 		$fail = function ( string $why ) use ( $actor, $batch ): never {
 			try {
-				$this->service->discard( $actor, $batch );
+				$this->service->discard( $actor, $batch, self::DISCARD_REASON );
 			} catch ( CourseException $e ) {
 				unset( $e );
 			}
@@ -411,7 +417,7 @@ final class CourseTemplates {
 			'faq'       => '',
 		);
 		if ( $dry_run ) {
-			$this->service->discard( $actor, $batch );
+			$this->service->discard( $actor, $batch, self::DISCARD_REASON );
 			return $out;
 		}
 		$this->service->approve( $actor, $batch );

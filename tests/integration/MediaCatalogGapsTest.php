@@ -565,8 +565,13 @@ final class MediaCatalogGapsTest extends SchemaTestCase {
 	 * shows no question content); a medium of a question outside the
 	 * attempt is not opened by the attempt.
 	 *
+	 * RBAC-075: the learner with the running attempt gets the medium of the
+	 * exam question (200); U-X without access is refused — 403 with the gate
+	 * notice of the public course like RBAC-067 (E-375), not 404.
+	 *
 	 * @group MED-004
 	 * @group E-375
+	 * @group RBAC-075
 	 */
 	public function test_MED_004_exam_question_media_only_for_running_attempt(): void {
 		$question = $this->pool_question( $this->ids['M1'] );
@@ -612,6 +617,176 @@ final class MediaCatalogGapsTest extends SchemaTestCase {
 		PolicyService::flush();
 		$this->rejected( fn() => ProtectedFiles::current()->prepare( $owner, $file['uid'] ), 'ccap_content_locked', 403 );
 		self::assertSame( 200, ProtectedFiles::current()->prepare( $practice, $file['uid'] )['status'] );
+	}
+
+	/**
+	 * RBAC-069: a guest reaches a protected file neither by its path (the
+	 * folder carries the secret and denies all), nor by the attachment
+	 * page or `/wp/v2/media/<id>`: the endpoint answers 401, the REST
+	 * record and the attachment links name only the checked endpoint
+	 * (GM-111), never the file path or the folder secret.
+	 *
+	 * @group RBAC-069
+	 */
+	public function test_RBAC_069_guest_paths_to_protected_file(): void {
+		$file = $this->protected_pdf( 'course', $this->ids['A'] );
+		$dir  = ProtectedStorage::dir( 'protected' );
+		self::assertStringStartsWith( $dir, $file['path'] );
+		self::assertStringContainsString( ProtectedStorage::secret(), $dir );
+		self::assertStringContainsString( 'Require all denied', (string) file_get_contents( $dir . '/.htaccess' ) );
+		$this->rejected( fn() => ProtectedFiles::current()->prepare( Actor::user( 0 ), $file['uid'] ), 'ccap_auth_required', 401 );
+
+		wp_set_current_user( 0 );
+		do_action( 'rest_api_init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- Core hook under test.
+		$response = rest_do_request( new \WP_REST_Request( 'GET', '/wp/v2/media/' . $file['attachment'] ) );
+		$json     = (string) wp_json_encode( $response->get_data() );
+		self::assertContains( $response->get_status(), array( 200, 401, 403, 404 ) );
+		self::assertStringNotContainsString( ProtectedStorage::secret(), $json );
+		self::assertStringNotContainsString( 'course-captain\\/protected', $json );
+		if ( 200 === $response->get_status() ) {
+			self::assertSame( ProtectedFiles::url( $file['uid'] ), $response->get_data()['source_url'], 'only the checked endpoint' );
+		}
+		foreach ( array( (string) wp_get_attachment_url( $file['attachment'] ), (string) wp_get_attachment_link( $file['attachment'] ), (string) get_attachment_link( $file['attachment'] ) ) as $link ) {
+			self::assertStringNotContainsString( ProtectedStorage::secret(), $link );
+			self::assertStringNotContainsString( '/protected', $link );
+		}
+	}
+
+	/**
+	 * RBAC-070: RF-AU2 (author without relation to course A) sees the
+	 * protected file of course A in the media library only with the
+	 * checked endpoint as URL, without path, and the endpoint refuses.
+	 *
+	 * @group RBAC-070
+	 */
+	public function test_RBAC_070_media_library_listing(): void {
+		$file = $this->protected_pdf( 'course', $this->ids['A'] );
+		$au2  = (int) self::factory()->user->create( array( 'role' => \CourseCaptain\Policy\Roles::AUTHOR ) );
+		PolicyService::flush();
+		wp_set_current_user( $au2 );
+		// The query of the `query-attachments` Ajax action (wp_ajax_query_attachments()).
+		$args = apply_filters( 'ajax_query_attachments_args', array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => -1 ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals, WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Core filter under test; short test input.
+		// Only this test's attachment: posts of earlier tests can survive the DDL commits of the schema reset.
+		$items = array_values( array_filter( array_map( 'wp_prepare_attachment_for_js', get_posts( $args ) ), static fn( $item ): bool => is_array( $item ) && (int) $item['id'] === $file['attachment'] ) );
+		self::assertCount( 1, $items, 'listed (core behaviour), but only as below' );
+		$json = (string) wp_json_encode( $items[0] );
+		self::assertStringNotContainsString( ProtectedStorage::secret(), $json );
+		self::assertStringNotContainsString( 'course-captain\\/protected', $json );
+		self::assertSame( ProtectedFiles::url( $file['uid'] ), $items[0]['url'], 'only the checked endpoint' );
+		self::assertFalse( $items[0]['nonces']['update'], 'not editable' );
+		wp_set_current_user( 0 );
+		$this->rejected( fn() => ProtectedFiles::current()->prepare( Actor::user( $au2 ), $file['uid'] ), 'ccap_content_locked', 403 );
+	}
+
+	/**
+	 * Course of RF-AU2 with one module.
+	 *
+	 * @param int $au2 Author.
+	 * @return int
+	 */
+	private function own_course( int $au2 ): int {
+		$course = (int) wp_insert_post(
+			array(
+				'post_type'   => 'ccap_course',
+				'post_status' => 'publish',
+				'post_author' => $au2,
+				'post_title'  => 'C-B of RF-AU2',
+			)
+		);
+		$module = (int) wp_insert_post(
+			array(
+				'post_type'   => 'ccap_module',
+				'post_status' => 'publish',
+				'post_author' => $au2,
+				'post_title'  => 'M-B',
+			)
+		);
+		PolicyService::flush();
+		CourseStructure::current()->assign_module( Actor::user( $this->admin ), $course, $module );
+		return $course;
+	}
+
+	/**
+	 * Attachment uploaded by a user.
+	 *
+	 * @param int $user Uploader.
+	 * @return int
+	 */
+	private function upload_by( int $user ): int {
+		$upload = wp_upload_bits( 'own-' . wp_generate_password( 6, false ) . '.pdf', null, "%PDF-1.4\nown\n%%EOF\n" );
+		return (int) wp_insert_attachment(
+			array(
+				'post_title'     => 'Own sheet',
+				'post_mime_type' => 'application/pdf',
+				'post_status'    => 'inherit',
+				'post_author'    => $user,
+			),
+			$upload['file']
+		);
+	}
+
+	/**
+	 * RBAC-071: RF-AU2 links an own attachment to course A → refused, no
+	 * link row; linking it to the own course works.
+	 *
+	 * @group RBAC-071
+	 */
+	public function test_RBAC_071_own_attachment_to_foreign_course(): void {
+		$au2   = (int) self::factory()->user->create( array( 'role' => \CourseCaptain\Policy\Roles::AUTHOR ) );
+		$own   = $this->own_course( $au2 );
+		$actor = Actor::user( $au2 );
+		$media = MediaLibrary::current()->register_attachment( $actor, $this->upload_by( $au2 ) );
+		$db    = Database::current();
+		$count = static fn(): int => (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_content_media' ) . '` WHERE media_id = %d', $media ) );
+		try {
+			MediaLibrary::current()->attach( $actor, $media, 'course', $this->ids['A'], 'download' );
+			self::fail( 'attach to course A' );
+		} catch ( CourseException $e ) {
+			self::assertContains( $e->error_code, array( 'ccap_forbidden', 'ccap_not_found' ) );
+		}
+		try {
+			MediaLibrary::current()->attach( $actor, $media, 'module', $this->ids['M1'], 'download' );
+			self::fail( 'attach to a module of course A' );
+		} catch ( CourseException $e ) {
+			self::assertContains( $e->error_code, array( 'ccap_forbidden', 'ccap_not_found' ) );
+		}
+		self::assertSame( 0, $count() );
+		MediaLibrary::current()->attach( $actor, $media, 'course', $own, 'download' );
+		self::assertSame( 1, $count(), 'own course' );
+	}
+
+	/**
+	 * RBAC-073: RF-AU2 uploads a file to the own course and gets it through
+	 * the editor bypass; after the role is withdrawn the download is
+	 * refused (403, bypass M-03 gone) and no grant exists.
+	 *
+	 * @group RBAC-073
+	 */
+	public function test_RBAC_073_role_withdrawn_download(): void {
+		$au2   = (int) self::factory()->user->create( array( 'role' => \CourseCaptain\Policy\Roles::AUTHOR ) );
+		$own   = $this->own_course( $au2 );
+		$actor = Actor::user( $au2 );
+		$id    = $this->upload_by( $au2 );
+		$media = MediaLibrary::current()->register_attachment( $actor, $id );
+		MediaLibrary::current()->attach( $actor, $media, 'course', $own, 'download' );
+		ProtectedStorage::protect_attachment( $id, $media );
+		$uid = (string) Database::current()->scalar( Database::current()->prepare( 'SELECT uid FROM `' . Database::current()->table( 'ccap_media' ) . '` WHERE id = %d', $media ) );
+		PolicyService::flush();
+		self::assertSame( 200, ProtectedFiles::current()->prepare( $actor, $uid )['status'], 'editor bypass' );
+
+		( new \WP_User( $au2 ) )->set_role( '' );
+		clean_user_cache( $au2 );
+		PolicyService::flush();
+		$e = null;
+		try {
+			ProtectedFiles::current()->prepare( $actor, $uid );
+		} catch ( CourseException $caught ) {
+			$e = $caught;
+		}
+		self::assertNotNull( $e, 'download refused' );
+		self::assertSame( 403, $e->status );
+		$db = Database::current();
+		self::assertSame( '0', (string) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_grant' ) . '` WHERE user_id = %d', $au2 ) ) );
 	}
 
 	/**

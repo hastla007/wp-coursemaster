@@ -16,6 +16,7 @@ use CourseCaptain\Course\CourseException;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\Relations;
 use CourseCaptain\Settings\Settings;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -210,8 +211,7 @@ final class CertificatesScreen {
 	 */
 	private static function list_tab( Actor $actor, array $request ): string {
 		$filters = self::filters( $request );
-		$page    = max( 1, absint( $request['paged'] ?? 1 ) );
-		$result  = CertificateAdmin::query( $actor, $filters, $page );
+		$result  = CertificateAdmin::query( $actor, $filters, Pager::requested( $request['paged'] ?? 1 ) );
 		$courses = get_posts(
 			array(
 				'post_type'   => Relations::COURSE_TYPE,
@@ -254,18 +254,13 @@ final class CertificatesScreen {
 			$html .= '<tr><th scope="row"><a href="' . esc_url( $url ) . '">' . esc_html( $item['display_id'] ) . '</a></th><td>' . esc_html( $item['holder'] ) . '</td><td>' . esc_html( $item['course_title'] ) . '</td><td>' . esc_html( CertificatePages::status_text( $item['status'] ) ) . '</td><td>' . esc_html( CertificateService::site_date( $item['issued_at'] ) ) . '</td><td>' . esc_html( '' === $item['valid_until'] ? __( 'unlimited', 'course-captain' ) : $item['valid_until'] ) . '</td><td>' . esc_html( $item['template_version'] . ' / ' . $item['revision_no'] ) . '</td></tr>';
 		}
 		$html .= '</tbody></table>';
-		if ( $result['pages'] > 1 ) {
-			$html .= '<p>' . esc_html( sprintf( /* translators: 1: page, 2: pages */ __( 'Page %1$d of %2$d', 'course-captain' ), $page, $result['pages'] ) ) . ' ';
-			if ( $page < $result['pages'] ) {
-				$html .= '<a href="' . esc_url( add_query_arg( array_filter( $filters ) + array( 'page' => self::SLUG, 'paged' => $page + 1 ), admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Next page', 'course-captain' ) . '</a>'; // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
-			}
-			$html .= '</p>';
-		}
+		// PB-RV3-04: accessible page navigation with range and total (paged in SQL).
+		$html  .= Pager::nav( __( 'Certificate pages', 'course-captain' ), $result['page'], $result['total'], CertificateAdmin::PER_PAGE, array_filter( $filters ) + array( 'page' => self::SLUG ) );
 		$hidden = '';
 		foreach ( $filters as $key => $value ) {
 			$hidden .= '<input type="hidden" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '">';
 		}
-		$html .= '<h2>' . esc_html__( 'Export', 'course-captain' ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::EXPORT_ACTION ) . '">' . wp_nonce_field( self::EXPORT_ACTION, '_wpnonce', true, false ) . $hidden . '<p><label for="ccap-export-reason">' . esc_html__( 'Reason for the export (required, the export contains names)', 'course-captain' ) . '</label><br><input id="ccap-export-reason" type="text" name="reason" class="regular-text" required></p><button class="button" type="submit">' . esc_html__( 'Download CSV (current filter)', 'course-captain' ) . '</button></form>';
+		$html .= '<h2>' . esc_html__( 'Export', 'course-captain' ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="' . esc_attr( self::EXPORT_ACTION ) . '">' . wp_nonce_field( self::EXPORT_ACTION, '_wpnonce', true, false ) . $hidden . '<p><label for="ccap-export-reason">' . esc_html__( 'Reason for the export (required, the export contains names)', 'course-captain' ) . '</label><br><input id="ccap-export-reason" type="text" name="reason" class="regular-text" required></p>' . ( $result['total'] > CertificateAdmin::EXPORT_LIMIT ? '<p class="description" role="note">' . esc_html( sprintf( /* translators: 1: maximum rows of the download, 2: number of matching certificates */ __( 'The download contains at most %1$d certificates (the newest), but %2$d match the filter. Narrow the filter, for example by period, and download several times.', 'course-captain' ), CertificateAdmin::EXPORT_LIMIT, $result['total'] ) ) . '</p>' : '' ) . '<button class="button" type="submit">' . esc_html__( 'Download CSV (current filter)', 'course-captain' ) . '</button></form>';
 		$html .= '<h2>' . esc_html__( 'Issue from existing evidence', 'course-captain' ) . '</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="ccap_certificate_issue">' . wp_nonce_field( 'ccap_certificate_issue', '_wpnonce', true, false );
 		$html .= '<p><label for="ccap-issue-type">' . esc_html__( 'Evidence', 'course-captain' ) . '</label> <select id="ccap-issue-type" name="type"><option value="' . esc_attr( CertificateService::EVIDENCE_EXAM ) . '">' . esc_html__( 'passed exam attempt', 'course-captain' ) . '</option><option value="' . esc_attr( CertificateService::EVIDENCE_COURSE ) . '">' . esc_html__( 'course completion', 'course-captain' ) . '</option></select> <label for="ccap-issue-id">' . esc_html__( 'Evidence ID', 'course-captain' ) . '</label> <input id="ccap-issue-id" type="number" min="1" name="evidence_id" required></p>';
 		$html .= '<p><label for="ccap-issue-reason">' . esc_html__( 'Reason (required)', 'course-captain' ) . '</label><br><textarea id="ccap-issue-reason" name="reason" rows="2" class="large-text" required></textarea></p><button class="button" type="submit">' . esc_html__( 'Issue certificate', 'course-captain' ) . '</button></form>';
@@ -322,7 +317,7 @@ final class CertificatesScreen {
 		foreach ( $cats as $value => $label ) {
 			$html .= '<option value="' . esc_attr( $value ) . '">' . esc_html( $label ) . '</option>';
 		}
-		$html .= '</select></p><p><label for="ccap-r-text">' . esc_html__( 'Details (internal)', 'course-captain' ) . '</label><br><textarea id="ccap-r-text" name="reason" rows="2" class="large-text"></textarea></p><p>' . esc_html__( 'Revocation is final and applies to all versions of this certificate.', 'course-captain' ) . '</p><button class="button" type="submit">' . esc_html__( 'Revoke certificate', 'course-captain' ) . '</button></form>';
+		$html .= '</select></p><p><label for="ccap-r-text">' . esc_html__( 'Reason (required)', 'course-captain' ) . '</label><br><textarea id="ccap-r-text" name="reason" rows="2" class="large-text" required></textarea></p><p>' . esc_html__( 'Revocation is final and applies to all versions of this certificate.', 'course-captain' ) . '</p><button class="button" type="submit">' . esc_html__( 'Revoke certificate', 'course-captain' ) . '</button></form>';
 		return $html;
 	}
 
@@ -394,7 +389,7 @@ final class CertificatesScreen {
 			'ok'                     => __( 'Saved.', 'course-captain' ),
 			'ccap_invalid_nonce'     => __( 'The form has expired. Reload the page and try again.', 'course-captain' ),
 			'ccap_forbidden'         => __( 'You are not allowed to run this action.', 'course-captain' ),
-			'ccap_reason_required'   => __( 'Please enter a reason.', 'course-captain' ),
+			'ccap_reason_required'   => Reason::message(),
 			'ccap_validation_failed' => __( 'Please check the entries.', 'course-captain' ),
 			'ccap_logo_invalid'      => __( 'The logo must be an image from the media library and at most 2 MB.', 'course-captain' ),
 			'ccap_settings_conflict' => __( 'The template was changed in the meantime. Reload the page.', 'course-captain' ),

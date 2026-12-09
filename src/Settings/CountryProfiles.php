@@ -26,8 +26,11 @@ defined( 'ABSPATH' ) || exit;
  * Nothing is applied by itself: a suggestion is only compared
  * ({@see self::compare()}) until the operator applies selected keys
  * ({@see self::apply()}). A `null` value is no suggestion and is skipped;
- * with `open` (owner decision E4/E7) it is shown as open and never
- * applied. `legal` values stay "unreviewed" until `reviewed` is true.
+ * with `open` it is shown as open and never applied: `operator` = the
+ * operator sets it (age limit, E-386), `E<n>` = an owner decision still
+ * pending (none in the shipped profiles since E-385/E-386; kept for
+ * profiles from the filter). `legal` values stay "unreviewed" until
+ * `reviewed` is true.
  */
 final class CountryProfiles {
 
@@ -45,6 +48,12 @@ final class CountryProfiles {
 
 	/** WordPress options a profile may suggest (R0-27 K43-04). */
 	public const WP_OPTIONS = array( 'WPLANG', 'timezone_string', 'date_format', 'time_format', 'start_of_week' );
+
+	/** `open` marker: the operator sets the value; no suggestion (E-386). */
+	public const OPEN_OPERATOR = 'operator';
+
+	/** Settings behind `open.*` keys (shown as the current value). */
+	public const OPEN_SETTINGS = array( 'open.age_limit' => 'enrollment.min_age' );
 
 	/** Audit action of an applied profile. */
 	public const AUDIT_ACTION = 'country_profile_applied';
@@ -77,7 +86,7 @@ final class CountryProfiles {
 					continue;
 				}
 				$entry              = is_array( $entry ) ? $entry : array( 'value' => $entry );
-				$open               = isset( $entry['open'] ) && is_string( $entry['open'] ) && 1 === preg_match( '/^E[0-9]{1,3}$/', $entry['open'] ) ? $entry['open'] : '';
+				$open               = isset( $entry['open'] ) && is_string( $entry['open'] ) && ( self::OPEN_OPERATOR === $entry['open'] || 1 === preg_match( '/^E[0-9]{1,3}$/', $entry['open'] ) ) ? $entry['open'] : '';
 				$out[ $id ][ $key ] = array(
 					'value'    => $entry['value'] ?? null,
 					'legal'    => ! empty( $entry['legal'] ),
@@ -137,7 +146,7 @@ final class CountryProfiles {
 				$rows[] = array(
 					'key'       => $key,
 					'kind'      => $kind,
-					'current'   => 'open' === $kind ? null : self::current( $key, $kind ),
+					'current'   => 'open' === $kind ? ( isset( self::OPEN_SETTINGS[ $key ] ) ? Settings::get( self::OPEN_SETTINGS[ $key ] ) : null ) : self::current( $key, $kind ),
 					'suggested' => null,
 					'status'    => 'open',
 					'reason'    => '',

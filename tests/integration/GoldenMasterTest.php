@@ -665,7 +665,8 @@ final class GoldenMasterTest extends SchemaTestCase {
 		);
 		$rules->set_blueprint( $admin, $draft, $m['M-A1'], 2 );
 		$rules->set_blueprint( $admin, $draft, $m['M-A2'], 2 );
-		$issues = array_values( array_filter( CourseValidator::validate( $course )['issues'], static fn( array $i ): bool => 'exam_rule' === $i['object']['type'] && $draft === $i['object']['id'] ) );
+		// Part codes only: the fixture pools also hold open questions (VAL-095, FU-PB-01).
+		$issues = array_values( array_filter( CourseValidator::validate( $course )['issues'], static fn( array $i ): bool => 'exam_rule' === $i['object']['type'] && $draft === $i['object']['id'] && in_array( $i['code'], array( 'VAL-075', 'VAL-092' ), true ) ) );
 		$codes  = array_column( $issues, 'code' );
 		sort( $codes );
 		self::assertSame( array( 'VAL-075', 'VAL-092' ), $codes );
@@ -681,7 +682,7 @@ final class GoldenMasterTest extends SchemaTestCase {
 	 * @group GM-033
 	 */
 	public function test_GM_033(): void {
-		GrantService::current()->grant_manual( Actor::user( $this->fx['users']['admin'] ), $this->fx['users']['lea'], $this->fx['courses']['C-B'], NeutralFixture::uuid( 'GM-033' ), 'Fixture' );
+		GrantService::current()->grant_manual( Actor::user( $this->fx['users']['admin'] ), $this->fx['users']['lea'], $this->fx['courses']['C-B'], NeutralFixture::uuid( 'GM-033' ), 'Fixture grant' );
 		PolicyService::flush();
 		$snapshot = json_decode( (string) self::session( $this->start( 'lea', 'ER-B' ) )['row']['snapshot'], true );
 		self::assertTrue( $snapshot['practice'] );

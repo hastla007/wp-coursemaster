@@ -113,7 +113,7 @@ final class OpsAlertingRbacGapsTest extends SchemaTestCase {
 				$signals[] = (int) $id;
 			}
 		);
-		GrantService::current()->grant_manual( $admin, $this->f->x, $this->f->course_a, wp_generate_uuid4(), 'ops-05' );
+		GrantService::current()->grant_manual( $admin, $this->f->x, $this->f->course_a, wp_generate_uuid4(), 'Test reason: ops-05' );
 		$db         = Database::current();
 		$deliveries = $db->table( 'ccap_outbox_delivery' );
 		$dispatcher = OutboxDispatcher::current();
@@ -289,6 +289,68 @@ final class OpsAlertingRbacGapsTest extends SchemaTestCase {
 			self::assertStringNotContainsString( '@', implode( "\n", $csv ), 'never an address' );
 		}
 		self::assertSame( 2, $audits() );
+	}
+
+	/**
+	 * PB-RV2-08 (E-98, E-231, R-43, GRP-020): the basic report filters by group
+	 * (ID or UID; only within the viewer's scope, otherwise 404) and returns the
+	 * pass rate per exam over the visible learners, also through REST.
+	 *
+	 * @group PB-RV2-08
+	 * @group GRP-020
+	 */
+	public function test_PB_RV2_08_group_filter_and_pass_rate(): void {
+		self::progress( $this->f->l1, $this->f->course_a, 'in_progress', '0.5000' );
+		self::progress( $this->f->l3, $this->f->course_a, 'in_progress', '0.2500' );
+		$db    = Database::current();
+		$table = $db->table( 'ccap_exam_session' );
+		$db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'evaluated', passed = 1 WHERE id = %d", $this->f->session_l1_submitted ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'evaluated', passed = 0, user_id = %d WHERE id = %d", $this->f->l3, $this->f->session_tut ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Own table.
+		$report = CourseReport::current();
+		$admin  = Actor::user( $this->f->adm );
+		$uid    = (string) $db->scalar( $db->prepare( 'SELECT uid FROM `' . $db->table( 'ccap_group' ) . '` WHERE id = %d', $this->f->group_1 ) );
+
+		$all = $report->exams( $admin, $this->f->course_a );
+		self::assertSame( array( $this->f->rule_a, 2, 1, 50 ), array( $all[0]['rule_id'], $all[0]['learners_attempted'], $all[0]['learners_passed'], $all[0]['pass_rate_percent'] ) );
+		foreach ( array( $this->f->group_1, (string) $this->f->group_1, $uid ) as $group ) {
+			self::assertSame( array( $this->f->l3 ), array_column( $report->rows( $admin, $this->f->course_a, $group ), 'user_id' ), 'only members of the group' );
+			$one = $report->exams( $admin, $this->f->course_a, $group );
+			self::assertSame( array( 1, 0, 0 ), array( $one[0]['learners_attempted'], $one[0]['learners_passed'], $one[0]['pass_rate_percent'] ) );
+		}
+		self::assertSame( array( $this->f->l3 ), array_column( $report->rows( Actor::user( $this->f->trb ), $this->f->course_a, $this->f->group_1 ), 'user_id' ), 'GRP-020: trainer of the group' );
+
+		$other = $db->insert(
+			'ccap_group',
+			array(
+				'uid'           => $db->uuid(),
+				'owner_user_id' => $this->f->go,
+				'name'          => 'Other',
+				'seats'         => 2,
+			),
+			array( 'created_at', 'updated_at' )
+		);
+		foreach ( array( array( $this->f->trb, $other ), array( $this->f->adm, 999999 ), array( $this->f->adm, 'no-such-uid' ) ) as [ $viewer, $group ] ) {
+			try {
+				$report->rows( Actor::user( $viewer ), $this->f->course_a, $group );
+				self::fail( 'outside the scope or unknown' );
+			} catch ( CourseException $e ) {
+				self::assertSame( array( 'ccap_not_found', 404 ), array( $e->error_code, $e->status ) );
+			}
+		}
+		try {
+			$report->exams( Actor::user( $this->f->go ), $this->f->course_a, $this->f->group_1 );
+			self::fail( 'group owners never see the report' );
+		} catch ( CourseException $e ) {
+			self::assertSame( 403, $e->status );
+		}
+
+		wp_set_current_user( $this->f->adm );
+		$request = new \WP_REST_Request( 'GET', '/course-captain/v1/reports/courses/' . $this->f->course_a );
+		$request->set_param( 'group', $uid );
+		$response = rest_do_request( $request );
+		self::assertSame( 200, $response->get_status() );
+		self::assertSame( array( $this->f->l3 ), array_column( $response->get_data()['learners'], 'user_id' ) );
+		self::assertSame( 0, $response->get_data()['exams'][0]['pass_rate_percent'] );
 	}
 
 	/**

@@ -177,7 +177,7 @@ final class ImportCatalogGapsTest extends SchemaTestCase {
 			self::assertArrayHasKey( $entity, $plan );
 			self::assertSame( array( 'create' ), array_keys( $plan[ $entity ] ), $entity );
 		}
-		$service->discard( $admin, $batch );
+		$service->discard( $admin, $batch, 'Test cleanup: discard batch' );
 	}
 
 	/**

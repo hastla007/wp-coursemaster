@@ -14,6 +14,7 @@ use CourseCaptain\Course\CourseStructure;
 use CourseCaptain\Exam\ExamRules;
 use CourseCaptain\Exam\ExamSessions;
 use CourseCaptain\Kernel\Plugin;
+use CourseCaptain\Learner\ExamRoom;
 use CourseCaptain\Learning\AnswerService;
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Policy\PolicyService;
@@ -443,6 +444,43 @@ final class ExamTest extends SchemaTestCase {
 	}
 
 	/**
+	 * PB-RV2-05 (E-72, RT-08): `exams.auto_submit_inactive_days` submits an
+	 * attempt without a time limit after n days without activity in the hourly
+	 * run; the period is frozen at the start, shown beforehand and never used
+	 * together with a time limit.
+	 *
+	 * @group PB-RV2-05
+	 */
+	public function test_PB_RV2_05_auto_submit_after_inactivity(): void {
+		$sessions = ExamSessions::current();
+		$learner  = Actor::user( $this->learner );
+		$t0       = time();
+		$session  = $this->start( $this->rule( array( 'auto_submit_inactive_days' => 2 ), null ) );
+		self::assertSame( 2, json_decode( (string) self::row( $session )['snapshot'], true )['timing']['inactive_days'] );
+		self::assertSame( 2, $sessions->view( $learner, $session )['inactive_days'] );
+		self::assertStringContainsString( 'ccap-exam-inactive', ExamRoom::render( $learner, $session )['body'], 'learners are told beforehand' );
+
+		$sessions->set_now( $t0 + DAY_IN_SECONDS );
+		self::assertTrue( $sessions->save_answer( $learner, $session, 1, array( 'A' ) )['applied'] );
+		$sessions->set_now( $t0 + (int) ( 2.5 * DAY_IN_SECONDS ) );
+		self::assertSame( 0, $sessions->expire_due(), 'the saved answer counts as activity' );
+		self::assertSame( 'in_progress', self::row( $session )['status'] );
+		$sessions->set_now( $t0 + 3 * DAY_IN_SECONDS + 60 );
+		self::assertSame( 1, $sessions->expire_due() );
+		self::assertSame( array( 'evaluated', 'expired' ), array( self::row( $session )['status'], self::row( $session )['end_reason'] ) );
+		self::assertStringContainsString( 'not continued for too long', ExamRoom::render( $learner, $session )['body'] );
+		self::assertSame( 0, $sessions->expire_due(), 'once' );
+
+		$timed = $this->start( $this->rule( array( 'auto_submit_inactive_days' => 2 ), 600 ) );
+		self::assertNull( json_decode( (string) self::row( $timed )['snapshot'], true )['timing']['inactive_days'], 'C-6: never with a time limit' );
+		$plain = $this->start( $this->rule( array(), null ) );
+		$sessions->set_now( $t0 + 400 * DAY_IN_SECONDS );
+		$sessions->expire_due();
+		self::assertSame( 'in_progress', self::row( $plain )['status'], 'off by default' );
+		$sessions->set_now( null );
+	}
+
+	/**
 	 * GM-021: open question needs reveal; GM-047: flags idempotent.
 	 *
 	 * @group GM-021
@@ -533,7 +571,12 @@ final class ExamTest extends SchemaTestCase {
 				),
 			)
 		);
-		$sessions->submit( $learner, $this->start( $limited ) );
+		// Passed, so its cooldown does not carry over to the next rule version (RV-17: counts span versions).
+		$passed = $this->start( $limited );
+		foreach ( array( 1, 2, 3, 4, 5 ) as $position ) {
+			$sessions->save_answer( $learner, $passed, $position, array( 'A' ) );
+		}
+		self::assertTrue( $sessions->submit( $learner, $passed )['passed'] );
 		$this->assertRejected( fn() => $this->start( $limited ), 'ccap_exam_attempts_exhausted' );
 
 		$cool = $this->rule(
@@ -626,13 +669,13 @@ final class ExamTest extends SchemaTestCase {
 			$this->rule(
 				array(
 					'attempt_policy' => array(
-						'max_attempts'     => 1,
+						'max_attempts'     => 2,
 						'cooldown_seconds' => 0,
 					),
 				)
 			)
 		);
-		self::assertTrue( $last['solutions_visible'], 'no attempt left' );
+		self::assertTrue( $last['solutions_visible'], 'no attempt left (the attempt under the previous rule version counts, RV-17)' );
 		self::assertSame( array( 'A' ), $last['questions'][0]['correct_ids'] );
 
 		$hidden = $fail( $this->rule( array( 'feedback' => array( 'show_score' => false ) ) ) );
@@ -668,10 +711,10 @@ final class ExamTest extends SchemaTestCase {
 		}
 		self::assertFalse( $sessions->submit( $learner, $session )['passed'] );
 
-		$this->assertRejected( fn() => $sessions->regrade( $learner, $session, 3, 1000, 'mine' ), 'ccap_forbidden' );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 1000, ' ' ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 5000, 'too much' ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 99, 0, 'unknown' ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $sessions->regrade( $learner, $session, 3, 1000, 'mine, own attempt' ), 'ccap_forbidden' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 1000, ' ' ), 'ccap_reason_required' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 3, 5000, 'too much points' ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $session, 99, 0, 'unknown position' ), 'ccap_validation_failed' );
 
 		$out = $sessions->regrade( $admin, $session, 3, 1000, 'Question 3 had two right options' );
 		self::assertSame( 2, $out['evaluation_no'] );
@@ -693,7 +736,7 @@ final class ExamTest extends SchemaTestCase {
 		self::assertSame( array( 'exam.failed', 'exam.reevaluated', 'exam.reevaluated' ), $types );
 
 		$fresh = $this->start( $this->rule() );
-		$this->assertRejected( fn() => $sessions->regrade( $admin, $fresh, 1, 0, 'running' ), 'ccap_exam_conflict' );
+		$this->assertRejected( fn() => $sessions->regrade( $admin, $fresh, 1, 0, 'running attempt' ), 'ccap_exam_conflict' );
 	}
 
 	/**
@@ -1117,5 +1160,128 @@ final class ExamTest extends SchemaTestCase {
 		self::assertSame( 'Topic before', $result['sections'][ $this->modules[0] ]['title'] );
 		$snapshot = json_decode( (string) self::row( $session )['snapshot'], true );
 		self::assertSame( 'Topic before', $snapshot['section_labels'][ $this->modules[0] ] );
+	}
+
+	/**
+	 * PB-RV1-06: a foreign, overdue attempt is neither evaluated by viewing it
+	 * (`GET /exam-sessions/{id}`) nor by writing to it: 404 without side
+	 * effects (status, outbox). The owner's view evaluates it as before.
+	 *
+	 * @group PB-RV1-06
+	 */
+	public function test_PB_RV1_06_foreign_overdue_session_is_not_evaluated(): void {
+		$sessions = ExamSessions::current();
+		$session  = $this->start( $this->rule( array(), 60 ) );
+		$stranger = Actor::user( (int) self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$sessions->set_now( time() + 60 + 121 + 5 );
+		$db     = Database::current();
+		$events = static fn(): int => (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_outbox_event' ) . "` WHERE event_type IN ('exam.passed', 'exam.failed')" );
+		$before = $events();
+
+		$this->assertRejected( fn() => $sessions->view( $stranger, $session ), 'ccap_not_found' );
+		$this->assertRejected( fn() => $sessions->save_answer( $stranger, $session, 1, array( 'A' ) ), 'ccap_not_found' );
+		self::assertSame( 'in_progress', self::row( $session )['status'], 'no evaluation for a foreign viewer' );
+		self::assertSame( $before, $events(), 'no outbox event' );
+
+		$view = $sessions->view( Actor::user( $this->learner ), $session );
+		self::assertSame( 'expired', self::row( $session )['end_reason'], 'the owner\'s view evaluates the overdue attempt' );
+		self::assertSame( 'evaluated', $view['status'] );
+		$sessions->set_now( null );
+	}
+
+	/**
+	 * Question ids of an attempt in position order.
+	 *
+	 * @param int $session Session.
+	 * @return list<int>
+	 */
+	private static function drawn( int $session ): array {
+		$db = Database::current();
+		return array_map( 'intval', $db->wpdb()->get_col( $db->prepare( 'SELECT question_id FROM `' . $db->table( 'ccap_exam_session_question' ) . '` WHERE session_id = %d ORDER BY position', $session ) ) );
+	}
+
+	/**
+	 * Published rule over both modules with the given section sizes (A1 first).
+	 *
+	 * @param int $first  Questions from A1.
+	 * @param int $second Questions from A2.
+	 * @return int
+	 */
+	private function sized_rule( int $first, int $second ): int {
+		$rules = ExamRules::current();
+		$admin = Actor::user( $this->admin );
+		$rule  = $rules->create(
+			$admin,
+			$this->course,
+			'o' . wp_generate_password( 4, false ),
+			array(
+				'min_ratio' => array(
+					'num' => 1,
+					'den' => 2,
+				),
+			)
+		);
+		$rules->set_blueprint( $admin, $rule, $this->modules[0], $first );
+		$rules->set_blueprint( $admin, $rule, $this->modules[1], $second );
+		$rules->publish( $admin, $rule );
+		return $rule;
+	}
+
+	/**
+	 * FU-PB-05 (R0-08 §3.4, ES:237-252): a question in the pools of two
+	 * blueprint sections is drawn at most once per attempt. The later section
+	 * draws from its shuffled pool without the questions already drawn; the
+	 * seeded order of everything else stays as before.
+	 *
+	 * @group FU-PB-05
+	 */
+	public function test_FU_PB_05_overlapping_pools_draw_each_question_once(): void {
+		$admin = Actor::user( $this->admin );
+		foreach ( $this->pool[ $this->modules[0] ] as $question ) {
+			QuestionRepository::current()->add_to_pool( $admin, $this->modules[1], $question );
+		}
+		// A2 now holds 6 + 4 = 10 questions; 2 go to A1 first, so 8 remain for A2.
+		$session = $this->start( $this->sized_rule( 2, 8 ) );
+		$drawn   = self::drawn( $session );
+		self::assertCount( 10, $drawn );
+		self::assertSame( $drawn, array_values( array_unique( $drawn ) ), 'no question twice in one attempt' );
+		$snapshot = json_decode( (string) self::row( $session )['snapshot'], true );
+		self::assertFalse( $snapshot['reduced'], 'the remaining pool is large enough' );
+		self::assertTrue( $snapshot['evidence_eligible'] );
+
+		// Reproducible: the seeded shuffle per section is unchanged; the later section only skips the questions drawn before.
+		$repo       = QuestionRepository::current();
+		$randomizer = new Randomizer( '20300115' );
+		$first      = array_slice( $randomizer->shuffle( array_keys( $repo->pool_revisions( $this->modules[0], true ) ), 'pool:' . $this->modules[0] ), 0, 2 );
+		$second     = array_values( array_diff( $randomizer->shuffle( array_keys( $repo->pool_revisions( $this->modules[1], true ) ), 'pool:' . $this->modules[1] ), $first ) );
+		self::assertSame( array_merge( $first, array_slice( $second, 0, 8 ) ), $drawn );
+		self::assertSame( $drawn, self::drawn( $this->start( $this->sized_rule( 2, 8 ) ) ), 'resume keeps the attempt' );
+	}
+
+	/**
+	 * FU-PB-05 (R0-08 §4.1 "Verkürzt", ES:243-246): when the overlap leaves a
+	 * section too few questions, the attempt runs reduced as practice (never
+	 * evidence) with the questions that remain, still without duplicates.
+	 *
+	 * @group FU-PB-05
+	 */
+	public function test_FU_PB_05_overlap_too_small_runs_reduced(): void {
+		$admin = Actor::user( $this->admin );
+		foreach ( $this->pool[ $this->modules[0] ] as $question ) {
+			QuestionRepository::current()->add_to_pool( $admin, $this->modules[1], $question );
+		}
+		// A2 pool has 10 questions, but 4 are drawn for A1 already: 6 remain for 9 places.
+		$session = $this->start( $this->sized_rule( 4, 9 ) );
+		$drawn   = self::drawn( $session );
+		self::assertCount( 10, $drawn );
+		self::assertSame( $drawn, array_values( array_unique( $drawn ) ), 'no question twice in one attempt' );
+		$own  = $this->pool[ $this->modules[1] ];
+		$rest = array_slice( $drawn, 4 );
+		sort( $own );
+		sort( $rest );
+		self::assertSame( $own, $rest, 'A2 draws exactly its own six questions' );
+		$snapshot = json_decode( (string) self::row( $session )['snapshot'], true );
+		self::assertTrue( $snapshot['reduced'] );
+		self::assertFalse( $snapshot['evidence_eligible'] );
 	}
 }

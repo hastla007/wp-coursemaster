@@ -132,7 +132,7 @@ trait CompatFixture {
 	 * @return int Grant ID.
 	 */
 	private function manual_grant( ?int $user = null ): int {
-		$id = GrantService::current()->grant_manual( Actor::user( $this->admin ), $user ?? $this->learner, $this->course, wp_generate_uuid4(), 'r311' );
+		$id = GrantService::current()->grant_manual( Actor::user( $this->admin ), $user ?? $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant r311' );
 		PolicyService::flush();
 		return $id;
 	}
@@ -267,6 +267,18 @@ trait CompatFixture {
 	}
 
 	/**
+	 * Schema version `$steps` minors after `Schema::VERSION` (the simulated
+	 * later release follows every schema bump; 1.4.0 = PB-RV3-10).
+	 *
+	 * @param int $steps Minors ahead.
+	 * @return string
+	 */
+	private static function newer_minor( int $steps ): string {
+		$parts = explode( '.', Schema::VERSION );
+		return $parts[0] . '.' . ( (int) $parts[1] + $steps ) . '.0';
+	}
+
+	/**
 	 * A newer schema left by a later release (one more table, one more
 	 * nullable column, unknown steps), as R0-37 §6.2 describes it.
 	 *
@@ -286,7 +298,7 @@ trait CompatFixture {
 				'kind'        => 'backfill',
 				'status'      => 'running',
 				'checksum'    => str_repeat( 'f', 40 ),
-				'released_in' => '1.4.0', // Newer than Schema::VERSION 1.3.0 (P2).
+				'released_in' => self::newer_minor( 1 ), // Newer than Schema::VERSION.
 			)
 		);
 		update_option( Migrator::DB_VERSION, $version . '+feedfacefeed', true );

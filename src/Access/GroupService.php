@@ -17,6 +17,7 @@ use CourseCaptain\Policy\PolicyService;
 use CourseCaptain\Policy\Relations;
 use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\NamedLock;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -30,6 +31,12 @@ final class GroupService {
 
 	private const LOCK_WAIT   = 2;
 	private const TOKEN_BYTES = 32;
+
+	/** Attempts of a CAS on lock-protected group fields (PB-RV1-02/-03). */
+	private const CAS_RETRIES = 3;
+
+	/** Groups per overview page (PB-RV3-13). */
+	public const OVERVIEW_PAGE = 50;
 
 	/**
 	 * Constructor.
@@ -185,7 +192,10 @@ final class GroupService {
 			throw new CourseException( 'ccap_invalid_param', 'Group links are disabled for invited addresses only.', 409 );
 		}
 		$token = self::token( 'ccg' );
-		$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'join_token_hash' => hash( 'sha256', $token ) ) );
+		// PB-RV1-04: a lost CAS (parallel rename or policy change) must not hand out a link that was never stored.
+		if ( ! $this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'join_token_hash' => hash( 'sha256', $token ) ) ) ) {
+			throw new CourseException( 'ccap_conflict', 'Concurrent change, please retry.', 409 );
+		}
 		do_action( 'course_captain_policy_changed' );
 		AuditLog::write( $this->db, $actor, 'group.token_rotated', 'group', (string) $group_id );
 		return $token;
@@ -239,6 +249,16 @@ final class GroupService {
 						$users = $db->wpdb()->users;
 						if ( null === $db->scalar( $db->prepare( "SELECT ID FROM `{$users}` WHERE ID = %d LOCK IN SHARE MODE", $actor->user_id ) ) ) {
 							throw new CourseException( 'ccap_forbidden', 'The account no longer exists.', 403 );
+						}
+						// ID-014 on multisite: `wp_delete_user()` keeps the network account and only removes the
+						// site role (MS-R-14), between its first and second erase pass. The share lock on the
+						// role row orders this join before that removal (the second pass then erases the seat)
+						// or lets it see the removal (refused) — also when a deadlock retry repeats this unit.
+						if ( is_multisite() && ! is_super_admin( $actor->user_id ) ) {
+							$meta = $db->wpdb()->usermeta;
+							if ( null === $db->scalar( $db->prepare( "SELECT umeta_id FROM `{$meta}` WHERE user_id = %d AND meta_key = %s LOCK IN SHARE MODE", $actor->user_id, $db->wpdb()->get_blog_prefix() . 'capabilities' ) ) ) {
+								throw new CourseException( 'ccap_forbidden', 'The account is not a member of this site.', 403 );
+							}
 						}
 						$now = $db->now();
 						if ( null !== $seat ) {
@@ -388,10 +408,7 @@ final class GroupService {
 		if ( $actor->user_id <= 0 || ! user_can( $actor->user_id, 'ccap_manage_groups' ) || ! user_can( $actor->user_id, 'manage_options' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Only administrators can reinstate a group.', 403 );
 		}
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( null === $this->relations->row( 'ccap_group', $group_id ) ) {
 			throw new CourseException( 'ccap_not_found', 'Unknown group.', 404 );
 		}
@@ -452,10 +469,7 @@ final class GroupService {
 	 */
 	public function change_owner( Actor $actor, int $group_id, int $owner, string $reason ): void {
 		$group  = $this->managed( $actor, $group_id );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) ) {
-			throw new CourseException( 'ccap_reason_required', 'A reason is required.', 422 );
-		}
+		$reason = Reason::require( $reason );
 		if ( false === get_userdata( $owner ) || (int) $group['owner_user_id'] === $owner ) {
 			throw new CourseException( 'ccap_invalid_param', 'Invalid owner.', 422 );
 		}
@@ -564,7 +578,7 @@ final class GroupService {
 					if ( $seats < (int) $group['seats'] ) {
 						$this->shrink( $actor, $group_id, $seats, false );
 					} else {
-						$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'seats' => $seats ) );
+						$this->update_group_locked( $group_id, array( 'seats' => $seats ) );
 						$this->db->transaction( fn() => $this->group_event( $group_id, 'group.seats_changed', $actor ) );
 					}
 					AuditLog::write( $this->db, $actor, 'group.seats_changed', 'group', (string) $group_id, (string) ( $spec['reason_code'] ?? '' ), array( 'seats' => $seats ) );
@@ -694,21 +708,102 @@ final class GroupService {
 	}
 
 	/**
-	 * Groups overview for managers (A-10, §1.4 figures).
+	 * Groups overview for managers (A-10, §1.4 figures), one page, newest
+	 * first. Figures for the whole page come from one grouped query per table
+	 * (PB-RV3-03), owners from one primed user query.
 	 *
-	 * @param Actor  $actor  Manager (#11).
-	 * @param string $status Filter (empty = all).
+	 * @param Actor  $actor    Manager (#11).
+	 * @param string $status   Filter (empty = all).
+	 * @param int    $page     Page (1-based, PB-RV3-13).
+	 * @param int    $per_page Groups per page (1…500).
 	 * @return list<array{id: int, name: string, owner: string, status: string, seats_total: int, seats_used: int, invites_open: int, seats_ended: int, valid_until: string|null, claim_policy: string, courses: list<int>}>
 	 * @throws CourseException `ccap_forbidden`.
 	 */
-	public function overview( Actor $actor, string $status = '' ): array {
+	public function overview( Actor $actor, string $status = '', int $page = 1, int $per_page = self::OVERVIEW_PAGE ): array {
+		$this->assert_manager( $actor );
+		$table    = $this->db->table( 'ccap_group' );
+		$per_page = max( 1, min( 500, $per_page ) );
+		$offset   = ( max( 1, $page ) - 1 ) * $per_page;
+		$rows     = $this->db->rows( $this->db->prepare( "SELECT * FROM `{$table}` " . $this->overview_where( $status ) . ' ORDER BY id DESC LIMIT %d OFFSET %d', $per_page, $offset ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Where clause prepared in overview_where().
+		return $this->overview_rows( $rows );
+	}
+
+	/**
+	 * Number of groups in the overview (for its pagination, PB-RV3-13).
+	 *
+	 * @param Actor  $actor  Manager (#11).
+	 * @param string $status Filter (empty = all).
+	 * @return int
+	 * @throws CourseException `ccap_forbidden`.
+	 */
+	public function overview_total( Actor $actor, string $status = '' ): int {
+		$this->assert_manager( $actor );
+		return (int) $this->db->scalar( 'SELECT COUNT(*) FROM `' . $this->db->table( 'ccap_group' ) . '` ' . $this->overview_where( $status ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Where clause prepared in overview_where().
+	}
+
+	/**
+	 * One group with the figures of the overview, loaded by ID (detail view;
+	 * PB-RV3-03/-13: no longer searched in the first overview page).
+	 *
+	 * @param Actor $actor    Manager (#11).
+	 * @param int   $group_id Group.
+	 * @return array{id: int, name: string, owner: string, status: string, seats_total: int, seats_used: int, invites_open: int, seats_ended: int, valid_until: string|null, claim_policy: string, courses: list<int>}|null
+	 * @throws CourseException `ccap_forbidden`.
+	 */
+	public function overview_one( Actor $actor, int $group_id ): ?array {
+		$this->assert_manager( $actor );
+		$rows = $this->overview_rows( $this->db->rows( $this->db->prepare( 'SELECT * FROM `' . $this->db->table( 'ccap_group' ) . '` WHERE id = %d', $group_id ) ) );
+		return $rows[0] ?? null;
+	}
+
+	/**
+	 * Only group managers (#11) see the overview.
+	 *
+	 * @param Actor $actor Actor.
+	 * @return void
+	 * @throws CourseException `ccap_forbidden`.
+	 */
+	private function assert_manager( Actor $actor ): void {
 		if ( $actor->user_id <= 0 || ! user_can( $actor->user_id, 'ccap_manage_groups' ) ) {
 			throw new CourseException( 'ccap_forbidden', 'Not allowed to manage groups.', 403 );
 		}
-		$table = $this->db->table( 'ccap_group' );
-		$where = in_array( $status, array( 'active', 'suspended', 'revoked' ), true ) ? $this->db->prepare( 'WHERE status = %s', $status ) : '';
-		$out   = array();
-		foreach ( $this->db->rows( "SELECT * FROM `{$table}` {$where} ORDER BY id DESC LIMIT 500" ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Prepared above.
+	}
+
+	/**
+	 * Status filter of the overview.
+	 *
+	 * @param string $status Filter (empty or unknown = all).
+	 * @return string Prepared `WHERE …` or ''.
+	 */
+	private function overview_where( string $status ): string {
+		return in_array( $status, array( 'active', 'suspended', 'revoked' ), true ) ? $this->db->prepare( 'WHERE status = %s', $status ) : '';
+	}
+
+	/**
+	 * Overview entries for group rows: seat figures in one `GROUP BY` query,
+	 * courses in one query, owners primed with one user query (PB-RV3-03).
+	 *
+	 * @param list<array<string, mixed>> $rows Rows of `ccap_group`.
+	 * @return list<array{id: int, name: string, owner: string, status: string, seats_total: int, seats_used: int, invites_open: int, seats_ended: int, valid_until: string|null, claim_policy: string, courses: list<int>}>
+	 */
+	private function overview_rows( array $rows ): array {
+		if ( array() === $rows ) {
+			return array();
+		}
+		$ids     = array_map( static fn( array $row ): int => (int) $row['id'], $rows );
+		$in      = implode( ',', $ids );
+		$figures = array();
+		// Same definitions as occupied(): active seats plus open, unexpired invitations.
+		foreach ( $this->db->rows( $this->db->prepare( "SELECT group_id, SUM(status = 'active' OR (status = 'invited' AND claim_expires_at > %s)) AS used, SUM(status = 'invited' AND claim_expires_at > %s) AS invites, SUM(status = 'removed' AND user_id IS NOT NULL) AS ended FROM `" . $this->db->table( 'ccap_seat' ) . "` WHERE group_id IN ({$in}) GROUP BY group_id", $this->db->now(), $this->db->now() ) ) as $figure ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integer IDs.
+			$figures[ (int) $figure['group_id'] ] = $figure;
+		}
+		$courses = array();
+		foreach ( $this->db->rows( 'SELECT group_id, course_id FROM `' . $this->db->table( 'ccap_group_course' ) . "` WHERE group_id IN ({$in}) ORDER BY id" ) as $course ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- Integer IDs.
+			$courses[ (int) $course['group_id'] ][] = (int) $course['course_id'];
+		}
+		cache_users( array_values( array_unique( array_map( static fn( array $row ): int => (int) $row['owner_user_id'], $rows ) ) ) );
+		$out = array();
+		foreach ( $rows as $row ) {
 			$id    = (int) $row['id'];
 			$owner = get_userdata( (int) $row['owner_user_id'] );
 			$out[] = array(
@@ -717,12 +812,12 @@ final class GroupService {
 				'owner'        => $owner instanceof \WP_User ? (string) $owner->display_name : '',
 				'status'       => (string) $row['status'],
 				'seats_total'  => (int) $row['seats'],
-				'seats_used'   => $this->occupied( $id ),
-				'invites_open' => (int) $this->db->scalar( $this->db->prepare( 'SELECT COUNT(*) FROM `' . $this->db->table( 'ccap_seat' ) . "` WHERE group_id = %d AND status = 'invited' AND claim_expires_at > %s", $id, $this->db->now() ) ),
-				'seats_ended'  => (int) $this->db->scalar( $this->db->prepare( 'SELECT COUNT(*) FROM `' . $this->db->table( 'ccap_seat' ) . "` WHERE group_id = %d AND status = 'removed' AND user_id IS NOT NULL", $id ) ),
+				'seats_used'   => (int) ( $figures[ $id ]['used'] ?? 0 ),
+				'invites_open' => (int) ( $figures[ $id ]['invites'] ?? 0 ),
+				'seats_ended'  => (int) ( $figures[ $id ]['ended'] ?? 0 ),
 				'valid_until'  => null === $row['valid_until'] ? null : (string) $row['valid_until'],
 				'claim_policy' => (string) $row['claim_policy'],
-				'courses'      => array_map( 'intval', $this->db->wpdb()->get_col( $this->db->prepare( 'SELECT course_id FROM `' . $this->db->table( 'ccap_group_course' ) . '` WHERE group_id = %d ORDER BY id', $id ) ) ),
+				'courses'      => $courses[ $id ] ?? array(),
 			);
 		}
 		return $out;
@@ -786,7 +881,7 @@ final class GroupService {
 				throw new CourseException( 'ccap_invite_expired', 'Invitation expired.', 410 );
 			}
 		}
-		$active  = 'active' === $group['status'] && ( null === $group['valid_until'] || (string) $group['valid_until'] > $now ) && ( null === $group['valid_from'] || (string) $group['valid_from'] <= $now );
+		$active  = 'active' === $group['status'] && ( null === $group['valid_until'] || (string) $group['valid_until'] >= $now ) && ( null === $group['valid_from'] || (string) $group['valid_from'] <= $now );
 		$account = $actor->user_id > 0 ? get_userdata( $actor->user_id ) : false;
 		$email   = null === $seat ? '' : (string) ( $seat['invite_email'] ?? '' );
 		$other   = '' !== $email && ( false === $account || 0 !== strcasecmp( (string) $account->user_email, $email ) );
@@ -1048,14 +1143,40 @@ final class GroupService {
 		$excess   = max( 0, count( $rows ) - $seats );
 		$affected = array_slice( $rows, 0, $excess );
 		if ( ! $dry_run ) {
-			$group = (array) $this->relations->row( 'ccap_group', $group_id );
-			$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'seats' => $seats ) );
+			// PB-RV1-03: the new seat count is stored before any seat ends.
+			$this->update_group_locked( $group_id, array( 'seats' => $seats ) );
 			foreach ( $affected as $seat ) {
 				$this->end_seat( $actor, $seat, 'group_seats_reduced' );
 			}
 			$this->db->transaction( fn() => $this->group_event( $group_id, 'group.seats_changed', $actor ) );
 		}
 		return array_map( static fn( array $s ): int => (int) $s['id'], $affected );
+	}
+
+	/**
+	 * Change fields of a group row that only change under the group lock
+	 * (`seats`, `status`; PB-RV1-02/-03). Writers without the lock (rename,
+	 * claim policy, link) also raise `row_version`, so a lost CAS re-reads the
+	 * version and tries again; after {@see self::CAS_RETRIES} lost attempts the
+	 * caller gets `ccap_conflict` before anything else changed.
+	 *
+	 * @param int                  $group_id Group.
+	 * @param array<string, mixed> $data     Column => value.
+	 * @return void
+	 * @throws CourseException `ccap_conflict`.
+	 */
+	private function update_group_locked( int $group_id, array $data ): void {
+		$table = $this->db->table( 'ccap_group' );
+		for ( $attempt = 1; $attempt <= self::CAS_RETRIES; $attempt++ ) {
+			$version = $this->db->scalar( $this->db->prepare( "SELECT row_version FROM `{$table}` WHERE id = %d", $group_id ) );
+			if ( null === $version ) {
+				break;
+			}
+			if ( $this->db->compare_and_swap( 'ccap_group', $group_id, (int) $version, $data ) ) {
+				return;
+			}
+		}
+		throw new CourseException( 'ccap_conflict', 'Concurrent change, please retry.', 409 );
 	}
 
 	/**
@@ -1067,8 +1188,8 @@ final class GroupService {
 	 * @return void
 	 */
 	private function apply_status( Actor $actor, int $group_id, string $status ): void {
-		$group = (array) $this->relations->row( 'ccap_group', $group_id );
-		$this->db->compare_and_swap( 'ccap_group', $group_id, (int) $group['row_version'], array( 'status' => $status ) );
+		// PB-RV1-02: the group status is stored before any seat grant follows it.
+		$this->update_group_locked( $group_id, array( 'status' => $status ) );
 		$grants = $this->db->rows(
 			$this->db->prepare(
 				'SELECT g.id, g.status, g.manual_override FROM `' . $this->db->table( 'ccap_grant' ) . '` g JOIN `' . $this->db->table( 'ccap_seat' ) . "` s ON s.id = g.seat_id WHERE s.group_id = %d AND s.status = 'active' AND g.source_type = 'group_seat'",
@@ -1135,7 +1256,7 @@ final class GroupService {
 		$skipped = 0;
 		foreach ( $ended as $grant ) {
 			$until = 1 === (int) $grant['valid_until_locked'] ? $grant['valid_until'] : $group['valid_until'];
-			if ( null !== $until && (string) $until <= $now ) {
+			if ( null !== $until && (string) $until < $now ) {
 				++$skipped;
 				continue;
 			}

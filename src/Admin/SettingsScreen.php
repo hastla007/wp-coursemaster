@@ -415,7 +415,7 @@ final class SettingsScreen {
 			$out['result'] = Settings::undo( Actor::user( $user_id ), $tab, $post ) ? 'undone' : 'undo_expired';
 		} catch ( CourseException $e ) {
 			// E-245: the undo restores longer retention periods and needs a reason.
-			$out['result'] = 'ccap_validation_failed' === $e->error_code && 'retention_reason' === ( $e->data['fields']['retention'] ?? '' ) ? 'undo_reason' : $e->error_code;
+			$out['result'] = 'ccap_reason_required' === $e->error_code && 'retention_reason' === ( $e->data['fields']['retention'] ?? '' ) ? 'undo_reason' : $e->error_code;
 		}
 		return $out;
 	}
@@ -883,7 +883,7 @@ final class SettingsScreen {
 				break;
 			case 'privacy':
 				if ( (int) ( $values['backup_max_age_days'] ?? 90 ) < 30 ) {
-					$out['backup_max_age_days'] = __( 'Warning: deletion markers can expire before your backups are rotated.', 'course-captain' );
+					$out['backup_max_age_days'] = __( 'Warning: below 30 days, the planned deletion markers would expire before your backups are rotated.', 'course-captain' );
 				}
 				break;
 			case 'hardening':

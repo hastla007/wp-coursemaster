@@ -105,7 +105,16 @@ final class LearnerRoutes {
 			array(
 				'/reports/courses/' . $course,
 				'GET',
-				static fn( Actor $a, \WP_REST_Request $r ) => array( 'learners' => CourseReport::current()->rows( $a, self::course( $r ) ) ),
+				// R-43 (E-98, E-231; PB-RV2-08): optional `group` (ID or UID) and the pass rate per exam.
+				static function ( Actor $a, \WP_REST_Request $r ): array {
+					$course = self::course( $r );
+					$group  = is_scalar( $r->get_param( 'group' ) ) ? (string) $r->get_param( 'group' ) : '';
+					$report = CourseReport::current();
+					return array(
+						'learners' => $report->rows( $a, $course, $group ),
+						'exams'    => $report->exams( $a, $course, $group ),
+					);
+				},
 			),
 			// SET-CC kompetenz (Kap. 28 "three progress dimensions"): read-only, own data / M-11.
 			array( '/courses/' . $course . '/progress', 'GET', static fn( Actor $a, \WP_REST_Request $r ) => ProgressDimensions::current()->own( $a, self::course( $r ) ) ),
@@ -182,8 +191,20 @@ final class LearnerRoutes {
 			array( '/groups/join/(?P<token>[A-Za-z0-9_-]{1,64})', 'GET', static fn( Actor $a, \WP_REST_Request $r ) => self::join_preview( $a, (string) $r['token'] ) ),
 			// R-32: accept an invitation or the group link.
 			array( '/groups/join', 'POST', static fn( Actor $a, \WP_REST_Request $r ) => self::join( $a, $r->get_param( 'token' ) ) ),
-			// Self-enrollment (L-02, UI-F2): `ccap_enrollment_closed` while the course enrollment is closed (E-108).
-			array( '/courses/' . $course . '/enrollment', 'POST', static fn( Actor $a, \WP_REST_Request $r ) => \CourseCaptain\Access\SelfEnrollment::current()->enroll( $a, self::course( $r ) ) ),
+			// Self-enrollment (L-02, UI-F2): `ccap_enrollment_closed` while the course enrollment is closed (E-108);
+			// required confirmations `confirm_withdrawal` / `confirm_min_age` (SET-CC-03/-17), else 422 `confirmation_required`.
+			array(
+				'/courses/' . $course . '/enrollment',
+				'POST',
+				static fn( Actor $a, \WP_REST_Request $r ) => \CourseCaptain\Access\SelfEnrollment::current()->enroll(
+					$a,
+					self::course( $r ),
+					array(
+						'confirm_withdrawal' => $r->get_param( 'confirm_withdrawal' ),
+						'confirm_min_age'    => $r->get_param( 'confirm_min_age' ),
+					)
+				),
+			),
 		);
 		// R-33…R-37: owner routes of the group area (UI-F1).
 		GroupOwnerRoutes::routes();

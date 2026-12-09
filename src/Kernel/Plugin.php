@@ -201,6 +201,7 @@ final class Plugin {
 		add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 999 );
 		add_action( 'admin_init', array( $this, 'on_admin_init' ) );
 		add_action( 'upgrader_process_complete', array( $this, 'on_upgrader_process_complete' ), 10, 2 );
+		add_filter( 'auto_update_plugin', array( $this, 'filter_auto_update' ), 10, 2 );
 		add_action( CronHooks::HOURLY, array( CronHooks::class, 'run_hourly' ) );
 		add_action( CronHooks::MIGRATE, array( $this->migrations, 'run_cron' ) );
 		add_action( CronHooks::OUTBOX_DISPATCH, array( self::class, 'run_outbox_dispatch' ) );
@@ -227,6 +228,7 @@ final class Plugin {
 		\CourseCaptain\Admin\ImportScreen::register();
 		\CourseCaptain\Admin\TemplatesScreen::register();
 		\CourseCaptain\Admin\PreviewScreen::register();
+		\CourseCaptain\Admin\CourseTeamScreen::register();
 		\CourseCaptain\Admin\GroupsScreen::register();
 		\CourseCaptain\Admin\CertificatesScreen::register();
 		\CourseCaptain\Admin\SettingsScreen::register();
@@ -399,7 +401,20 @@ final class Plugin {
 		$plugins = $options['plugins'] ?? array();
 		if ( is_array( $plugins ) && in_array( $this->basename, $plugins, true ) ) {
 			$this->migrations->schedule_after_update();
+			\CourseCaptain\Exam\AutoUpdateDeferral::reset();
 		}
+	}
+
+	/**
+	 * `auto_update_plugin` (E-174, R0-37 §2.1 T-2): defer auto-updates of
+	 * this plugin while `strict` exam attempts run, at most 24 h.
+	 *
+	 * @param mixed $update Whether to update.
+	 * @param mixed $item   Update offer.
+	 * @return mixed
+	 */
+	public function filter_auto_update( $update, $item ) {
+		return \CourseCaptain\Exam\AutoUpdateDeferral::filter( $update, $item, $this->basename, time() );
 	}
 
 	/**

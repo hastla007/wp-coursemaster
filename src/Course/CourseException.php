@@ -41,7 +41,9 @@ final class CourseException extends RuntimeException {
 	 */
 	public static function unless_allowed( Decision $decision, string $message ): void {
 		if ( ! $decision->allowed ) {
-			throw new CourseException( $decision->code, $message, $decision->status() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output: machine code and status for the entry point.
+			// PB-RV2-04: a content lock carries its contract reason (R0-19 §3.2) into the error format.
+			$data = Decision::CONTENT_LOCKED === $decision->code ? array( 'reason' => Decision::locked_reason( $decision->reason ) ) : array();
+			throw new CourseException( $decision->code, $message, $decision->status(), $data ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output: machine code and status for the entry point.
 		}
 	}
 }

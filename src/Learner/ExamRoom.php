@@ -111,6 +111,16 @@ final class ExamRoom {
 			/* translators: %s: remaining time as clock value, e.g. 12:30 */
 			$html .= ' <button type="button" class="ccap-button ccap-timer-announce" id="ccap-timer-announce" hidden data-label="' . esc_attr__( 'Remaining time: %s', 'course-captain' ) . '">' . esc_html__( 'Announce remaining time', 'course-captain' ) . '</button></p>';
 		}
+		if ( null !== ( $view['inactive_days'] ?? null ) ) {
+			$days  = (int) $view['inactive_days'];
+			$html .= '<p class="ccap-exam-inactive">' . esc_html(
+				sprintf(
+					/* translators: %s: number of days */
+					_n( 'If you do not continue this attempt for %s day, it is submitted automatically with the answers saved so far.', 'If you do not continue this attempt for %s days, it is submitted automatically with the answers saved so far.', $days, 'course-captain' ),
+					number_format_i18n( $days )
+				)
+			) . '</p>';
+		}
 		$notes = array(
 			'saved'    => __( 'Your answers have been saved.', 'course-captain' ),
 			'revealed' => __( 'The model answer is shown. Please assess your answer.', 'course-captain' ),
@@ -334,7 +344,12 @@ final class ExamRoom {
 	private static function result( array $view, string $end_reason ): string {
 		$html = '';
 		if ( 'expired' === $end_reason ) {
-			$html .= '<p role="alert">' . esc_html__( 'The time is up. Your answers have been submitted.', 'course-captain' ) . '</p>';
+			// PB-RV2-05 (RT-08): without a time limit, `expired` means the attempt was idle for too long.
+			$html .= '<p role="alert">' . esc_html(
+				null === ( $view['deadline_at'] ?? null )
+					? __( 'This attempt was submitted automatically because it was not continued for too long. Your saved answers have been submitted.', 'course-captain' )
+					: __( 'The time is up. Your answers have been submitted.', 'course-captain' )
+			) . '</p>';
 		}
 		if ( 'cancelled' === $view['status'] ) {
 			return $html . '<p>' . esc_html__( 'This attempt was cancelled.', 'course-captain' ) . '</p>';
@@ -397,7 +412,7 @@ final class ExamRoom {
 					number_format_i18n( (int) $question['position'] ),
 					! empty( $question['correct'] ) ? __( 'correct', 'course-captain' ) : __( 'incorrect', 'course-captain' )
 				)
-			) . '</li>';
+			) . \CourseCaptain\Question\SolutionMedia::html( (array) ( $question['solution_media'] ?? array() ) ) . '</li>';
 		}
 		return $html . '</ol><p><a href="' . esc_url( LearningArea::url() ) . '">' . esc_html__( 'Back to my learning', 'course-captain' ) . '</a></p>';
 	}

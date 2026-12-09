@@ -441,7 +441,7 @@ final class RollbackRestoreTest extends SchemaTestCase {
 		self::assertGreaterThan( 0, $q1 * $rev1 * $crev1 );
 
 		// Learner: access, lesson progress, a practice answer, a running exam on revision 1.
-		GrantService::current()->grant_manual( $admin, $this->learner, $course, wp_generate_uuid4(), 'rec-017' );
+		GrantService::current()->grant_manual( $admin, $this->learner, $course, wp_generate_uuid4(), 'Test fixture: manual grant rec-017' );
 		PolicyService::flush();
 		$learner = Actor::user( $this->learner );
 		ActivityProgress::current()->interact( $learner, $course, self::object( 'lesson', 'L-1' ), 'confirm' );

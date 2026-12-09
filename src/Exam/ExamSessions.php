@@ -24,6 +24,7 @@ use CourseCaptain\Storage\Database;
 use CourseCaptain\Storage\Lease;
 use CourseCaptain\Storage\NamedLock;
 use CourseCaptain\Storage\RateLimiter;
+use CourseCaptain\Support\Reason;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -42,6 +43,12 @@ final class ExamSessions {
 	private const START_LEASE_TTL  = 30;
 	/** Default of `exams.starts_per_hour` (SET-CC-13); the effective value comes from BusinessRules. */
 	public const START_LIMIT_HOUR = 40;
+
+	/** E-173: seconds after the end of a maintenance window. */
+	public const MAINTENANCE_SLACK = 120;
+
+	/** E-173: largest deadline extension after a maintenance window (30 min). */
+	public const MAINTENANCE_MAX_EXTENSION = 1800;
 
 	/**
 	 * Clock override (tests).
@@ -121,7 +128,7 @@ final class ExamSessions {
 			$running = null;
 			$known   = null;
 			foreach ( $rows as $row ) {
-				if ( 'in_progress' === $row['status'] && null !== $row['deadline_at'] && $this->is_overdue( $row ) ) {
+				if ( 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
 					$this->finish( (int) $row['id'], 'expired' );
 					$row['status'] = 'expired';
 				}
@@ -182,8 +189,12 @@ final class ExamSessions {
 	 * @return array<string, mixed>
 	 */
 	public function view( Actor $actor, int $session ): array {
-		$this->expire_if_due( $session );
-		$row      = $this->owned( $actor, $session, false );
+		// PB-RV1-06: own session or 404 before any side effect; an overdue attempt is evaluated only for its owner.
+		$row = $this->owned( $actor, $session, false );
+		if ( 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
+			$this->finish( $session, 'expired' );
+			$row = $this->owned( $actor, $session, false );
+		}
 		$snapshot = (array) json_decode( (string) $row['snapshot'], true );
 		$items    = array();
 		foreach ( $this->session_questions( $session ) as $sq ) {
@@ -210,6 +221,8 @@ final class ExamSessions {
 			'server_now'        => gmdate( 'c', $this->now() ),
 			'deadline_at'       => null === $deadline ? null : gmdate( 'c', (int) strtotime( $deadline . ' UTC' ) ),
 			'remaining_seconds' => null === $deadline ? null : max( 0, (int) strtotime( $deadline . ' UTC' ) - $this->now() ),
+			// PB-RV2-05 (RT-08): learners are told beforehand after how many idle days the attempt is submitted.
+			'inactive_days'     => isset( $snapshot['timing']['inactive_days'] ) ? (int) $snapshot['timing']['inactive_days'] : null,
 			'questions'         => $items,
 			'result'            => 'evaluated' === $row['status'] ? $this->learner_result( $row, $snapshot ) : null,
 		);
@@ -224,7 +237,18 @@ final class ExamSessions {
 	 */
 	public function learner_result( array $row, array $snapshot ): array {
 		$solutions = array();
-		foreach ( $this->session_questions( (int) $row['id'] ) as $sq ) {
+		$sqs       = $this->session_questions( (int) $row['id'] );
+		$media     = array();
+		if ( 'never' !== ( $snapshot['feedback']['feedback_visibility'] ?? 'after_submit' ) && ! empty( $snapshot['feedback']['show_correct_answers'] ) ) {
+			// E-376: solution media per position; ExamFeedback decides whether they are shown.
+			$by_revision = \CourseCaptain\Question\SolutionMedia::current()->of_revisions( array_map( static fn( array $sq ): int => (int) $sq['revision_id'], $sqs ) );
+			foreach ( $sqs as $sq ) {
+				if ( isset( $by_revision[ (int) $sq['revision_id'] ] ) ) {
+					$media[ (int) $sq['position'] ] = $by_revision[ (int) $sq['revision_id'] ];
+				}
+			}
+		}
+		foreach ( $sqs as $sq ) {
 			$revision = (array) $this->questions->revision( (int) $sq['revision_id'] );
 			if ( ! in_array( $revision['question_type'] ?? '', array( QuestionTypes::SINGLE, QuestionTypes::MULTI, QuestionTypes::TRUE_FALSE ), true ) ) {
 				continue;
@@ -243,7 +267,8 @@ final class ExamSessions {
 			(array) ( $snapshot['feedback'] ?? array() ),
 			null !== $rule && $this->has_attempts_left( (int) $row['user_id'], $rule ),
 			$solutions,
-			(int) $row['evaluation_no']
+			(int) $row['evaluation_no'],
+			$media
 		);
 	}
 
@@ -435,7 +460,111 @@ final class ExamSessions {
 				++$count;
 			}
 		}
+		return $count + $this->submit_inactive();
+	}
+
+	/**
+	 * Cron (RT-08, E-72, PB-RV2-05): attempts without a time limit whose
+	 * snapshot carries `timing.inactive_days` are submitted (`end_reason =
+	 * expired`) once the last activity (start, saved answer, revealed model
+	 * answer) is that many days ago. The period is frozen at the start.
+	 *
+	 * @return int Number of submitted sessions.
+	 */
+	private function submit_inactive(): int {
+		$table = $this->db->table( 'ccap_exam_session' );
+		$sq    = $this->db->table( 'ccap_exam_session_question' );
+		$days  = "CAST(JSON_UNQUOTE(JSON_EXTRACT(s.snapshot, '$.timing.inactive_days')) AS UNSIGNED)";
+		$rows  = $this->db->rows(
+			$this->db->prepare(
+				"SELECT s.id, s.snapshot, s.deadline_at, s.started_at FROM `{$table}` s WHERE s.status = 'in_progress' AND s.deadline_at IS NULL AND s.snapshot LIKE %s AND s.snapshot NOT LIKE %s AND GREATEST(s.started_at, COALESCE((SELECT MAX(GREATEST(COALESCE(q.answered_at, s.started_at), COALESCE(q.revealed_at, s.started_at))) FROM `{$sq}` q WHERE q.session_id = s.id), s.started_at)) < DATE_SUB(%s, INTERVAL {$days} DAY) ORDER BY s.id LIMIT 200", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names and a fixed JSON expression.
+				'%"inactive_days":%',
+				'%"inactive_days":null%',
+				$this->now_sql()
+			)
+		);
+		$count = 0;
+		foreach ( $rows as $row ) {
+			if ( $this->is_overdue( $row ) ) {
+				$this->finish( (int) $row['id'], 'expired' );
+				++$count;
+			}
+		}
 		return $count;
+	}
+
+	/**
+	 * E-173 (R0-37 §3.3 / D37-3, MIG-015): after a maintenance window
+	 * (W1) the deadline of a running attempt becomes window end + 120 s,
+	 * extended by at most 30 min, when its deadline fell into the window
+	 * (deadline ≤ window end) and one of its writes was rejected while it
+	 * would still have been accepted (before deadline + grace). The snapshot
+	 * and its hash stay unchanged (R0-28 SN-2); each extension is an audit
+	 * entry `attempt_deadline_extended` with old and new deadline.
+	 *
+	 * @param int             $start    Window start (Unix time).
+	 * @param int             $end      Window end (Unix time).
+	 * @param array<int, int> $rejected Session ID → first rejected write (Unix time).
+	 * @return int Number of extended attempts.
+	 */
+	public function extend_after_maintenance( int $start, int $end, array $rejected ): int {
+		$count = 0;
+		foreach ( $rejected as $session => $rejected_at ) {
+			$extended = $this->db->transaction(
+				function ( Database $db ) use ( $session, $rejected_at, $start, $end ): bool {
+					$table = $db->table( 'ccap_exam_session' );
+					$row   = (array) $db->row( $db->prepare( "SELECT id, uid, user_id, status, snapshot, deadline_at, row_version FROM `{$table}` WHERE id = %d FOR UPDATE", (int) $session ) );
+					if ( 'in_progress' !== ( $row['status'] ?? null ) || null === $row['deadline_at'] ) {
+						return false;
+					}
+					$snapshot = json_decode( (string) $row['snapshot'], true );
+					$grace    = is_array( $snapshot ) ? (int) ( $snapshot['timing']['grace_seconds'] ?? 5 ) : 5;
+					$deadline = (int) strtotime( $row['deadline_at'] . ' UTC' );
+					if ( $deadline > $end || (int) $rejected_at > $deadline + $grace ) {
+						return false;
+					}
+					$new = min( $end + self::MAINTENANCE_SLACK, $deadline + self::MAINTENANCE_MAX_EXTENSION );
+					if ( $new <= $deadline ) {
+						return false;
+					}
+					if ( ! $db->compare_and_swap( 'ccap_exam_session', (int) $row['id'], (int) $row['row_version'], array( 'deadline_at' => gmdate( 'Y-m-d H:i:s', $new ) ) ) ) {
+						return false;
+					}
+					AuditLog::write(
+						$db,
+						Actor::cron(),
+						'attempt_deadline_extended',
+						'exam_session',
+						(string) $row['uid'],
+						null,
+						array(
+							'decision'     => 'E-173',
+							'deadline_old' => gmdate( 'c', $deadline ),
+							'deadline_new' => gmdate( 'c', $new ),
+							'window_start' => gmdate( 'c', $start ),
+							'window_end'   => gmdate( 'c', $end ),
+						),
+						(int) $row['user_id']
+					);
+					return true;
+				}
+			);
+			if ( $extended ) {
+				++$count;
+			}
+		}
+		return $count;
+	}
+
+	/**
+	 * Whether an attempt in `strict` timer mode is running on this site
+	 * (E-174). Snapshots without a timer mode count as `strict` (default).
+	 *
+	 * @return bool
+	 */
+	public function strict_running(): bool {
+		$table = $this->db->table( 'ccap_exam_session' );
+		return null !== $this->db->scalar( "SELECT id FROM `{$table}` WHERE status = 'in_progress' AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(snapshot, '$.timing.timer_mode')), 'strict') = 'strict' LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name and a fixed JSON expression.
 	}
 
 	/**
@@ -468,7 +597,11 @@ final class ExamSessions {
 			$revisions += $current;
 			$pool       = $randomizer->shuffle( array_keys( $current ), 'pool:' . $module );
 			$count      = (int) $blueprint['question_count'];
-			$picked     = array_slice( $pool, 0, $count );
+			// FU-PB-05 (R0-08 §3.4, ES:237-252): no question twice in one attempt. A question an earlier section already drew is
+			// dropped from this pool after shuffling, so non-overlapping pools draw exactly as before; a pool that gets too small runs reduced.
+			$taken  = array_column( $questions, 'question_id' );
+			$pool   = array_values( array_filter( $pool, static fn( $question ): bool => ! in_array( (int) $question, $taken, true ) ) );
+			$picked = array_slice( $pool, 0, $count );
 			if ( count( $picked ) < $count ) {
 				$reduced = true;
 			}
@@ -651,6 +784,8 @@ final class ExamSessions {
 				'grace_seconds'          => (int) $settings['grace_seconds'],
 				'late_tolerance_seconds' => (int) $settings['late_tolerance_seconds'],
 				'timer_mode'             => (string) $settings['timer_mode'],
+				// RT-08 / E-72 (PB-RV2-05): days without activity until the hourly run submits the attempt; only without a time limit.
+				'inactive_days'          => null === $limit && null !== ( $settings['auto_submit_inactive_days'] ?? null ) ? max( 1, (int) $settings['auto_submit_inactive_days'] ) : null,
 			),
 			'passing_rule'        => $rule['passing_rule'],
 			'randomizer'          => array(
@@ -790,13 +925,13 @@ final class ExamSessions {
 	 * @param string   $reason       Mandatory justification.
 	 * @param bool     $neutralize   Remove the question from the score (faulty question).
 	 * @return array{evaluation_no: int, result: array<string, mixed>}
-	 * @throws CourseException `ccap_forbidden`, `ccap_validation_failed`, `ccap_exam_conflict`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_reason_required`, `ccap_validation_failed`, `ccap_exam_conflict`.
 	 */
 	public function regrade( Actor $actor, int $session, int $position, ?int $points_milli, string $reason, bool $neutralize = false ): array {
 		CourseException::unless_allowed( $this->policy->decide( $actor, PolicyService::GRADE_ATTEMPT, array( $session ) ), 'Not allowed to grade this attempt.' );
-		$reason = sanitize_textarea_field( $reason );
-		if ( '' === trim( $reason ) || ( ! $neutralize && ( null === $points_milli || $points_milli < 0 ) ) ) {
-			throw new CourseException( 'ccap_validation_failed', 'Points and a reason are required.', 422 );
+		$reason = Reason::require( $reason );
+		if ( ! $neutralize && ( null === $points_milli || $points_milli < 0 ) ) {
+			throw new CourseException( 'ccap_validation_failed', 'Points are required.', 422 );
 		}
 		$out = $this->db->transaction(
 			function ( Database $db ) use ( $actor, $session, $position, $points_milli, $reason, $neutralize ): array {
@@ -1097,6 +1232,8 @@ final class ExamSessions {
 	private function mutate( Actor $actor, int $session, int $position, callable $change, int $age_ms = 0 ): array {
 		// One read of the session for the expiry check, ownership and the policy decisions (R0-14 OP-06).
 		$row = $this->db->row( $this->db->prepare( 'SELECT * FROM `' . $this->db->table( 'ccap_exam_session' ) . '` WHERE id = %d', $session ) );
+		// PB-RV1-06: ownership first (404 for foreign IDs), the expiry evaluation only afterwards.
+		$this->owned( $actor, $session, false, $row );
 		if ( null !== $row && 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
 			$this->finish( $session, 'expired' );
 			$row = $this->db->row( $this->db->prepare( 'SELECT * FROM `' . $this->db->table( 'ccap_exam_session' ) . '` WHERE id = %d', $session ) );
@@ -1217,31 +1354,21 @@ final class ExamSessions {
 		$policy  = (array) $rule['settings']['attempt_policy'];
 		$table   = $this->db->table( 'ccap_exam_session' );
 		$counted = empty( $policy['count_cancelled'] ) ? "status = 'evaluated'" : "(status = 'evaluated' OR (status = 'cancelled' AND end_reason NOT IN ('withdrawn', 'support_void')))";
+		// RV-17/E-107 (REV-024): attempts and cooldown count over all rule versions of the course exam,
+		// so publishing a new rule version never opens the limit again.
+		$versions = 'rule_id IN (SELECT id FROM `' . $this->db->table( 'ccap_exam_rule' ) . '` WHERE course_id = ' . (int) $rule['course_id'] . ')';
 		if ( null !== ( $policy['max_attempts'] ?? null ) ) {
-			$used = (int) $this->db->scalar( $this->db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE user_id = %d AND rule_id = %d AND {$counted}", $user, (int) $rule['id'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed condition.
+			$used = (int) $this->db->scalar( $this->db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE user_id = %d AND {$versions} AND {$counted}", $user ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed condition, integer cast.
 			if ( $used >= (int) $policy['max_attempts'] ) {
 				throw new CourseException( 'ccap_exam_attempts_exhausted', 'No attempts left.', 422 );
 			}
 		}
 		$cooldown = (int) ( $policy['cooldown_seconds'] ?? 0 );
 		if ( $cooldown > 0 ) {
-			$last = $this->db->scalar( $this->db->prepare( "SELECT MAX(submitted_at) FROM `{$table}` WHERE user_id = %d AND rule_id = %d AND status = 'evaluated' AND passed = 0", $user, (int) $rule['id'] ) );
+			$last = $this->db->scalar( $this->db->prepare( "SELECT MAX(submitted_at) FROM `{$table}` WHERE user_id = %d AND {$versions} AND status = 'evaluated' AND passed = 0", $user ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed condition, integer cast.
 			if ( null !== $last && (int) strtotime( $last . ' UTC' ) + $cooldown > $this->now() ) {
 				throw new CourseException( 'ccap_exam_attempts_exhausted', 'cooldown', 422 );
 			}
-		}
-	}
-
-	/**
-	 * Evaluate one session if it is overdue.
-	 *
-	 * @param int $session Session.
-	 * @return void
-	 */
-	private function expire_if_due( int $session ): void {
-		$row = $this->db->row( $this->db->prepare( 'SELECT id, status, snapshot, deadline_at FROM `' . $this->db->table( 'ccap_exam_session' ) . '` WHERE id = %d', $session ) );
-		if ( null !== $row && 'in_progress' === $row['status'] && $this->is_overdue( $row ) ) {
-			$this->finish( $session, 'expired' );
 		}
 	}
 
@@ -1252,11 +1379,33 @@ final class ExamSessions {
 	 * @return bool
 	 */
 	private function is_overdue( array $row ): bool {
+		$snapshot = (array) json_decode( (string) $row['snapshot'], true );
 		if ( null === $row['deadline_at'] ) {
+			return $this->is_inactive( $row, $snapshot );
+		}
+		return $this->now() > (int) strtotime( $row['deadline_at'] . ' UTC' ) + (int) ( $snapshot['timing']['late_tolerance_seconds'] ?? 120 );
+	}
+
+	/**
+	 * Attempt without a time limit whose last activity is older than the
+	 * frozen `timing.inactive_days` (RT-08, PB-RV2-05).
+	 *
+	 * @param array<string, mixed> $row      Session row (`id`).
+	 * @param array<string, mixed> $snapshot Snapshot.
+	 * @return bool
+	 */
+	private function is_inactive( array $row, array $snapshot ): bool {
+		$days = (int) ( $snapshot['timing']['inactive_days'] ?? 0 );
+		if ( $days <= 0 || ! isset( $row['id'] ) ) {
 			return false;
 		}
-		$snapshot = (array) json_decode( (string) $row['snapshot'], true );
-		return $this->now() > (int) strtotime( $row['deadline_at'] . ' UTC' ) + (int) ( $snapshot['timing']['late_tolerance_seconds'] ?? 120 );
+		$last = $this->db->scalar(
+			$this->db->prepare(
+				'SELECT GREATEST(s.started_at, COALESCE(MAX(q.answered_at), s.started_at), COALESCE(MAX(q.revealed_at), s.started_at)) FROM `' . $this->db->table( 'ccap_exam_session' ) . '` s LEFT JOIN `' . $this->db->table( 'ccap_exam_session_question' ) . '` q ON q.session_id = s.id WHERE s.id = %d GROUP BY s.id, s.started_at',
+				(int) $row['id']
+			)
+		);
+		return null !== $last && $this->now() >= (int) strtotime( (string) $last . ' UTC' ) + $days * DAY_IN_SECONDS;
 	}
 
 	/**

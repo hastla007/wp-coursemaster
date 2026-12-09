@@ -112,6 +112,16 @@ final class AuthoringRoutes {
 				'permission_callback' => $auth,
 			)
 		);
+		// Course team (R0-07 B-2): read only; changes go through the admin screen.
+		register_rest_route(
+			self::NAMESPACE,
+			'/courses/(?P<id>\d+)/staff',
+			array(
+				'methods'             => 'GET',
+				'callback'            => static fn( \WP_REST_Request $r ) => self::no_store( self::run( static fn( Actor $a ) => \CourseCaptain\Course\CourseStaff::current()->team( $a, (int) $r['id'] ) ) ),
+				'permission_callback' => $auth,
+			)
+		);
 		register_rest_route(
 			self::NAMESPACE,
 			'/course-templates',
@@ -161,6 +171,19 @@ final class AuthoringRoutes {
 	 */
 	public static function logged_in() {
 		return is_user_logged_in() ? true : new \WP_Error( 'ccap_auth_required', __( 'Please log in.', 'course-captain' ), array( 'status' => 401 ) );
+	}
+
+	/**
+	 * Personal data: never cached.
+	 *
+	 * @param \WP_REST_Response|\WP_Error $response Response.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	private static function no_store( $response ) {
+		if ( $response instanceof \WP_REST_Response ) {
+			$response->header( 'Cache-Control', 'private, no-store' );
+		}
+		return $response;
 	}
 
 	/**

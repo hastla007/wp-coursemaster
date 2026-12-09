@@ -64,6 +64,9 @@ final class UninstallManifest {
 		'course_captain_migration_failed',
 		// Counter of runs without GET_LOCK (R1-40, R0-21 §2.5).
 		'course_captain_named_lock_unavailable',
+		// Maintenance window log (E-173) and auto-update deferral start (E-174), R1-40 O-3.
+		'course_captain_maintenance_window',
+		'course_captain_auto_update_deferred_since',
 		'course_captain_cron_state',
 		'course_captain_lock_import',
 		'course_captain_lock_retention',
@@ -91,6 +94,8 @@ final class UninstallManifest {
 		'course_captain_connector_status_audit',
 		// Accepted flow takeovers of connectors (R3-17, E-259).
 		'course_captain_flow_handover',
+		// Operator settings of connectors (R3-14).
+		'course_captain_connector_settings',
 		'course_captain_extensions_seen',
 		// Notifications (R1-21): mail state (template errors).
 		'course_captain_mail_state',
@@ -101,6 +106,8 @@ final class UninstallManifest {
 		'course_captain_setting_locks',
 		// Starter content state (R1-18, GM-189).
 		'course_captain_starter_state',
+		// Solution media exist on this site (E-376, MED-005).
+		'course_captain_solution_media',
 	);
 
 	/**
@@ -155,14 +162,19 @@ final class UninstallManifest {
 	);
 
 	/**
-	 * Exact transient names: the cached storage self test (R0-10 §4.4).
+	 * Exact transient names: the cached storage self test (R0-10 §4.4) and the
+	 * cached connector notices (PB-RV3-09).
 	 *
 	 * @var list<string>
 	 */
-	public const TRANSIENTS = array( 'course_captain_storage_selftest' );
+	public const TRANSIENTS = array( 'course_captain_storage_selftest', 'course_captain_connector_notices' );
 
 	/**
-	 * Network-wide user meta keys. None in R1-01 (user values use user options, MS-R-05).
+	 * Network-wide user meta keys: only the legacy keys written before
+	 * E-369 (MS-R-05). The plugin no longer reads or writes them through the
+	 * user-meta API; the backfill `core:0006_user_option_site_scope` copies
+	 * them into per-site user options. They are deleted on uninstall only
+	 * once every site agreed (MS-R-13).
 	 *
 	 * @var list<string>
 	 */
@@ -180,6 +192,10 @@ final class UninstallManifest {
 		'course_captain_data_export',
 		// Hidden hint lines of the settings (SET-CC-01).
 		'course_captain_hints_dismissed',
+		// Snoozed/dismissed admin notices (GM-140; per site since E-369).
+		'course_captain_notice_state',
+		// Certificates whose verification page shows the holder name (per site since E-369).
+		'course_captain_certificate_name_public',
 	);
 
 	/**
@@ -243,7 +259,7 @@ final class UninstallManifest {
 	}
 
 	/**
-	 * Network-wide user meta keys.
+	 * Legacy network-wide user meta keys (deleted only, see {@see self::USER_META}).
 	 *
 	 * @return list<string>
 	 */

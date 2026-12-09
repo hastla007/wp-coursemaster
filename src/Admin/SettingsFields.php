@@ -122,7 +122,11 @@ final class SettingsFields {
 				if ( (bool) apply_filters( 'course_captain_external_access_sources', false ) ) {
 					$keys[] = 'source_disabled_policy';
 				}
-				return array( array( __( 'Enrollment', 'course-captain' ), $keys ) );
+				return array(
+					array( __( 'Enrollment', 'course-captain' ), $keys ),
+					// SET-CC-03 / SET-CC-17 (E-383, E-386): confirmations at self-enrollment, unreviewed texts.
+					array( __( 'Confirmations at self-enrollment', 'course-captain' ), array( 'withdrawal_consent', 'withdrawal_consent_text', 'min_age' ) ),
+				);
 			case 'certificates':
 				return array(
 					array( __( 'Issuing', 'course-captain' ), array( 'enabled', 'auto_issue', 'holder_name_policy' ) ),
@@ -298,7 +302,7 @@ final class SettingsFields {
 				return sprintf( __( 'Error: to switch on the data deletion, type %1$s or %2$s into the confirmation field.', 'course-captain' ), 'LÖSCHEN', 'DELETE' );
 			case 'retention_reason':
 				/* translators: %s: field label */
-				return sprintf( __( 'Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at most 500 characters).', 'course-captain' ), $label );
+				return sprintf( __( 'Error: %s: this period is longer than its suggested default. Enter a reason under “Reason for longer periods” (at least 10, at most 500 characters).', 'course-captain' ), $label );
 			case 'retention_order':
 				/* translators: %s: field label */
 				return sprintf( __( 'Error: %s: answers cannot be kept longer than the exam attempts they belong to. Shorten this period or extend “Exam attempts”.', 'course-captain' ), $label );
@@ -477,7 +481,7 @@ final class SettingsFields {
 				'delete_data_on_uninstall' => array(
 					'label'   => __( 'Remove all data when the plugin is deleted', 'course-captain' ),
 					/* translators: 1: German confirmation word, 2: English confirmation word (both typed literally) */
-					'help'    => sprintf( __( 'When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions and uploaded files, logs and settings. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation.', 'course-captain' ), 'LÖSCHEN', 'DELETE' ),
+					'help'    => sprintf( __( 'When you delete the plugin under Plugins, all Course Captain data of this website is removed: courses, modules, lessons, questions and exams, enrollments and groups, learning progress, exam results, certificates, submissions with their uploaded files, export files, logs and settings. Files in the media library and other folders of the protected storage (for example import packages) stay; remove them by hand if needed. Deactivating never deletes anything; background jobs are always removed. On a network each website decides for itself. Importing settings never takes over this setting. To switch it on, type %1$s or %2$s below; switching it off needs no confirmation.', 'course-captain' ), 'LÖSCHEN', 'DELETE' ),
 					'element' => 'checkbox',
 					'scope'   => 'system',
 				),
@@ -836,6 +840,28 @@ final class SettingsFields {
 					'element' => 'number',
 					'unit'    => __( 'hours', 'course-captain' ),
 				),
+				'withdrawal_consent'          => array(
+					'label'   => __( 'Ask for consent to start at once (right of withdrawal)', 'course-captain' ),
+					'help'    => __( 'When switched on, people who enroll themselves must tick a box that they want to start at once and know that they lose their right of withdrawal. Course Captain stores the time and the text version with the enrollment; it appears in the personal data export. Whether you need this, and for which offers, is your decision. A shop add-on can show its own checkout text.', 'course-captain' ),
+					'element' => 'checkbox',
+					'scope'   => 'all',
+				),
+				'withdrawal_consent_text'     => array(
+					'label'   => __( 'Text of the consent box', 'course-captain' ),
+					/* translators: %s: standard text of the consent box */
+					'help'    => sprintf( __( 'Leave empty to use the standard text: “%s” Every change of the text is stored as a new text version.', 'course-captain' ), \CourseCaptain\Access\EnrollmentConfirmations::standard_text( \CourseCaptain\Access\EnrollmentConfirmations::WITHDRAWAL ) ),
+					'element' => 'textarea',
+					'depends' => 'withdrawal_consent',
+					'none'    => __( 'standard text', 'course-captain' ),
+				),
+				'min_age'                     => array(
+					'label'   => __( 'Minimum age for self-enrollment', 'course-captain' ),
+					/* translators: %s: example of the confirmation text with 16 years */
+					'help'    => sprintf( __( 'Empty = no limit. When set, people who enroll themselves must confirm: “%s” Course Captain does not check the age; it stores the confirmation with the enrollment. Which age applies is your decision.', 'course-captain' ), \CourseCaptain\Access\EnrollmentConfirmations::min_age_text( 16 ) ),
+					'element' => 'nullable_number',
+					'unit'    => __( 'years', 'course-captain' ),
+					'none'    => __( 'No limit', 'course-captain' ),
+				),
 				'source_disabled_policy'      => array(
 					'label'   => __( 'When an access source disappears', 'course-captain' ),
 					'help'    => __( 'Access is never withdrawn automatically.', 'course-captain' ),
@@ -977,7 +1003,8 @@ final class SettingsFields {
 				),
 				'backup_max_age_days'     => array(
 					'label'   => __( 'Maximum age of your backups', 'course-captain' ),
-					'help'    => __( 'So that deleted people do not reappear after a restore, Course Captain remembers deletions this long plus 30 days.', 'course-captain' ),
+					// PB-RV2-06 (RT-41, E-92/E-151, P1-F08): information only until deletion markers (tombstones) exist.
+					'help'    => __( 'No effect yet: Course Captain does not keep deletion markers yet (planned). After you restore a backup, people who were deleted after that backup was made are back; repeat their deletion. Once deletion markers exist, they will be kept this long plus 30 days.', 'course-captain' ),
 					'element' => 'number',
 					'unit'    => __( 'days', 'course-captain' ),
 					'scope'   => 'system',

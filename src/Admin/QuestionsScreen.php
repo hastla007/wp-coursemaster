@@ -20,6 +20,7 @@ use CourseCaptain\Question\QuestionBulk;
 use CourseCaptain\Question\QuestionRepository;
 use CourseCaptain\Question\QuestionTypes;
 use CourseCaptain\Question\Randomizer;
+use CourseCaptain\Question\SolutionMedia;
 use CourseCaptain\Question\TypeChange;
 use CourseCaptain\Storage\Database;
 
@@ -44,6 +45,9 @@ final class QuestionsScreen {
 	public const ACTION = 'ccap_question_admin';
 	public const CAP    = 'ccap_edit_courses';
 	public const OPS    = array( 'save', 'save_publish', 'publish', 'archive', 'pool_add', 'pool_remove', 'change_type', 'bulk', 'duplicate', 'restore' );
+
+	/** Rows per page of the question list (PB-RV3-01). */
+	public const PER_PAGE = 50;
 
 	/**
 	 * Hooks.
@@ -232,9 +236,11 @@ final class QuestionsScreen {
 		$data = QuestionForm::from_post( $post );
 		// UI-F8: tags from the editor field; without the field the tags of the newest revision stay.
 		$data['tags'] = array_key_exists( 'tags', $post ) ? QuestionBulk::parse_tags( (string) $post['tags'] ) : array();
+		$previous     = 0;
 		if ( $question > 0 ) {
 			// The type of an existing question does not change in the editor.
-			$current = $repo->revision( self::latest_revision( $question ) );
+			$previous = self::latest_revision( $question );
+			$current  = $repo->revision( $previous );
 			if ( null === $current ) {
 				throw new CourseException( 'ccap_not_found', 'question', 404 );
 			}
@@ -295,11 +301,20 @@ final class QuestionsScreen {
 		} else {
 			$revision = $repo->save( $actor, $question, $data, $change );
 		}
-		if ( $media > 0 ) {
-			$draft = (string) $db->scalar( $db->prepare( 'SELECT editorial_status FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $revision ) );
-			if ( 'draft' === $draft ) {
-				MediaLibrary::current()->attach( $actor, $media, 'question_revision', $revision, 'image' );
-			}
+		$draft = (string) $db->scalar( $db->prepare( 'SELECT editorial_status FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', $revision ) );
+		// E-376: solution media from the editor field; without the field a new revision keeps those of the previous one.
+		$field    = array_key_exists( 'solution_field', $post );
+		$solution = $field ? array_values( array_unique( array_filter( array_map( 'absint', (array) ( $post['solution_media'] ?? array() ) ) ) ) ) : SolutionMedia::current()->attachments( $previous );
+		if ( $field && 'draft' !== $draft && SolutionMedia::current()->attachments( $revision ) !== $solution ) {
+			// Only the solution media changed on a frozen revision: new draft revision with the same content.
+			$revision = $repo->add_revision( $actor, $question, $data, $change );
+			$draft    = 'draft';
+		}
+		if ( $media > 0 && 'draft' === $draft ) {
+			MediaLibrary::current()->attach( $actor, $media, 'question_revision', $revision, 'image' );
+		}
+		if ( 'draft' === $draft && ( $field || $previous !== $revision ) ) {
+			SolutionMedia::current()->sync( $actor, $revision, $solution );
 		}
 		AuditLog::write( $db, $actor, 'question_saved', 'question', (string) $question, null, array( 'revision_id' => $revision ) );
 		if ( isset( $fields['ccap-q-image-alt'] ) ) {
@@ -701,13 +716,17 @@ final class QuestionsScreen {
 		if ( 2 === count( $tag_parts ) && in_array( $tag_parts[0], QuestionBulk::TYPES, true ) ) {
 			$where[] = $db->prepare( "EXISTS (SELECT 1 FROM `{$qt}` t WHERE t.revision_id = r.id AND t.tag_type = %s AND t.tag_key = %s)", $tag_parts[0], $tag_parts[1] ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
 		}
-		$sql  = "SELECT q.id, q.status, r.id AS revision_id, r.question_type, r.question_text, r.revision_no, r.editorial_status FROM `{$q}` q JOIN `{$r}` r ON r.id = (SELECT id FROM `{$r}` WHERE question_id = q.id ORDER BY revision_no DESC LIMIT 1) WHERE " . implode( ' AND ', $where ) . ' ORDER BY q.id DESC LIMIT 1000';
-		$rows = array_values( array_filter( $db->rows( $sql ), static fn( array $row ): bool => PolicyService::instance()->decide( Actor::user( $user_id ), PolicyService::EDIT_QUESTION, array( (int) $row['id'] ) )->allowed ) );
-		$per  = 50;
-		$all  = count( $rows );
-		$rows = array_slice( $rows, ( $page - 1 ) * $per, $per );
-		$tags = self::row_tags( array_map( static fn( array $row ): int => (int) $row['revision_id'], $rows ) );
-		$args = array(
+		// PB-RV3-01: rights filter, count and page in SQL; the policy decides again only for the rows of the page.
+		$where[] = self::editable_sql( $user_id );
+		$from    = " FROM `{$q}` q JOIN `{$r}` r ON r.id = (SELECT id FROM `{$r}` WHERE question_id = q.id ORDER BY revision_no DESC LIMIT 1) WHERE " . implode( ' AND ', $where );
+		$per     = self::PER_PAGE;
+		$all     = (int) $db->scalar( 'SELECT COUNT(*)' . $from ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Conditions prepared above.
+		$page    = Pager::clamp( $page, $all, $per );
+		$rows    = 0 === $all ? array() : $db->rows( 'SELECT q.id, q.status, r.id AS revision_id, r.question_type, r.question_text, r.revision_no, r.editorial_status' . $from . ' ORDER BY q.id DESC LIMIT ' . (int) $per . ' OFFSET ' . (int) Pager::offset( $page, $per ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Conditions prepared above (not prepared twice: the search may contain %), integers.
+		$rows    = array_values( array_filter( $rows, static fn( array $row ): bool => PolicyService::instance()->decide( Actor::user( $user_id ), PolicyService::EDIT_QUESTION, array( (int) $row['id'] ) )->allowed ) );
+		$pools   = self::row_modules( array_map( static fn( array $row ): int => (int) $row['id'], $rows ) );
+		$tags    = self::row_tags( array_map( static fn( array $row ): int => (int) $row['revision_id'], $rows ) );
+		$args    = array(
 			'page'   => self::SLUG,
 			'module' => $module,
 			'type'   => $type,
@@ -736,7 +755,11 @@ final class QuestionsScreen {
 		$html .= '<p role="status">' . esc_html( sprintf( /* translators: %d: number of questions */ _n( '%d question found.', '%d questions found.', $all, 'course-captain' ), $all ) ) . '</p>';
 		$table = '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Questions', 'course-captain' ) . '</caption><thead><tr><td class="check-column"></td><th scope="col">' . esc_html__( 'Question', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Question type', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Status', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Tags', 'course-captain' ) . '</th><th scope="col">' . esc_html__( 'Modules', 'course-captain' ) . '</th></tr></thead><tbody>';
 		if ( array() === $rows ) {
-			$table .= '<tr><td colspan="6">' . esc_html__( 'No questions yet. Add a question or import a package.', 'course-captain' ) . '</td></tr>';
+			// PB-RV3-17: with an active filter the bank is not empty; say so and offer to reset the filter.
+			$filtered = $module > 0 || '' !== $type || '' !== $status || '' !== $search || '' !== $tag;
+			$table   .= '<tr><td colspan="6">' . ( $filtered
+				? esc_html__( 'No questions match the filter.', 'course-captain' ) . ' <a href="' . esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Reset the filter and show all questions', 'course-captain' ) . '</a>'
+				: esc_html__( 'No questions yet. Add a question or import a package.', 'course-captain' ) ) . '</td></tr>';
 		}
 		$labels = QuestionForm::type_labels();
 		foreach ( $rows as $row ) {
@@ -745,7 +768,7 @@ final class QuestionsScreen {
 			$text    = '' === $text ? __( '(no text)', 'course-captain' ) : $text;
 			$state   = self::status_label( (string) $row['status'] );
 			$pending = 'published' === $row['status'] && 'draft' === $row['editorial_status'];
-			$modules = array_map( static fn( $m ): string => (string) get_the_title( (int) $m ), $db->wpdb()->get_col( $db->prepare( "SELECT module_id FROM `{$mq}` WHERE question_id = %d ORDER BY module_id", $id ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
+			$modules = array_map( static fn( int $m ): string => (string) get_the_title( $m ), $pools[ $id ] ?? array() );
 			$url     = add_query_arg(
 				array(
 					'page'     => self::SLUG,
@@ -759,14 +782,7 @@ final class QuestionsScreen {
 		}
 		$table .= '</tbody></table>';
 		$html  .= array() === $rows ? $table : AdminUi::form_multi( self::ACTION, 'bulk', 0, $table . self::bulk_fields( $args ), ' id="ccap-bulk-form"' );
-		if ( $all > $per ) {
-			$html .= '<nav aria-label="' . esc_attr__( 'Question pages', 'course-captain' ) . '"><p>';
-			$last  = (int) ceil( $all / $per );
-			for ( $p = 1; $p <= $last; $p++ ) {
-				$html .= $p === $page ? '<span aria-current="page">' . $p . '</span> ' : '<a href="' . esc_url( add_query_arg( $args + array( 'paged' => $p ), admin_url( 'admin.php' ) ) ) . '">' . $p . '</a> ';
-			}
-			$html .= '</p></nav>';
-		}
+		$html  .= Pager::nav( __( 'Question pages', 'course-captain' ), $page, $all, $per, $args );
 		return $html;
 	}
 
@@ -842,6 +858,89 @@ final class QuestionsScreen {
 			$lines[] = sprintf( _n( '%d question could not be changed (not allowed or no longer there).', '%d questions could not be changed (not allowed or no longer there).', $result['failed'], 'course-captain' ), $result['failed'] );
 		}
 		return $lines;
+	}
+
+	/**
+	 * SQL condition (alias `q`) for the questions a user may edit: the
+	 * EDIT_QUESTION rule of {@see PolicyService::decide()} as SQL
+	 * (PB-RV3-01). A question without course needs `ccap_edit_courses`
+	 * when it is the user's own, otherwise `ccap_manage_question_bank`; a
+	 * question used in courses needs `ccap_edit_courses` when the user is
+	 * author of all these courses, otherwise `ccap_edit_others_courses`.
+	 * The courses of a question come from module pools and from questions
+	 * inline in lessons, as in {@see \CourseCaptain\Policy\Relations::courses_of_question()}.
+	 *
+	 * @param int $user_id User.
+	 * @return string Condition (never empty).
+	 */
+	public static function editable_sql( int $user_id ): string {
+		if ( $user_id <= 0 ) {
+			return '1=0';
+		}
+		$edit   = user_can( $user_id, 'ccap_edit_courses' );
+		$bank   = user_can( $user_id, 'ccap_manage_question_bank' );
+		$others = user_can( $user_id, 'ccap_edit_others_courses' );
+		if ( $edit && $bank && $others ) {
+			return '1=1';
+		}
+		$db      = Database::current();
+		$posts   = $db->wpdb()->posts;
+		$mq      = $db->table( 'ccap_module_question' );
+		$cm      = $db->table( 'ccap_course_module' );
+		$aq      = $db->table( 'ccap_activity_question' );
+		$staff   = $db->table( 'ccap_course_staff' );
+		$authors = array_map(
+			'intval',
+			$db->wpdb()->get_col(
+				$db->prepare( "SELECT ID FROM `{$posts}` WHERE post_type = %s AND (post_author = %d OR ID IN (SELECT course_id FROM `{$staff}` WHERE user_id = %d AND role = 'author'))", \CourseCaptain\Policy\Relations::COURSE_TYPE, $user_id, $user_id ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table names.
+			)
+		);
+		$courses = static function ( string $extra ) use ( $mq, $cm, $aq, $posts ): string {
+			return "(EXISTS (SELECT 1 FROM `{$mq}` cq_mq JOIN `{$cm}` cq_cm ON cq_cm.module_id = cq_mq.module_id WHERE cq_mq.question_id = q.id{$extra}) OR EXISTS (SELECT 1 FROM `{$aq}` cq_aq JOIN `{$posts}` cq_p ON cq_p.ID = cq_aq.activity_id JOIN `{$cm}` cq_cm ON cq_cm.module_id = cq_p.post_parent WHERE cq_aq.question_id = q.id{$extra}))";
+		};
+		$used    = $courses( '' );
+		$foreign = array() === $authors ? $used : $courses( ' AND cq_cm.course_id NOT IN (' . implode( ',', $authors ) . ')' );
+		$any     = array();
+		$own     = array();
+		if ( $edit ) {
+			$own[] = 'q.author_user_id = ' . (int) $user_id;
+		}
+		if ( $bank ) {
+			$own[] = 'NOT (q.author_user_id <=> ' . (int) $user_id . ')';
+		}
+		if ( array() !== $own ) {
+			$any[] = "(NOT {$used} AND (" . implode( ' OR ', $own ) . '))';
+		}
+		if ( $others ) {
+			$any[] = $foreign;
+		}
+		if ( $edit ) {
+			$any[] = "({$used} AND NOT {$foreign})";
+		}
+		return array() === $any ? '1=0' : '(' . implode( ' OR ', $any ) . ')';
+	}
+
+	/**
+	 * Modules of the listed questions in one query, with primed post cache (PB-RV3-01).
+	 *
+	 * @param array<int> $questions Question IDs.
+	 * @return array<int, list<int>> Question → module IDs.
+	 */
+	private static function row_modules( array $questions ): array {
+		$questions = array_values( array_filter( array_map( 'intval', $questions ) ) );
+		if ( array() === $questions ) {
+			return array();
+		}
+		$db  = Database::current();
+		$out = array();
+		foreach ( $db->rows( 'SELECT question_id, module_id FROM `' . $db->table( 'ccap_module_question' ) . '` WHERE question_id IN (' . implode( ',', $questions ) . ') ORDER BY question_id, module_id' ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Integer list.
+			$out[ (int) $row['question_id'] ][] = (int) $row['module_id'];
+		}
+		$modules = array_values( array_unique( array_merge( array(), ...array_values( $out ) ) ) );
+		if ( array() !== $modules ) {
+			_prime_post_caches( $modules, false, false );
+		}
+		return $out;
 	}
 
 	/**
@@ -980,8 +1079,9 @@ final class QuestionsScreen {
 		$labels = QuestionForm::type_labels();
 		$title  = 0 === $question ? __( 'Add question', 'course-captain' ) : __( 'Edit question', 'course-captain' );
 		$return = self::return_parts( $request );
+		$errors = self::kept_field_errors( $request, $user_id );
 		$html   = '<h1>' . esc_html( $title ) . '</h1><p>' . ( '' === $return['link'] ? '' : $return['link'] . ' · ' ) . '<a href="' . esc_url( add_query_arg( 'page', self::SLUG, admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to the question bank', 'course-captain' ) . '</a></p>' . self::notice( $request, $user_id );
-		$html  .= '<p>' . esc_html( sprintf( /* translators: %s: question type */ __( 'Question type: %s', 'course-captain' ), $labels[ $type ] ?? $type ) ) . ( $question > 0 ? ' · ' . esc_html( sprintf( /* translators: %s: status */ __( 'Status: %s', 'course-captain' ), self::status_label( $status ) ) ) : '' ) . '</p>';
+		$html  .= '<p id="ccap-q-type" tabindex="-1">' . esc_html( sprintf( /* translators: %s: question type */ __( 'Question type: %s', 'course-captain' ), $labels[ $type ] ?? $type ) ) . ( isset( $errors['ccap-q-type'] ) ? ' <strong id="ccap-q-type-error" class="ccap-field-error">' . esc_html( $errors['ccap-q-type'] ) . '</strong>' : '' ) . ( $question > 0 ? ' · ' . esc_html( sprintf( /* translators: %s: status */ __( 'Status: %s', 'course-captain' ), self::status_label( $status ) ) ) : '' ) . '</p>';
 		if ( 'published' === $status ) {
 			$html .= '<div class="notice notice-warning inline"><p><strong>' . esc_html__( 'This question is published.', 'course-captain' ) . '</strong> ' . esc_html__( 'Saving creates a new version. Running exam attempts keep the version they started with; new attempts use the new version once you publish it.', 'course-captain' ) . '</p></div>';
 		}
@@ -991,7 +1091,8 @@ final class QuestionsScreen {
 			$fields .= '<span class="description">' . esc_html__( 'Example: The capital of France is [1].', 'course-captain' ) . '</span>';
 		}
 		$fields .= '</p>' . QuestionForm::type_fields( $type, $revision );
-		$fields .= self::image_fields( $image, ! empty( $revision['image_required'] ) );
+		$fields .= self::image_fields( $image, ! empty( $revision['image_required'] ), $errors );
+		$fields .= self::solution_fields( is_array( $kept ) && isset( $kept['solution_media'] ) ? array_values( array_map( 'absint', (array) $kept['solution_media'] ) ) : SolutionMedia::current()->attachments( $question > 0 ? self::latest_revision( $question ) : 0 ) );
 		$fields .= '<p><label for="ccap-q-tags">' . esc_html__( 'Tags (optional, one per line)', 'course-captain' ) . '</label><textarea id="ccap-q-tags" name="tags" rows="3" class="large-text" aria-describedby="ccap-q-tags-help">' . esc_textarea( $tags_text ) . '</textarea><span id="ccap-q-tags-help" class="description">' . esc_html( self::tag_help() ) . '</span></p>';
 		$fields .= '<fieldset><legend>' . esc_html__( 'Feedback (optional)', 'course-captain' ) . '</legend>';
 		$fields .= '<p><label for="ccap-q-fb-ok">' . esc_html__( 'Text after a correct answer', 'course-captain' ) . '</label><textarea id="ccap-q-fb-ok" name="feedback_correct" rows="2" class="large-text">' . esc_textarea( (string) ( $revision['feedback_correct'] ?? '' ) ) . '</textarea></p>';
@@ -1024,11 +1125,16 @@ final class QuestionsScreen {
 	/**
 	 * Question image with alt text (B-05, A11Y-110).
 	 *
-	 * @param array<string, mixed> $image    Image.
-	 * @param bool                 $required Image needed to solve the question.
+	 * Kept field errors (PB-RV3-20) are attached to their field:
+	 * `aria-invalid="true"`, `aria-describedby` with the error text before
+	 * the help text, and the error visible next to the field.
+	 *
+	 * @param array<string, mixed>  $image    Image.
+	 * @param bool                  $required Image needed to solve the question.
+	 * @param array<string, string> $errors   Field errors by field ID ({@see QuestionForm::field_errors()}).
 	 * @return string
 	 */
-	private static function image_fields( array $image, bool $required ): string {
+	private static function image_fields( array $image, bool $required, array $errors = array() ): string {
 		$images = get_posts(
 			array(
 				'post_type'      => 'attachment',
@@ -1040,17 +1146,95 @@ final class QuestionsScreen {
 			)
 		);
 		$html   = '<fieldset id="ccap-q-image-set"><legend>' . esc_html__( 'Image (optional)', 'course-captain' ) . '</legend>';
-		$html  .= '<p><label for="ccap-q-image">' . esc_html__( 'Image from the media library', 'course-captain' ) . '</label><br><select id="ccap-q-image" name="image_id"><option value="0">' . esc_html__( '— no image —', 'course-captain' ) . '</option>';
+		$html  .= '<p><label for="ccap-q-image">' . esc_html__( 'Image from the media library', 'course-captain' ) . '</label><br>' . self::field_error( 'ccap-q-image', $errors ) . '<select id="ccap-q-image" name="image_id"' . self::field_aria( 'ccap-q-image', $errors, array( 'ccap-q-image-help' ) ) . '><option value="0">' . esc_html__( '— no image —', 'course-captain' ) . '</option>';
 		foreach ( $images as $attachment ) {
 			if ( $attachment instanceof \WP_Post ) {
 				$html .= '<option value="' . (int) $attachment->ID . '"' . selected( (int) ( $image['attachment'] ?? 0 ), (int) $attachment->ID, false ) . '>' . esc_html( '' !== $attachment->post_title ? $attachment->post_title : basename( (string) get_attached_file( $attachment->ID ) ) ) . '</option>';
 			}
 		}
-		$html .= '</select><br><span class="description">' . esc_html__( 'Upload new images under Media › Add New first.', 'course-captain' ) . '</span></p>';
-		$html .= '<p><label for="ccap-q-image-alt">' . esc_html__( 'Alternative text (what the image shows, for screen readers)', 'course-captain' ) . '</label><input id="ccap-q-image-alt" type="text" class="large-text" name="image_alt" value="' . esc_attr( (string) ( $image['alt'] ?? '' ) ) . '" aria-describedby="ccap-q-image-alt-help"><br><span id="ccap-q-image-alt-help" class="description">' . esc_html__( 'Required unless the image is only decoration. Without it the course cannot be published.', 'course-captain' ) . '</span></p>';
+		$html .= '</select><br><span id="ccap-q-image-help" class="description">' . esc_html__( 'Upload new images under Media › Add New first.', 'course-captain' ) . '</span></p>';
+		$html .= '<p><label for="ccap-q-image-alt">' . esc_html__( 'Alternative text (what the image shows, for screen readers)', 'course-captain' ) . '</label>' . self::field_error( 'ccap-q-image-alt', $errors ) . '<input id="ccap-q-image-alt" type="text" class="large-text" name="image_alt" value="' . esc_attr( (string) ( $image['alt'] ?? '' ) ) . '"' . self::field_aria( 'ccap-q-image-alt', $errors, array( 'ccap-q-image-alt-help' ) ) . '><br><span id="ccap-q-image-alt-help" class="description">' . esc_html__( 'Required unless the image is only decoration. Without it the course cannot be published.', 'course-captain' ) . '</span></p>';
 		$html .= '<p><label><input type="checkbox" name="image_decorative" value="1"' . checked( ! empty( $image['decorative'] ), true, false ) . '> ' . esc_html__( 'The image is only decoration (no alternative text needed)', 'course-captain' ) . '</label></p>';
 		// R2-04 (axe target-size, WCAG 2.5.8): one checkbox per paragraph, not two lines apart.
 		$html .= '<p><label><input type="checkbox" name="image_required" value="1"' . checked( $required, true, false ) . '> ' . esc_html__( 'The question can only be solved with the image', 'course-captain' ) . '</label></p></fieldset>';
+		return $html;
+	}
+
+	/**
+	 * Field errors kept after the last save (PB-RV3-20), read without
+	 * consuming them (the notice above the form consumes them).
+	 *
+	 * @param array<string, mixed> $request GET.
+	 * @param int                  $user_id Viewer.
+	 * @return array<string, string> Field ID → message.
+	 */
+	private static function kept_field_errors( array $request, int $user_id ): array {
+		if ( '' === (string) ( $request['ccap_result'] ?? '' ) ) {
+			return array();
+		}
+		$kept = get_transient( self::messages_key( $user_id ) );
+		$out  = array();
+		foreach ( is_array( $kept ) ? (array) ( $kept[1] ?? array() ) : array() as $field => $message ) {
+			$out[ (string) $field ] = (string) $message;
+		}
+		return $out;
+	}
+
+	/**
+	 * Visible error text of a field (PB-RV3-20), or ''.
+	 *
+	 * @param string                $id     Field ID.
+	 * @param array<string, string> $errors Field errors.
+	 * @return string
+	 */
+	private static function field_error( string $id, array $errors ): string {
+		return isset( $errors[ $id ] ) ? '<br><strong id="' . esc_attr( $id . '-error' ) . '" class="ccap-field-error">' . esc_html( $errors[ $id ] ) . '</strong><br>' : '';
+	}
+
+	/**
+	 * ARIA attributes of a field (PB-RV3-20): `aria-describedby` with the
+	 * error first, then the help; `aria-invalid` on error.
+	 *
+	 * @param string                $id       Field ID.
+	 * @param array<string, string> $errors   Field errors.
+	 * @param array                 $describe IDs of help texts.
+	 * @phpstan-param list<string> $describe
+	 * @return string
+	 */
+	private static function field_aria( string $id, array $errors, array $describe ): string {
+		if ( isset( $errors[ $id ] ) ) {
+			array_unshift( $describe, $id . '-error' );
+		}
+		return ' aria-describedby="' . esc_attr( implode( ' ', $describe ) ) . '"' . ( isset( $errors[ $id ] ) ? ' aria-invalid="true"' : '' );
+	}
+
+	/**
+	 * Solution media (E-376): files learners get only after the feedback
+	 * of the question is released.
+	 *
+	 * @param array $selected Selected attachments.
+	 * @phpstan-param list<int> $selected
+	 * @return string
+	 */
+	private static function solution_fields( array $selected ): string {
+		$files = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_mime_type' => implode( ',', MediaLibrary::allowed_mime_types() ),
+				'post_status'    => 'inherit',
+				'numberposts'    => 100,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			)
+		);
+		$html  = '<fieldset id="ccap-q-solution-set"><legend>' . esc_html__( 'Solution media (optional)', 'course-captain' ) . '</legend><input type="hidden" name="solution_field" value="1">';
+		$html .= '<p><label for="ccap-q-solution">' . esc_html__( 'Solution files from the media library', 'course-captain' ) . '</label><br><select id="ccap-q-solution" name="solution_media[]" multiple size="5" aria-describedby="ccap-q-solution-help">';
+		foreach ( $files as $attachment ) {
+			if ( $attachment instanceof \WP_Post ) {
+				$html .= '<option value="' . (int) $attachment->ID . '"' . ( in_array( (int) $attachment->ID, $selected, true ) ? ' selected' : '' ) . '>' . esc_html( '' !== $attachment->post_title ? $attachment->post_title : basename( (string) get_attached_file( $attachment->ID ) ) ) . '</option>';
+			}
+		}
+		$html .= '</select><br><span id="ccap-q-solution-help" class="description">' . esc_html__( 'Learners get these files only once the feedback for this question is released: in practice after answering, if correct answers are shown; in exams according to the result settings of the exam. The files become protected. Hold Ctrl or Cmd to choose several files.', 'course-captain' ) . '</span></p></fieldset>';
 		return $html;
 	}
 
@@ -1084,7 +1268,7 @@ final class QuestionsScreen {
 			return '<h2>' . esc_html__( 'Preview for learners', 'course-captain' ) . '</h2><p>' . esc_html__( 'The preview is shown once the question is complete.', 'course-captain' ) . '</p>';
 		}
 		$payload = QuestionTypes::deliver( $revision, new Randomizer( 'preview' ), 'preview' )['payload'];
-		return '<h2>' . esc_html__( 'Preview for learners', 'course-captain' ) . '</h2>' . PreviewScreen::question_html( $payload, 1, 'ccap-qp' );
+		return '<h2>' . esc_html__( 'Preview for learners', 'course-captain' ) . '</h2>' . PreviewScreen::question_html( $payload, 1, 'ccap-qp' ) . PreviewScreen::solution_notice( (int) ( $revision['id'] ?? 0 ) );
 	}
 
 	/**

@@ -12,6 +12,7 @@ namespace CourseCaptain\Event;
 
 use CourseCaptain\Policy\Actor;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Storage\StorageException;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -38,6 +39,9 @@ final class AuditLog {
 	/** Epoch of re-sealed legacy rows. */
 	public const EPOCH_RESEALED = 1;
 
+	/** Name prefix of the chain's anchor row in `ccap_counter` (PB-RV1-01). */
+	private const CHAIN_LOCK = 'audit_chain:';
+
 	/** Columns of the canonical row (order is part of the format). */
 	private const FIELDS = array( 'actor_ref', 'actor_type', 'subject_ref', 'action', 'object_type', 'object_id', 'reason', 'context', 'created_at', 'chain_epoch' );
 
@@ -55,9 +59,9 @@ final class AuditLog {
 	 * @return int Audit row ID.
 	 */
 	public static function write( Database $db, Actor $actor, string $action, string $object_type, string $object_id, ?string $reason = null, array $context = array(), ?int $subject = null ): int {
-		$table    = $db->table( 'ccap_audit_log' );
-		$context  = AuditIdentity::context( $db, $context );
-		$row      = array(
+		$table   = $db->table( 'ccap_audit_log' );
+		$context = AuditIdentity::context( $db, $context );
+		$row     = array(
 			'actor_ref'   => $actor->user_id > 0 ? AuditIdentity::ref_for( $db, $actor->user_id ) : null,
 			'actor_type'  => $actor->is_system() ? ( str_starts_with( $actor->type, 'system' ) ? 'system' : 'connector' ) : 'user',
 			'subject_ref' => null !== $subject && $subject > 0 ? AuditIdentity::ref_for( $db, $subject ) : null,
@@ -69,14 +73,54 @@ final class AuditLog {
 			'created_at'  => $db->now(),
 			'chain_epoch' => self::EPOCH,
 		);
-		$previous = $db->scalar( $db->prepare( "SELECT row_hash FROM `{$table}` WHERE chain_epoch = %d ORDER BY id DESC LIMIT 1", self::EPOCH ) );
-		if ( null === $previous ) {
-			// Retention removed every row of this epoch: the summary entry continues from its own anchor.
-			$anchors  = (array) ( $context['anchors'] ?? array() );
-			$previous = 'audit_pruned' === $action && isset( $anchors[ self::EPOCH ] ) ? (string) $anchors[ self::EPOCH ] : self::genesis( $db, self::EPOCH );
+		// PB-RV1-01: predecessor read and insert run under the chain lock, inside a transaction
+		// (the caller's, an implicit one with autocommit off, or an own one), so the lock lasts
+		// until the row is committed.
+		$work = static function ( Database $db ) use ( $table, $row, $action, $context ): int {
+			self::lock_chain( $db );
+			// Locking read: sees the newest committed row even in an older REPEATABLE-READ snapshot.
+			$previous = $db->scalar( $db->prepare( "SELECT row_hash FROM `{$table}` WHERE chain_epoch = %d ORDER BY id DESC LIMIT 1 FOR UPDATE", self::EPOCH ) );
+			if ( null === $previous ) {
+				// Retention removed every row of this epoch: the summary entry continues from its own anchor.
+				$anchors  = (array) ( $context['anchors'] ?? array() );
+				$previous = 'audit_pruned' === $action && isset( $anchors[ self::EPOCH ] ) ? (string) $anchors[ self::EPOCH ] : self::genesis( $db, self::EPOCH );
+			}
+			$row['row_hash'] = self::seal( (string) $previous, $row );
+			return $db->insert( 'ccap_audit_log', $row );
+		};
+		if ( $db->in_transaction() || '0' === $db->scalar( 'SELECT @@autocommit' ) ) {
+			return $work( $db );
 		}
-		$row['row_hash'] = self::seal( (string) $previous, $row );
-		return $db->insert( 'ccap_audit_log', $row );
+		return $db->transaction( $work );
+	}
+
+	/**
+	 * Take the chain lock (PB-RV1-01): the anchor row `audit_chain:<epoch>` in
+	 * `ccap_counter`, locked `FOR UPDATE` until the surrounding transaction
+	 * ends. A primary-key lookup locks only that row, so parallel writers queue
+	 * instead of chaining onto the same predecessor. The row is created on the
+	 * first write (lock first, insert only when missing: an `INSERT IGNORE` on
+	 * an existing row would take a shared lock and invite deadlocks). Before
+	 * schema 1.3.0 (no `ccap_counter`) the write goes on without the lock.
+	 *
+	 * @param Database $db Database (in transaction).
+	 * @return void
+	 * @throws StorageException On database errors other than a missing table.
+	 */
+	private static function lock_chain( Database $db ): void {
+		$counter = $db->table( 'ccap_counter' );
+		$name    = self::CHAIN_LOCK . self::EPOCH;
+		$lock    = $db->prepare( "SELECT value FROM `{$counter}` WHERE name = %s FOR UPDATE", $name );
+		try {
+			if ( null === $db->scalar( $lock ) ) {
+				$db->execute( $db->prepare( "INSERT IGNORE INTO `{$counter}` (name, value, updated_at) VALUES (%s, 0, %s)", $name, $db->now() ) );
+				$db->scalar( $lock );
+			}
+		} catch ( StorageException $e ) {
+			if ( 1146 !== $e->getCode() ) {
+				throw $e;
+			}
+		}
 	}
 
 	/**

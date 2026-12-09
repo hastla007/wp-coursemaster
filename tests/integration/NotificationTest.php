@@ -164,7 +164,7 @@ final class NotificationTest extends SchemaTestCase {
 	 * @return int
 	 */
 	private function grant( array $options = array() ): int {
-		return GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x', $options );
+		return GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test reason: x', $options );
 	}
 
 	/**
@@ -329,7 +329,7 @@ final class NotificationTest extends SchemaTestCase {
 				'post_title'  => 'Course M',
 			)
 		);
-		$other  = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $second, wp_generate_uuid4(), 'x' );
+		$other  = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $second, wp_generate_uuid4(), 'Test reason: x' );
 		OutboxDispatcher::current()->dispatch();
 		GrantService::current()->transition( Actor::user( $this->admin ), $other, 'revoked', 'refund', true );
 		NotificationService::current()->process_queue();

@@ -615,7 +615,7 @@ final class SettingsRetentionTest extends SchemaTestCase {
 		self::assertSame( 0, $out['exit'] );
 		self::assertSame( 4, json_decode( $out['lines'][0], true )['value'] );
 		self::assertSame( 1, SettingsCommand::execute( 'set', array( 'privacy.retention.audit_log_years', '6' ), array(), $actor )['exit'], 'longer than the default: reason required (E-245)' );
-		self::assertSame( 0, SettingsCommand::execute( 'set', array( 'privacy.retention.audit_log_years', '6' ), array( 'reason' => 'Tax audit' ), $actor )['exit'], 'longer: no confirmation' );
+		self::assertSame( 0, SettingsCommand::execute( 'set', array( 'privacy.retention.audit_log_years', '6' ), array( 'reason' => 'Tax audit 2026' ), $actor )['exit'], 'longer: no confirmation' );
 		self::assertSame( 6, Settings::get( 'privacy.retention' )['audit_log_years'] );
 		self::assertSame( 180, Settings::get( 'privacy.retention' )['import_log_days'], 'other sub-keys kept' );
 		$refused = SettingsCommand::execute( 'set', array( 'privacy.retention.audit_log_years', '2' ), array( 'format' => 'json' ), $actor );

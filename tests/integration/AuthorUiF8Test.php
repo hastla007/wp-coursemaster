@@ -502,7 +502,7 @@ final class AuthorUiF8Test extends SchemaTestCase {
 		$link = ImportScreen::process( $this->form( ImportScreen::ACTION, 'link', 0, array( 'url' => 'https://example.com/p.zip', 'sha256' => (string) hash_file( 'sha256', $zip ) ) ), $this->admin, '', UPLOAD_ERR_OK, $public ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound -- Short test input.
 		self::assertSame( 'previewed', $link['result'], 'link import ends in the same test run as an upload' );
 		self::assertSame( 'previewed', ImportService::current()->get( $link['batch'] )['status'] );
-		ImportService::current()->discard( Actor::user( $this->admin ), $link['batch'] );
+		ImportService::current()->discard( Actor::user( $this->admin ), $link['batch'], 'Test cleanup: discard batch' );
 
 		// Server folder: base name only, inside the drop folder.
 		$drop = ImportSources::drop_dir();

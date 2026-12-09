@@ -319,4 +319,25 @@ final class HardeningTest extends SchemaTestCase {
 		self::assertStringNotContainsString( 'lea', (string) wp_json_encode( $rows ) );
 		self::assertStringNotContainsString( '203.0.113.7', (string) wp_json_encode( $db->rows( 'SELECT * FROM `' . $db->table( 'ccap_audit_log' ) . '`' ) ) );
 	}
+
+	/**
+	 * PB-RV3-12: the state option is read on every request, so it is autoloaded;
+	 * an option stored by an older version with autoload off is switched over
+	 * on the next request without a state change.
+	 *
+	 * @group PB-RV3-12
+	 */
+	public function test_PB_RV3_12_state_option_is_autoloaded(): void {
+		global $wpdb;
+		$autoload = static fn(): string => (string) $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", Hardening::STATE_OPTION ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		delete_option( Hardening::STATE_OPTION );
+		Hardening::apply();
+		self::assertContains( $autoload(), array( 'yes', 'on', 'auto-on' ), 'new state is stored autoloaded' );
+
+		wp_set_option_autoload( Hardening::STATE_OPTION, false );
+		self::assertContains( $autoload(), array( 'no', 'off', 'auto-off' ) );
+		Hardening::apply();
+		self::assertContains( $autoload(), array( 'yes', 'on', 'auto-on' ), 'old non-autoloaded state is switched over' );
+		self::assertArrayHasKey( Hardening::STATE_OPTION, wp_load_alloptions() );
+	}
 }

@@ -269,7 +269,7 @@ final class CourseTemplatesTest extends SchemaTestCase {
 		$src     = $this->source();
 		$admin   = Actor::user( $this->admin );
 		$learner = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
-		\CourseCaptain\Access\GrantService::current()->grant_manual( $admin, $learner, $src['course'], wp_generate_uuid4(), 'Fixture' );
+		\CourseCaptain\Access\GrantService::current()->grant_manual( $admin, $learner, $src['course'], wp_generate_uuid4(), 'Test fixture: manual grant' );
 		$db = Database::current();
 		$db->insert(
 			'ccap_activity_progress',

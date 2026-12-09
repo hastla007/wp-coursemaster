@@ -13,6 +13,8 @@ namespace CourseCaptain\Tests\Integration;
 
 use CourseCaptain\Access\ProtectedStorage;
 use CourseCaptain\Activity\MediaLibrary;
+use CourseCaptain\Admin\AdminUi;
+use CourseCaptain\Admin\ImportScreen;
 use CourseCaptain\Course\CourseException;
 use CourseCaptain\Course\CoursePublisher;
 use CourseCaptain\Course\CourseStructure;
@@ -20,6 +22,7 @@ use CourseCaptain\Course\DeletionGuard;
 use CourseCaptain\Exam\ExamRules;
 use CourseCaptain\Exam\ExamSessions;
 use CourseCaptain\Import\ImportMedia;
+use CourseCaptain\Import\ImportReport;
 use CourseCaptain\Import\ImportRunner;
 use CourseCaptain\Import\ImportService;
 use CourseCaptain\Import\PackageExporter;
@@ -31,6 +34,7 @@ use CourseCaptain\Question\QuestionRepository;
 use CourseCaptain\Question\QuestionTypes;
 use CourseCaptain\Question\Randomizer;
 use CourseCaptain\Storage\Database;
+use CourseCaptain\Tests\Support\A11yDom;
 use CourseCaptain\Tests\Support\Fixtures\NeutralFixture;
 
 /**
@@ -88,7 +92,7 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 	 * with lesson L-1 (and L-2 on request).
 	 *
 	 * @param int                  $questions Number of questions.
-	 * @param array<string, mixed> $options   `text` (question text suffix), `correct` (key of the right answer), `lesson_body`, `question_html`, `description_html`, `second_lesson`, `media` (media records).
+	 * @param array<string, mixed> $options   `text` (question text suffix), `correct` (key of the right answer), `lesson_body`, `question_html`, `description_html`, `second_lesson`, `second_body`, `media` (media records).
 	 * @return array<string, list<array<string, mixed>>>
 	 */
 	private static function records( int $questions, array $options = array() ): array {
@@ -126,7 +130,7 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		}
 		$lessons = array( 'L-1' => (string) ( $options['lesson_body'] ?? '<p>Inhalt</p>' ) );
 		if ( ! empty( $options['second_lesson'] ) ) {
-			$lessons['L-2'] = '<p>Zweite Lektion</p>';
+			$lessons['L-2'] = (string) ( $options['second_body'] ?? '<p>Zweite Lektion</p>' );
 		}
 		foreach ( $lessons as $id => $body ) {
 			$out['lessons'][] = PackageExporter::sealed(
@@ -291,12 +295,14 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 	/**
 	 * IMP-016: script, event handlers, `javascript:` links and iframes in
 	 * lesson, course and question HTML are removed on import; harmless
-	 * markup and https links stay. The dry run plans the records normally.
-	 *
-	 * Not covered (question to the lead): the dry run carries no warning
-	 * about removed HTML (R0-10 §3.2 V6 "HTML-Filter-Diff → Warnung").
+	 * markup and https links stay. The dry run plans the records normally
+	 * and reports per object what the filter would remove (E-378): one
+	 * warning IMP-V6.05 with counts by kind and the field pointers, never
+	 * the removed content; the import screen lists it. Warnings are no
+	 * object errors.
 	 *
 	 * @group IMP-016
+	 * @group E-378
 	 */
 	public function test_IMP_016_html_filter(): void {
 		$evil    = '<p>Sicherer Text</p><script>alert(1)</script><img src="https://example.test/a.png" alt="Bild" onerror="alert(2)">'
@@ -318,6 +324,56 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		self::assertSame( 'previewed', $preview['status'] );
 		self::assertSame( array( 'create' => 1 ), $preview['plan']['lessons'] );
 		self::assertSame( 0, self::object( 'lesson', 'L-1' ), 'dry run writes nothing' );
+		self::assertSame( 0, $preview['stats']['object_errors'], 'filter warnings are no object errors' );
+		self::assertSame( 3, $preview['stats']['html_filtered'] );
+
+		// E-378: one warning per object with counts by kind.
+		$db       = Database::current();
+		$warnings = array();
+		foreach ( $db->rows( $db->prepare( 'SELECT entity, source_id, severity, class, phase, action, params FROM `' . $db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND rule = 'IMP-V6.05' ORDER BY entity, source_id", $batch ) ) as $row ) {
+			self::assertSame( array( 'warning', 'W', 'preview', 'create' ), array( $row['severity'], $row['class'], $row['phase'], $row['action'] ) );
+			self::assertStringNotContainsString( 'alert', (string) $row['params'], 'never the removed content' );
+			self::assertStringNotContainsString( 'evil.example.test', (string) $row['params'] );
+			$warnings[ $row['entity'] . ':' . $row['source_id'] ] = json_decode( (string) $row['params'], true );
+		}
+		$page_counts = array(
+			'script'        => 1,
+			'iframe'        => 1,
+			'event_handler' => 2,
+			'url'           => 1,
+		);
+		self::assertSame(
+			array(
+				'courses:C-1'   => array(
+					'fields'  => array( '/description_html' ),
+					'removed' => $page_counts,
+				),
+				'lessons:L-1'   => array(
+					'fields'  => array( '/body_html' ),
+					'removed' => $page_counts,
+				),
+				'questions:Q-1' => array(
+					'fields'  => array( '/revision/text_html' ),
+					'removed' => array(
+						'script'        => 1,
+						'event_handler' => 1,
+					),
+				),
+			),
+			$warnings
+		);
+		$report = ImportReport::export( $admin, $batch, 'json', array( 'rule' => 'IMP-V6.05' ) );
+		self::assertIsArray( $report );
+		self::assertCount( 3, $report['issues'] );
+		$messages = array_column( $report['issues'], 'message', 'source_id' );
+		self::assertStringContainsString( '1 script, 1 embedded frame, 2 event handlers, 1 unsafe link target', $messages['L-1'] );
+		self::assertStringContainsString( '1 script, 1 event handler', $messages['Q-1'] );
+		$page = ImportScreen::html( array( 'batch' => $batch ), $this->admin );
+		self::assertStringContainsString( 'Content the HTML filter removes', $page );
+		self::assertStringContainsString( 'Lesson L-1: 1 script, 1 embedded frame, 2 event handlers, 1 unsafe link target', $page );
+		self::assertStringContainsString( 'Question Q-1: 1 script, 1 event handler', $page );
+		self::assertSame( array(), A11yDom::fragment_problems( $page ) );
+
 		$service->approve( $admin, $batch );
 		$service->run( $admin, $batch );
 
@@ -330,13 +386,17 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 			self::assertStringContainsString( 'Schlechter Link', $html, 'link text stays, the protocol goes' );
 			self::assertStringContainsString( 'alt="Bild"', $html );
 		}
-		$db       = Database::current();
 		$revision = (int) $db->scalar( $db->prepare( 'SELECT current_revision_id FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', self::object( 'question', 'Q-1' ) ) );
 		$text     = (string) QuestionRepository::current()->revision( $revision )['question_text'];
 		foreach ( array( '<script', 'onerror' ) as $forbidden ) {
 			self::assertStringNotContainsString( $forbidden, $text );
 		}
 		self::assertStringContainsString( '<strong>eine</strong>', $text );
+
+		// Clean HTML gives no warning: a re-import of the same package is unchanged, nothing to filter.
+		$again = $service->upload( $admin, $this->package( self::records( 2 ), 'clean' ) );
+		$service->validate( $admin, $again );
+		self::assertSame( 0, $service->preview( $admin, $again )['stats']['html_filtered'] );
 	}
 
 	/**
@@ -396,19 +456,18 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 	}
 
 	/**
-	 * IMP-024: while the batch imports (`importing`), the new question
-	 * revisions and the new lesson are written, but no question pointer
-	 * and no course revision switches; at the entry into `activating`
-	 * still nothing is live; after the activation all pointers and the
-	 * course revision are switched.
-	 *
-	 * Question to the lead: the runner switches the question pointers in
-	 * the phase `questions` (own transactions, course-independent, E-50)
-	 * before the per-course transaction of the course revision; R0-10
-	 * §3.4 asks for one transaction per course. The test asserts the
-	 * visible result only.
+	 * IMP-024 (E-379): the question pointers and the course revision switch
+	 * in ONE transaction per course (R0-10 §3.4). While the batch imports,
+	 * the new revisions are written but nothing is live; at the entry into
+	 * `activating` still nothing; after every single step (zero budget, one
+	 * chunk per step) the state is either all old (questions and course
+	 * revision) or all new: switched questions with the old course revision
+	 * are never observable. A crash inside the course transaction, after the
+	 * questions were switched there, rolls the questions back with it; the
+	 * resumed run switches everything at once.
 	 *
 	 * @group IMP-024
+	 * @group E-379
 	 */
 	public function test_IMP_024_activation_switches_everything_at_once(): void {
 		$this->import( $this->package( self::records( 250 ), 'act-v1' ) );
@@ -432,25 +491,42 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		$admin = Actor::user( $this->admin );
 		$db    = Database::current();
 		ImportRunner::current()->start( $admin, $batch, false );
-		$seen   = array();
-		$status = $this->steps(
-			$batch,
-			function ( string $status ) use ( $batch, $before, $course, $course_rev, $db, &$seen ): void {
-				$written = (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_item_log' ) . "` WHERE batch_id = %d AND entity = 'questions' AND outcome = 'ok'", $batch ) );
-				$run     = ImportRunner::run_state( (array) ImportService::current()->get( $batch ) );
-				$entered = 'activating' === $status && 'questions' === ( $run['phase'] ?? '' ) && 0 === (int) ( $run['after'] ?? 0 );
-				if ( ( 'importing' === $status && $written > 0 ) || $entered ) {
-					$seen[] = $status;
-					self::assertSame( $before, self::current_revisions(), 'no question pointer switched before the activation' );
-					self::assertSame( $course_rev, (int) CoursePublisher::current()->current_revision( $course )['id'], 'no course revision before the activation' );
-					$revisions = (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_question_revision' ) . '`' );
-					self::assertGreaterThan( 250, $revisions, 'new revisions are written already' );
+		$switched = static function () use ( $before ): int {
+			return count( array_diff_assoc( self::current_revisions(), $before ) );
+		};
+		$states   = array();
+		$check    = function ( string $status ) use ( $batch, $course, $course_rev, $db, $switched, &$states ): void {
+			$questions = $switched();
+			$revision  = (int) CoursePublisher::current()->current_revision( $course )['id'];
+			$written   = (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_item_log' ) . "` WHERE batch_id = %d AND entity = 'questions'", $batch ) );
+			$all_old   = 0 === $questions && $course_rev === $revision;
+			$all_new   = 250 === $questions && $course_rev !== $revision;
+			self::assertTrue( $all_old || $all_new, sprintf( '%s: %d questions switched, course revision %s', $status, $questions, $course_rev === $revision ? 'old' : 'new' ) );
+			if ( $all_old && $written > 0 ) {
+				$states[] = $status;
+			}
+		};
+		// Crash in the course transaction after its questions were switched there.
+		$inside = null;
+		ImportRunner::inject_fault(
+			static function ( string $point ) use ( $switched, &$inside ): void {
+				if ( 'course' === $point ) {
+					$inside = $switched();
+					throw new \RuntimeException( 'simulated crash in the course activation' );
 				}
 			}
 		);
-		self::assertSame( 'published', $status );
-		self::assertContains( 'importing', $seen, 'a step ended with written but not activated revisions' );
-		self::assertContains( 'activating', $seen );
+		self::assertSame( 'aborted', $this->steps( $batch, $check ) );
+		self::assertSame( 250, $inside, 'the questions were switched inside the course transaction' );
+		self::assertSame( 0, $switched(), 'rolled back together with the course' );
+		self::assertSame( $course_rev, (int) CoursePublisher::current()->current_revision( $course )['id'] );
+		self::assertContains( 'importing', $states, 'a step ended with written but not activated revisions' );
+		self::assertContains( 'activating', $states, 'activation entered, nothing live yet' );
+		self::assertSame( 500, (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_question_revision' ) . '`' ), 'new revisions are written already' );
+
+		ImportRunner::inject_fault( null );
+		self::assertSame( 'activating', ImportRunner::current()->resume( $admin, $batch, false )['status'] );
+		self::assertSame( 'published', $this->steps( $batch, $check ) );
 
 		$after = self::current_revisions();
 		self::assertCount( 250, $after );
@@ -460,6 +536,7 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		}
 		$new = CoursePublisher::current()->current_revision( $course );
 		self::assertNotSame( $course_rev, (int) $new['id'], 'new course revision with the new lesson' );
+		self::assertSame( 0, (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_item_log' ) . "` WHERE batch_id = %d AND outcome <> 'ok'", $batch ) ), 'every row activated' );
 	}
 
 	/**
@@ -549,11 +626,13 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 	 * still active (approved, importing; not published/superseded), and
 	 * when the kept package copy is gone; nothing is created then.
 	 *
-	 * Question to the lead: if "auf aktives Paket ohne Abbruch" means a
-	 * rollback while another import still runs (must be aborted first, LB
-	 * `restoreActive`), the code allows it today (no such check).
+	 * E-380: a rollback is also refused while another import runs (a batch
+	 * in `importing` or `activating`, or the import lease held): 409
+	 * `ccap_import_busy`, with a message on the import screen. An aborted
+	 * import does not block.
 	 *
 	 * @group IMP-027
+	 * @group E-380
 	 */
 	public function test_IMP_027_rollback_refusals(): void {
 		$service = ImportService::current();
@@ -563,23 +642,53 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		$batches = static fn(): int => (int) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_import_batch' ) . '`' );
 		$count   = $batches();
 
-		$this->assertRejected( fn() => $service->rollback( $admin, $first, '' ), 'ccap_validation_failed' );
-		$this->assertRejected( fn() => $service->rollback( $admin, $first, " \n\t " ), 'ccap_validation_failed' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $first, '' ), 'ccap_reason_required' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $first, " \n\t " ), 'ccap_reason_required' );
 
 		$second = $this->approved( $this->package( self::records( 2, array( 'text' => ' v2' ) ), 'rb-v2' ) );
-		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_state' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_state' );
 		ImportRunner::current()->start( $admin, $second, false );
 		self::assertSame( 'importing', $service->get( $second )['status'] );
-		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück' ), 'ccap_import_state' );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_state' );
+		// E-380: the published first batch cannot be rolled back while the second one runs.
+		try {
+			$service->rollback( $admin, $first, 'Zurück während Import' );
+			self::fail( 'rollback during a running import' );
+		} catch ( CourseException $e ) {
+			self::assertSame( 'ccap_import_busy', $e->error_code );
+			self::assertSame( 409, $e->status );
+		}
 		self::assertSame( $count + 1, $batches(), 'no rollback batch created' );
 		self::assertSame( 'published', $this->steps( $second ) );
 		self::assertSame( 'superseded', $service->get( $first )['status'] );
+
+		// E-380: `activating` blocks too, and so does a held import lease without a running batch.
+		$table = $db->table( 'ccap_import_batch' );
+		$other = $service->upload( $admin, $this->package( self::records( 1 ), 'rb-other' ) );
+		$db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'activating' WHERE id = %d", $other ) );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_busy' );
+		$db->execute( $db->prepare( "UPDATE `{$table}` SET status = 'aborted' WHERE id = %d", $other ) );
+		$lease = $db->table( 'ccap_lease' );
+		$db->execute( $db->prepare( "INSERT INTO `{$lease}` (name, owner, fence, expires_at, heartbeat_at, created_at) VALUES ('import', 'live-step', 7, %s, %s, %s)", $db->now( 600 ), $db->now(), $db->now() ) );
+		$this->assertRejected( fn() => $service->rollback( $admin, $second, 'Zurück zur alten Fassung' ), 'ccap_import_busy' );
+		wp_set_current_user( $this->admin );
+		$form = array(
+			'op'       => 'rollback',
+			'object'   => $second,
+			'reason'   => 'Zurück über die Maske',
+			'_wpnonce' => wp_create_nonce( AdminUi::nonce_action( ImportScreen::ACTION, 'rollback', $second ) ),
+		);
+		self::assertSame( 'ccap_import_busy', ImportScreen::process( $form, $this->admin )['result'] );
+		self::assertStringContainsString( 'Another import is running right now', ImportScreen::html( array( 'ccap_result' => 'ccap_import_busy' ), $this->admin ) );
+		self::assertSame( $count + 2, $batches(), 'still no rollback batch' );
+		// An expired lease (dead worker) and an aborted batch do not block.
+		$db->execute( $db->prepare( "UPDATE `{$lease}` SET expires_at = %s WHERE name = 'import'", $db->now( -1 ) ) );
 
 		$copy = (string) $service->get( $first )['storage_path'];
 		self::assertFileExists( $copy );
 		wp_delete_file( $copy );
 		$this->assertRejected( fn() => $service->rollback( $admin, $first, 'Paketkopie fehlt' ), 'ccap_not_found' );
-		self::assertSame( $count + 1, $batches() );
+		self::assertSame( $count + 2, $batches() );
 		self::assertSame( '0', (string) $db->scalar( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_audit_log' ) . "` WHERE action = 'import_rollback_started'" ) );
 
 		// Counter-check: the published second batch can be rolled back.
@@ -591,11 +700,8 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 	 * IMP-028: a lesson edited locally and changed upstream is a
 	 * `conflict` in the dry run; by default the local version wins (the
 	 * object is skipped, the item log keeps `conflict_kept`), the other
-	 * changes of the package are applied.
-	 *
-	 * Question to the lead: the choice "Quelle übernehmen" per object or
-	 * for all in the approval (E-63, with audit) does not exist yet
-	 * (`ImportService::approve()` has no option), so it is not tested.
+	 * changes of the package are applied. The dry run stores the conflict
+	 * as warning IMP-D1.01 with the decision `keep_local`.
 	 *
 	 * @group IMP-028
 	 */
@@ -633,6 +739,18 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		self::assertSame( array( 'update' => 2 ), $preview['plan']['questions'] );
 		$items = array_column( array_filter( $preview['items'], static fn( array $i ): bool => 'lessons' === $i['entity'] ), 'action', 'source_id' );
 		self::assertSame( array( 'L-1' => 'conflict' ), $items );
+		self::assertSame( 0, $preview['stats']['object_errors'] );
+		self::assertSame( 1, $preview['stats']['conflicts'] );
+		self::assertSame(
+			array(
+				'entity'    => 'lessons',
+				'source_id' => 'L-1',
+				'severity'  => 'warning',
+				'class'     => 'W',
+				'decision'  => 'keep_local',
+			),
+			$db->row( $db->prepare( 'SELECT entity, source_id, severity, class, decision FROM `' . $db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND rule = 'IMP-D1.01'", $batch ) )
+		);
 		$service->approve( $admin, $batch );
 		$service->run( $admin, $batch );
 
@@ -641,6 +759,141 @@ final class ImportCatalogGaps2Test extends SchemaTestCase {
 		self::assertSame( '1', (string) $db->scalar( $db->prepare( 'SELECT locally_modified FROM `' . $db->table( 'ccap_source_map' ) . "` WHERE object_type = 'lesson' AND object_id = %d", $lesson ) ), 'still marked as local' );
 		$new = self::current_revisions();
 		self::assertNotSame( $old['Q-1'], $new['Q-1'], 'unaffected objects are updated' );
+	}
+
+	/**
+	 * IMP-028 (E-381): at the approval the package version can be taken
+	 * per conflicting object (admin form) or for all conflicts; default
+	 * stays "local wins". Every takeover is audited
+	 * (`import_conflict_decided`), the decision is stored on the finding,
+	 * the object gets the package version and loses its local mark; an
+	 * object that is not a conflict of the dry run is refused.
+	 *
+	 * @group IMP-028
+	 * @group E-381
+	 */
+	public function test_IMP_028_take_package_version(): void {
+		$this->import( $this->package( self::records( 1, array( 'second_lesson' => true ) ), 'take-v1' ) );
+		$l1      = self::object( 'lesson', 'L-1' );
+		$l2      = self::object( 'lesson', 'L-2' );
+		$db      = Database::current();
+		$edit    = static function () use ( $l1, $l2 ): void {
+			wp_update_post(
+				array(
+					'ID'           => $l1,
+					'post_content' => '<p>Lokal 1</p>',
+				)
+			);
+			wp_update_post(
+				array(
+					'ID'           => $l2,
+					'post_content' => '<p>Lokal 2</p>',
+				)
+			);
+		};
+		$marked  = static fn( int $lesson ): string => (string) $db->scalar( $db->prepare( 'SELECT locally_modified FROM `' . $db->table( 'ccap_source_map' ) . "` WHERE object_type = 'lesson' AND object_id = %d", $lesson ) );
+		$audits  = static fn(): array => array_map(
+			static fn( array $row ): array => (array) json_decode( (string) $row['context'], true ),
+			$db->rows( "SELECT context FROM `{$db->table( 'ccap_audit_log' )}` WHERE action = 'import_conflict_decided' ORDER BY id" )
+		);
+		$service = ImportService::current();
+		$admin   = Actor::user( $this->admin );
+		$edit();
+
+		// Per object through the admin form: L-1 takes the package version, L-2 stays local.
+		$v2 = $service->upload(
+			$admin,
+			$this->package(
+				self::records(
+					1,
+					array(
+						'lesson_body'   => '<p>Quelle 1 v2</p>',
+						'second_lesson' => true,
+						'second_body'   => '<p>Quelle 2 v2</p>',
+					)
+				),
+				'take-v2'
+			)
+		);
+		$service->validate( $admin, $v2 );
+		self::assertSame( array( 'conflict' => 2 ), $service->preview( $admin, $v2 )['plan']['lessons'] );
+		$page = ImportScreen::html( array( 'batch' => $v2 ), $this->admin );
+		self::assertStringContainsString( 'Take the package version for all conflicts', $page );
+		self::assertStringContainsString( 'value="lessons:L-1"', $page );
+		self::assertStringContainsString( 'value="lessons:L-2"', $page );
+		self::assertSame( array(), A11yDom::fragment_problems( $page ) );
+
+		$form = static fn( int $batch, array $data ): array => array(
+			'op'       => 'approve',
+			'object'   => $batch,
+			'_wpnonce' => wp_create_nonce( AdminUi::nonce_action( ImportScreen::ACTION, 'approve', $batch ) ),
+		) + $data;
+		wp_set_current_user( $this->admin );
+		self::assertSame( 'ccap_validation_failed', ImportScreen::process( $form( $v2, array( 'take_source' => array( 'lessons:L-9' ) ) ), $this->admin )['result'], 'not a conflict of the dry run' );
+		self::assertSame( 'previewed', $service->get( $v2 )['status'], 'nothing approved' );
+		self::assertSame( 'imported', ImportScreen::process( $form( $v2, array( 'take_source' => array( 'lessons:L-1' ) ) ), $this->admin )['result'] );
+		self::assertSame( '<p>Quelle 1 v2</p>', (string) get_post( $l1 )->post_content, 'package version taken' );
+		self::assertSame( '<p>Lokal 2</p>', (string) get_post( $l2 )->post_content, 'default: local wins' );
+		self::assertSame( '0', $marked( $l1 ) );
+		self::assertSame( '1', $marked( $l2 ) );
+		$outcomes = $db->wpdb()->get_results( $db->prepare( 'SELECT source_id, outcome FROM `' . $db->table( 'ccap_import_item_log' ) . "` WHERE batch_id = %d AND entity = 'lessons' ORDER BY source_id", $v2 ), ARRAY_A );
+		self::assertSame(
+			array(
+				array(
+					'source_id' => 'L-1',
+					'outcome'   => 'conflict_taken',
+				),
+				array(
+					'source_id' => 'L-2',
+					'outcome'   => 'conflict_kept',
+				),
+			),
+			$outcomes
+		);
+		self::assertSame( array( 'take_source', 'keep_local' ), $db->wpdb()->get_col( $db->prepare( 'SELECT decision FROM `' . $db->table( 'ccap_import_issue' ) . "` WHERE batch_id = %d AND rule = 'IMP-D1.01' ORDER BY source_id", $v2 ) ) );
+		self::assertSame(
+			array(
+				array(
+					'entity'    => 'lessons',
+					'source_id' => 'L-1',
+					'decision'  => 'take_source',
+					'scope'     => 'object',
+				),
+			),
+			array_map( static fn( array $a ): array => array_intersect_key( $a, array_flip( array( 'decision', 'entity', 'scope', 'source_id' ) ) ), $audits() )
+		);
+		$approved = (array) json_decode( (string) $db->scalar( "SELECT context FROM `{$db->table( 'ccap_audit_log' )}` WHERE action = 'import_approved' ORDER BY id DESC LIMIT 1" ), true );
+		self::assertSame( 2, $approved['conflicts'] );
+		self::assertSame( 1, $approved['take_source'] );
+		self::assertFalse( $approved['take_all'] );
+
+		// Global choice: every conflict takes the package version, one audit entry per takeover.
+		$edit();
+		$v3 = $service->upload(
+			$admin,
+			$this->package(
+				self::records(
+					1,
+					array(
+						'lesson_body'   => '<p>Quelle 1 v3</p>',
+						'second_lesson' => true,
+						'second_body'   => '<p>Quelle 2 v3</p>',
+					)
+				),
+				'take-v3'
+			)
+		);
+		$service->validate( $admin, $v3 );
+		self::assertSame( array( 'conflict' => 2 ), $service->preview( $admin, $v3 )['plan']['lessons'] );
+		$service->approve( $admin, $v3, array(), true );
+		$service->run( $admin, $v3 );
+		self::assertSame( '<p>Quelle 1 v3</p>', (string) get_post( $l1 )->post_content );
+		self::assertSame( '<p>Quelle 2 v3</p>', (string) get_post( $l2 )->post_content );
+		self::assertSame( array( '0', '0' ), array( $marked( $l1 ), $marked( $l2 ) ) );
+		$all = array_slice( $audits(), 1 );
+		self::assertCount( 2, $all );
+		self::assertSame( array( 'all', 'all' ), array_column( $all, 'scope' ) );
+		self::assertEqualsCanonicalizing( array( 'L-1', 'L-2' ), array_column( $all, 'source_id' ) );
 	}
 
 	/**

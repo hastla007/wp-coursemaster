@@ -284,7 +284,7 @@ final class RedeemUxFlowTest extends SchemaTestCase {
 		self::assertStringContainsString( 'Voucher course', $document, 'target course named' );
 
 		// Access active: no code hint in the course room.
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertStringNotContainsString( 'ccap-code-hint', $this->view( 'kurs/' . $this->uid() )['body'] );
 		self::assertFileExists( dirname( __DIR__, 2 ) . '/assets/js/code-redeem.js' );
 	}
@@ -326,7 +326,11 @@ final class RedeemUxFlowTest extends SchemaTestCase {
 		$this->submit( 'NOPE-0000' );
 		self::assertStringContainsString( 'This code cannot be redeemed. Please check your input.', $this->view( 'code-einloesen' )['body'] );
 		$this->submit( 'GOOD-4711', null, true, 'invalid' );
-		self::assertStringContainsString( 'role="alert"', $this->view( 'code-einloesen' )['body'] );
+		// PB-RV3-22: the error sits in the live region (no nested role=alert) and the field points at it.
+		$body = $this->view( 'code-einloesen' )['body'];
+		self::assertStringContainsString( '<p id="ccap-redeem-error" class="ccap-error">', $body );
+		self::assertStringContainsString( 'aria-invalid="true" aria-describedby="ccap-redeem-error ccap-code-hint"', $body );
+		self::assertStringNotContainsString( 'role="alert"', $body );
 		self::assertCount( 2, $this->redeemer->calls, 'an invalid nonce never reaches the redeemer' );
 		self::assertCount( 1, $this->mails() );
 	}
@@ -482,7 +486,7 @@ final class RedeemUxFlowTest extends SchemaTestCase {
 		self::assertCount( 1, $this->mails(), 'no mail for the refund' );
 
 		// Access through another grant: no "ended" notice next to "Access active".
-		$manual = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'x' );
+		$manual = GrantService::current()->grant_manual( Actor::user( $this->admin ), $this->learner, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		self::assertSame( array(), $this->notices() );
 		GrantService::current()->transition( Actor::user( $this->admin ), $manual, 'revoked', 'admin_revoked', true );
 		self::assertSame( array( 'revoked_refund' ), $this->notices(), 'the newest connector event decides again' );
@@ -629,7 +633,7 @@ final class RedeemUxFlowTest extends SchemaTestCase {
 		// Another learner never sees them; a manual (non-connector) change is no notice.
 		$other = (int) self::factory()->user->create( array( 'role' => 'subscriber' ) );
 		self::assertSame( array(), GrantNotices::for_learner( Actor::user( $other ) ) );
-		$manual = GrantService::current()->grant_manual( Actor::user( $this->admin ), $other, $this->course, wp_generate_uuid4(), 'x' );
+		$manual = GrantService::current()->grant_manual( Actor::user( $this->admin ), $other, $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		GrantService::current()->transition( Actor::user( $this->admin ), $manual, 'suspended', 'admin', true );
 		self::assertSame( array(), GrantNotices::for_learner( Actor::user( $other ) ) );
 		self::assertSame( 'positive', GrantNotices::tone( 'reactivated' ) );

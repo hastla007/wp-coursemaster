@@ -39,6 +39,30 @@ final class Decision {
 	);
 
 	/**
+	 * Reason of `ccap_content_locked` in the error format (R0-19 §3.2 enum,
+	 * additively extended) per internal reason: the gate vocabulary of
+	 * R0-08 §1.4 (`trial`, `drip`, `exam_running`, `prerequisite`) and the
+	 * access reasons of {@see Relations::effective_access()} (PB-RV2-04).
+	 * Unknown reasons become `not_granted`.
+	 *
+	 * @var array<string, string>
+	 */
+	public const LOCKED_REASONS = array(
+		'no_access'             => 'not_granted',
+		'failed'                => 'not_granted',
+		'filtered'              => 'not_granted',
+		'pending'               => 'pending',
+		'suspended'             => 'suspended',
+		'expired'               => 'expired',
+		'revoked'               => 'revoked',
+		'trial'                 => 'partial_access',
+		'drip'                  => 'scheduled_release',
+		'exam_running'          => 'running_exam',
+		'prerequisite'          => 'prerequisite',
+		'solution_not_released' => 'solution_not_released',
+	);
+
+	/**
 	 * Constructor.
 	 *
 	 * @param bool   $allowed Allowed.
@@ -87,6 +111,16 @@ final class Decision {
 	 */
 	public static function not_found(): self {
 		return self::deny( self::NOT_FOUND );
+	}
+
+	/**
+	 * Contract reason of `ccap_content_locked` (R0-19 §3.2) for an internal reason.
+	 *
+	 * @param string $reason Internal reason (gate or access).
+	 * @return string
+	 */
+	public static function locked_reason( string $reason ): string {
+		return self::LOCKED_REASONS[ $reason ] ?? 'not_granted';
 	}
 
 	/**

@@ -597,9 +597,39 @@ final class ExamRules {
 	public function get( int $rule_id ): ?array {
 		// Rule and blueprints in one query (R0-14 OP-05); blueprint columns carry the prefix `blueprint__`.
 		$rows = $this->db->rows( $this->db->prepare( 'SELECT r.*, b.id AS blueprint__id, b.module_id AS blueprint__module_id, b.question_count AS blueprint__question_count, b.rules AS blueprint__rules FROM `' . $this->db->table( 'ccap_exam_rule' ) . '` r LEFT JOIN `' . $this->db->table( 'ccap_exam_blueprint' ) . '` b ON b.rule_id = r.id WHERE r.id = %d ORDER BY b.id', $rule_id ) );
-		if ( array() === $rows ) {
-			return null;
+		return array() === $rows ? null : self::assemble( $rows );
+	}
+
+	/**
+	 * Several rules with blueprints in one query (PB-RV3-05: exam list).
+	 *
+	 * @param array<int> $rule_ids Rules.
+	 * @return array<int, array<string, mixed>> Rule ID → rule as from {@see self::get()}; unknown IDs are missing.
+	 */
+	public function many( array $rule_ids ): array {
+		$rule_ids = array_values( array_unique( array_filter( array_map( 'intval', $rule_ids ) ) ) );
+		if ( array() === $rule_ids ) {
+			return array();
 		}
+		$rows    = $this->db->rows( 'SELECT r.*, b.id AS blueprint__id, b.module_id AS blueprint__module_id, b.question_count AS blueprint__question_count, b.rules AS blueprint__rules FROM `' . $this->db->table( 'ccap_exam_rule' ) . '` r LEFT JOIN `' . $this->db->table( 'ccap_exam_blueprint' ) . '` b ON b.rule_id = r.id WHERE r.id IN (' . implode( ',', $rule_ids ) . ') ORDER BY r.id, b.id' ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Integer list.
+		$grouped = array();
+		foreach ( $rows as $row ) {
+			$grouped[ (int) $row['id'] ][] = $row;
+		}
+		$out = array();
+		foreach ( $grouped as $id => $joined ) {
+			$out[ $id ] = self::assemble( $joined );
+		}
+		return $out;
+	}
+
+	/**
+	 * Rule from its joined rows (rule columns plus `blueprint__*` columns).
+	 *
+	 * @param non-empty-list<array<string, mixed>> $rows Joined rows of one rule.
+	 * @return array<string, mixed>
+	 */
+	private static function assemble( array $rows ): array {
 		$blueprints = array();
 		foreach ( $rows as $joined ) {
 			if ( null !== $joined['blueprint__id'] ) {

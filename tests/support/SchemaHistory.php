@@ -17,7 +17,7 @@ use CourseCaptain\Storage\Schema;
  * Every released schema version with what it added on top of the previous
  * one (taken from the history of `src/Storage/Schema.php`: 1.1.0 = R2-01
  * notes, a176d6c; 1.2.0 = R3-01 connector contract, 625a9c6; 1.3.0 = SET-CC-08 certificate
- * number scheme, P2). The current
+ * number scheme, P2; 1.4.0 = plain keys only, PB-RV3-09/-10/-11). The current
  * schema minus the newer deltas is exactly the structure the older release
  * left behind, so the tests can rewind a fresh installation to any released
  * version and upgrade it with the current code.
@@ -55,6 +55,15 @@ final class SchemaHistory {
 			'tables'     => array( 'ccap_counter', 'ccap_certificate_number' ),
 			'columns'    => array(),
 			'keys'       => array(),
+			'compat_min' => '1.0.0',
+		),
+		'1.4.0' => array(
+			'tables'     => array(),
+			'columns'    => array(),
+			'keys'       => array(
+				'ccap_notification'    => array( 'event_type', 'type_recipient_ref' ),
+				'ccap_outbox_delivery' => array( 'subscriber_status' ),
+			),
 			'compat_min' => '1.0.0',
 		),
 	);
@@ -118,7 +127,8 @@ final class SchemaHistory {
 			if ( version_compare( (string) $release, $version, '<=' ) ) {
 				break;
 			}
-			foreach ( $delta['columns'] as $table => $columns ) {
+			// Key-only deltas (1.4.0) have no column entry for their table.
+			foreach ( $delta['columns'] + array_fill_keys( array_keys( $delta['keys'] ), array() ) as $table => $columns ) {
 				if ( ! in_array( $db->table( $table ), $existing, true ) ) {
 					continue;
 				}
@@ -156,7 +166,7 @@ final class SchemaHistory {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		$db     = Database::current();
 		$delta  = self::RELEASES[ $version ];
-		$tables = array_unique( array_merge( $delta['tables'], array_keys( $delta['columns'] ) ) );
+		$tables = array_unique( array_merge( $delta['tables'], array_keys( $delta['columns'] ), array_keys( $delta['keys'] ) ) );
 		foreach ( $tables as $table ) {
 			dbDelta( Schema::create_statement( $table, $db->wpdb()->prefix, $db->wpdb()->get_charset_collate() ) );
 		}

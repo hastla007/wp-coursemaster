@@ -42,8 +42,10 @@ defined( 'ABSPATH' ) || exit;
  */
 final class SettingsTransfer {
 
-	public const MAX_BYTES    = 262144;
-	public const PER_HOUR     = 10;
+	public const MAX_BYTES   = 262144;
+	public const PER_HOUR    = 10;
+	public const RATE_BUCKET = 'settings_import';
+	/** Former transient prefix of the rate limit (before PB-RV2-17); no longer written. */
 	public const RATE_PREFIX  = 'ccap_settings_import_';
 	public const PLACEHOLDERS = array( '<gesetzt>', '<set>', '<leer>', '<empty>', '<konstante>', '<constant>' );
 	public const PROVIDERS    = 'course_captain_settings_transfer_providers';
@@ -162,7 +164,7 @@ final class SettingsTransfer {
 	 * @param array<string, mixed> $data    Parsed file.
 	 * @param array<string, mixed> $options `tabs` (list|null), `surfaces` (list|null), `confirmed` (list of `tab.field` / `key.item`, `*` wildcards), `apply` (bool), `context` (audit, default `import`), `retention_reason` (E-245: reason for retention periods above their default; without it `privacy.retention` is skipped with reason `retention_reason`), `list_unreasoned` (preview: list such changes with `extended` instead of skipping them).
 	 * @return array{notices: list<string>, tabs: array<string, array{changed: list<array<string, mixed>>, skipped: list<array<string, mixed>>, errors: array<string, string>}>, applied: list<string>, surfaces: array<string, array{label: string, changed: list<array<string, mixed>>, skipped: list<array<string, mixed>>, errors: array<string, string>}>, applied_surfaces: list<string>, addon: list<string>}
-	 * @throws CourseException `ccap_forbidden`, `ccap_rate_limited`.
+	 * @throws CourseException `ccap_forbidden`, `ccap_rate_limited`, `ccap_temporarily_unavailable`.
 	 */
 	public static function import( Actor $actor, array $data, array $options = array() ): array {
 		if ( ! Settings::allowed( $actor, 'settings' ) ) {
@@ -360,27 +362,17 @@ final class SettingsTransfer {
 	}
 
 	/**
-	 * 10 imports per account and hour, fail-closed (R0-17 §3.4).
+	 * 10 imports per account and hour, fail-closed (R0-17 §3.4; counter in
+	 * `ccap_rate_limit`, bucket `settings_import`; PB-RV2-17).
 	 *
 	 * @param Actor $actor Actor.
 	 * @return void
-	 * @throws CourseException `ccap_rate_limited`.
+	 * @throws CourseException `ccap_rate_limited` (429) or `ccap_temporarily_unavailable` (503, `limiter_unavailable`).
 	 */
 	private static function rate_limit( Actor $actor ): void {
 		if ( $actor->is_system() ) {
 			return;
 		}
-		$key   = self::RATE_PREFIX . $actor->user_id;
-		$state = get_transient( $key );
-		$state = is_array( $state ) ? $state : array();
-		$now   = time();
-		$state = array_values( array_filter( array_map( 'intval', $state ), static fn( int $t ): bool => $t > $now - HOUR_IN_SECONDS ) );
-		if ( count( $state ) >= self::PER_HOUR ) {
-			throw new CourseException( 'ccap_rate_limited', 'At most ten settings imports per hour.', 429 );
-		}
-		$state[] = $now;
-		if ( ! set_transient( $key, $state, HOUR_IN_SECONDS ) && false === get_transient( $key ) ) {
-			throw new CourseException( 'ccap_rate_limited', 'Rate limit storage unavailable.', 503 );
-		}
+		\CourseCaptain\Storage\RateLimiter::hit_fail_closed( Database::current(), self::RATE_BUCKET, $actor->user_id, HOUR_IN_SECONDS, self::PER_HOUR, time() );
 	}
 }

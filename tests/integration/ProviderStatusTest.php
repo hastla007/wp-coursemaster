@@ -150,7 +150,7 @@ final class ProviderStatusTest extends SchemaTestCase {
 		self::assertIsArray( $command );
 		OutboxDispatcher::current()->dispatch();
 		$fake->throws = array( 'handle' );
-		GrantService::current()->grant_manual( Actor::user( $this->admin ), (int) self::factory()->user->create(), $this->course, wp_generate_uuid4(), 'manual' );
+		GrantService::current()->grant_manual( Actor::user( $this->admin ), (int) self::factory()->user->create(), $this->course, wp_generate_uuid4(), 'Test fixture: manual grant' );
 		OutboxDispatcher::current()->dispatch();
 		$fake->throws = array();
 		return array(

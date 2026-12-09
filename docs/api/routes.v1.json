@@ -244,6 +244,14 @@
         "public": false
     },
     {
+        "route": "/course-captain/v1/courses/(?P<id>\\d+)/staff",
+        "methods": [
+            "GET"
+        ],
+        "args": [],
+        "public": false
+    },
+    {
         "route": "/course-captain/v1/courses/(?P<id>\\d+)/structure",
         "methods": [
             "GET"

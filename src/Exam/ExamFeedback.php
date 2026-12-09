@@ -22,6 +22,7 @@ defined( 'ABSPATH' ) || exit;
  * - points only with `show_score`.
  * - solution keys only with `show_correct_answers` and, for
  *   `no_attempts_left_or_passed`, only once passed or no attempt is left.
+ * - solution media (E-376) under the same condition as the solution keys.
  * - never explanation texts (Free, R0-39 §4).
  */
 final class ExamFeedback {
@@ -29,14 +30,15 @@ final class ExamFeedback {
 	/**
 	 * Filter a stored result.
 	 *
-	 * @param array<string, mixed>     $result        Stored result.
-	 * @param array<string, mixed>     $feedback      Snapshot `feedback`.
-	 * @param bool                     $attempts_left Another attempt is possible.
-	 * @param array<int, list<string>> $solutions     Correct keys per position (choice types).
-	 * @param int                      $evaluation_no Evaluation number.
+	 * @param array<string, mixed>                                                               $result        Stored result.
+	 * @param array<string, mixed>                                                               $feedback      Snapshot `feedback`.
+	 * @param bool                                                                               $attempts_left Another attempt is possible.
+	 * @param array<int, list<string>>                                                           $solutions     Correct keys per position (choice types).
+	 * @param int                                                                                $evaluation_no Evaluation number.
+	 * @param array<int, list<array{uid: string, name: string, mime_type: string, url: string}>> $solution_media Solution media per position (E-376).
 	 * @return array<string, mixed>
 	 */
-	public static function filter( array $result, array $feedback, bool $attempts_left, array $solutions, int $evaluation_no ): array {
+	public static function filter( array $result, array $feedback, bool $attempts_left, array $solutions, int $evaluation_no, array $solution_media = array() ): array {
 		if ( 'never' === ( $feedback['feedback_visibility'] ?? 'after_submit' ) ) {
 			return array( 'released' => false );
 		}
@@ -69,6 +71,9 @@ final class ExamFeedback {
 			}
 			if ( $reveal && isset( $solutions[ $pos ] ) ) {
 				$item['correct_ids'] = $solutions[ $pos ];
+			}
+			if ( $reveal && ! empty( $solution_media[ $pos ] ) ) {
+				$item['solution_media'] = $solution_media[ $pos ];
 			}
 			$items[] = $item;
 		}

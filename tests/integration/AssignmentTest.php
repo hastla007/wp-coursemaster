@@ -407,7 +407,7 @@ final class AssignmentTest extends SchemaTestCase {
 		self::expect( 'ccap_idempotency_conflict', fn() => $service->grade( $tut, $v2['submission_uid'], 'grade', 8000, 'Good.', '', 'key-grade-1' ) );
 
 		// Regrade: reason mandatory, new evaluation, completion stays (monotonic).
-		self::expect( 'ccap_grade_invalid', fn() => $service->grade( $tut, $v2['submission_uid'], 'grade', 5000, '', '', 'key-grade-2' ) );
+		self::expect( 'ccap_reason_required', fn() => $service->grade( $tut, $v2['submission_uid'], 'grade', 5000, '', '', 'key-grade-2' ) );
 		$regrade = $service->grade( $tut, $v2['submission_uid'], 'grade', 5000, '', 'Second half was copied.', 'key-grade-3' );
 		self::assertSame( array( 2, false ), array( $regrade['evaluation_no'], $regrade['passed'] ) );
 		self::assertSame( 'completed', ActivityProgress::current()->state( $this->learner, $lesson )['status'] );
@@ -422,8 +422,8 @@ final class AssignmentTest extends SchemaTestCase {
 		$ux = Actor::user( $this->other );
 		self::expect( 'ccap_not_found', fn() => $service->detail( $ux, $v2['submission_uid'] ) );
 		self::expect( 'ccap_not_found', fn() => $service->submit( $ux, $v2['submission_uid'] ) );
-		self::expect( 'ccap_forbidden', fn() => $service->grade( $l1, $v2['submission_uid'], 'grade', 1000, '', 'x', 'key-self-01' ) );
-		self::assertFalse( $service->grade( $tut, $v2['submission_uid'], 'grade', 5000, '', 'x', 'key-grade-4' )['replayed'] );
+		self::expect( 'ccap_forbidden', fn() => $service->grade( $l1, $v2['submission_uid'], 'grade', 1000, '', 'Recount after review', 'key-self-01' ) );
+		self::assertFalse( $service->grade( $tut, $v2['submission_uid'], 'grade', 5000, '', 'Recount after review', 'key-grade-4' )['replayed'] );
 		self::expect( 'ccap_submission_not_editable', fn() => $service->save_draft( $l1, $this->course, $lesson, 'after graded' ) );
 	}
 
@@ -573,7 +573,7 @@ final class AssignmentTest extends SchemaTestCase {
 		$service->submit( $l1, $uid );
 		$service->grade( Actor::user( $this->trainer ), $uid, 'grade', 3000, '', '', 'key-pass-01' );
 		self::assertNotSame( 'completed', ActivityProgress::current()->state( $this->learner, $passed )['status'] );
-		$service->grade( Actor::user( $this->trainer ), $uid, 'grade', 8000, '', 'Recount', 'key-pass-02' );
+		$service->grade( Actor::user( $this->trainer ), $uid, 'grade', 8000, '', 'Recount after review', 'key-pass-02' );
 		self::assertSame( array( 'completed', 'passed' ), array( ActivityProgress::current()->state( $this->learner, $passed )['status'], ActivityProgress::current()->state( $this->learner, $passed )['reason_code'] ) );
 	}
 
@@ -700,7 +700,7 @@ final class AssignmentTest extends SchemaTestCase {
 		$service->grade( $tut, $v2, 'grade', 7000, 'Hidden feedback', '', 'key-ntf-002' );
 		$run();
 		NotificationPrefs::set( $l1, $this->learner, 'assignment_graded', true, 'account' );
-		$service->grade( $tut, $v2, 'grade', 6000, '', 'Recount', 'key-ntf-003' );
+		$service->grade( $tut, $v2, 'grade', 6000, '', 'Recount after review', 'key-ntf-003' );
 		$run();
 		self::assertCount( 1, $rows( 'assignment_returned' ) );
 		$n16 = $rows( 'assignment_graded' );
