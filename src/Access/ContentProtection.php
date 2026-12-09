@@ -23,6 +23,11 @@ defined( 'ABSPATH' ) || exit;
  * protects single sections. Protected pages are never page-cached
  * (`DONOTCACHEPAGE` + no-cache headers); object/DB caches stay untouched.
  * Decisions are memoized per request and user.
+ *
+ * Lessons (`ccap_lesson`) are protected the same way without the meta key
+ * (RBAC-015/RBAC-016, FU-PB-03): their text, excerpt, REST content and
+ * page-builder data reach only users who may open the lesson in one of
+ * its courses (content gate) or edit it.
  */
 final class ContentProtection {
 
@@ -80,12 +85,46 @@ final class ContentProtection {
 	public static function is_locked( int $post_id, int $user_id ): bool {
 		$course = (int) get_post_meta( $post_id, self::META, true );
 		if ( $course <= 0 ) {
-			return false;
+			return self::lesson_locked( $post_id, $user_id );
 		}
 		if ( $user_id > 0 && user_can( $user_id, 'edit_post', $post_id ) ) {
 			return false;
 		}
 		return self::course_locked( $course, $user_id );
+	}
+
+	/**
+	 * Whether a lesson is locked for a user: not editable and closed by the
+	 * content gate in every course that contains its module (RBAC-015/016).
+	 * Other post types are never locked here.
+	 *
+	 * @param int $post_id Post.
+	 * @param int $user_id User.
+	 * @return bool
+	 */
+	private static function lesson_locked( int $post_id, int $user_id ): bool {
+		if ( \CourseCaptain\Policy\Relations::LESSON_TYPE !== get_post_type( $post_id ) ) {
+			return false;
+		}
+		$key = 'lesson:' . $user_id . ':' . $post_id;
+		if ( isset( self::$memo[ $key ] ) ) {
+			return self::$memo[ $key ];
+		}
+		$locked = true;
+		if ( $user_id > 0 && user_can( $user_id, 'edit_post', $post_id ) ) {
+			$locked = false;
+		} elseif ( $user_id > 0 ) {
+			$gate    = ContentGate::current();
+			$courses = ( new \CourseCaptain\Policy\Relations( Database::current() ) )->courses_of_module( (int) wp_get_post_parent_id( $post_id ) );
+			foreach ( $courses as $course ) {
+				if ( $gate->lesson( Actor::user( $user_id ), (int) $course, $post_id )->allowed() ) {
+					$locked = false;
+					break;
+				}
+			}
+		}
+		self::$memo[ $key ] = $locked;
+		return $locked;
 	}
 
 	/**

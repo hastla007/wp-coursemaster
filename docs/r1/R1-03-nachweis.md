@@ -77,3 +77,53 @@ RBAC-096 (kein Existenz-Orakel) ist auf Dienstebene als **Gleichheit der Entsche
 | RBAC-048, RBAC-093 | R3 (Connector-Registry, E-38) |
 | Audit-Einträge schreiben (Decision `audit = true`) | Audit-Dienst (R1-17) |
 | Review durch zweite Person vor Merge (AG-05) | Auftraggeber |
+
+## 6. Nachtrag FU-PB-03 (09.12.2026): Belege der übergebenen Fälle für Gate C-1
+
+**Anlass:** PB-RV2-10 – für 30 der in §5 übergebenen R1-Fälle gab es keinen Test mit ID-Kennung. Jeder Fall hat jetzt einen Test mit `@group RBAC-xxx` (`composer test:integration -- --group=RBAC-xxx`). Vorhandene Tests späterer Slices wurden gesucht; wo sie den Fall nur teilweise prüften, wurden sie ergänzt oder der Fall in `tests/integration/RbacGateC1Test.php` neu geschrieben. RBAC-048/093 bleiben R3 (E-38). Damit hat jede ID von RBAC-001…097 außer RBAC-048/093 einen Test mit Kennung.
+
+| ID | Test | Art |
+|---|---|---|
+| RBAC-010 | `RbacMultisiteTest::test_RBAC_010_course_of_second_site` (nur Multisite-Suite, `ms-required`) | neu |
+| RBAC-011 | `RbacGateC1Test::test_RBAC_011_author_change_per_core_rest` | neu |
+| RBAC-014 | `RbacGateC1Test::test_RBAC_014_drip_locked_lesson` | neu (Drip selbst: `ContentGateTest::test_drip`, PB-RV2-04) |
+| RBAC-015 | `RbacGateC1Test::test_RBAC_015_lesson_text_not_exposed` | neu, **Rechtefehler behoben** (F-1) |
+| RBAC-016 | `RbacGateC1Test::test_RBAC_016_gate_notice_and_builder_data` | neu, **Rechtefehler behoben** (F-1) |
+| RBAC-017, RBAC-018 | `RbacGateC1Test::test_RBAC_017_018_draft_lesson_preview` | neu |
+| RBAC-019 | `RbacGateC1Test::test_RBAC_019_revoked_grant_progress` | neu |
+| RBAC-021 | `RbacGateC1Test::test_RBAC_021_favorite_outside_course` | neu (Dienstebene auch GM-058) |
+| RBAC-022, RBAC-027, RBAC-028 | `RbacGateC1Test::test_RBAC_022_027_028_answer_tokens` | neu (Token-Prüfung auch GM-024) |
+| RBAC-023 | `RbacGateC1Test::test_RBAC_023_foreign_module_and_collection` | neu |
+| RBAC-031 | `RbacGateC1Test::test_RBAC_031_foreign_variant` | neu |
+| RBAC-039 | `RbacGateC1Test::test_RBAC_039_grade_after_assignment_removed` | neu |
+| RBAC-040 | `RbacGateC1Test::test_RBAC_040_grade_without_or_with_foreign_nonce` | neu |
+| RBAC-041 | `RbacGateC1Test::test_RBAC_041_user_id_parameter_ignored` | neu |
+| RBAC-043, RBAC-044 | `RbacGateC1Test::test_RBAC_043_044_grant_change_nonce` | neu |
+| RBAC-046 | `RbacGateC1Test::test_RBAC_046_expired_grant_new_revision` | neu (Zustandsmaschine auch GRANT-007/009) |
+| RBAC-061 | `CertificateTest::test_CRT_029_reference_and_rest` | vorhanden, Kennung + Prüfungen Minimaldaten/numerische ID ergänzt |
+| RBAC-069 | `MediaCatalogGapsTest::test_RBAC_069_guest_paths_to_protected_file` | neu (401 ohne Login auch MED-001) |
+| RBAC-070 | `MediaCatalogGapsTest::test_RBAC_070_media_library_listing` | neu |
+| RBAC-071 | `MediaCatalogGapsTest::test_RBAC_071_own_attachment_to_foreign_course` | neu |
+| RBAC-073 | `MediaCatalogGapsTest::test_RBAC_073_role_withdrawn_download` | neu |
+| RBAC-075 | `MediaCatalogGapsTest::test_MED_004_exam_question_media_only_for_running_attempt` | vorhanden, Kennung ergänzt |
+| RBAC-078 | `RbacMultisiteTest::test_RBAC_078_import_batch_of_second_site` (nur Multisite-Suite) | neu |
+| RBAC-079, RBAC-084 | `ImportTest::test_RBAC_079_084_import_nonce_rights_and_superseded` | neu, **Fehler behoben** (F-2) |
+| RBAC-088 | `RbacGateC1Test::test_RBAC_088_export_rights` | neu |
+
+**Gefundene Fehler (behoben):**
+
+| Nr. | Fall | Befund | Behebung |
+|---|---|---|---|
+| F-1 | RBAC-015/016 | `GET /wp/v2/ccap_lesson/<id>` (und die Liste) lieferte Gästen und Angemeldeten ohne Zugang den vollen Lektionstext; `the_content`, Auszug und Elementor-Layoutdaten einer Lektion waren ebenfalls ungeschützt. `ContentProtection` schützte nur Beiträge mit `_ccap_protected_course`. | `ContentProtection::is_locked()` behandelt Lektionen ohne Meta-Schlüssel wie geschützte Beiträge: gesperrt, außer die Person darf die Lektion bearbeiten (`edit_post`) oder sie öffnet sie über das Content-Gate in einem Kurs, der ihr Modul enthält (`src/Access/ContentProtection.php`). |
+| F-2 | RBAC-084 (IMP-019) | Ein Batch, dessen Vorschau vor der Veröffentlichung eines neueren Imports derselben Quelle entstand, ließ sich trotzdem freigeben (veralteter Plan). | Die Vorschau speichert den zu diesem Zeitpunkt veröffentlichten Batch der Quelle (`stats.base_batch`); `ImportService::approve()` lehnt bei Abweichung mit `409 ccap_import_state`, `superseded_by` ab (`src/Import/ImportService.php`). |
+
+**Abweichungen von R0-07 (kein Rechtefehler, Entscheidung bzw. strengere Antwort):**
+
+| Fall | R0-07 | Umsetzung | Begründung |
+|---|---|---|---|
+| RBAC-022 | 403 `ccap_invalid_token` | 422 `ccap_invalid_token` | R0-19 §8 Delta zu R0-07 (GM-024, LB-Parität) |
+| RBAC-039 | 403 | `ccap_not_found` (404) | ohne Zuweisung ist die Abgabe für den Trainer nicht mehr sichtbar; 404 statt 403 vermeidet ein Existenz-Orakel (P-02, wie RBAC-034) |
+| RBAC-018 | 404 | REST 403 (`rest_forbidden`), Vorschauseite ohne Inhalt | Core-REST antwortet Angemeldeten ohne `read_post` mit 403; kein Inhalt in beiden Fällen |
+| RBAC-075 | U-X 404 | U-X 403 `ccap_content_locked` | wie RBAC-067 (öffentlicher Kurs, Gate-Hinweis), E-375 |
+| RBAC-069/070 | REST ohne `source_url` | `source_url`/`url` zeigen nur auf den geprüften Endpunkt `/cc-file/<uid>/` (GM-111); kein Pfad, kein Ordnergeheimnis; der Endpunkt lehnt ab | die URL gewährt keinen Zugriff; Autorinnen brauchen sie im Editor. **Frage an die Inhaberin:** soll `source_url` für Personen ohne Zugriff zusätzlich entfernt werden? |
+| RBAC-044 | 403/405 | GET: `ccap_not_found` (admin-post liest nur POST), ohne Nonce `ccap_invalid_nonce` | keine Änderung in beiden Fällen |

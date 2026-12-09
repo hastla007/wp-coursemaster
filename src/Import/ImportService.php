@@ -487,9 +487,11 @@ final class ImportService {
 					array_merge(
 						$stats,
 						array(
-							'plan'    => $summary,
-							'partial' => $partial,
-							'dry_run' => $result,
+							'plan'       => $summary,
+							'partial'    => $partial,
+							'dry_run'    => $result,
+							// IMP-019/RBAC-084: the published import of the source the plan was made against.
+							'base_batch' => $this->published_of( self::system_of( $row ) ),
 						)
 					)
 				),
@@ -521,10 +523,18 @@ final class ImportService {
 	 * @param bool  $take_all    Take the package version of every conflict.
 	 * @phpstan-param list<string> $take_source
 	 * @return void
-	 * @throws CourseException 422 when a chosen object is not a conflict of the dry run.
+	 * @throws CourseException 422 when a chosen object is not a conflict of the dry run; 409 `ccap_import_state` with `superseded_by` when a newer import of the source was published after the dry run (IMP-019).
 	 */
 	public function approve( Actor $actor, int $batch, array $take_source = array(), bool $take_all = false ): void {
-		$this->authorize( $actor, $batch, 'approve', array( 'previewed' ) );
+		$row   = $this->authorize( $actor, $batch, 'approve', array( 'previewed' ) );
+		$stats = (array) json_decode( (string) $row['stats'], true );
+		if ( isset( $stats['base_batch'] ) ) {
+			// IMP-019/RBAC-084: a newer import of the same source was published after the preview; the plan is outdated.
+			$current = $this->published_of( self::system_of( $row ) );
+			if ( $current !== (int) $stats['base_batch'] ) {
+				throw new CourseException( 'ccap_import_state', 'superseded', 409, array( 'superseded_by' => $current ) ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Not output: machine code and batch ID for the entry point.
+			}
+		}
 		$issues    = $this->db->table( 'ccap_import_issue' );
 		$conflicts = array();
 		foreach ( $this->db->rows( $this->db->prepare( "SELECT id, entity, source_id FROM `{$issues}` WHERE batch_id = %d AND phase = 'preview' AND rule = %s ORDER BY id", $batch, ImportReport::code( 'conflict' ) ) ) as $row ) {
@@ -1271,6 +1281,34 @@ final class ImportService {
 			}
 		}
 		return $object;
+	}
+
+	/**
+	 * Source system named in the manifest of a batch row.
+	 *
+	 * @param array<string, mixed> $row Batch row.
+	 * @return string
+	 */
+	private static function system_of( array $row ): string {
+		$manifest = (array) json_decode( (string) ( $row['manifest'] ?? '' ), true );
+		return (string) ( $manifest['source']['system'] ?? '' );
+	}
+
+	/**
+	 * Currently published batch of a source system (0 = none).
+	 *
+	 * @param string $system Source system.
+	 * @return int
+	 */
+	private function published_of( string $system ): int {
+		$table  = $this->db->table( 'ccap_import_batch' );
+		$latest = 0;
+		foreach ( $this->db->rows( "SELECT id, manifest FROM `{$table}` WHERE status = 'published' ORDER BY id" ) as $row ) {
+			if ( self::system_of( $row ) === $system ) {
+				$latest = (int) $row['id'];
+			}
+		}
+		return $latest;
 	}
 
 	/**

@@ -456,6 +456,70 @@ final class ImportTest extends SchemaTestCase {
 	}
 
 	/**
+	 * RBAC-079: an import action with the nonce of another batch is
+	 * refused, the batch stays unchanged. RBAC-084: a former course manager
+	 * (no role) cannot trigger a step (403); approving a batch overtaken by
+	 * a newer published import of the same source is refused with 409
+	 * (IMP-019); a superseded batch cannot be approved either.
+	 *
+	 * @group RBAC-079
+	 * @group RBAC-084
+	 */
+	public function test_RBAC_079_084_import_nonce_rights_and_superseded(): void {
+		$service = ImportService::current();
+		$admin   = Actor::user( $this->admin );
+		$file    = PackageExporter::write( self::records( 1 ), 'fixture-a', 'Fixture', $this->dir . '/rbac.zip' );
+		$batches = array();
+		foreach ( array( 'one', 'two' ) as $name ) {
+			$batches[ $name ] = $service->upload( $admin, $file );
+			$service->validate( $admin, $batches[ $name ] );
+			self::assertSame( 'previewed', $service->preview( $admin, $batches[ $name ] )['status'] );
+		}
+		$manager = (int) self::factory()->user->create( array( 'role' => \CourseCaptain\Policy\Roles::COURSE_MANAGER ) );
+		PolicyService::flush();
+
+		// RBAC-079.
+		wp_set_current_user( $manager );
+		$post = array(
+			'op'       => 'discard',
+			'object'   => $batches['two'],
+			'confirm'  => '1',
+			'reason'   => 'Test cleanup: wrong batch',
+			'_wpnonce' => wp_create_nonce( \CourseCaptain\Admin\AdminUi::nonce_action( \CourseCaptain\Admin\ImportScreen::ACTION, 'discard', $batches['one'] ) ),
+		);
+		self::assertSame( 'ccap_invalid_nonce', \CourseCaptain\Admin\ImportScreen::process( $post, $manager )['result'] );
+		wp_set_current_user( 0 );
+		self::assertSame( 'previewed', $service->get( $batches['two'] )['status'] );
+
+		// RBAC-084: role withdrawn.
+		( new \WP_User( $manager ) )->set_role( '' );
+		clean_user_cache( $manager );
+		PolicyService::flush();
+		$former = Actor::user( $manager );
+		$this->assertRejected( fn() => $service->approve( $former, $batches['two'] ), 'ccap_forbidden' );
+		$this->assertRejected( fn() => \CourseCaptain\Import\ImportRunner::current()->step( $former, $batches['two'], 0.0 ), 'ccap_forbidden' );
+		self::assertSame( 'previewed', $service->get( $batches['two'] )['status'] );
+
+		// RBAC-084: batch one is published; batch two (same source, previewed before) is overtaken.
+		$service->approve( $admin, $batches['one'] );
+		$service->run( $admin, $batches['one'] );
+		try {
+			$service->approve( $admin, $batches['two'] );
+			self::fail( 'overtaken batch approved' );
+		} catch ( CourseException $e ) {
+			self::assertSame( array( 'ccap_import_state', 409 ), array( $e->error_code, $e->status ) );
+			self::assertSame( $batches['one'], $e->data['superseded_by'] ?? null );
+		}
+		self::assertSame( 'previewed', $service->get( $batches['two'] )['status'] );
+
+		// A superseded batch is not approvable.
+		$three = $this->import( $file );
+		self::assertSame( 'superseded', $service->get( $batches['one'] )['status'] );
+		self::assertSame( 'published', $service->get( $three )['status'] );
+		$this->assertRejected( fn() => $service->approve( $admin, $batches['one'] ), 'ccap_import_state' );
+	}
+
+	/**
 	 * Export: package of an authored course validates and contains no learner data.
 	 *
 	 * @group GM-133
