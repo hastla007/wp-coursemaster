@@ -1002,3 +1002,9 @@ Externe Prüfungen und Aufgaben für Personen außerhalb der Entwicklung. Sie bl
 - [ ] **NR1-08 Sicherheitsadresse in `SECURITY.md` und WordPress.org-Konto mit 2FA** (W-15, AG-09).
 - [ ] **NR1-09 Prüfer und Nachholreview** (AG-05, W-01/W-02/W-21), falls später gewünscht (E-395).
 - [ ] **NR1-10 Kompatibilitätsprofile mit echten Plugins und Umgebungen** (W-17, KP-01…14, Koexistenz J-21 gegen das Original).
+
+## Befund aus dem lokalen Testlauf (08.12.2026, gemeldet von der lokalen Testsitzung der Inhaberin)
+
+Umgebung und Umfang: `captain-pro` `TODO.md`, Abschnitt 49. Geprüft mit `main` `b60d786` auf PHP 8.5.12, WordPress 7.1.5. Sonst ohne Befund: Aktivierung, Admin-Seiten, REST, Cron, Course Captain Pro mit Lizenz.
+
+- [ ] **LT-CC-01 [OPTIMIERUNG] Deprecation auf der Einrichtungsseite.** `admin.php?page=course-captain-setup` schreibt mit `WP_DEBUG` `strip_tags(): Passing null to parameter #1 ($string) of type string is deprecated` aus `wp-admin/admin-header.php:41` ins Protokoll. Ursache: `src/Admin/SetupWizard.php:51` meldet die versteckte Seite mit leerem Elternmenü an; WordPress findet dafür keinen Seitentitel (`$title` ist `null`). Fix: den Titel selbst setzen, z. B. im Hook `load-{$hook}` die globale `$title` oder über den Filter `admin_title`; Test: Seite aufrufen, Protokoll bleibt leer.
