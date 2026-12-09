@@ -571,7 +571,12 @@ final class ExamTest extends SchemaTestCase {
 				),
 			)
 		);
-		$sessions->submit( $learner, $this->start( $limited ) );
+		// Passed, so its cooldown does not carry over to the next rule version (RV-17: counts span versions).
+		$passed = $this->start( $limited );
+		foreach ( array( 1, 2, 3, 4, 5 ) as $position ) {
+			$sessions->save_answer( $learner, $passed, $position, array( 'A' ) );
+		}
+		self::assertTrue( $sessions->submit( $learner, $passed )['passed'] );
 		$this->assertRejected( fn() => $this->start( $limited ), 'ccap_exam_attempts_exhausted' );
 
 		$cool = $this->rule(
@@ -664,13 +669,13 @@ final class ExamTest extends SchemaTestCase {
 			$this->rule(
 				array(
 					'attempt_policy' => array(
-						'max_attempts'     => 1,
+						'max_attempts'     => 2,
 						'cooldown_seconds' => 0,
 					),
 				)
 			)
 		);
-		self::assertTrue( $last['solutions_visible'], 'no attempt left' );
+		self::assertTrue( $last['solutions_visible'], 'no attempt left (the attempt under the previous rule version counts, RV-17)' );
 		self::assertSame( array( 'A' ), $last['questions'][0]['correct_ids'] );
 
 		$hidden = $fail( $this->rule( array( 'feedback' => array( 'show_score' => false ) ) ) );

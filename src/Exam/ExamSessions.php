@@ -1350,15 +1350,18 @@ final class ExamSessions {
 		$policy  = (array) $rule['settings']['attempt_policy'];
 		$table   = $this->db->table( 'ccap_exam_session' );
 		$counted = empty( $policy['count_cancelled'] ) ? "status = 'evaluated'" : "(status = 'evaluated' OR (status = 'cancelled' AND end_reason NOT IN ('withdrawn', 'support_void')))";
+		// RV-17/E-107 (REV-024): attempts and cooldown count over all rule versions of the course exam,
+		// so publishing a new rule version never opens the limit again.
+		$versions = 'rule_id IN (SELECT id FROM `' . $this->db->table( 'ccap_exam_rule' ) . '` WHERE course_id = ' . (int) $rule['course_id'] . ')';
 		if ( null !== ( $policy['max_attempts'] ?? null ) ) {
-			$used = (int) $this->db->scalar( $this->db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE user_id = %d AND rule_id = %d AND {$counted}", $user, (int) $rule['id'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed condition.
+			$used = (int) $this->db->scalar( $this->db->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE user_id = %d AND {$versions} AND {$counted}", $user ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed condition, integer cast.
 			if ( $used >= (int) $policy['max_attempts'] ) {
 				throw new CourseException( 'ccap_exam_attempts_exhausted', 'No attempts left.', 422 );
 			}
 		}
 		$cooldown = (int) ( $policy['cooldown_seconds'] ?? 0 );
 		if ( $cooldown > 0 ) {
-			$last = $this->db->scalar( $this->db->prepare( "SELECT MAX(submitted_at) FROM `{$table}` WHERE user_id = %d AND rule_id = %d AND status = 'evaluated' AND passed = 0", $user, (int) $rule['id'] ) );
+			$last = $this->db->scalar( $this->db->prepare( "SELECT MAX(submitted_at) FROM `{$table}` WHERE user_id = %d AND {$versions} AND status = 'evaluated' AND passed = 0", $user ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Fixed condition, integer cast.
 			if ( null !== $last && (int) strtotime( $last . ' UTC' ) + $cooldown > $this->now() ) {
 				throw new CourseException( 'ccap_exam_attempts_exhausted', 'cooldown', 422 );
 			}
