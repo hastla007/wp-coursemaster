@@ -123,11 +123,21 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-038 | Blocker | Aufgabe: Höchstpunkte < 1, Bestehenspunkte über den Höchstpunkten, Abschluss „bestanden“ ohne Bestehenspunkte, Dateitypen außerhalb der Website-Liste, kein Dateityp übrig oder Dateigröße über dem Website-Limit | Bewertung bzw. Dateiregeln korrigieren |
 | VAL-039 | Hinweis | Kurs mit Aufgabe, aber ohne Trainer im Kursteam; Abgaben bewerten dann nur Kursmanager | Trainer eintragen |
 | VAL-040…045, 053…056, 063, 066…068 | Blocker | Frage unvollständig oder widersprüchlich (typabhängig) | Frage korrigieren |
+| VAL-046 | Blocker | Antwortoption ohne Text und ohne Bild | Text eintragen oder Option entfernen |
 | VAL-047 | Blocker | gleiche Optionstexte, eine richtig, eine falsch | Optionen korrigieren |
 | VAL-048 | Warnung | gleiche Optionstexte | prüfen |
 | VAL-049 | Blocker | doppelter Optionsschlüssel | korrigieren |
 | VAL-052 | Warnung | alle Optionen einer Mehrfachauswahl richtig | prüfen |
+| VAL-057 | Blocker | Frage verlangt ein Bild („only be solved with the image“), es ist aber keins hinterlegt | Bild ergänzen oder Haken entfernen |
 | VAL-058 | Warnung | Poolfrage ohne veröffentlichte Revision (wird nicht ausgeliefert) | Frage veröffentlichen |
+| VAL-059 | Warnung / Hinweis | Gültigkeit der Frage abgelaufen (wird nicht mehr ausgeliefert) / läuft in höchstens 30 Tagen ab | Gültigkeit verlängern oder Frage ersetzen |
+| VAL-061 | Hinweis | Lösung einer Frage aus einer Nachweisprüfung nach der letzten Kursrevision inhaltlich geändert; laufende Versuche behalten die alte Fassung | – |
+| VAL-064 | Warnung | Zahlenfrage: Toleranz 0 bei Sollwert mit Nachkommastellen / prozentuale Toleranz bei Sollwert 0 | Abweichung zulassen / feste Abweichung verwenden |
+| VAL-065 | Hinweis | Zahlenfrage ohne Einheit | Einheit eintragen |
+| VAL-069 | Hinweis | Lückentext: zwei akzeptierte Antworten einer Lücke sind nach Normalisierung gleich | doppelte Antwort entfernen |
+| VAL-070 | Blocker | Prüfungslektion ohne Prüfungsregel dieses Kurses | Regel in den Lektionseinstellungen wählen |
+| VAL-071 | Blocker | Prüfungslektion verweist auf eine außer Kraft gesetzte Regelversion | aktuelle Version wählen |
+| VAL-072 | Hinweis | Prüfungslektion verweist auf einen Regelentwurf; Lernende können die Prüfung erst nach dem Veröffentlichen der Regel ablegen | Regel veröffentlichen |
 | VAL-073 / 074 | Blocker | Bestehensregel fehlt / ungültig | Quote setzen |
 | VAL-075 | Blocker | Teilgrenze ungültig (ohne Modul, Quote außerhalb 0–100 %) oder auf ein Modul, aus dem die Prüfung nicht zieht | Teilgrenze korrigieren |
 | VAL-079 | Blocker | Zeitlimit außerhalb 1 s – 24 h | korrigieren |

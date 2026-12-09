@@ -721,6 +721,7 @@ final class CourseValidator {
 				if ( QuestionTypes::MULTI === ( $revision['question_type'] ?? '' ) && array() !== $texts && ! in_array( false, $texts, true ) ) {
 					$this->add( 'VAL-052', 'warning', 'question', $question, $title, 'cc.val.multi.all_correct', array(), __( 'All options of this multiple-choice question are correct.', 'course-captain' ) );
 				}
+				$this->question_details( $course_id, $question, $title, $revision );
 			}
 		}
 	}
@@ -819,6 +820,7 @@ final class CourseValidator {
 				}
 			}
 		}
+		$this->exam_references( $course_id );
 		$variants = $db->rows( $db->prepare( 'SELECT id, variant_no FROM `' . $db->table( 'ccap_exam_variant' ) . "` WHERE course_id = %d AND status = 'published'", $course_id ) );
 		foreach ( $variants as $variant ) {
 			$rows = $db->rows( $db->prepare( 'SELECT v.position, v.question_id, q.status FROM `' . $db->table( 'ccap_exam_variant_question' ) . '` v LEFT JOIN `' . $db->table( 'ccap_question' ) . '` q ON q.id = v.question_id WHERE v.variant_id = %d ORDER BY v.position', (int) $variant['id'] ) );
@@ -893,6 +895,317 @@ final class CourseValidator {
 				__( 'Some questions of this exam belong to no part and count only for the total.', 'course-captain' ),
 				'passing_rule.parts'
 			);
+		}
+	}
+
+	/**
+	 * Questions in an evidence exam of the course (VAL-061), built once per run.
+	 *
+	 * @var array<int, true>|null
+	 */
+	private ?array $evidence_questions = null;
+
+	/**
+	 * Option, media, validity, revision and type details of a published
+	 * pool question (FU-PB-01): VAL-046, VAL-057, VAL-059, VAL-061,
+	 * VAL-064, VAL-065, VAL-069.
+	 *
+	 * @param int                  $course_id Course.
+	 * @param int                  $question  Question.
+	 * @param string               $title     Question title.
+	 * @param array<string, mixed> $revision  Current revision (QuestionTypes shape).
+	 * @return void
+	 */
+	private function question_details( int $course_id, int $question, string $title, array $revision ): void {
+		$db       = Database::current();
+		$type     = (string) ( $revision['question_type'] ?? '' );
+		$settings = is_array( $revision['settings'] ?? null ) ? $revision['settings'] : array();
+		if ( in_array( $type, array( QuestionTypes::SINGLE, QuestionTypes::MULTI, QuestionTypes::TRUE_FALSE ), true ) ) {
+			foreach ( (array) ( $revision['answers'] ?? array() ) as $answer ) {
+				$answer = (array) $answer;
+				$text   = (string) ( $answer['text'] ?? '' );
+				// An option is empty without visible text and without an image in it.
+				if ( '' === (string) preg_replace( '/[\s\x{00A0}]+/u', '', html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES, 'UTF-8' ) ) && 0 === self::images_without_alt( $text )['total'] ) {
+					$key = (string) ( $answer['key'] ?? '' );
+					$this->add(
+						'VAL-046',
+						'blocker',
+						'question',
+						$question,
+						$title,
+						'cc.val.option.empty',
+						array( 'key' => $key ),
+						sprintf(
+							/* translators: %s: option key such as B */
+							__( 'Answer %s is empty. Enter a text or remove the answer.', 'course-captain' ),
+							$key
+						),
+						'answers'
+					);
+				}
+			}
+		}
+		$extra = (array) $db->row( $db->prepare( 'SELECT revision_no, change_class, image_required, valid_to, published_at FROM `' . $db->table( 'ccap_question_revision' ) . '` WHERE id = %d', (int) ( $revision['id'] ?? 0 ) ) );
+		if ( '1' === (string) ( $extra['image_required'] ?? '0' ) && 0 === self::images_without_alt( (string) ( $revision['question_text'] ?? '' ) )['total'] ) {
+			$linked = (int) $db->scalar( $db->prepare( 'SELECT COUNT(*) FROM `' . $db->table( 'ccap_content_media' ) . '` cm JOIN `' . $db->table( 'ccap_media' ) . "` m ON m.id = cm.media_id WHERE cm.object_type = 'question_revision' AND cm.object_id = %d AND cm.role <> 'solution' AND m.media_type = 'image'", (int) ( $revision['id'] ?? 0 ) ) );
+			if ( 0 === $linked ) {
+				$this->add( 'VAL-057', 'blocker', 'question', $question, $title, 'cc.val.question.image_missing', array(), __( 'The question requires an image, but none is attached. Add the image or clear "The question can only be solved with the image".', 'course-captain' ), 'image' );
+			}
+		}
+		$valid_to = (string) ( $extra['valid_to'] ?? '' );
+		if ( 1 === preg_match( '/^\d{4}-\d{2}-\d{2}$/', $valid_to ) ) {
+			$today = gmdate( 'Y-m-d', $db->time() );
+			$date  = (string) wp_date( (string) get_option( 'date_format' ), (int) strtotime( $valid_to . ' 12:00:00 UTC' ) );
+			if ( $valid_to < $today ) {
+				$this->add(
+					'VAL-059',
+					'warning',
+					'question',
+					$question,
+					$title,
+					'cc.val.question.expired',
+					array( 'date' => $valid_to ),
+					sprintf(
+						/* translators: %s: date */
+						__( 'This question was valid until %s and is no longer shown to learners. Extend the validity or replace the question.', 'course-captain' ),
+						$date
+					),
+					'valid_to'
+				);
+			} elseif ( $valid_to <= gmdate( 'Y-m-d', $db->time() + 30 * DAY_IN_SECONDS ) ) {
+				$this->add(
+					'VAL-059',
+					'notice',
+					'question',
+					$question,
+					$title,
+					'cc.val.question.expiring',
+					array( 'date' => $valid_to ),
+					sprintf(
+						/* translators: %s: date */
+						__( 'This question is valid until %s. After that date it is no longer shown to learners.', 'course-captain' ),
+						$date
+					),
+					'valid_to'
+				);
+			}
+		}
+		if ( 'substantive' === ( $extra['change_class'] ?? '' ) && (int) ( $extra['revision_no'] ?? 0 ) > 1 && isset( $this->evidence_questions( $course_id )[ $question ] ) ) {
+			$live = CoursePublisher::current()->current_revision( $course_id );
+			if ( null !== $live && (string) ( $extra['published_at'] ?? '' ) > (string) $live['published_at'] ) {
+				$this->add( 'VAL-061', 'notice', 'question', $question, $title, 'cc.val.question.changed_solution', array( 'revision' => (int) $extra['revision_no'] ), __( 'The solution of this question was changed after the last course revision. Exam attempts that are already running keep the old version.', 'course-captain' ) );
+			}
+		}
+		if ( QuestionTypes::NUMERIC === $type ) {
+			$this->numeric_details( $question, $title, $settings );
+		}
+		if ( QuestionTypes::CLOZE === $type ) {
+			$case = ! empty( $settings['case_sensitive'] );
+			foreach ( is_array( $settings['gaps'] ?? null ) ? $settings['gaps'] : array() as $gap ) {
+				$seen = array();
+				foreach ( is_array( $gap['accepted'] ?? null ) ? $gap['accepted'] : array() as $accepted ) {
+					$norm = QuestionTypes::normalize( (string) $accepted, $case );
+					if ( '' === $norm ) {
+						continue;
+					}
+					if ( isset( $seen[ $norm ] ) ) {
+						$this->add(
+							'VAL-069',
+							'notice',
+							'question',
+							$question,
+							$title,
+							'cc.val.cloze.duplicate_answer',
+							array(
+								'a'   => $seen[ $norm ],
+								'b'   => (string) $accepted,
+								'gap' => (string) ( $gap['id'] ?? '' ),
+							),
+							sprintf(
+								/* translators: 1: gap ID, 2: accepted answer, 3: equivalent accepted answer */
+								__( 'Gap %1$s: "%2$s" and "%3$s" count as the same answer; one is enough.', 'course-captain' ),
+								(string) ( $gap['id'] ?? '' ),
+								$seen[ $norm ],
+								(string) $accepted
+							),
+							'settings.gaps'
+						);
+						continue;
+					}
+					$seen[ $norm ] = (string) $accepted;
+				}
+			}
+		}
+	}
+
+	/**
+	 * VAL-064 / VAL-065 on a valid numeric question (VAL-063 covers invalid values).
+	 *
+	 * @param int                  $question Question.
+	 * @param string               $title    Question title.
+	 * @param array<string, mixed> $settings Settings.
+	 * @return void
+	 */
+	private function numeric_details( int $question, string $title, array $settings ): void {
+		$target    = QuestionTypes::to_micro( (string) ( $settings['target'] ?? '' ) );
+		$tolerance = QuestionTypes::to_micro( (string) ( $settings['tolerance'] ?? '' ) );
+		$kind      = (string) ( $settings['tolerance_type'] ?? '' );
+		if ( null === $target || null === $tolerance || $tolerance < 0 || ! in_array( $kind, array( 'absolute', 'relative' ), true ) ) {
+			return;
+		}
+		if ( 'relative' === $kind && 0 === $target ) {
+			$this->add( 'VAL-064', 'warning', 'question', $question, $title, 'cc.val.numeric.relative_zero', array(), __( 'A percentage deviation from 0 is always 0. Use a fixed deviation.', 'course-captain' ), 'settings.tolerance_type' );
+		} elseif ( 0 === $tolerance && 0 !== $target % 1000000 ) {
+			$value = trim( (string) $settings['target'] );
+			$this->add(
+				'VAL-064',
+				'warning',
+				'question',
+				$question,
+				$title,
+				'cc.val.numeric.zero_tolerance',
+				array( 'value' => $value ),
+				sprintf(
+					/* translators: %s: correct value */
+					__( 'With a tolerance of 0, only exactly %s counts as correct. Allow a small deviation if rounded answers should count.', 'course-captain' ),
+					$value
+				),
+				'settings.tolerance'
+			);
+		}
+		if ( '' === trim( (string) ( $settings['unit'] ?? '' ) ) ) {
+			$this->add( 'VAL-065', 'notice', 'question', $question, $title, 'cc.val.numeric.unit_missing', array(), __( 'Without a unit, learners do not know in which unit to answer.', 'course-captain' ), 'settings.unit' );
+		}
+	}
+
+	/**
+	 * Questions the course's evidence exams can show (VAL-061): pools of
+	 * the blueprint modules of evidence rules plus the fixed variants.
+	 *
+	 * @param int $course_id Course.
+	 * @return array<int, true>
+	 */
+	private function evidence_questions( int $course_id ): array {
+		if ( null !== $this->evidence_questions ) {
+			return $this->evidence_questions;
+		}
+		$db      = Database::current();
+		$rules   = ExamRules::current();
+		$modules = array();
+		$found   = false;
+		foreach ( $db->wpdb()->get_col( $db->prepare( 'SELECT id FROM `' . $db->table( 'ccap_exam_rule' ) . "` WHERE course_id = %d AND status IN ('draft', 'published')", $course_id ) ) as $id ) {
+			$rule = (array) $rules->get( (int) $id );
+			if ( 'evidence' !== ( $rule['settings']['purpose'] ?? 'evidence' ) ) {
+				continue;
+			}
+			$found = true;
+			foreach ( (array) ( $rule['blueprints'] ?? array() ) as $blueprint ) {
+				$modules[] = (int) $blueprint['module_id'];
+			}
+		}
+		$ids = array();
+		if ( $found ) {
+			$modules = array_values( array_unique( $modules ) );
+			if ( array() !== $modules ) {
+				$ids = $db->wpdb()->get_col( 'SELECT question_id FROM `' . $db->table( 'ccap_module_question' ) . '` WHERE module_id IN (' . implode( ',', $modules ) . ')' ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integer list.
+			}
+			$ids = array_merge( $ids, $db->wpdb()->get_col( $db->prepare( 'SELECT q.question_id FROM `' . $db->table( 'ccap_exam_variant_question' ) . '` q JOIN `' . $db->table( 'ccap_exam_variant' ) . "` v ON v.id = q.variant_id WHERE v.course_id = %d AND v.status <> 'retired'", $course_id ) ) );
+		}
+		$this->evidence_questions = array_fill_keys( array_map( 'intval', $ids ), true );
+		return $this->evidence_questions;
+	}
+
+	/**
+	 * VAL-070…VAL-072 on the rule reference (`rule_uid`) of each published
+	 * exam activity: missing or not a rule of this course, retired or
+	 * archived, still a draft.
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function exam_references( int $course_id ): void {
+		if ( ! \CourseCaptain\Settings\Modules::activity_enabled( 'exam' ) ) {
+			return;
+		}
+		$db        = Database::current();
+		$table     = $db->table( 'ccap_exam_rule' );
+		$structure = CourseStructure::current();
+		$current   = null;
+		foreach ( $structure->modules( $course_id ) as $link ) {
+			foreach ( $structure->lessons( $link['module_id'] ) as $lesson ) {
+				if ( 'publish' !== $lesson->post_status ) {
+					continue;
+				}
+				$definition = ActivityService::definition( (int) $lesson->ID );
+				if ( 'exam' !== $definition['type'] ) {
+					continue;
+				}
+				$uid  = $definition['settings']['rule_uid'] ?? '';
+				$rule = is_string( $uid ) && '' !== $uid ? $db->row( $db->prepare( "SELECT version, status FROM `{$table}` WHERE uid = %s AND course_id = %d", $uid, $course_id ) ) : null; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
+				if ( null === $rule ) {
+					$this->add(
+						'VAL-070',
+						'blocker',
+						'activity',
+						(int) $lesson->ID,
+						$lesson->post_title,
+						'cc.val.exam.rule_missing',
+						array(),
+						sprintf(
+							/* translators: %s: lesson title */
+							__( 'The exam "%s" is not linked to an exam rule of this course. Choose a rule in the lesson settings.', 'course-captain' ),
+							$lesson->post_title
+						),
+						'settings.rule_uid'
+					);
+					continue;
+				}
+				$version = (string) $rule['version'];
+				if ( in_array( (string) $rule['status'], array( 'retired', 'archived' ), true ) ) {
+					$current ??= (string) $db->scalar( $db->prepare( "SELECT version FROM `{$table}` WHERE course_id = %d AND status = 'published' ORDER BY id DESC LIMIT 1", $course_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name.
+					$this->add(
+						'VAL-071',
+						'blocker',
+						'activity',
+						(int) $lesson->ID,
+						$lesson->post_title,
+						'cc.val.exam.rule_retired',
+						array(
+							'current' => $current,
+							'rule'    => $version,
+						),
+						'' === $current
+							? sprintf(
+								/* translators: %s: rule version */
+								__( 'The exam rule %s is no longer in force. Publish a new version and choose it in the lesson settings.', 'course-captain' ),
+								$version
+							)
+							: sprintf(
+								/* translators: 1: rule version, 2: current rule version */
+								__( 'The exam rule %1$s is no longer in force. Choose the current version %2$s in the lesson settings.', 'course-captain' ),
+								$version,
+								$current
+							),
+						'settings.rule_uid'
+					);
+				} elseif ( 'draft' === (string) $rule['status'] ) {
+					$this->add(
+						'VAL-072',
+						'notice',
+						'activity',
+						(int) $lesson->ID,
+						$lesson->post_title,
+						'cc.val.exam.rule_draft',
+						array( 'rule' => $version ),
+						sprintf(
+							/* translators: %s: rule version */
+							__( 'The exam rule %s is still a draft. Learners can take the exam only once the rule is published.', 'course-captain' ),
+							$version
+						),
+						'settings.rule_uid'
+					);
+				}
+			}
 		}
 	}
 

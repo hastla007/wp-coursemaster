@@ -16427,3 +16427,42 @@ msgid "%s learner has started or completed this removed lesson. The completion s
 msgid_plural "%s learners have started or completed this removed lesson. Completions stay; open progress is dropped."
 msgstr[0] "%s Person hat diese entfernte Lektion begonnen oder abgeschlossen. Der Abschluss bleibt erhalten, offener Fortschritt entfällt."
 msgstr[1] "%s Lernende haben diese entfernte Lektion begonnen oder abgeschlossen. Abschlüsse bleiben erhalten, offener Fortschritt entfällt."
+
+msgid "Answer %s is empty. Enter a text or remove the answer."
+msgstr "Antwort %s ist leer. Trag einen Text ein oder entferne die Antwort."
+
+msgid "The question requires an image, but none is attached. Add the image or clear \"The question can only be solved with the image\"."
+msgstr "Die Frage verlangt ein Bild, es ist aber keins hinterlegt. Füge das Bild hinzu oder entferne den Haken bei „Die Frage ist nur mit dem Bild lösbar“."
+
+msgid "This question was valid until %s and is no longer shown to learners. Extend the validity or replace the question."
+msgstr "Diese Frage war bis %s gültig und wird Lernenden nicht mehr gezeigt. Verlängere die Gültigkeit oder ersetze die Frage."
+
+msgid "This question is valid until %s. After that date it is no longer shown to learners."
+msgstr "Diese Frage ist bis %s gültig. Danach wird sie Lernenden nicht mehr gezeigt."
+
+msgid "The solution of this question was changed after the last course revision. Exam attempts that are already running keep the old version."
+msgstr "Die Lösung dieser Frage wurde nach der letzten Kursrevision geändert. Laufende Prüfungsversuche behalten die alte Fassung."
+
+msgid "Gap %1$s: \"%2$s\" and \"%3$s\" count as the same answer; one is enough."
+msgstr "Lücke %1$s: „%2$s“ und „%3$s“ gelten als dieselbe Antwort, eine reicht."
+
+msgid "A percentage deviation from 0 is always 0. Use a fixed deviation."
+msgstr "Eine prozentuale Abweichung von 0 ist immer 0. Verwende eine feste Abweichung."
+
+msgid "With a tolerance of 0, only exactly %s counts as correct. Allow a small deviation if rounded answers should count."
+msgstr "Mit Toleranz 0 zählt nur genau %s als richtig. Lass eine kleine Abweichung zu, wenn gerundete Antworten zählen sollen."
+
+msgid "Without a unit, learners do not know in which unit to answer."
+msgstr "Ohne Einheit wissen Lernende nicht, in welcher Einheit sie antworten sollen."
+
+msgid "The exam \"%s\" is not linked to an exam rule of this course. Choose a rule in the lesson settings."
+msgstr "Die Prüfung „%s“ ist mit keiner Prüfungsregel dieses Kurses verbunden. Wähle eine Regel in den Lektionseinstellungen."
+
+msgid "The exam rule %s is no longer in force. Publish a new version and choose it in the lesson settings."
+msgstr "Die Prüfungsregel %s ist außer Kraft. Veröffentliche eine neue Version und wähle sie in den Lektionseinstellungen."
+
+msgid "The exam rule %1$s is no longer in force. Choose the current version %2$s in the lesson settings."
+msgstr "Die Prüfungsregel %1$s ist außer Kraft. Wähle die aktuelle Version %2$s in den Lektionseinstellungen."
+
+msgid "The exam rule %s is still a draft. Learners can take the exam only once the rule is published."
+msgstr "Die Prüfungsregel %s ist noch ein Entwurf. Lernende können die Prüfung erst ablegen, wenn die Regel veröffentlicht ist."
