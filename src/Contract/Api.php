@@ -25,9 +25,10 @@ final class Api {
 	 * `course_captain_certificate_template_v1`, results read API
 	 * ({@see self::results()}), event catalogue 1.1 (`grant.*` with
 	 * `course_uid`/`reason`), connector query `grant`, admin menu action
-	 * `course_captain_admin_menu_built_v1`.
+	 * `course_captain_admin_menu_built_v1`, learner read API
+	 * ({@see self::learners()}, E-885).
 	 */
-	private const SEAM_FEATURES = array( 'certificates.number_scheme.v1', 'certificates.template.v1', 'results.v1', 'events.catalog.1_1', 'connectors.grant_query.v1', 'admin.menu_built.v1' );
+	private const SEAM_FEATURES = array( 'certificates.number_scheme.v1', 'certificates.template.v1', 'results.v1', 'events.catalog.1_1', 'connectors.grant_query.v1', 'admin.menu_built.v1', 'learners.v1' );
 
 	/**
 	 * Contract version (SemVer, not the plugin version; R0-19 §1.1 V-01).
@@ -56,6 +57,17 @@ final class Api {
 	 */
 	public function results(): Results {
 		return Results::current();
+	}
+
+	/**
+	 * Read-only courses and progress of one learner for extensions
+	 * (Customer 360 of Support Captain Pro, feature `learners.v1`, E-885).
+	 * Rights are checked on every call (E-886).
+	 *
+	 * @return Learners
+	 */
+	public function learners(): Learners {
+		return Learners::current();
 	}
 
 	/**

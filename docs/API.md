@@ -223,7 +223,7 @@ Einstellungen SET-CC-06/-08 (Register `SettingsSchema`, keine REST-Routen, keine
 - PHP-API `course_captain_<verb>_<objekt>_v1()`
 - öffentliche Event-Hooks `course_captain_event_v1`, Pull-API und Webhook-Transport (Pro, E-38, E-580); Katalog, Evolutionsregeln, Zustellkontext und Signaturvertrag (R3-12) sowie der Connector-Vertrag v1 (R3-01) sind oben beschrieben
 
-## 7. Erweiterungsnähte P2 (Zertifikatsnummern, Zertifikatsvorlagen, Ergebnisse, Grant-Ereignisse 1.1, Admin-Menü)
+## 7. Erweiterungsnähte P2 (Zertifikatsnummern, Zertifikatsvorlagen, Ergebnisse, Grant-Ereignisse 1.1, Admin-Menü, Lernende)
 
 Neutrale Andockpunkte des Kerns für Erweiterungen (z. B. Notenbuch K-05 und Zertifikatsdesigner K-06 von Course Pro). Der Kern enthält keine Pro-Funktion; ohne Erweiterung ändert sich nichts. Entscheidungen E-820…E-834 (`docs/r0/ENTSCHEIDUNGEN.md`), Nachweis `docs/r3/P2-pro-seams-nachweis.md`. Der Vertrag bleibt `0.1.0` (Vorabversion); jede Naht ist über `Api::supports( $merkmal )` abfragbar (E-833):
 
@@ -235,6 +235,7 @@ Neutrale Andockpunkte des Kerns für Erweiterungen (z. B. Notenbuch K-05 und Zer
 | `events.catalog.1_1` | Ereigniskatalog 1.1 (`grant.*` mit `course_uid`, `reason`) |
 | `connectors.grant_query.v1` | Connector-Abfrage `grant` |
 | `admin.menu_built.v1` | Action `course_captain_admin_menu_built_v1` |
+| `learners.v1` | `Api::learners()` → `CourseCaptain\Contract\Learners` (Abschnitt 7.6) |
 
 ### 7.1 Zertifikatsnummern (SET-CC-08, E-384)
 
@@ -284,3 +285,20 @@ Connector-Abfrage `grant` (`ConnectorClient::query( 'grant', array( 'grant_uid' 
 ### 7.5 Action `course_captain_admin_menu_built_v1` (stabil)
 
 `do_action( 'course_captain_admin_menu_built_v1', string $eltern_slug )` auf `admin_menu` mit Priorität 100 (nach allen eigenen Untermenüs, diese ≤ 21), einmal je Menüaufbau und nur, wenn das Course-Captain-Menü für die angemeldete Person einen zugänglichen Eintrag hat. Erweiterungen hängen Seiten mit `add_submenu_page( $eltern_slug, … )` und eigener Capability an. Der Kern fügt dort nichts hinzu.
+
+### 7.6 Kurse einer Person lesen (`Api::learners()`, Customer 360)
+
+Für Erweiterungen wie die Customer-360-Seitenleiste von Support Captain Pro. Merkmal `learners.v1` (E-885). Nur lesend aus den Kerntabellen, nichts wird geschrieben oder kopiert.
+
+`Learners::courses( Actor $betrachter, int $user_id, int $limit = 20 )` → `{schema_version: "1.0", user_ref, total, truncated, items[]}`. `$limit` wird auf 1…100 begrenzt (Clamp, kein Fehler); `total` zählt alle sichtbaren Kurse, `truncated` sagt, ob die Liste gekürzt ist. Reihenfolge: neueste Einschreibung zuerst.
+
+Eintrag: `{course_id, course_uid, title, status, progress_percent, access_state, access_until, enrolled_at, completed_at, last_activity_at}`.
+
+- `status`: Fortschrittsstatus (`not_started`, `in_progress`, `completed`); `progress_percent`: 0…100, abgerundet.
+- `access_state`: Zugangszustand wie in „Mein Lernen“ (GM-091: `active`, `limited`, `suspended`, `expired`, `pending`, `not_granted`); `access_until`: Ende des Zugangs oder `null` (dauerhaft oder kein Zugang).
+- `enrolled_at`: Anlage des ersten Grants des Kurses; `completed_at`, `last_activity_at` aus dem Kursfortschritt oder `null`.
+- Kurse im Papierkorb und gelöschte Kurse fehlen. `course_uid` ist `null`, solange der Kurs keine UID hat (die API vergibt keine).
+
+Rechte je Aufruf (E-886): Die Person selbst sieht ihre Kurse. Personal mit websiteweitem Lernendenbereich sieht alle Kurse jeder Person. Trainer mit `ccap_view_reports` sehen nur Kurse, denen sie zugewiesen sind, und nur, wenn die Person in einer zugewiesenen Gruppe ist (Zuweisung für den ganzen Kurs = alle Lernenden des Kurses). Sonst `ccap_forbidden` (403); gesperrtes Personal immer 403. Ungültige Person (`$user_id` ≤ 0) `ccap_invalid_param` (422). Fehler als `CourseException`. Aufrufer prüfen zusätzlich ihre eigene Capability, bevor sie Daten zeigen.
+
+Personenbezug nur `user_ref` (`user:<id>`); keine Namen, E-Mail-Adressen, Quellen, Bestellbezüge, Gründe, Antworten oder Ergebnisse. Zeiten UTC (`Y-m-d H:i:s`). Kosten: feste Zahl von Abfragen (Grants über Index `user_access`, Fortschritt über `user_course`, UIDs, Beitrags-Cache), unabhängig von der Zahl der Kurse (R0-14 OP-01, Test `LearnersApiTest`).

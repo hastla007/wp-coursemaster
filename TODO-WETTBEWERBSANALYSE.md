@@ -1008,3 +1008,7 @@ Externe Prüfungen und Aufgaben für Personen außerhalb der Entwicklung. Sie bl
 Umgebung und Umfang: `captain-pro` `TODO.md`, Abschnitt 49. Geprüft mit `main` `b60d786` auf PHP 8.5.12, WordPress 7.1.5. Sonst ohne Befund: Aktivierung, Admin-Seiten, REST, Cron, Course Captain Pro mit Lizenz.
 
 - [ ] **LT-CC-01 [OPTIMIERUNG] Deprecation auf der Einrichtungsseite.** `admin.php?page=course-captain-setup` schreibt mit `WP_DEBUG` `strip_tags(): Passing null to parameter #1 ($string) of type string is deprecated` aus `wp-admin/admin-header.php:41` ins Protokoll. Ursache: `src/Admin/SetupWizard.php:51` meldet die versteckte Seite mit leerem Elternmenü an; WordPress findet dafür keinen Seitentitel (`$title` ist `null`). Fix: den Titel selbst setzen, z. B. im Hook `load-{$hook}` die globale `$title` oder über den Filter `admin_title`; Test: Seite aufrufen, Protokoll bleibt leer.
+
+## Anfragen aus der Suite
+
+- [x] **SUITE-360 · Lese-API „Kurse einer Person“ für Customer 360 von Support Captain Pro** — erledigt 09.12.2026: `Api::learners()->courses( $viewer, $user_id, $limit )`, Merkmal `learners.v1` (E-885…E-888, `docs/API.md` §7.6); Rechte je Aufruf wie die Ergebnis-API, höchstens 100 Kurse, feste Zahl von Abfragen; Vertrag bleibt `0.1.0`. Test `tests/integration/LearnersApiTest.php`.

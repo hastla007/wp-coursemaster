@@ -153,6 +153,19 @@ final class LearnerQueries {
 	}
 
 	/**
+	 * Access state from already loaded grant rows of one course, for the
+	 * learner read API (`Learners`, E-885). Same rules as "My learning".
+	 *
+	 * @param Actor                            $actor     Learner.
+	 * @param int                              $course_id Course.
+	 * @param array<int, array<string, mixed>> $rows      Grant rows (module_id, status, valid_from, valid_until).
+	 * @return array{state: string, valid_until: string|null}
+	 */
+	public function access_of( Actor $actor, int $course_id, array $rows ): array {
+		return $this->access_from_rows( $actor, $course_id, $rows );
+	}
+
+	/**
 	 * Access state from already loaded grant rows of one course.
 	 *
 	 * @param Actor                            $actor     Learner.
