@@ -865,8 +865,10 @@ Dateiweise geprüft: Plugin-Bootstrap und Composer, `Plugin.php`, `AccessService
 
 ### R1/R2 – Fachliche Kernabläufe gemäß verbindlicher Release-Reihenfolge
 
-- [ ] **FLOW-101** Neutrale Lern-, Prüfungs-, Fortschritts-, Zertifikats-, Zugangs- und Autorenabläufe aus `LEARN`, `ID` und `ACCESS` mit R1-Paritätsmatrix verknüpfen und abnehmen.
+- [ ] **FLOW-101** Neutrale Lern-, Prüfungs-, Fortschritts-, Zertifikats-, Zugangs- und Autorenabläufe aus `LEARN`, `ID` und `ACCESS` mit R1-Paritätsmatrix verknüpfen und abnehmen. — **Stand 09.12.2026:** Alle 24 R1-Abläufe (LEARN-09 ist R2) mit Paritätszeilen (GM über R0-12 §1.1), Owner-Code und führenden/Dimensionstests verknüpft und grün (`docs/r1/FLOW-101-nachweis.md`); die sechs offenen Zellen aus R0-41 §4.2 sind belegt, neue Tests `tests/integration/Flow101Test.php`; dabei behoben: Versuchslimit und Sperrfrist begannen mit jeder Regelversion neu (RV-17/E-107, REV-024). Offen: „Versuchszähler zurücksetzen“ beim Veröffentlichen (FLOW-101a) und Einzelzuordnung der Katalogfälle ohne Test-Tag (FLOW-101b).
 - [x] **FLOW-102** Zusätzliche Notiz-, Aufgaben-, Vorlagen- und Builder-Abläufe nur in R2 umsetzen, sofern nicht nachweislich R1-Parität. — **Erledigt (01.12.2026):** R2-Abläufe nur in R2 umgesetzt: Notizen R2-01, Aufgaben als R1-Parität vorgezogen (R1-46, E-168), Vorlagen/Duplikat R2-03, Builder R2-04; Abgrenzung zu R1-Parität und Free-/Pro-Check in `docs/r2/R2-05-nachweis.md` (`tests/unit/R2FreeBoundaryTest.php`, `tests/integration/R2AcceptanceTest.php`).
+- [ ] **FLOW-101a** Option „Versuchszähler zurücksetzen“ beim Veröffentlichen einer neuen Prüfungsregelversion umsetzen (E-107, R0-23 RV-17/REV-024, Δ-23-2 `reset_attempts`, mit Audit); Standard „Versuche alter Versionen zählen“ ist seit FLOW-101 umgesetzt. Frage an die Inhaberin: R1 (Free) oder später, und für welche Lernenden der Reset gilt.
+- [ ] **FLOW-101b** Katalogfälle der Abläufe `ID`, `LEARN`, `ACCESS` aus R0-12 §1.1 ohne zuordenbaren Test (Liste je Ablauf in `docs/r1/FLOW-101-nachweis.md` §2, „ohne Tag“) einzeln einem Test zuordnen (Tag) oder begründet ausnehmen und R0-41 §4.1 nachziehen; Frage an die Inhaberin, ob das zur Abnahme von FLOW-101 gehört.
 
 ### R3 – WooCommerce/Voucher zuerst, danach übrige Suite
 
