@@ -16367,3 +16367,63 @@ msgid "%1$s: %2$d question"
 msgid_plural "%1$s: %2$d questions"
 msgstr[0] "%1$s: %2$d Frage"
 msgstr[1] "%1$s: %2$d Fragen"
+
+msgid "The free partial access covers %1$s lesson, and this module has only %2$s lesson. Learners without access get the whole module."
+msgid_plural "The free partial access covers %1$s lessons, and this module has only %2$s lessons. Learners without access get the whole module."
+msgstr[0] "Der kostenlose Teilumfang umfasst %1$s Lektion, und dieses Modul hat nur %2$s Lektion. Lernende ohne Zugang bekommen das ganze Modul."
+msgstr[1] "Der kostenlose Teilumfang umfasst %1$s Lektionen, und dieses Modul hat nur %2$s Lektionen. Lernende ohne Zugang bekommen das ganze Modul."
+
+msgid "The free partial access covers %1$s question, and the pool of this module has only %2$s question. Learners without access get all questions of the module."
+msgid_plural "The free partial access covers %1$s questions, and the pool of this module has only %2$s questions. Learners without access get all questions of the module."
+msgstr[0] "Der kostenlose Teilumfang umfasst %1$s Frage, und der Pool dieses Moduls hat nur %2$s Frage. Lernende ohne Zugang bekommen alle Fragen des Moduls."
+msgstr[1] "Der kostenlose Teilumfang umfasst %1$s Fragen, und der Pool dieses Moduls hat nur %2$s Fragen. Lernende ohne Zugang bekommen alle Fragen des Moduls."
+
+msgid "The course contains parts in other languages (%s). Mixed languages are allowed; check that this is intended."
+msgstr "Der Kurs enthält Teile in anderen Sprachen (%s). Gemischte Sprachen sind erlaubt; prüfe, ob das gewollt ist."
+
+msgid "The completion rule of this lesson is not possible for its type (for example \"passed\" for an unscored quiz). Choose another completion rule in the lesson editor."
+msgstr "Die Abschlussregel dieser Lektion ist für ihren Typ nicht möglich (zum Beispiel „bestanden“ bei einem unbewerteten Quiz). Wähle im Lektionseditor eine andere Abschlussregel."
+
+msgid "A value of the completion rule of this lesson is out of range. A share must be above 0 and at most 100 %, a minimum time cannot be negative."
+msgstr "Ein Wert der Abschlussregel dieser Lektion liegt außerhalb des Bereichs. Ein Anteil muss über 0 und höchstens 100 % sein, eine Mindestzeit darf nicht negativ sein."
+
+msgid "The video player reports the playback position itself. It is no reliable proof that the video was watched."
+msgstr "Die Abspielposition meldet der Player selbst. Sie ist kein sicherer Nachweis, dass das Video angesehen wurde."
+
+msgid "An unscored quiz cannot count as evidence. Switch scoring on or switch evidence off."
+msgstr "Ein unbewertetes Quiz kann kein Nachweis sein. Schalte die Bewertung ein oder den Nachweis aus."
+
+msgid "The file of this lesson is missing. Upload it again."
+msgstr "Die Datei dieser Lektion fehlt. Lade sie erneut hoch."
+
+msgid "This assignment has no task description yet or no way to submit. Write the task and choose text, file or both."
+msgstr "Diese Aufgabe hat noch keine Aufgabenstellung oder keine Abgabeart. Beschreibe die Aufgabe und wähle Text, Datei oder beides."
+
+msgid "The grading of this assignment is not set up: the maximum points must be a whole number of at least 1."
+msgstr "Die Bewertung dieser Aufgabe ist nicht eingestellt: Die Höchstpunktzahl muss eine ganze Zahl von mindestens 1 sein."
+
+msgid "The grading of this assignment is not set up: the points to pass are higher than the maximum points."
+msgstr "Die Bewertung dieser Aufgabe ist nicht eingestellt: Die Punkte zum Bestehen liegen über der Höchstpunktzahl."
+
+msgid "This assignment is completed when passed, but has no points to pass. Set the points to pass or complete it when graded."
+msgstr "Diese Aufgabe gilt mit dem Bestehen als abgeschlossen, hat aber keine Punkte zum Bestehen. Lege die Punkte zum Bestehen fest oder schließe sie mit der Bewertung ab."
+
+msgid "The submission of this assignment is not set up: these file types are not allowed on this site: %s. Remove them."
+msgstr "Die Abgabe dieser Aufgabe ist nicht eingestellt: Diese Dateitypen sind auf dieser Website nicht erlaubt: %s. Entferne sie."
+
+msgid "The submission of this assignment is not set up: no file type is allowed, so learners cannot upload a file."
+msgstr "Die Abgabe dieser Aufgabe ist nicht eingestellt: Kein Dateityp ist erlaubt, Lernende können also keine Datei hochladen."
+
+msgid "The submission of this assignment is not set up: the maximum file size is above the limit of this site (%s)."
+msgstr "Die Abgabe dieser Aufgabe ist nicht eingestellt: Die höchste Dateigröße liegt über dem Limit dieser Website (%s)."
+
+msgid "Nobody is entered as trainer for this course. Submissions are then graded only by course managers."
+msgstr "Für diesen Kurs ist niemand als Trainer eingetragen. Abgaben bewerten dann nur Kursmanager."
+
+msgid "The type of a published lesson cannot be changed. Create a new lesson and archive the old one."
+msgstr "Der Typ einer veröffentlichten Lektion kann nicht geändert werden. Lege eine neue Lektion an und archiviere die alte."
+
+msgid "%s learner has started or completed this removed lesson. The completion stays; open progress is dropped."
+msgid_plural "%s learners have started or completed this removed lesson. Completions stay; open progress is dropped."
+msgstr[0] "%s Person hat diese entfernte Lektion begonnen oder abgeschlossen. Der Abschluss bleibt erhalten, offener Fortschritt entfällt."
+msgstr[1] "%s Lernende haben diese entfernte Lektion begonnen oder abgeschlossen. Abschlüsse bleiben erhalten, offener Fortschritt entfällt."

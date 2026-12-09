@@ -100,7 +100,9 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-003 | Blocker | Kurs ohne Module | Modul hinzufügen |
 | VAL-004 | Warnung | keine Pflicht-Activity, Kurs nie abschließbar | Pflicht setzen oder bestätigen |
 | VAL-006 | Hinweis | keine Kursbeschreibung | Beschreibung ergänzen |
+| VAL-007 | Hinweis | kostenloser Teilumfang umfasst schon alle Lektionen bzw. alle Poolfragen eines Moduls | Teilumfang verkleinern oder bestätigen |
 | VAL-008 | Hinweis | nichts geändert seit der letzten Revision | – |
+| VAL-012 | Warnung | Module, Lektionen oder Poolfragen sind mit einer anderen Sprache als der Kurssprache gekennzeichnet (gemischte Sprachen sind erlaubt) | prüfen und bestätigen |
 | VAL-013 | Blocker | Kurs wird nur mit einer Prüfung abgeschlossen, aber kein Pflichtmodul enthält eine Prüfung | Prüfungslektion in ein Pflichtmodul aufnehmen oder Abschlussregel ändern |
 | VAL-020 | Blocker | Modul ohne Lektionen **und** ohne Fragen | Inhalt ergänzen oder Modul entfernen |
 | VAL-021 | Blocker | Modul ohne Titel | Titel eintragen |
@@ -109,8 +111,17 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-025 | Blocker | Activity-Einstellungen ungültig | Einstellungen korrigieren |
 | VAL-026 | Blocker | Lektion ohne Inhalt | Text schreiben |
 | VAL-027 | Blocker / Hinweis | Video ohne Quelle / Video ist Platzhalter | Video ergänzen |
+| VAL-028 | Blocker | Datei einer Datei-Lektion fehlt (Medium unbekannt, inaktiv oder nicht mehr im Speicher) | Datei neu hochladen |
 | VAL-029 | Blocker | Quiz ohne Fragen bzw. Modulpool ohne auslieferbare Fragen (`source: module_pool`; Hinweis, wenn der Pool kleiner als `count` ist) | Fragen zuordnen bzw. Fragen in den Modulpool aufnehmen |
+| VAL-030 | Blocker | Abschlussregel passt nicht zum Typ (z. B. „bestanden“ bei unbewertetem Quiz) oder Wert außerhalb des Bereichs | andere Abschlussregel wählen |
+| VAL-031 | Hinweis | Video wird über die Abspielposition abgeschlossen; der Player meldet sie selbst, kein sicherer Nachweis | – |
+| VAL-032 | Blocker | unbewertetes Quiz als Nachweis markiert | Bewertung einschalten oder Nachweis aus |
 | VAL-033 | Hinweis | zwei Lektionen eines Moduls mit gleichem Titel | umbenennen |
+| VAL-034 | Blocker | Typ einer veröffentlichten Lektion geändert | neue Lektion anlegen, alte archivieren |
+| VAL-035 | Warnung | Lektion eines Pflichtmoduls entfällt, obwohl Lernende Fortschritt darauf haben (Abschlüsse bleiben, offener Fortschritt entfällt) | prüfen und bestätigen |
+| VAL-037 | Blocker | Aufgabe ohne Aufgabenstellung oder ohne Abgabeart | Aufgabe beschreiben, Text/Datei wählen |
+| VAL-038 | Blocker | Aufgabe: Höchstpunkte < 1, Bestehenspunkte über den Höchstpunkten, Abschluss „bestanden“ ohne Bestehenspunkte, Dateitypen außerhalb der Website-Liste, kein Dateityp übrig oder Dateigröße über dem Website-Limit | Bewertung bzw. Dateiregeln korrigieren |
+| VAL-039 | Hinweis | Kurs mit Aufgabe, aber ohne Trainer im Kursteam; Abgaben bewerten dann nur Kursmanager | Trainer eintragen |
 | VAL-040…045, 053…056, 063, 066…068 | Blocker | Frage unvollständig oder widersprüchlich (typabhängig) | Frage korrigieren |
 | VAL-047 | Blocker | gleiche Optionstexte, eine richtig, eine falsch | Optionen korrigieren |
 | VAL-048 | Warnung | gleiche Optionstexte | prüfen |
@@ -144,7 +155,9 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 
 Jeder Befund im Kasten *Publish revision* hat einen Link zum betroffenen Objekt („Edit …“, bei Rechtebefunden „Check rights“). Korrekturvorschläge mit Vorschau gibt es nicht.
 
-**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), Zertifikatsregeln (VAL-130…137), Barrierefreiheit VAL-143/145 und Aufgabenregeln (VAL-037…039). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
+**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), Zertifikatsregeln (VAL-130…137), Barrierefreiheit VAL-143/145. Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
+
+Aus den Kurs- und Strukturregeln fehlen noch VAL-005 (Katalog bei rein manuellem Zugang), VAL-009 (gleichzeitige Bearbeitung), VAL-010 (Reaktivierung mit Begründung), VAL-011 (Lernziele), VAL-022 (Pflichtmodul nur mit optionalen Lektionen) und VAL-036 (erneuter Abschluss); Gründe in `docs/r1/FU-PB-01-kurs-struktur.md`.
 
 ## 7. Veröffentlichen und Revisionen
 

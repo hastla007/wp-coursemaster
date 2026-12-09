@@ -181,6 +181,8 @@ final class CourseValidator {
 		if ( null !== $post && '' === trim( wp_strip_all_tags( $post->post_excerpt . $post->post_content ) ) ) {
 			$this->add( 'VAL-006', 'notice', 'course', $course_id, $title, 'cc.val.course.description', array(), __( 'The course has no description. A short description helps learners.', 'course-captain' ), 'post_content' );
 		}
+		$this->trial_scope( $course_id );
+		$this->mixed_languages( $course_id, $language );
 	}
 
 	/**
@@ -194,6 +196,7 @@ final class CourseValidator {
 		$registry  = ActivityRegistry::instance();
 		$required  = 0;
 		$exams     = 0;
+		$tasks     = 0;
 		foreach ( $structure->modules( $course_id ) as $link ) {
 			$module = get_post( $link['module_id'] );
 			if ( ! $module instanceof \WP_Post ) {
@@ -236,6 +239,8 @@ final class CourseValidator {
 				if ( array() !== $errors ) {
 					$this->add( 'VAL-025', 'blocker', 'activity', (int) $lesson->ID, $lesson->post_title, 'cc.val.activity.settings', array( 'errors' => implode( ',', $errors ) ), __( 'The activity settings of this lesson are invalid. Correct them in the lesson editor.', 'course-captain' ), 'settings' );
 				}
+				$this->activity_rules( $lesson, $type, $definition );
+				$tasks      += 'assignment' === $type ? 1 : 0;
 				$placeholder = ! empty( $definition['settings']['placeholder'] );
 				if ( 'lesson' === $type && '' === trim( wp_strip_all_tags( $lesson->post_content ) ) ) {
 					$this->add( 'VAL-026', 'blocker', 'activity', (int) $lesson->ID, $lesson->post_title, 'cc.val.lesson.empty', array(), __( 'This lesson has no content. Write the lesson text.', 'course-captain' ), 'post_content' );
@@ -292,6 +297,371 @@ final class CourseValidator {
 		$rule = EffectiveSettings::resolve( 'learning.course_completion_default', array( 'course' => EffectiveSettings::course_overrides( $course_id ) ) )['value'];
 		if ( 'required_modules_and_exam' === $rule && 0 === $exams && array() !== $structure->modules( $course_id ) ) {
 			$this->add( 'VAL-013', 'blocker', 'course', $course_id, (string) get_the_title( $course_id ), 'cc.val.course.exam_required', array(), __( 'This course is only completed with an exam, but no required module contains an exam. Add an exam lesson to a required module or change the completion rule.', 'course-captain' ) );
+		}
+		$this->assignment_staff( $course_id, $tasks );
+		$this->revision_rules( $course_id );
+	}
+
+	/**
+	 * VAL-007 (FU-PB-01): a partial-access limit (`free_limited`, E-332)
+	 * that already covers every lesson or every deliverable question of a
+	 * module frees the whole module. Limits of the course and of the module
+	 * count; the larger one wins, as in the gate.
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function trial_scope( int $course_id ): void {
+		$trial  = \CourseCaptain\Access\TrialLimits::current();
+		$course = $trial->limits( $course_id );
+		foreach ( CourseStructure::current()->modules( $course_id ) as $link ) {
+			$module = (int) $link['module_id'];
+			$own    = $trial->limits( $course_id, $module );
+			$totals = array(
+				\CourseCaptain\Access\TrialLimits::LESSONS => count( array_filter( CourseStructure::current()->lessons( $module ), static fn( \WP_Post $l ): bool => 'publish' === $l->post_status ) ),
+				\CourseCaptain\Access\TrialLimits::QUESTIONS => count( QuestionRepository::current()->pool( $module, true ) ),
+			);
+			foreach ( $totals as $kind => $total ) {
+				$limit = max( $course[ $kind ] ?? 0, $own[ $kind ] ?? 0 );
+				if ( $limit < 1 || $total < 1 || $limit < $total ) {
+					continue;
+				}
+				$this->add(
+					'VAL-007',
+					'notice',
+					'module',
+					$module,
+					(string) get_the_title( $module ),
+					'cc.val.course.trial_whole_section',
+					array(
+						'kind'  => $kind,
+						'limit' => $limit,
+						'total' => $total,
+					),
+					\CourseCaptain\Access\TrialLimits::LESSONS === $kind
+						? sprintf(
+							/* translators: 1: free lessons of the partial access, 2: lessons of the module */
+							_n( 'The free partial access covers %1$s lesson, and this module has only %2$s lesson. Learners without access get the whole module.', 'The free partial access covers %1$s lessons, and this module has only %2$s lessons. Learners without access get the whole module.', $total, 'course-captain' ),
+							number_format_i18n( $limit ),
+							number_format_i18n( $total )
+						)
+						: sprintf(
+							/* translators: 1: free questions of the partial access, 2: questions in the module pool */
+							_n( 'The free partial access covers %1$s question, and the pool of this module has only %2$s question. Learners without access get all questions of the module.', 'The free partial access covers %1$s questions, and the pool of this module has only %2$s questions. Learners without access get all questions of the module.', $total, 'course-captain' ),
+							number_format_i18n( $limit ),
+							number_format_i18n( $total )
+						),
+					'access.free_limited'
+				);
+			}
+		}
+	}
+
+	/**
+	 * VAL-012 (FU-PB-01, E-157): modules, lessons and pool questions with
+	 * their own language that differs from the course language. Only the
+	 * primary language counts (`de-AT` in a `de` course is no finding);
+	 * unmarked content is not detected (OP-22-4).
+	 *
+	 * @param int    $course_id Course.
+	 * @param string $language  Course language.
+	 * @return void
+	 */
+	private function mixed_languages( int $course_id, string $language ): void {
+		$primary = static fn( string $tag ): string => strtolower( (string) strtok( str_replace( '_', '-', trim( $tag ) ), '-' ) );
+		$course  = $primary( $language );
+		$found   = array();
+		$db      = Database::current();
+		$check   = static function ( string $tag ) use ( $primary, $course, &$found ): void {
+			if ( '' !== trim( $tag ) && '' !== $course && $primary( $tag ) !== $course ) {
+				$found[ $primary( $tag ) ] = true;
+			}
+		};
+		foreach ( CourseStructure::current()->modules( $course_id ) as $link ) {
+			$module = (int) $link['module_id'];
+			$check( (string) get_post_meta( $module, CourseStructure::LANGUAGE_META, true ) );
+			foreach ( CourseStructure::current()->lessons( $module ) as $lesson ) {
+				if ( 'publish' === $lesson->post_status ) {
+					$check( (string) get_post_meta( (int) $lesson->ID, CourseStructure::LANGUAGE_META, true ) );
+				}
+			}
+			$tags = $db->wpdb()->get_col( $db->prepare( 'SELECT DISTINCT q.language FROM `' . $db->table( 'ccap_module_question' ) . '` mq JOIN `' . $db->table( 'ccap_question' ) . "` q ON q.id = mq.question_id WHERE mq.module_id = %d AND q.status <> 'archived'", $module ) );
+			foreach ( $tags as $tag ) {
+				$check( (string) $tag );
+			}
+		}
+		if ( array() === $found ) {
+			return;
+		}
+		$languages = array_keys( $found );
+		sort( $languages );
+		$this->add(
+			'VAL-012',
+			'warning',
+			'course',
+			$course_id,
+			(string) get_the_title( $course_id ),
+			'cc.val.course.mixed_languages',
+			array( 'languages' => $languages ),
+			sprintf(
+				/* translators: %s: comma-separated language codes such as "en, fr" */
+				__( 'The course contains parts in other languages (%s). Mixed languages are allowed; check that this is intended.', 'course-captain' ),
+				implode( ', ', $languages )
+			),
+			'language'
+		);
+	}
+
+	/**
+	 * VAL-028, VAL-030…VAL-032, VAL-037, VAL-038 (FU-PB-01) for one
+	 * activity of the candidate.
+	 *
+	 * @param \WP_Post                                                                        $lesson     Lesson.
+	 * @param string                                                                          $type       Activity type.
+	 * @param array{type: string, settings: array<string, mixed>, rule: array<string, mixed>} $definition Draft definition.
+	 * @return void
+	 */
+	private function activity_rules( \WP_Post $lesson, string $type, array $definition ): void {
+		$id       = (int) $lesson->ID;
+		$title    = $lesson->post_title;
+		$settings = $definition['settings'];
+		$kind     = (string) ( $definition['rule']['type'] ?? '' );
+		$params   = is_array( $definition['rule']['params'] ?? null ) ? $definition['rule']['params'] : array();
+		$provider = ActivityRegistry::instance()->get( $type );
+		// VAL-030: rule type of another activity type, `passed` on an unscored quiz, parameters out of range.
+		$foreign = null !== $provider && '' !== $kind && ! in_array( $kind, $provider->completion_rule_types(), true );
+		$ratio   = $params['ratio'] ?? ( $params['position_ratio'] ?? null );
+		$range   = ( null !== $ratio && ( ! is_numeric( $ratio ) || (float) $ratio <= 0.0 || (float) $ratio > 1.0 ) )
+			|| ( isset( $params['min_seconds'] ) && ( ! is_numeric( $params['min_seconds'] ) || (int) $params['min_seconds'] < 0 ) );
+		if ( $foreign || ( 'quiz' === $type && 'passed' === $kind && true !== ( $settings['scored'] ?? false ) ) ) {
+			$this->add( 'VAL-030', 'blocker', 'activity', $id, $title, 'cc.val.activity.completion_rule', array( 'rule' => $kind ), __( 'The completion rule of this lesson is not possible for its type (for example "passed" for an unscored quiz). Choose another completion rule in the lesson editor.', 'course-captain' ), 'completion_rule.type' );
+		} elseif ( $range ) {
+			$this->add( 'VAL-030', 'blocker', 'activity', $id, $title, 'cc.val.activity.completion_params', array( 'rule' => $kind ), __( 'A value of the completion rule of this lesson is out of range. A share must be above 0 and at most 100 %, a minimum time cannot be negative.', 'course-captain' ), 'completion_rule.params' );
+		}
+		if ( 'video' === $type && 'position_ratio' === $kind ) {
+			$this->add( 'VAL-031', 'notice', 'activity', $id, $title, 'cc.val.video.position_ratio', array(), __( 'The video player reports the playback position itself. It is no reliable proof that the video was watched.', 'course-captain' ), 'completion_rule.type' );
+		}
+		if ( 'quiz' === $type && true === ( $settings['counts_as_evidence'] ?? false ) && true !== ( $settings['scored'] ?? false ) ) {
+			$this->add( 'VAL-032', 'blocker', 'activity', $id, $title, 'cc.val.quiz.evidence_unscored', array(), __( 'An unscored quiz cannot count as evidence. Switch scoring on or switch evidence off.', 'course-captain' ), 'settings.counts_as_evidence' );
+		}
+		if ( 'file' === $type ) {
+			$this->file_present( $lesson, (string) ( $settings['media_uid'] ?? '' ) );
+		}
+		if ( 'assignment' === $type ) {
+			$this->assignment_rules( $lesson, $settings, $kind );
+		}
+	}
+
+	/**
+	 * VAL-028 (FU-PB-01): the download of a file activity must exist, be
+	 * active and, for a library file, be present in the storage. A missing
+	 * `media_uid` is already VAL-025 (required by the schema).
+	 *
+	 * @param \WP_Post $lesson File lesson.
+	 * @param string   $uid    Media UID.
+	 * @return void
+	 */
+	private function file_present( \WP_Post $lesson, string $uid ): void {
+		if ( '' === $uid ) {
+			return;
+		}
+		$media   = ( new Relations( Database::current() ) )->media_by_uid( $uid );
+		$missing = null === $media || 'active' !== (string) $media['status'];
+		if ( ! $missing && (int) $media['attachment_id'] > 0 ) {
+			$path    = (string) get_attached_file( (int) $media['attachment_id'], true );
+			$missing = '' === $path || ! is_file( $path );
+		}
+		if ( $missing ) {
+			$this->add( 'VAL-028', 'blocker', 'activity', (int) $lesson->ID, $lesson->post_title, 'cc.val.file.missing', array(), __( 'The file of this lesson is missing. Upload it again.', 'course-captain' ), 'settings.media_uid' );
+		}
+	}
+
+	/**
+	 * VAL-037/VAL-038 (FU-PB-01, R0-08 §2.5, E-168, E-289) for an
+	 * assignment. File rules are compared with the site rules
+	 * (`learning.assignment_*`, PHP/WP upload limit): a task may only be
+	 * stricter. Without an own allowlist the site allowlist applies; it is
+	 * a finding only when no file type remains.
+	 *
+	 * @param \WP_Post             $lesson   Assignment lesson.
+	 * @param array<string, mixed> $settings Settings.
+	 * @param string               $kind     Completion rule type.
+	 * @return void
+	 */
+	private function assignment_rules( \WP_Post $lesson, array $settings, string $kind ): void {
+		$id    = (int) $lesson->ID;
+		$title = $lesson->post_title;
+		$type  = (string) ( $settings['submission_type'] ?? '' );
+		if ( '' === trim( wp_strip_all_tags( (string) ( $settings['instructions'] ?? '' ) ) ) || '' === $type ) {
+			$this->add( 'VAL-037', 'blocker', 'activity', $id, $title, 'cc.val.assignment.instructions', array(), __( 'This assignment has no task description yet or no way to submit. Write the task and choose text, file or both.', 'course-captain' ), '' === $type ? 'settings.submission_type' : 'settings.instructions' );
+		}
+		$max     = $settings['max_points'] ?? null;
+		$passing = $settings['passing_points'] ?? null;
+		if ( ! is_int( $max ) || $max < 1 ) {
+			$this->add( 'VAL-038', 'blocker', 'activity', $id, $title, 'cc.val.assignment.max_points', array(), __( 'The grading of this assignment is not set up: the maximum points must be a whole number of at least 1.', 'course-captain' ), 'settings.max_points' );
+		} elseif ( null !== $passing && ( ! is_int( $passing ) || $passing > $max ) ) {
+			$this->add(
+				'VAL-038',
+				'blocker',
+				'activity',
+				$id,
+				$title,
+				'cc.val.assignment.passing_points',
+				array(
+					'max_points'     => $max,
+					'passing_points' => $passing,
+				),
+				__( 'The grading of this assignment is not set up: the points to pass are higher than the maximum points.', 'course-captain' ),
+				'settings.passing_points'
+			);
+		}
+		if ( 'passed' === $kind && null === $passing ) {
+			$this->add( 'VAL-038', 'blocker', 'activity', $id, $title, 'cc.val.assignment.passing_missing', array(), __( 'This assignment is completed when passed, but has no points to pass. Set the points to pass or complete it when graded.', 'course-captain' ), 'settings.passing_points' );
+		}
+		if ( ! in_array( $type, array( 'file', 'text_and_file' ), true ) ) {
+			return;
+		}
+		$own  = is_array( $settings['file_rules'] ?? null ) ? $settings['file_rules'] : array();
+		$site = \CourseCaptain\Assignment\AssignmentFiles::rules( array() );
+		if ( is_array( $own['allowlist'] ?? null ) ) {
+			$foreign = array_values( array_diff( array_map( 'strval', $own['allowlist'] ), $site['allowlist'] ) );
+			if ( array() !== $foreign ) {
+				$this->add(
+					'VAL-038',
+					'blocker',
+					'activity',
+					$id,
+					$title,
+					'cc.val.assignment.file_types',
+					array( 'types' => $foreign ),
+					sprintf(
+						/* translators: %s: comma-separated file types such as "svg, html" */
+						__( 'The submission of this assignment is not set up: these file types are not allowed on this site: %s. Remove them.', 'course-captain' ),
+						implode( ', ', $foreign )
+					),
+					'settings.file_rules.allowlist'
+				);
+			}
+		}
+		if ( array() === \CourseCaptain\Assignment\AssignmentFiles::rules( $settings )['allowlist'] ) {
+			$this->add( 'VAL-038', 'blocker', 'activity', $id, $title, 'cc.val.assignment.no_file_types', array(), __( 'The submission of this assignment is not set up: no file type is allowed, so learners cannot upload a file.', 'course-captain' ), 'settings.file_rules.allowlist' );
+		}
+		if ( isset( $own['max_bytes'] ) && (int) $own['max_bytes'] > $site['max_bytes'] ) {
+			$this->add(
+				'VAL-038',
+				'blocker',
+				'activity',
+				$id,
+				$title,
+				'cc.val.assignment.max_bytes',
+				array(
+					'limit'     => $site['max_bytes'],
+					'max_bytes' => (int) $own['max_bytes'],
+				),
+				sprintf(
+					/* translators: %s: file size such as "20 MB" */
+					__( 'The submission of this assignment is not set up: the maximum file size is above the limit of this site (%s).', 'course-captain' ),
+					size_format( $site['max_bytes'] )
+				),
+				'settings.file_rules.max_bytes'
+			);
+		}
+	}
+
+	/**
+	 * VAL-039 (FU-PB-01, E-288): a course with an assignment and no trainer
+	 * in the course team; submissions are then graded only by course
+	 * managers.
+	 *
+	 * @param int $course_id Course.
+	 * @param int $tasks     Assignments in the candidate.
+	 * @return void
+	 */
+	private function assignment_staff( int $course_id, int $tasks ): void {
+		if ( $tasks < 1 ) {
+			return;
+		}
+		$db = Database::current();
+		if ( null !== $db->scalar( $db->prepare( 'SELECT 1 FROM `' . $db->table( 'ccap_course_staff' ) . "` WHERE course_id = %d AND role = 'trainer' LIMIT 1", $course_id ) ) ) {
+			return;
+		}
+		$this->add( 'VAL-039', 'notice', 'course', $course_id, (string) get_the_title( $course_id ), 'cc.val.assignment.no_trainer', array(), __( 'Nobody is entered as trainer for this course. Submissions are then graded only by course managers.', 'course-captain' ), 'staff' );
+	}
+
+	/**
+	 * VAL-034/VAL-035 (FU-PB-01, R0-08 §2.3, R0-23 RV-07) against the
+	 * published revision: a lesson whose activity type changed, and a lesson
+	 * of a required module that the candidate drops although learners have
+	 * progress on it.
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function revision_rules( int $course_id ): void {
+		$json = CoursePublisher::current()->current_structure( $course_id );
+		$live = null === $json ? null : json_decode( $json, true );
+		if ( ! is_array( $live ) ) {
+			return;
+		}
+		$candidate = array();
+		$structure = CourseStructure::current();
+		foreach ( $structure->modules( $course_id ) as $link ) {
+			$module = get_post( $link['module_id'] );
+			if ( ! $module instanceof \WP_Post || 'publish' !== $module->post_status ) {
+				continue;
+			}
+			foreach ( $structure->lessons( $link['module_id'] ) as $lesson ) {
+				if ( 'publish' === $lesson->post_status ) {
+					$candidate[ (int) $lesson->ID ] = ActivityService::definition( (int) $lesson->ID )['type'];
+				}
+			}
+		}
+		$db = Database::current();
+		foreach ( (array) ( $live['modules'] ?? array() ) as $module ) {
+			foreach ( (array) ( $module['lessons'] ?? array() ) as $lesson ) {
+				$id   = (int) ( $lesson['lesson_id'] ?? 0 );
+				$type = (string) ( $lesson['activity_type'] ?? '' );
+				if ( isset( $candidate[ $id ] ) ) {
+					if ( '' !== $type && '' !== $candidate[ $id ] && $type !== $candidate[ $id ] ) {
+						$this->add(
+							'VAL-034',
+							'blocker',
+							'activity',
+							$id,
+							(string) get_the_title( $id ),
+							'cc.val.activity.type_changed',
+							array(
+								'from' => $type,
+								'to'   => $candidate[ $id ],
+							),
+							__( 'The type of a published lesson cannot be changed. Create a new lesson and archive the old one.', 'course-captain' ),
+							'activity_type'
+						);
+					}
+					continue;
+				}
+				if ( empty( $module['required'] ) ) {
+					continue;
+				}
+				$learners = (int) $db->scalar( $db->prepare( 'SELECT COUNT(DISTINCT user_id) FROM `' . $db->table( 'ccap_activity_progress' ) . '` WHERE activity_id = %d AND course_id = %d', $id, $course_id ) );
+				if ( $learners < 1 ) {
+					continue;
+				}
+				$this->add(
+					'VAL-035',
+					'warning',
+					'activity',
+					$id,
+					(string) get_the_title( $id ),
+					'cc.val.activity.removed_with_progress',
+					array( 'learners' => $learners ),
+					sprintf(
+						/* translators: %s: number of learners */
+						_n( '%s learner has started or completed this removed lesson. The completion stays; open progress is dropped.', '%s learners have started or completed this removed lesson. Completions stay; open progress is dropped.', $learners, 'course-captain' ),
+						number_format_i18n( $learners )
+					)
+				);
+			}
 		}
 	}
 
