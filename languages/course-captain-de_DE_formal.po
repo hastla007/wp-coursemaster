@@ -16530,3 +16530,41 @@ msgid "Option %s has no text. Learners, also with a screen reader, cannot tell w
 msgid_plural "Options %s have no text. Learners, also with a screen reader, cannot tell what they mean. Enter a text for each option."
 msgstr[0] "Option %s hat keinen Text. Lernende, auch mit Screenreader, erkennen nicht, was sie bedeutet. Tragen Sie einen Text für die Option ein."
 msgstr[1] "Die Optionen %s haben keinen Text. Lernende, auch mit Screenreader, erkennen nicht, was sie bedeuten. Tragen Sie für jede Option einen Text ein."
+
+msgid "The licence for \"%1$s\" ends on %2$s."
+msgstr "Die Lizenz für „%1$s“ endet am %2$s."
+
+msgid "The file \"%s\" is missing or damaged. Upload it again."
+msgstr "Die Datei „%s“ fehlt oder ist beschädigt. Laden Sie sie neu hoch."
+
+msgid "\"%1$s\" has a file type that is not allowed (%2$s). Remove the file or upload it in an allowed format."
+msgstr "„%1$s“ hat einen nicht erlaubten Dateityp (%2$s). Entfernen Sie die Datei oder laden Sie sie in einem erlaubten Format hoch."
+
+msgid "\"%s\" can be opened publicly, although it belongs to protected course content. Store it as protected."
+msgstr "„%s“ ist öffentlich abrufbar, obwohl es zu geschützten Kursinhalten gehört. Speichern Sie es geschützt."
+
+msgid "%s does not report the playback position. Learners can only confirm the lesson. Use completion by confirmation."
+msgstr "%s meldet keine Abspielposition. Lernende können die Lektion nur bestätigen. Nutzen Sie den Abschluss per Bestätigung."
+
+msgid "Without an own preview image the placeholder shows a neutral graphic."
+msgstr "Ohne eigenes Vorschaubild zeigt der Platzhalter eine neutrale Grafik."
+
+msgid "%s is loaded without consent when learners open the lesson. Name the service in your privacy policy."
+msgstr "%s wird beim Öffnen der Lektion ohne Einwilligung geladen. Nennen Sie den Dienst in Ihrer Datenschutzerklärung."
+
+msgid "No consent tool is connected. Learners load external media one by one with a click."
+msgstr "Es ist kein Einwilligungs-Tool verbunden. Lernende laden externe Medien einzeln per Klick."
+
+msgid "\"%1$s\" can never be reached because the exam \"%2$s\" cannot be passed. Correct the exam first."
+msgstr "„%1$s“ ist nie erreichbar, weil die Prüfung „%2$s“ nicht bestanden werden kann. Korrigieren Sie zuerst die Prüfung."
+
+msgid "\"%1$s\" is visible from day %2$s, but can only be worked on after \"%3$s\" (from day %4$s)."
+msgstr "„%1$s“ ist ab Tag %2$s sichtbar, aber erst nach „%3$s“ (ab Tag %4$s) bearbeitbar."
+
+msgid "The exam \"%1$s\" can only be started from day %2$s, because \"%3$s\" is locked until then."
+msgstr "Die Prüfung „%1$s“ ist erst ab Tag %2$s startbar, weil „%3$s“ bis dahin gesperrt ist."
+
+msgid "The unlock chain is very long (%s step). Check whether all prerequisites are needed."
+msgid_plural "The unlock chain is very long (%s steps). Check whether all prerequisites are needed."
+msgstr[0] "Die Freischaltkette ist sehr lang (%s Schritt). Prüfen Sie, ob alle Voraussetzungen nötig sind."
+msgstr[1] "Die Freischaltkette ist sehr lang (%s Schritte). Prüfen Sie, ob alle Voraussetzungen nötig sind."

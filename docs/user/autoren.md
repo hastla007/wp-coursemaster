@@ -163,8 +163,19 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 | VAL-103 | Hinweis | Rechte eines eigenen Materials nicht dokumentiert | Rechte eintragen |
 | VAL-104 | Warnung | Material noch in der Rechteprüfung | Prüfung abschließen |
 | VAL-105 | Warnung | Lizenz verlangt eine Namensnennung, die fehlt | Namensnennung ergänzen |
+| VAL-106 | Hinweis | Lizenz eines fremden Mediums endet in höchstens 30 Tagen | Lizenz verlängern oder Medium ersetzen |
+| VAL-107 | Blocker | Datei eines Mediums fehlt oder Größe/SHA-256 stimmen nicht | Datei neu hochladen |
+| VAL-108 | Blocker | Dateityp nicht erlaubt oder Endung passt nicht zum MIME-Typ | Medium entfernen oder in erlaubtem Format hochladen |
+| VAL-109 | Warnung | Medium einer Lektion, eines Moduls oder einer Frage liegt öffentlich statt geschützt | geschützt speichern |
+| VAL-112 | Hinweis | externes Video: im Standard „immer laden“ wird der Dienst ohne Einwilligung geladen (Hinweis je Dienst); bei „Klick zum Laden“ ohne Einwilligungs-Tool laden Lernende jedes Medium per Klick | Dienst in der Datenschutzerklärung nennen bzw. Consent-Tool verbinden |
+| VAL-113 | Warnung | Abschluss nach Abspielposition bei einem eingebetteten Dienst (YouTube/Vimeo) ohne Player-Schnittstelle | Abschluss per Bestätigung |
+| VAL-114 | Hinweis | „Klick zum Laden“: externes Video ohne eigenes Vorschaubild (Rolle `poster`) | Vorschaubild ergänzen |
 | VAL-120 | Blocker | Voraussetzungen bilden einen Zyklus | Zyklus auflösen |
 | VAL-121 / 127 | Blocker | Voraussetzung zeigt auf fehlende Activity / auf Objekt außerhalb des Kurses | Verweis korrigieren |
+| VAL-122 | Blocker | Voraussetzung „Prüfung bestanden“ auf eine Prüfung, die nicht bestanden werden kann (Blocker an der Regel, Pool zu klein, nur verkürzt) | Prüfung korrigieren |
+| VAL-125 | Hinweis | Modul wird per Drip früher sichtbar als ein Modul, das es voraussetzt | Drip-Tage angleichen |
+| VAL-126 | Hinweis | Prüfung ist frei, ein Blueprint-Modul aber per Drip länger gesperrt | Drip-Tage angleichen |
+| VAL-128 | Warnung | Freischaltkette länger als 50 Schritte oder mehr als 500 Voraussetzungen | Voraussetzungen prüfen |
 | VAL-131 | Blocker | Zertifikate werden automatisch ausgestellt (`certificates.auto_issue`), aber eine Nachweisprüfung kann nur verkürzt oder gar nicht laufen | Prüfung korrigieren (Pool, Blueprint, Bestehensregel) |
 | VAL-132 | Blocker | automatische Zertifikate, aber keine Pflicht-Activity: das Zertifikat käme ohne jede Leistung | Pflichtmodul mit Inhalt anlegen |
 | VAL-133 | Warnung | automatische Zertifikate, aber im Pflichtpfad keine bewertete Activity (Quiz, Prüfung, Aufgabe) | bewertete Activity aufnehmen oder bestätigen |
@@ -180,9 +191,7 @@ Die Prüfung allein, ohne zu veröffentlichen: `GET /courses/{id}/validation`.
 
 Jeder Befund im Kasten *Publish revision* hat einen Link zum betroffenen Objekt („Edit …“, bei Rechtebefunden „Check rights“). Korrekturvorschläge mit Vorschau gibt es nicht.
 
-**Nicht umgesetzt** sind weitere Regeln aus R0-22, u. a. Medien und Fremdinhalte (VAL-106…114, etwa „Fremdvideo ohne Einwilligung“ VAL-112), Drip und Erreichbarkeit (VAL-122…126, 128), die Zertifikatsregel VAL-130 (der Kurs speichert keine eigene Nachweisart, siehe `docs/r1/FU-PB-01-zertifikat-a11y.md`). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. Die offene Aufgabe steht in der TODO (FU-PB-01).
-
-Aus den Kurs- und Strukturregeln fehlen noch VAL-005 (Katalog bei rein manuellem Zugang), VAL-009 (gleichzeitige Bearbeitung), VAL-010 (Reaktivierung mit Begründung), VAL-011 (Lernziele), VAL-022 (Pflichtmodul nur mit optionalen Lektionen) und VAL-036 (erneuter Abschluss); Gründe in `docs/r1/FU-PB-01-kurs-struktur.md`.
+**Nicht umgesetzt** (zurückgestellt, Gründe und Fragen in den Nachweisen `docs/r1/FU-PB-01-*.md`) sind aus R0-22 noch: VAL-005 (Katalog bei rein manuellem Zugang), VAL-009 (gleichzeitige Bearbeitung), VAL-010 (Reaktivierung mit Begründung), VAL-011 (Lernziele), VAL-022 (Pflichtmodul nur mit optionalen Lektionen), VAL-036 (erneuter Abschluss); VAL-050/051 (Optionsrollen, feste Positionen), VAL-060 (Erklärungen), VAL-062 (entfernte HTML-Inhalte); VAL-076 (leere Teile), VAL-081 (Teilzeiten), VAL-093/094 (Gültigkeit der Prüfungsregel), VAL-097 (externe Medien in Fragen), VAL-098 (Zugangsdauer); VAL-110/111 (Anbieter-Registry externer Medien), VAL-123/124 (gesperrte Voraussetzungen, Drip gegen Zugangsdauer); VAL-130 (der Kurs speichert keine eigene Nachweisart). Ein Kurs, der gegen diese Regeln verstößt, wird ohne Blocker oder Warnung veröffentlicht. VAL-019, 119, 129 und 139 sind im Katalog nicht belegt.
 
 ## 7. Veröffentlichen und Revisionen
 
