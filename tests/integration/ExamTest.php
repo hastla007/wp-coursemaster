@@ -1183,4 +1183,100 @@ final class ExamTest extends SchemaTestCase {
 		self::assertSame( 'evaluated', $view['status'] );
 		$sessions->set_now( null );
 	}
+
+	/**
+	 * Question ids of an attempt in position order.
+	 *
+	 * @param int $session Session.
+	 * @return list<int>
+	 */
+	private static function drawn( int $session ): array {
+		$db = Database::current();
+		return array_map( 'intval', $db->wpdb()->get_col( $db->prepare( 'SELECT question_id FROM `' . $db->table( 'ccap_exam_session_question' ) . '` WHERE session_id = %d ORDER BY position', $session ) ) );
+	}
+
+	/**
+	 * Published rule over both modules with the given section sizes (A1 first).
+	 *
+	 * @param int $first  Questions from A1.
+	 * @param int $second Questions from A2.
+	 * @return int
+	 */
+	private function sized_rule( int $first, int $second ): int {
+		$rules = ExamRules::current();
+		$admin = Actor::user( $this->admin );
+		$rule  = $rules->create(
+			$admin,
+			$this->course,
+			'o' . wp_generate_password( 4, false ),
+			array(
+				'min_ratio' => array(
+					'num' => 1,
+					'den' => 2,
+				),
+			)
+		);
+		$rules->set_blueprint( $admin, $rule, $this->modules[0], $first );
+		$rules->set_blueprint( $admin, $rule, $this->modules[1], $second );
+		$rules->publish( $admin, $rule );
+		return $rule;
+	}
+
+	/**
+	 * FU-PB-05 (R0-08 §3.4, ES:237-252): a question in the pools of two
+	 * blueprint sections is drawn at most once per attempt. The later section
+	 * draws from its shuffled pool without the questions already drawn; the
+	 * seeded order of everything else stays as before.
+	 *
+	 * @group FU-PB-05
+	 */
+	public function test_FU_PB_05_overlapping_pools_draw_each_question_once(): void {
+		$admin = Actor::user( $this->admin );
+		foreach ( $this->pool[ $this->modules[0] ] as $question ) {
+			QuestionRepository::current()->add_to_pool( $admin, $this->modules[1], $question );
+		}
+		// A2 now holds 6 + 4 = 10 questions; 2 go to A1 first, so 8 remain for A2.
+		$session = $this->start( $this->sized_rule( 2, 8 ) );
+		$drawn   = self::drawn( $session );
+		self::assertCount( 10, $drawn );
+		self::assertSame( $drawn, array_values( array_unique( $drawn ) ), 'no question twice in one attempt' );
+		$snapshot = json_decode( (string) self::row( $session )['snapshot'], true );
+		self::assertFalse( $snapshot['reduced'], 'the remaining pool is large enough' );
+		self::assertTrue( $snapshot['evidence_eligible'] );
+
+		// Reproducible: the seeded shuffle per section is unchanged; the later section only skips the questions drawn before.
+		$repo       = QuestionRepository::current();
+		$randomizer = new Randomizer( '20300115' );
+		$first      = array_slice( $randomizer->shuffle( array_keys( $repo->pool_revisions( $this->modules[0], true ) ), 'pool:' . $this->modules[0] ), 0, 2 );
+		$second     = array_values( array_diff( $randomizer->shuffle( array_keys( $repo->pool_revisions( $this->modules[1], true ) ), 'pool:' . $this->modules[1] ), $first ) );
+		self::assertSame( array_merge( $first, array_slice( $second, 0, 8 ) ), $drawn );
+		self::assertSame( $drawn, self::drawn( $this->start( $this->sized_rule( 2, 8 ) ) ), 'resume keeps the attempt' );
+	}
+
+	/**
+	 * FU-PB-05 (R0-08 §4.1 "Verkürzt", ES:243-246): when the overlap leaves a
+	 * section too few questions, the attempt runs reduced as practice (never
+	 * evidence) with the questions that remain, still without duplicates.
+	 *
+	 * @group FU-PB-05
+	 */
+	public function test_FU_PB_05_overlap_too_small_runs_reduced(): void {
+		$admin = Actor::user( $this->admin );
+		foreach ( $this->pool[ $this->modules[0] ] as $question ) {
+			QuestionRepository::current()->add_to_pool( $admin, $this->modules[1], $question );
+		}
+		// A2 pool has 10 questions, but 4 are drawn for A1 already: 6 remain for 9 places.
+		$session = $this->start( $this->sized_rule( 4, 9 ) );
+		$drawn   = self::drawn( $session );
+		self::assertCount( 10, $drawn );
+		self::assertSame( $drawn, array_values( array_unique( $drawn ) ), 'no question twice in one attempt' );
+		$own  = $this->pool[ $this->modules[1] ];
+		$rest = array_slice( $drawn, 4 );
+		sort( $own );
+		sort( $rest );
+		self::assertSame( $own, $rest, 'A2 draws exactly its own six questions' );
+		$snapshot = json_decode( (string) self::row( $session )['snapshot'], true );
+		self::assertTrue( $snapshot['reduced'] );
+		self::assertFalse( $snapshot['evidence_eligible'] );
+	}
 }

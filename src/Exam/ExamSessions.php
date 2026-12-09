@@ -597,7 +597,11 @@ final class ExamSessions {
 			$revisions += $current;
 			$pool       = $randomizer->shuffle( array_keys( $current ), 'pool:' . $module );
 			$count      = (int) $blueprint['question_count'];
-			$picked     = array_slice( $pool, 0, $count );
+			// FU-PB-05 (R0-08 §3.4, ES:237-252): no question twice in one attempt. A question an earlier section already drew is
+			// dropped from this pool after shuffling, so non-overlapping pools draw exactly as before; a pool that gets too small runs reduced.
+			$taken  = array_column( $questions, 'question_id' );
+			$pool   = array_values( array_filter( $pool, static fn( $question ): bool => ! in_array( (int) $question, $taken, true ) ) );
+			$picked = array_slice( $pool, 0, $count );
 			if ( count( $picked ) < $count ) {
 				$reduced = true;
 			}
