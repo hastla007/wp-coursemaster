@@ -93,7 +93,7 @@ Fehlt die stündliche Planung, wird sie bei der nächsten Admin- oder Cron-Anfra
 | Course Captain compatibility | Namenskollision mit einem anderen Plugin, Datenbank-Query-Cache, Elementor-Element-Caching | einfache Permalinks, fehlendes `intl`, `DISABLE_WP_CRON` ohne System-Cron, übersetzbare Inhaltstypen in Polylang u. a. | Hinweis der Prüfung folgen |
 | Course Captain website hardening | – | Härtung per Konstante abgeschaltet oder Anmeldelimit aus | RB-SUP-8 |
 | Course Captain operating metrics | – | Betriebskennzahl über ihrer Schwelle | Systemstatus bzw. `wp course-captain metrics` |
-| Course Captain connectors | – | ein freigegebener Connector ist gestört | Bereich *Integrationen* im Systemstatus |
+| Course Captain connectors | – | ein freigegebener Connector ist gestört | Bereich *Integrationen* im Systemstatus ([integrationen.md](integrationen.md)) |
 
 **Systemstatus** (Course Captain › System status, lesen mit `ccap_view_system_status`, Aktionen nur mit `ccap_run_maintenance`) zeigt die Prüfungen H-01…H-34 (u. a. H-02/H-03 Migration, H-25 Ausgangsmodus, H-26 Haltemodus und zurückgehaltene Mails, H-27/H-28 Outbox, H-29 hängende Zugänge, H-29a Zugänge aus Quellen, die nicht mehr liefern, H-30 defekte Prüfungsversuche, H-31 hängende Importe, H-33 `COURSE_CAPTAIN_SECRET_KEY`) und die Kompatibilitätsprüfungen. Bereiche: *Status*, *Hintergrundaufgaben*, *Integrationen*, *Diagnose*. Reparaturaktionen: Migration erneut versuchen, Ablage neu prüfen, Dead Letter erneut zustellen oder verwerfen, zurückgehaltene Mails freigeben oder verwerfen, Cache leeren, Connector freigeben/abschalten/testen. Jede Aktion steht im Audit log. Dieselben Daten liefert `wp course-captain status` (Exit-Code 1 bei Fehler).
 

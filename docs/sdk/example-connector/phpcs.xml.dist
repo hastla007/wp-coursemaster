@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="Acme Course Connector">
+	<description>WordPress Coding Standards for the SDK example (own prefix and text domain).</description>
+
+	<file>.</file>
+
+	<arg name="extensions" value="php"/>
+	<arg value="sp"/>
+
+	<config name="minimum_wp_version" value="7.0"/>
+	<config name="testVersion" value="8.5-"/>
+
+	<rule ref="WordPress">
+		<exclude name="WordPress.Files.FileName"/>
+	</rule>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="acme-course-connector"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="acme_course_connector"/>
+				<element value="AcmeCourseConnector"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
