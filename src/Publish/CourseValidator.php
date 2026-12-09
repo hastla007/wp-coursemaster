@@ -81,7 +81,7 @@ final class CourseValidator {
 		$post = get_post( $course_id );
 		$uid  = $post instanceof \WP_Post ? ( new ObjectIdentity( $db ) )->ensure( $post ) : '';
 		$hash = '';
-		foreach ( array( 'course', 'structure', 'questions', 'exams', 'prerequisites', 'media', 'rights' ) as $group ) {
+		foreach ( array( 'course', 'structure', 'questions', 'exams', 'prerequisites', 'media', 'rights', 'certificates', 'accessibility' ) as $group ) {
 			try {
 				switch ( $group ) {
 					case 'course':
@@ -104,6 +104,13 @@ final class CourseValidator {
 						break;
 					case 'rights':
 						$self->rights( $course_id );
+						break;
+					case 'certificates':
+						$self->certificates( $course_id );
+						break;
+					case 'accessibility':
+						$self->subtitle_files( $course_id );
+						$self->option_texts( $course_id );
 						break;
 				}
 			} catch ( \Throwable $e ) {
@@ -822,6 +829,276 @@ final class CourseValidator {
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * FU-PB-01 "Zertifikat und Nachweis" (R0-22 §1.4, VAL-131…VAL-137).
+	 *
+	 * The plugin has no separate certificate rule per course: with the
+	 * certificates module on and `certificates.auto_issue` effective for the
+	 * draft (course override, class E), every eligible evidence of the
+	 * course is certified, a passed evidence exam (`exam_session`) as well as
+	 * the course completion (`course_completion`, CertificateService CF-02).
+	 * "Issuance active" means exactly that. VAL-131…VAL-134 only run then;
+	 * VAL-136 checks every exam rule (the value also limits the competency
+	 * evidence) and VAL-137 runs while the module is on (manual issuance
+	 * prints the issuer as well).
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function certificates( int $course_id ): void {
+		$db     = Database::current();
+		$rules  = ExamRules::current();
+		$title  = (string) get_the_title( $course_id );
+		$module = \CourseCaptain\Settings\Modules::enabled( \CourseCaptain\Settings\Modules::CERTIFICATES );
+		$auto   = $module && true === EffectiveSettings::resolve( 'certificates.auto_issue', array( 'course' => EffectiveSettings::course_overrides( $course_id ) ) )['value'];
+		$ids    = array_map( 'intval', $db->wpdb()->get_col( $db->prepare( 'SELECT id FROM `' . $db->table( 'ccap_exam_rule' ) . "` WHERE course_id = %d AND status IN ('draft', 'published') ORDER BY id", $course_id ) ) );
+		foreach ( $ids as $id ) {
+			$rule = (array) $rules->get( $id );
+			$name = (string) $rule['version'];
+			$days = $rule['settings']['competency_validity_days'] ?? null;
+			if ( null !== $days && ( ! is_numeric( $days ) || (int) $days < 1 || (int) $days > 3650 ) ) {
+				$this->add( 'VAL-136', 'blocker', 'exam_rule', $id, $name, 'cc.val.certificate.validity', array( 'days' => is_scalar( $days ) ? (string) $days : '' ), __( 'The validity must be between 1 day and 10 years, or unlimited.', 'course-captain' ), 'settings.competency_validity_days' );
+			}
+			if ( ! $auto || 'practice' === ( $rule['settings']['purpose'] ?? 'evidence' ) ) {
+				continue;
+			}
+			$modules = array_map( static fn( array $b ): int => (int) $b['module_id'], (array) $rule['blueprints'] );
+			if ( $this->exam_unusable( $course_id, $id, (array) $rule['blueprints'] ) ) {
+				$this->add(
+					'VAL-131',
+					'blocker',
+					'exam_rule',
+					$id,
+					$name,
+					'cc.val.certificate.exam_unusable',
+					array( 'exam' => $name ),
+					sprintf(
+						/* translators: %s: version label of the exam rule */
+						__( 'Nobody can receive a certificate with the exam "%s": it can only run shortened or cannot start at all. Fix the exam first.', 'course-captain' ),
+						$name
+					)
+				);
+			}
+			$objectives = array_values( array_filter( array_map( 'strval', (array) ( $rule['settings']['certifies_objectives'] ?? array() ) ), static fn( string $o ): bool => '' !== $o ) );
+			if ( array() === $objectives || array() === $modules ) {
+				continue;
+			}
+			$covered = $db->wpdb()->get_col(
+				'SELECT DISTINCT t.tag_key FROM `' . $db->table( 'ccap_question_tag' ) . '` t JOIN `' . $db->table( 'ccap_question' ) . '` q ON q.current_revision_id = t.revision_id JOIN `' . $db->table( 'ccap_module_question' ) . "` mq ON mq.question_id = q.id WHERE t.tag_type = 'competency' AND q.status = 'published' AND mq.module_id IN (" . implode( ',', array_map( 'intval', $modules ) ) . ')' // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Integer list and fixed table names.
+			);
+			foreach ( array_values( array_diff( $objectives, array_map( 'strval', $covered ) ) ) as $objective ) {
+				$this->add(
+					'VAL-134',
+					'warning',
+					'exam_rule',
+					$id,
+					$name,
+					'cc.val.certificate.objective_uncovered',
+					array( 'objective' => $objective ),
+					sprintf(
+						/* translators: %s: learning objective */
+						__( 'The certificate names the objective "%s", but no question of the exam checks it. Tag a question of the exam with this competency or remove the objective.', 'course-captain' ),
+						$objective
+					),
+					'settings.certifies_objectives'
+				);
+			}
+		}
+		if ( $auto ) {
+			$required = $this->required_path( $course_id );
+			if ( 0 === $required['activities'] ) {
+				$this->add( 'VAL-132', 'blocker', 'course', $course_id, $title, 'cc.val.certificate.no_required', array(), __( 'Certificates are issued automatically, but the course has no required activity: the certificate would be issued without any achievement. Mark a module with content as required.', 'course-captain' ) );
+			} elseif ( 0 === $required['graded'] ) {
+				$this->add( 'VAL-133', 'warning', 'course', $course_id, $title, 'cc.val.certificate.ungraded', array(), __( 'The certificate only confirms that the content was worked through, not that anything was checked: the required path has no graded activity (quiz, exam or assignment).', 'course-captain' ) );
+			}
+		}
+		if ( $module ) {
+			$template = (array) EffectiveSettings::resolve( 'certificates.base_template', array( 'course' => EffectiveSettings::course_overrides( $course_id ) ) )['value'];
+			if ( '' === trim( (string) ( $template['issuer_name'] ?? '' ) ) && '' === trim( wp_specialchars_decode( (string) get_bloginfo( 'name' ), ENT_QUOTES ) ) ) {
+				$this->add( 'VAL-137', 'warning', 'course', $course_id, $title, 'cc.val.certificate.issuer', array(), __( 'The certificate names no issuer. Enter the name of your organisation in the certificate template or give the website a title.', 'course-captain' ), 'certificates.base_template.issuer_name' );
+			}
+		}
+	}
+
+	/**
+	 * VAL-131: an evidence exam that can only run `reduced` or not at all –
+	 * a blocker of its rule (VAL-073…VAL-082, already in the report) or a
+	 * blueprint outside the course, with fewer than one question or with
+	 * more questions than the module has deliverable ones (VAL-083…VAL-086).
+	 *
+	 * @param int                              $course_id  Course.
+	 * @param int                              $rule_id    Rule.
+	 * @param array<int, array<string, mixed>> $blueprints Blueprints of the rule.
+	 * @return bool
+	 */
+	private function exam_unusable( int $course_id, int $rule_id, array $blueprints ): bool {
+		foreach ( $this->issues as $issue ) {
+			if ( 'blocker' === $issue['severity'] && 'exam_rule' === $issue['object']['type'] && $rule_id === $issue['object']['id'] && str_starts_with( (string) $issue['code'], 'VAL-0' ) ) {
+				return true;
+			}
+		}
+		if ( array() === $blueprints ) {
+			return true;
+		}
+		$relations = new Relations( Database::current() );
+		foreach ( $blueprints as $blueprint ) {
+			$module = (int) $blueprint['module_id'];
+			$count  = (int) $blueprint['question_count'];
+			if ( $count < 1 || ! in_array( $course_id, $relations->courses_of_module( $module ), true ) || $count > count( QuestionRepository::current()->pool_revisions( $module, true, true ) ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Required activities of the course and how many of them are graded
+	 * (provider capability `gradable`: quiz, exam, assignment). Counted like
+	 * VAL-004: published lessons of required modules whose activity type is
+	 * registered and switched on.
+	 *
+	 * @param int $course_id Course.
+	 * @return array{activities: int, graded: int}
+	 */
+	private function required_path( int $course_id ): array {
+		$out       = array(
+			'activities' => 0,
+			'graded'     => 0,
+		);
+		$structure = CourseStructure::current();
+		foreach ( $structure->modules( $course_id ) as $link ) {
+			if ( ! $link['required'] ) {
+				continue;
+			}
+			foreach ( $structure->lessons( $link['module_id'] ) as $lesson ) {
+				if ( 'publish' !== $lesson->post_status ) {
+					continue;
+				}
+				$type     = ActivityService::definition( (int) $lesson->ID )['type'];
+				$provider = '' === $type ? null : ActivityRegistry::instance()->get( $type );
+				if ( null === $provider || ! \CourseCaptain\Settings\Modules::activity_enabled( $type ) ) {
+					continue;
+				}
+				++$out['activities'];
+				$out['graded'] += empty( $provider->capabilities()['gradable'] ) ? 0 : 1;
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * VAL-143 (R0-22 "Barrierefreiheit"): a captions file of a lesson
+	 * (medium with the role `subtitle`) that is not WebVTT: no `WEBVTT`
+	 * header or no cue (`-->`). Only files stored on this site are read; a
+	 * VTT address of a video (`subtitle_url`) is not fetched, and the
+	 * plugin stores no captions language (see FU-PB-01 evidence).
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function subtitle_files( int $course_id ): void {
+		$db = Database::current();
+		foreach ( CourseStructure::current()->modules( $course_id ) as $link ) {
+			foreach ( CourseStructure::current()->lessons( $link['module_id'] ) as $lesson ) {
+				$rows = $db->rows( $db->prepare( 'SELECT m.attachment_id FROM `' . $db->table( 'ccap_content_media' ) . '` cm JOIN `' . $db->table( 'ccap_media' ) . "` m ON m.id = cm.media_id WHERE cm.object_type = 'lesson' AND cm.object_id = %d AND cm.role = 'subtitle' AND m.status = 'active' ORDER BY cm.sort_order, m.id", (int) $lesson->ID ) );
+				foreach ( $rows as $row ) {
+					$file = (int) $row['attachment_id'] > 0 ? get_attached_file( (int) $row['attachment_id'], true ) : false;
+					if ( false === $file || ! is_readable( $file ) ) {
+						continue; // A missing file is VAL-107, not a format error.
+					}
+					if ( self::valid_vtt( (string) file_get_contents( $file, false, null, 0, 1048576 ) ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local file, first MiB only.
+						continue;
+					}
+					$name = wp_basename( $file );
+					$this->add(
+						'VAL-143',
+						'warning',
+						'activity',
+						(int) $lesson->ID,
+						$lesson->post_title,
+						'cc.val.media.vtt_invalid',
+						array( 'file' => $name ),
+						sprintf(
+							/* translators: %s: file name */
+							__( 'The captions file "%s" is not a valid WebVTT file. Learners may see no captions. Upload the file again in WebVTT format.', 'course-captain' ),
+							$name
+						),
+						'subtitle'
+					);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Whether a text is WebVTT: the `WEBVTT` signature (after an optional
+	 * BOM, followed by the line end, a space or a tab) and at least one cue
+	 * timing line.
+	 *
+	 * @param string $text File content.
+	 * @return bool
+	 */
+	public static function valid_vtt( string $text ): bool {
+		$text = str_starts_with( $text, "\u{FEFF}" ) ? substr( $text, 3 ) : $text;
+		return 1 === preg_match( '/\AWEBVTT(?:[ \t][^\r\n]*)?(?:\r\n|\r|\n|\z)/', $text ) && 1 === preg_match( '/^[^\r\n]*-->[^\r\n]*$/m', $text );
+	}
+
+	/**
+	 * VAL-145 (R0-22 "Barrierefreiheit"): an option of a choice question
+	 * without text. Options are shown as plain text, so an option that is
+	 * empty or consists only of markup (such as an image) has no meaning
+	 * for anyone. One warning per question with the option keys.
+	 *
+	 * @param int $course_id Course.
+	 * @return void
+	 */
+	private function option_texts( int $course_id ): void {
+		$db   = Database::current();
+		$repo = QuestionRepository::current();
+		$seen = array();
+		foreach ( CourseStructure::current()->modules( $course_id ) as $link ) {
+			foreach ( array_map( 'intval', $db->wpdb()->get_col( $db->prepare( 'SELECT question_id FROM `' . $db->table( 'ccap_module_question' ) . '` WHERE module_id = %d ORDER BY question_id', $link['module_id'] ) ) ) as $question ) {
+				if ( isset( $seen[ $question ] ) ) {
+					continue;
+				}
+				$seen[ $question ] = true;
+				$row               = (array) $db->row( $db->prepare( 'SELECT status, current_revision_id FROM `' . $db->table( 'ccap_question' ) . '` WHERE id = %d', $question ) );
+				if ( 'published' !== ( $row['status'] ?? '' ) ) {
+					continue;
+				}
+				$revision = (array) $repo->revision( (int) ( $row['current_revision_id'] ?? 0 ) );
+				if ( ! in_array( $revision['question_type'] ?? '', array( QuestionTypes::SINGLE, QuestionTypes::MULTI ), true ) ) {
+					continue;
+				}
+				$keys = array();
+				foreach ( (array) ( $revision['answers'] ?? array() ) as $answer ) {
+					$answer = (array) $answer;
+					if ( '' === trim( html_entity_decode( wp_strip_all_tags( (string) ( $answer['text'] ?? '' ) ), ENT_QUOTES, 'UTF-8' ) ) ) {
+						$keys[] = (string) ( $answer['key'] ?? '' );
+					}
+				}
+				if ( array() === $keys ) {
+					continue;
+				}
+				$this->add(
+					'VAL-145',
+					'warning',
+					'question',
+					$question,
+					mb_substr( wp_strip_all_tags( (string) ( $revision['question_text'] ?? '' ) ), 0, 60 ),
+					'cc.val.option.no_text',
+					array( 'keys' => $keys ),
+					sprintf(
+						/* translators: %s: option keys such as "A, C" */
+						_n( 'Option %s has no text. Learners, also with a screen reader, cannot tell what it means. Enter a text for the option.', 'Options %s have no text. Learners, also with a screen reader, cannot tell what they mean. Enter a text for each option.', count( $keys ), 'course-captain' ),
+						implode( ', ', $keys )
+					),
+					'answers'
+				);
+			}
+		}
 	}
 
 	/**

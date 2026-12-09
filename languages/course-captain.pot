@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T22:10:57+00:00\n"
+"POT-Creation-Date: 2026-12-09T03:00:19+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: course-captain\n"
@@ -15642,160 +15642,160 @@ msgstr ""
 msgid "evidence revoked"
 msgstr ""
 
-#: src/Publish/CourseValidator.php:110
+#: src/Publish/CourseValidator.php:117
 msgid "The check could not run completely. Please try again or contact support."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:117
+#: src/Publish/CourseValidator.php:124
 msgid "Nothing changed since the published revision."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:172
+#: src/Publish/CourseValidator.php:179
 msgid "The course has no title. Enter a title."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:176
+#: src/Publish/CourseValidator.php:183
 msgid "The course language is missing or invalid. Choose a language."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:179
+#: src/Publish/CourseValidator.php:186
 msgid "The course has no modules. Add at least one module."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:182
+#: src/Publish/CourseValidator.php:189
 msgid "The course has no description. A short description helps learners."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:205
+#: src/Publish/CourseValidator.php:212
 msgid "A module has no title. Enter a title."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:208
+#: src/Publish/CourseValidator.php:215
 msgid "This module has no lessons and no questions. Add content or remove the module."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:220
+#: src/Publish/CourseValidator.php:227
 msgid "Two lessons in this module have the same title."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:224
+#: src/Publish/CourseValidator.php:231
 msgid "This lesson has no activity type. Choose a type in the lesson editor."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:228
+#: src/Publish/CourseValidator.php:235
 msgid "The activity type of this lesson is not available. Choose another type or activate the extension."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:237
+#: src/Publish/CourseValidator.php:244
 msgid "The activity settings of this lesson are invalid. Correct them in the lesson editor."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:241
+#: src/Publish/CourseValidator.php:248
 msgid "This lesson has no content. Write the lesson text."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:244
+#: src/Publish/CourseValidator.php:251
 msgid "This video lesson has no video. Add a video file or address."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:248
+#: src/Publish/CourseValidator.php:255
 msgid "This video lesson has no transcript. Enter the transcript as text or link in the lesson settings."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:254
+#: src/Publish/CourseValidator.php:261
 msgid "This video lesson is a placeholder and does not count for completion."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:261
+#: src/Publish/CourseValidator.php:268
 msgid "This quiz draws its questions from the module pool, but the pool of its module has no questions that can be delivered. Add published questions to the module pool."
 msgstr ""
 
 #. translators: 1: questions in the module pool, 2: questions per attempt
-#: src/Publish/CourseValidator.php:276
+#: src/Publish/CourseValidator.php:283
 #, php-format
 msgid "The module pool has only %1$s question for this quiz; each attempt asks for %2$s. Learners get all available questions."
 msgid_plural "The module pool has only %1$s questions for this quiz; each attempt asks for %2$s. Learners get all available questions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Publish/CourseValidator.php:284
+#: src/Publish/CourseValidator.php:291
 msgid "This quiz has no questions. Add questions to the quiz."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:289
+#: src/Publish/CourseValidator.php:296
 msgid "The course has no required activity, so it can never be completed."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:294
+#: src/Publish/CourseValidator.php:301
 msgid "This course is only completed with an exam, but no required module contains an exam. Add an exam lesson to a required module or change the completion rule."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:323
+#: src/Publish/CourseValidator.php:330
 msgid "A question in the pool has no published revision and will not be delivered."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:332
+#: src/Publish/CourseValidator.php:339
 msgid "This question is incomplete or contradictory. Correct it in the question editor."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:340
+#: src/Publish/CourseValidator.php:347
 msgid "Two options of this question have the same key."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:347
+#: src/Publish/CourseValidator.php:354
 msgid "Two options have the same text, one right and one wrong."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:347
+#: src/Publish/CourseValidator.php:354
 msgid "Two options of this question have the same text."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:352
+#: src/Publish/CourseValidator.php:359
 msgid "All options of this multiple-choice question are correct."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:374
+#: src/Publish/CourseValidator.php:381
 msgid "A part of the pass rule is invalid. Each part needs at least one module and a pass mark between 0 and 100 %."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:376
+#: src/Publish/CourseValidator.php:383
 msgid "The pass mark of this exam is missing or invalid. Set a pass mark between 0 and 100 %."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:382
+#: src/Publish/CourseValidator.php:389
 msgid "The time limit must be between 1 second and 24 hours."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:387
+#: src/Publish/CourseValidator.php:394
 msgid "Grace and tolerance times must be between 0 and 600 seconds."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:394
+#: src/Publish/CourseValidator.php:401
 msgid "The exam draws from a module that is not part of this course."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:398
+#: src/Publish/CourseValidator.php:405
 msgid "The exam must draw at least one question from each module."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:417
+#: src/Publish/CourseValidator.php:424
 msgid "The pool of this module holds only flashcards. Flashcards are never drawn into exams; add scorable questions or draw from another module."
 msgstr ""
 
 #. translators: 1: flashcards in the pool, 2: scorable questions, 3: questions drawn
-#: src/Publish/CourseValidator.php:420
+#: src/Publish/CourseValidator.php:427
 #, php-format
 msgid "The pool of this module holds %1$s flashcard, which is never drawn into exams. Only %2$s scorable questions remain for %3$s drawn questions."
 msgid_plural "The pool of this module holds %1$s flashcards, which are never drawn into exams. Only %2$s scorable questions remain for %3$s drawn questions."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Publish/CourseValidator.php:428
+#: src/Publish/CourseValidator.php:435
 msgid "The module has no deliverable questions for the exam."
 msgstr ""
 
 #. translators: 1: available questions, 2: required questions
-#: src/Publish/CourseValidator.php:444
+#: src/Publish/CourseValidator.php:451
 #, php-format
 msgid "Only %1$s of %2$s question is available in this module. Reduce the number or add questions."
 msgid_plural "Only %1$s of %2$s questions are available in this module. Reduce the number or add questions."
@@ -15803,83 +15803,83 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: variant number
-#: src/Publish/CourseValidator.php:455
+#: src/Publish/CourseValidator.php:462
 #, php-format
 msgid "Variant %d"
 msgstr ""
 
-#: src/Publish/CourseValidator.php:457
+#: src/Publish/CourseValidator.php:464
 msgid "The variant is empty or its positions have gaps."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:460
+#: src/Publish/CourseValidator.php:467
 msgid "The variant contains a question that cannot be delivered."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:465
+#: src/Publish/CourseValidator.php:472
 msgid "The variant contains a flashcard. Flashcards never count in exams: remove it from the variant."
 msgstr ""
 
 #. translators: %s: part key such as P2
-#: src/Publish/CourseValidator.php:505
+#: src/Publish/CourseValidator.php:512
 #, php-format
 msgid "Part %s refers to a module the exam does not draw from."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:523
+#: src/Publish/CourseValidator.php:530
 msgid "Some questions of this exam belong to no part and count only for the total."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:547
+#: src/Publish/CourseValidator.php:554
 msgid "A prerequisite points to a module of another course."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:547
+#: src/Publish/CourseValidator.php:554
 msgid "A prerequisite points to a module that no longer exists."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:554
+#: src/Publish/CourseValidator.php:561
 msgid "A prerequisite points to an activity that is missing, archived or outside this course."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:572
+#: src/Publish/CourseValidator.php:579
 msgid "The prerequisites form a cycle, so some modules can never be unlocked. Remove one prerequisite."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:599
+#: src/Publish/CourseValidator.php:606
 msgid "This video is shown from a video service. The course check cannot see its captions: make sure captions are switched on there."
 msgstr ""
 
-#: src/Publish/CourseValidator.php:602
+#: src/Publish/CourseValidator.php:609
 msgid "This video has no captions. Add a captions file (WebVTT) in the lesson settings."
 msgstr ""
 
 #. translators: %s: title of the content or file
-#: src/Publish/CourseValidator.php:633
+#: src/Publish/CourseValidator.php:640
 #, php-format
 msgid "\"%s\" is marked as \"must not be shown\", but it is own material and is delivered to learners."
 msgstr ""
 
 #. translators: %s: title of the content or file
-#: src/Publish/CourseValidator.php:636
+#: src/Publish/CourseValidator.php:643
 #, php-format
 msgid "The rights for \"%s\" are not documented."
 msgstr ""
 
 #. translators: %s: title of the content or file
-#: src/Publish/CourseValidator.php:639
+#: src/Publish/CourseValidator.php:646
 #, php-format
 msgid "\"%s\" is still under rights review."
 msgstr ""
 
 #. translators: 1: licence name such as CC-BY-4.0, 2: title of the content or file
-#: src/Publish/CourseValidator.php:643
+#: src/Publish/CourseValidator.php:650
 #, php-format
 msgid "The licence %1$s of \"%2$s\" requires an attribution. Add it."
 msgstr ""
 
 #. translators: 1: number of items, 2: title of the first item, 3: lesson, module or course it belongs to
-#: src/Publish/CourseValidator.php:656
+#: src/Publish/CourseValidator.php:663
 #, php-format
 msgid "%1$s imported item has unclear rights and is not shown to learners: \"%2$s\" in \"%3$s\"."
 msgid_plural "%1$s imported items have unclear rights and are not shown to learners, among them \"%2$s\" in \"%3$s\"."
@@ -15887,7 +15887,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of items, 2: title of the first item, 3: lesson, module or course it belongs to
-#: src/Publish/CourseValidator.php:663
+#: src/Publish/CourseValidator.php:670
 #, php-format
 msgid "%1$s imported item outside the required path has unclear rights and is not shown to learners: \"%2$s\" in \"%3$s\". Learners see the placeholder \"Media not available\" there."
 msgid_plural "%1$s imported items outside the required path have unclear rights and are not shown to learners, among them \"%2$s\" in \"%3$s\". Learners see the placeholder \"Media not available\" there."
@@ -15895,16 +15895,58 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of images
-#: src/Publish/CourseValidator.php:736
+#: src/Publish/CourseValidator.php:743
 #, php-format
 msgid "%d image has no alternative text. Screen reader users do not learn what it shows. Add an alternative text or mark the image as decorative."
 msgid_plural "%d images have no alternative text. Screen reader users do not learn what they show. Add an alternative text or mark the images as decorative."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Publish/CourseValidator.php:776
+#: src/Publish/CourseValidator.php:783
 msgid "The question cannot be solved without the image, but the image is not described. Enter an alternative text; \"decorative\" is not enough here."
 msgstr ""
+
+#: src/Publish/CourseValidator.php:862
+msgid "The validity must be between 1 day and 10 years, or unlimited."
+msgstr ""
+
+#. translators: %s: version label of the exam rule
+#: src/Publish/CourseValidator.php:879
+#, php-format
+msgid "Nobody can receive a certificate with the exam \"%s\": it can only run shortened or cannot start at all. Fix the exam first."
+msgstr ""
+
+#. translators: %s: learning objective
+#: src/Publish/CourseValidator.php:902
+#, php-format
+msgid "The certificate names the objective \"%s\", but no question of the exam checks it. Tag a question of the exam with this competency or remove the objective."
+msgstr ""
+
+#: src/Publish/CourseValidator.php:912
+msgid "Certificates are issued automatically, but the course has no required activity: the certificate would be issued without any achievement. Mark a module with content as required."
+msgstr ""
+
+#: src/Publish/CourseValidator.php:914
+msgid "The certificate only confirms that the content was worked through, not that anything was checked: the required path has no graded activity (quiz, exam or assignment)."
+msgstr ""
+
+#: src/Publish/CourseValidator.php:920
+msgid "The certificate names no issuer. Enter the name of your organisation in the certificate template or give the website a title."
+msgstr ""
+
+#. translators: %s: file name
+#: src/Publish/CourseValidator.php:1025
+#, php-format
+msgid "The captions file \"%s\" is not a valid WebVTT file. Learners may see no captions. Upload the file again in WebVTT format."
+msgstr ""
+
+#. translators: %s: option keys such as "A, C"
+#: src/Publish/CourseValidator.php:1095
+#, php-format
+msgid "Option %s has no text. Learners, also with a screen reader, cannot tell what it means. Enter a text for the option."
+msgid_plural "Options %s have no text. Learners, also with a screen reader, cannot tell what they mean. Enter a text for each option."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/Publish/DecorativeImages.php:63
 msgid "Accessibility"
